@@ -1,220 +1,538 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import type { CSSProperties } from 'react';
+import type { ReactNode } from 'react';
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || '';
-const ACTIONS_URL = process.env.NEXT_PUBLIC_GITHUB_ACTIONS_URL || '#';
+const ACTIONS_URL = process.env.NEXT_PUBLIC_GITHUB_ACTIONS_URL || '';
+const PAGE_SIZE = 25;
 
+/* ---------- Types ---------- */
+type Obj = Record<string, unknown>;
 type Trial = {
-  registry: string;
-  registry_id: string;
-  title: string;
-  status: string;
-  sponsor: string;
-  sponsor_type: string;
-  conditions: string[];
-  interventions: Array<Record<string, unknown>>;
-  phase: string[];
-  study_type: string;
-  start_date?: string | null;
-  completion_date?: string | null;
-  first_posted?: string | null;
-  last_updated?: string | null;
-  country_names: string[];
-  source_url: string;
-  retrieved_at?: string;
-  raw: Record<string, unknown>;
+  registry: string; registry_id: string; title: string; status: string;
+  sponsor: string; sponsor_type: string; conditions: string[];
+  interventions: Array<Obj>; phase: string[]; study_type: string;
+  start_date?: string | null; completion_date?: string | null;
+  first_posted?: string | null; last_updated?: string | null;
+  country_names: string[]; source_url: string; retrieved_at?: string; raw: Obj;
 };
-type Snapshot = Record<string, unknown>;
 type HistoryItem = {
-  id: number;
-  registry: string;
-  registry_id: string;
-  title: string;
-  sponsor: string;
-  change_type: string;
-  changed_fields: string[];
-  previous: Snapshot | null;
-  current: Snapshot;
-  detected_at: string;
-  source_last_updated?: string | null;
+  id: number; registry: string; registry_id: string; title: string; sponsor: string;
+  change_type: string; changed_fields: string[]; previous: Obj | null; current: Obj;
+  detected_at: string; source_last_updated?: string | null;
 };
 type Metadata = {
-  trial_count: number;
-  history_count: number;
+  trial_count: number; history_count: number;
   last_sync: { completed_at?: string | null; found?: number; saved?: number; error?: string | null } | null;
 };
+type DrawerTab = 'overview' | 'design' | 'eligibility' | 'outcomes' | 'locations' | 'history';
 
-const styles: Record<string, CSSProperties> = {
-  panel: { background: '#fff', border: '1px solid #e6eaf1', borderRadius: 16, padding: 20 },
-  input: { border: '1px solid #dce2ec', borderRadius: 9, padding: '10px 12px', fontSize: 14, minWidth: 0, background: '#fff', color: '#172033' },
-  button: { border: 0, borderRadius: 9, padding: '10px 14px', background: '#4e5fd0', color: '#fff', fontWeight: 700, cursor: 'pointer', textDecoration: 'none', display: 'inline-block' },
-  cell: { padding: '12px 13px', borderBottom: '1px solid #edf0f5', textAlign: 'left', verticalAlign: 'top', fontSize: 13 },
-};
+/* ---------- Small helpers ---------- */
+const obj = (v: unknown): Obj => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Obj) : {});
+const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+const str = (v: unknown): string => (v === null || v === undefined ? '' : String(v));
+const path = (o: unknown, p: string): unknown => p.split('.').reduce<unknown>((acc, key) => obj(acc)[key], o);
 
-function joinList(values?: string[]) { return values?.join(', ') || '—'; }
-function prettyLabel(value: string) {
-  return value.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]/g, ' ').replace(/^./, letter => letter.toUpperCase());
+const SMALL_WORDS = new Set(['of', 'by', 'and', 'or', 'not', 'for', 'to', 'in']);
+function humanize(value: string): string {
+  if (!value) return '';
+  const words = value.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').trim().toLowerCase().split(/\s+/);
+  return words.map((w, i) => (i > 0 && SMALL_WORDS.has(w) ? w : i === 0 ? w[0].toUpperCase() + w.slice(1) : w)).join(' ');
 }
-function displayValue(value: unknown): string {
+function phaseLabel(phases?: string[]): string {
+  const list = (phases || []).filter(Boolean);
+  if (!list.length) return '—';
+  if (list.every(p => p === 'NA')) return 'N/A';
+  const nums = list.map(p => p === 'EARLY_PHASE1' ? 'Early 1' : p.replace('PHASE', ''));
+  return 'Phase ' + nums.join('/');
+}
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function fmtDate(value?: string | null): string {
+  if (!value) return '—';
+  const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(value);
+  if (!m) return value;
+  const month = MONTHS[Number(m[2]) - 1] || m[2];
+  return m[3] ? `${Number(m[3])} ${month} ${m[1]}` : `${month} ${m[1]}`;
+}
+function fmtIST(value?: string | null): string {
+  if (!value) return '—';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return value;
+  return new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(d);
+}
+function sponsorTypeLabel(type: string): string {
+  const t = (type || '').toUpperCase();
+  if (t === 'INDUSTRY') return 'Industry';
+  if (t === 'OTHER_GOV' || t === 'FED' || t === 'NIH') return 'Government';
+  if (t === 'NETWORK') return 'Network';
+  if (t === 'INDIV') return 'Individual';
+  if (t === 'OTHER') return 'Academic / other';
+  return 'Unknown';
+}
+function sponsorGroup(type: string): 'industry' | 'academic' | 'government' {
+  const label = sponsorTypeLabel(type);
+  return label === 'Industry' ? 'industry' : label === 'Government' ? 'government' : 'academic';
+}
+function statusTone(status: string): string {
+  switch (status) {
+    case 'RECRUITING': case 'ENROLLING_BY_INVITATION': return 'green';
+    case 'NOT_YET_RECRUITING': return 'blue';
+    case 'ACTIVE_NOT_RECRUITING': return 'violet';
+    case 'TERMINATED': case 'WITHDRAWN': case 'SUSPENDED': return 'red';
+    case 'UNKNOWN': return 'amber';
+    default: return '';
+  }
+}
+function StatusPill({ status }: { status: string }) {
+  return <span className={`pill ${statusTone(status)}`}>{status === 'UNKNOWN' ? 'Unknown status' : humanize(status) || '—'}</span>;
+}
+
+/* ---------- Change-history helpers ---------- */
+function fieldLabel(rawPath: string): string {
+  const parts = rawPath.replace(/^source\./, '').split('.')
+    .filter(p => p && p !== 'protocolSection' && !/^\d+$/.test(p))
+    .map(p => p.replace(/Module$/, '').replace(/Struct$/, '').replace(/Info$/, ''));
+  const tail = parts.slice(-2).map(humanize);
+  return tail.join(' › ') || 'Record';
+}
+const NORMALIZED_LABELS: Record<string, string> = {
+  status: 'Status', title: 'Title', sponsor: 'Sponsor', sponsor_type: 'Sponsor type', phase: 'Phase',
+  conditions: 'Conditions', interventions: 'Interventions', study_type: 'Study type', start_date: 'Start date',
+  completion_date: 'Completion date', first_posted: 'First posted', last_updated: 'Last updated',
+  country_names: 'Countries', source_url: 'Source link',
+};
+function changedLabels(item: HistoryItem): string[] {
+  const labels = item.changed_fields
+    .filter(f => f.startsWith('source.') && !f.includes('derivedSection'))
+    .map(fieldLabel);
+  const fallback = item.changed_fields.filter(f => NORMALIZED_LABELS[f]).map(f => NORMALIZED_LABELS[f]);
+  return [...new Set(labels.length ? labels : fallback)];
+}
+function summarize(value: unknown): string {
   if (value === null || value === undefined || value === '') return '—';
   if (typeof value === 'boolean') return value ? 'Yes' : 'No';
-  if (typeof value === 'object') return JSON.stringify(value);
-  return String(value);
-}
-function flattenRecord(value: unknown, prefix = ''): Array<{ path: string; value: unknown }> {
   if (Array.isArray(value)) {
-    if (!value.length) return [{ path: prefix || 'Value', value: '(empty list)' }];
-    return value.flatMap((item, index) => flattenRecord(item, `${prefix}[${index + 1}]`));
+    if (!value.length) return '—';
+    return value.map(v => (v && typeof v === 'object' ? Object.values(v as Obj).filter(x => typeof x !== 'object').map(String).join(' · ') : String(v))).join('; ');
   }
-  if (value && typeof value === 'object') {
-    const entries = Object.entries(value as Record<string, unknown>);
-    if (!entries.length) return [{ path: prefix || 'Value', value: '(empty)' }];
-    return entries.flatMap(([key, item]) => flattenRecord(item, prefix ? `${prefix} › ${key}` : key));
+  if (typeof value === 'object') return Object.entries(value as Obj).map(([k, v]) => `${humanize(k)}: ${summarize(v)}`).join(', ');
+  const s = String(value);
+  return /^[A-Z][A-Z0-9_]+$/.test(s) ? humanize(s) : s;
+}
+function flattenLeaves(value: unknown, prefix = '', out: Map<string, string> = new Map()): Map<string, string> {
+  if (value && typeof value === 'object' && !Array.isArray(value)) {
+    for (const [k, v] of Object.entries(value as Obj)) flattenLeaves(v, prefix ? `${prefix}.${k}` : k, out);
+  } else if (prefix) {
+    out.set(prefix, summarize(value));
   }
-  return [{ path: prefix || 'Value', value }];
+  return out;
 }
-function changedValues(previous: Snapshot, current: Snapshot) {
-  const before = new Map(flattenRecord(previous).map(item => [item.path, displayValue(item.value)]));
-  const after = new Map(flattenRecord(current).map(item => [item.path, displayValue(item.value)]));
-  return [...new Set([...before.keys(), ...after.keys()])]
-    .filter(path => path !== 'retrieved_at' && before.get(path) !== after.get(path))
-    .map(path => ({ path, oldValue: before.get(path) ?? '—', newValue: after.get(path) ?? '—' }));
+function computeDiff(prev: Obj | null, cur: Obj): Array<{ label: string; before: string; after: string }> {
+  if (!prev) return [];
+  const a = flattenLeaves(obj(prev.raw)); const b = flattenLeaves(obj(cur.raw));
+  const keys = [...new Set([...a.keys(), ...b.keys()])].filter(k => !k.startsWith('derivedSection'));
+  return keys.filter(k => a.get(k) !== b.get(k)).map(k => ({ label: fieldLabel(k), before: a.get(k) ?? '—', after: b.get(k) ?? '—' }));
 }
-function localTime(value?: string | null) {
-  if (!value) return 'Not available';
-  return new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }).format(new Date(value)) + ' IST';
-}
+
+/* ---------- CSV ---------- */
 function downloadCsv(rows: Trial[]) {
-  const headers = ['registry', 'registry_id', 'title', 'status', 'sponsor', 'sponsor_type', 'conditions', 'interventions', 'phase', 'study_type', 'start_date', 'completion_date', 'first_posted', 'last_updated', 'country_names', 'source_url'];
-  const quote = (value: unknown) => `"${String(value ?? '').replaceAll('"', '""')}"`;
-  const lines = [headers.map(quote).join(','), ...rows.map(trial => headers.map(key => {
-    const value = trial[key as keyof Trial];
-    return quote(Array.isArray(value) ? value.map(item => typeof item === 'object' ? JSON.stringify(item) : item).join('; ') : value);
-  }).join(','))];
-  const url = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+  const headers = ['Trial ID', 'Title', 'Status', 'Phase', 'Sponsor', 'Sponsor type', 'Conditions', 'Interventions', 'Study type', 'Start date', 'Completion date', 'First posted', 'Last updated', 'Countries', 'Link'];
+  const quote = (v: unknown) => `"${String(v ?? '').replaceAll('"', '""')}"`;
+  const lines = rows.map(t => [
+    t.registry_id, t.title, humanize(t.status), phaseLabel(t.phase), t.sponsor, sponsorTypeLabel(t.sponsor_type),
+    t.conditions.join('; '), t.interventions.map(i => `${str(i.name)} (${humanize(str(i.type))})`).join('; '),
+    humanize(t.study_type), t.start_date, t.completion_date, t.first_posted, t.last_updated, t.country_names.join('; '), t.source_url,
+  ].map(quote).join(','));
+  const blob = new Blob(['﻿' + [headers.map(quote).join(','), ...lines].join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
-  link.href = url;
-  link.download = 'fertility_trials.csv';
-  link.click();
+  link.href = url; link.download = 'fertility_trials.csv'; link.click();
   URL.revokeObjectURL(url);
 }
 
+/* ---------- Icons ---------- */
+const SearchIcon = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>;
+const CloseIcon = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>;
+const DownloadIcon = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" /></svg>;
+const ExternalIcon = () => <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>;
+
+/* ================================================================ */
 export default function Home() {
   const [trials, setTrials] = useState<Trial[]>([]);
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [metadata, setMetadata] = useState<Metadata | null>(null);
-  const [loadError, setLoadError] = useState('');
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+
+  const [view, setView] = useState<'trials' | 'history'>('trials');
   const [query, setQuery] = useState('');
-  const [sponsor, setSponsor] = useState('');
+  const [sponsorType, setSponsorType] = useState('');
   const [status, setStatus] = useState('');
   const [phase, setPhase] = useState('');
-  const [industryOnly, setIndustryOnly] = useState(false);
-  const [historyType, setHistoryType] = useState('');
-  const [activeView, setActiveView] = useState<'trials' | 'history'>('trials');
+  const [sponsor, setSponsor] = useState('');
   const [page, setPage] = useState(0);
+  const [historyKind, setHistoryKind] = useState<'updated' | 'added'>('updated');
   const [historyPage, setHistoryPage] = useState(0);
-  const [selected, setSelected] = useState<Trial | null>(null);
-  const [historySelected, setHistorySelected] = useState<HistoryItem | null>(null);
-  const pageSize = 25;
+
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [drawerTab, setDrawerTab] = useState<DrawerTab>('overview');
 
   useEffect(() => {
-    Promise.all([
-      fetch(`${BASE_PATH}/data/trials.json`).then(response => { if (!response.ok) throw new Error('Trial data is not published yet.'); return response.json(); }),
-      fetch(`${BASE_PATH}/data/history.json`).then(response => { if (!response.ok) throw new Error('Update history is not published yet.'); return response.json(); }),
-      fetch(`${BASE_PATH}/data/metadata.json`).then(response => { if (!response.ok) throw new Error('Sync metadata is not published yet.'); return response.json(); }),
-    ]).then(([trialData, historyData, meta]) => {
-      setTrials(trialData as Trial[]);
-      setHistory(historyData as HistoryItem[]);
-      setMetadata(meta as Metadata);
-    }).catch(error => setLoadError(error instanceof Error ? error.message : 'Could not load trial data.'))
+    const get = (name: string) => fetch(`${BASE_PATH}/data/${name}.json`).then(r => { if (!r.ok) throw new Error('The dataset has not been published yet.'); return r.json(); });
+    Promise.all([get('trials'), get('history'), get('metadata')])
+      .then(([t, h, m]) => { setTrials(t as Trial[]); setHistory(h as HistoryItem[]); setMetadata(m as Metadata); })
+      .catch(e => setLoadError(e instanceof Error ? e.message : 'Could not load data.'))
       .finally(() => setLoading(false));
   }, []);
 
-  const sponsors = useMemo(() => [...new Set(trials.map(trial => trial.sponsor).filter(Boolean))].sort((a, b) => a.localeCompare(b)), [trials]);
-  const filteredTrials = useMemo(() => trials.filter(trial => {
-    const text = [trial.registry_id, trial.title, trial.sponsor, ...trial.conditions, ...trial.interventions.map(item => String(item.name || ''))].join(' ').toLowerCase();
-    return (!query || text.includes(query.toLowerCase()))
-      && (!sponsor || trial.sponsor === sponsor)
-      && (!status || trial.status === status)
-      && (!phase || trial.phase.includes(phase))
-      && (!industryOnly || trial.sponsor_type.toUpperCase() === 'INDUSTRY');
-  }), [trials, query, sponsor, status, phase, industryOnly]);
-  const visibleTrials = filteredTrials.slice(page * pageSize, (page + 1) * pageSize);
-  const filteredHistory = useMemo(() => history.filter(item => {
-    const text = `${item.registry_id} ${item.title} ${item.sponsor}`.toLowerCase();
-    return (!query || text.includes(query.toLowerCase()))
-      && (!sponsor || item.sponsor === sponsor)
-      && (!historyType || item.change_type === historyType);
-  }), [history, query, sponsor, historyType]);
-  const visibleHistory = filteredHistory.slice(historyPage * pageSize, (historyPage + 1) * pageSize);
-  const lastSync = metadata?.last_sync?.completed_at;
+  // Deep link: #NCT01234567 opens that trial.
+  useEffect(() => {
+    if (loading) return;
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (id && trials.some(t => t.registry_id === id)) setOpenId(id);
+  }, [loading, trials]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') closeTrial(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
-  function changeFilter(setter: (value: string) => void, value: string) {
-    setter(value);
-    setPage(0);
-    setHistoryPage(0);
+  function openTrial(id: string, tab: DrawerTab = 'overview') {
+    setOpenId(id); setDrawerTab(tab);
+    window.history.replaceState(null, '', `#${encodeURIComponent(id)}`);
   }
+  function closeTrial() {
+    setOpenId(null);
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+  }
+  function resetFilters() { setQuery(''); setSponsorType(''); setStatus(''); setPhase(''); setSponsor(''); setPage(0); }
 
-  return <main style={{ maxWidth: 1240, margin: '0 auto', padding: '36px 22px 60px' }}>
-    <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-      <div><p style={{ color: '#5367d9', fontWeight: 700, letterSpacing: 1.4, fontSize: 12, margin: '0 0 8px' }}>CLINICAL TRIAL INTELLIGENCE</p><h1 style={{ fontSize: 34, margin: '0 0 8px' }}>Fertility Trials</h1><p style={{ color: '#657086', margin: 0 }}>Drug-based infertility research · 2015–present</p></div>
-      <span style={{ background: loadError ? '#fff1e8' : '#e8f5ee', color: loadError ? '#a45b25' : '#22774b', borderRadius: 999, padding: '10px 14px', fontSize: 13 }}>{loading ? 'Loading published data…' : loadError ? 'Data unavailable' : 'GitHub Pages · live dataset'}</span>
+  const sponsors = useMemo(() => [...new Set(trials.map(t => t.sponsor).filter(Boolean))].sort((a, b) => a.localeCompare(b)), [trials]);
+  const statuses = useMemo(() => [...new Set(trials.map(t => t.status).filter(Boolean))].sort(), [trials]);
+  const phases = useMemo(() => [...new Set(trials.flatMap(t => t.phase || []))].sort(), [trials]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return trials.filter(t => {
+      if (sponsorType && sponsorGroup(t.sponsor_type) !== sponsorType) return false;
+      if (status && t.status !== status) return false;
+      if (phase && !t.phase.includes(phase)) return false;
+      if (sponsor && t.sponsor !== sponsor) return false;
+      if (!q) return true;
+      return [t.registry_id, t.title, t.sponsor, ...t.conditions, ...t.interventions.map(i => str(i.name))].join(' ').toLowerCase().includes(q);
+    });
+  }, [trials, query, sponsorType, status, phase, sponsor]);
+  const pageRows = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+  const filtersOn = Boolean(query || sponsorType || status || phase || sponsor);
+
+  const updates = useMemo(() => history.filter(h => h.change_type === 'updated'), [history]);
+  const additions = useMemo(() => history.filter(h => h.change_type !== 'updated'), [history]);
+  const historyRows = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const list = historyKind === 'updated' ? updates : additions;
+    return q ? list.filter(h => `${h.registry_id} ${h.title} ${h.sponsor}`.toLowerCase().includes(q)) : list;
+  }, [historyKind, updates, additions, query]);
+  const historyPageRows = historyRows.slice(historyPage * PAGE_SIZE, (historyPage + 1) * PAGE_SIZE);
+
+  const industryCount = trials.filter(t => sponsorGroup(t.sponsor_type) === 'industry').length;
+  const recruitingCount = trials.filter(t => ['RECRUITING', 'NOT_YET_RECRUITING', 'ENROLLING_BY_INVITATION'].includes(t.status)).length;
+  const lastSync = metadata?.last_sync?.completed_at;
+  const openTrialData = openId ? trials.find(t => t.registry_id === openId) || null : null;
+
+  return <>
+    <header className="topbar">
+      <div className="wrap">
+        <div className="brand">
+          <div className="brand-mark">F</div>
+          <div><h1>Fertility Trials Tracker</h1><p>Drug &amp; biologic infertility trials · 2015 onward</p></div>
+        </div>
+        <div className="sync-info">
+          <span className={`dot ${loadError ? 'warn' : ''}`} />
+          {loading ? 'Loading…' : loadError ? 'Data unavailable' : <>Updated {fmtIST(lastSync)} IST · refreshes daily at midnight</>}
+          {ACTIONS_URL && <a href={ACTIONS_URL} target="_blank" rel="noreferrer" style={{ marginLeft: 6 }}>Run log</a>}
+        </div>
+      </div>
     </header>
 
-    <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(190px,1fr))', gap: 14, marginTop: 25 }}>
-      {[['Stored trials', loading ? '…' : String(metadata?.trial_count ?? trials.length)], ['History events', loading ? '…' : String(metadata?.history_count ?? history.length)], ['Latest sync', lastSync ? localTime(lastSync) : 'Waiting for first sync'], ['Next update', 'Daily · 12:00 AM IST']].map(([label, value]) => <article key={label} style={{ ...styles.panel, padding: 18 }}><p style={{ color: '#7a8497', fontSize: 13, margin: '0 0 10px' }}>{label}</p><strong style={{ fontSize: label === 'Latest sync' ? 15 : 21 }}>{value}</strong></article>)}
-    </section>
+    <main className="wrap">
+      <section className="metrics">
+        <Metric label="Trials tracked" value={loading ? '–' : trials.length.toLocaleString('en-IN')} sub="ClinicalTrials.gov" />
+        <Metric label="Industry-sponsored" value={loading ? '–' : industryCount.toLocaleString('en-IN')} sub={trials.length ? `${Math.round((industryCount / trials.length) * 100)}% of all trials` : ''} />
+        <Metric label="Open or upcoming" value={loading ? '–' : recruitingCount.toLocaleString('en-IN')} sub="Recruiting / not yet recruiting" />
+        <Metric label="Changes detected" value={loading ? '–' : updates.length.toLocaleString('en-IN')} sub="Since tracking began" />
+      </section>
 
-    <section style={{ ...styles.panel, marginTop: 20 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}><div><h2 style={{ margin: '0 0 6px', fontSize: 22 }}>Automatic data updates</h2><p style={{ color: '#6b7588', margin: 0 }}>GitHub Actions refreshes ClinicalTrials.gov data and republishes this site each day.</p><p style={{ color: '#68748a', fontSize: 12, margin: '7px 0 0' }}>Scheduled for midnight India time. GitHub may start scheduled runs a little later during busy periods.</p></div><a href={ACTIONS_URL} target="_blank" rel="noreferrer" style={styles.button}>Sync history & run logs</a></div>
-      {loadError && <p role="alert" style={{ color: '#9a3412', background: '#fff7ed', padding: 12, borderRadius: 9 }}>{loadError}</p>}
-    </section>
+      {loadError && <div className="card note" style={{ marginBottom: 16 }}>{loadError}</div>}
 
-    <section style={{ ...styles.panel, marginTop: 20 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}><div><h2 style={{ margin: '0 0 6px', fontSize: 22 }}>Trials data & update history</h2><p style={{ color: '#6b7588', margin: 0, fontSize: 14 }}>Search the collected trials, filter by sponsor, and compare old and new source values.</p></div><div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><button onClick={() => { setActiveView('trials'); setPage(0); }} style={{ ...styles.button, background: activeView === 'trials' ? '#4e5fd0' : '#eef1fb', color: activeView === 'trials' ? '#fff' : '#4e5fd0' }}>Trials Data</button><button onClick={() => { setActiveView('history'); setHistoryPage(0); }} style={{ ...styles.button, background: activeView === 'history' ? '#4e5fd0' : '#eef1fb', color: activeView === 'history' ? '#fff' : '#4e5fd0' }}>Update History ({history.length})</button>{activeView === 'trials' && <button onClick={() => downloadCsv(filteredTrials)} style={styles.button}>Export CSV</button>}</div></div>
+      <section className="card">
+        <nav className="tabs">
+          <button className={`tab ${view === 'trials' ? 'active' : ''}`} onClick={() => setView('trials')}>Trials <span className="count">{trials.length}</span></button>
+          <button className={`tab ${view === 'history' ? 'active' : ''}`} onClick={() => setView('history')}>Update history <span className="count">{updates.length}</span></button>
+        </nav>
 
-      {activeView === 'trials' ? <>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(175px,1fr))', gap: 10, marginTop: 18 }}>
-          <input aria-label="Search trials" placeholder="Search title, ID, sponsor…" value={query} onChange={event => changeFilter(setQuery, event.target.value)} style={styles.input} />
-          <select aria-label="Sponsor filter" value={sponsor} onChange={event => changeFilter(setSponsor, event.target.value)} style={styles.input}><option value="">All sponsors</option>{sponsors.map(name => <option key={name} value={name}>{name}</option>)}</select>
-          <select aria-label="Study status filter" value={status} onChange={event => changeFilter(setStatus, event.target.value)} style={styles.input}><option value="">All statuses</option>{[...new Set(trials.map(item => item.status).filter(Boolean))].sort().map(value => <option key={value} value={value}>{prettyLabel(value)}</option>)}</select>
-          <select aria-label="Phase filter" value={phase} onChange={event => changeFilter(setPhase, event.target.value)} style={styles.input}><option value="">All phases</option>{[...new Set(trials.flatMap(item => item.phase || []))].sort().map(value => <option key={value} value={value}>{prettyLabel(value)}</option>)}</select>
+        <div className="toolbar">
+          <label className="search"><SearchIcon /><input className="field" placeholder={view === 'trials' ? 'Search by title, NCT ID, sponsor, drug or condition' : 'Search by trial, NCT ID or sponsor'} value={query} onChange={e => { setQuery(e.target.value); setPage(0); setHistoryPage(0); }} /></label>
+          {view === 'trials' ? <>
+            <select className="field" value={sponsorType} onChange={e => { setSponsorType(e.target.value); setPage(0); }} aria-label="Sponsor type">
+              <option value="">All sponsor types</option><option value="industry">Industry</option><option value="academic">Academic / other</option><option value="government">Government</option>
+            </select>
+            <select className="field" value={status} onChange={e => { setStatus(e.target.value); setPage(0); }} aria-label="Status">
+              <option value="">Any status</option>{statuses.map(s => <option key={s} value={s}>{humanize(s)}</option>)}
+            </select>
+            <select className="field" value={phase} onChange={e => { setPhase(e.target.value); setPage(0); }} aria-label="Phase">
+              <option value="">Any phase</option>{phases.map(p => <option key={p} value={p}>{phaseLabel([p])}</option>)}
+            </select>
+            <select className="field" value={sponsor} onChange={e => { setSponsor(e.target.value); setPage(0); }} aria-label="Sponsor" style={{ maxWidth: 220 }}>
+              <option value="">All sponsors</option>{sponsors.map(s => <option key={s} value={s}>{s}</option>)}
+            </select>
+          </> : <div className="segmented">
+            <button className={historyKind === 'updated' ? 'on' : ''} onClick={() => { setHistoryKind('updated'); setHistoryPage(0); }}>Changes ({updates.length})</button>
+            <button className={historyKind === 'added' ? 'on' : ''} onClick={() => { setHistoryKind('added'); setHistoryPage(0); }}>New trials ({additions.length})</button>
+          </div>}
         </div>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 13, fontSize: 13, color: '#4f5b70' }}><input type="checkbox" checked={industryOnly} onChange={event => { setIndustryOnly(event.target.checked); setPage(0); }} /> Industry sponsors only</label>
-        <div style={{ marginTop: 16, overflowX: 'auto', border: '1px solid #edf0f5', borderRadius: 10 }}><table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 850 }}><thead style={{ background: '#f8f9fc' }}><tr>{['Trial ID / source', 'Trial title', 'Sponsor', 'Phase', 'Status', 'First posted', 'Details'].map(title => <th key={title} style={{ ...styles.cell, fontSize: 12, color: '#657086', fontWeight: 700 }}>{title}</th>)}</tr></thead><tbody>
-          {visibleTrials.map(trial => <tr key={`${trial.registry}:${trial.registry_id}`}><td style={styles.cell}><a href={trial.source_url} target="_blank" rel="noreferrer" style={{ color: '#4e5fd0', fontWeight: 700 }}>{trial.registry_id}</a><div style={{ fontSize: 11, color: '#8791a2', marginTop: 4 }}>{trial.registry}</div></td><td style={{ ...styles.cell, minWidth: 260 }}>{trial.title || 'Untitled study'}<div style={{ fontSize: 11, color: '#8791a2', marginTop: 5 }}>{joinList(trial.conditions).slice(0, 180)}</div></td><td style={{ ...styles.cell, minWidth: 160 }}>{trial.sponsor || '—'}<div style={{ fontSize: 11, color: '#8791a2', marginTop: 4 }}>{trial.sponsor_type || 'Unknown sponsor type'}</div></td><td style={styles.cell}>{joinList(trial.phase)}</td><td style={styles.cell}>{prettyLabel(trial.status || '—')}</td><td style={styles.cell}>{trial.first_posted || '—'}</td><td style={styles.cell}><button onClick={() => setSelected(trial)} style={{ ...styles.input, cursor: 'pointer', color: '#4e5fd0' }}>View</button></td></tr>)}
-          {!visibleTrials.length && <tr><td colSpan={7} style={{ padding: 30, textAlign: 'center', color: '#7a8497' }}>{loading ? 'Loading trial records…' : 'No trials match these filters.'}</td></tr>}
-        </tbody></table></div>
-        <Pager page={page} pageSize={pageSize} total={filteredTrials.length} onChange={setPage} />
-      </> : <>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', margin: '18px 0 12px' }}><input aria-label="Search history" placeholder="Search history by ID, title, sponsor…" value={query} onChange={event => changeFilter(setQuery, event.target.value)} style={styles.input} /><select aria-label="History sponsor filter" value={sponsor} onChange={event => changeFilter(setSponsor, event.target.value)} style={styles.input}><option value="">All sponsors</option>{sponsors.map(name => <option key={name} value={name}>{name}</option>)}</select><select aria-label="History type filter" value={historyType} onChange={event => { setHistoryType(event.target.value); setHistoryPage(0); }} style={styles.input}><option value="">All history events</option><option value="updated">Updated records</option><option value="first_seen">First collected</option><option value="baseline">Baseline snapshots</option></select><span style={{ fontSize: 12, color: '#68748a' }}>History starts from the first saved project snapshot.</span></div>
-        <div style={{ overflowX: 'auto', border: '1px solid #edf0f5', borderRadius: 10 }}><table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 850 }}><thead style={{ background: '#f8f9fc' }}><tr>{['Detected at (IST)', 'Trial ID', 'Sponsor', 'Event', 'CT.gov last updated', 'Changed fields', 'Values'].map(title => <th key={title} style={{ ...styles.cell, fontSize: 12, color: '#657086', fontWeight: 700 }}>{title}</th>)}</tr></thead><tbody>
-          {visibleHistory.map(item => <tr key={item.id}><td style={styles.cell}>{localTime(item.detected_at)}</td><td style={styles.cell}><a href={`https://clinicaltrials.gov/study/${item.registry_id}`} target="_blank" rel="noreferrer">{item.registry_id}</a><div style={{ fontSize: 11, color: '#8791a2', marginTop: 3 }}>{item.title}</div></td><td style={styles.cell}>{item.sponsor || '—'}</td><td style={styles.cell}>{prettyLabel(item.change_type)}</td><td style={styles.cell}>{item.source_last_updated || '—'}</td><td style={{ ...styles.cell, maxWidth: 260 }}>{item.changed_fields.join(', ') || 'Baseline snapshot'}</td><td style={styles.cell}><button onClick={() => setHistorySelected(item)} style={{ ...styles.input, cursor: 'pointer', color: '#4e5fd0' }}>Compare</button></td></tr>)}
-          {!visibleHistory.length && <tr><td colSpan={7} style={{ padding: 30, textAlign: 'center', color: '#7a8497' }}>{loading ? 'Loading update history…' : 'No history events match these filters.'}</td></tr>}
-        </tbody></table></div>
-        <Pager page={historyPage} pageSize={pageSize} total={filteredHistory.length} onChange={setHistoryPage} />
-      </>}
-    </section>
 
-    {selected && <div onClick={() => setSelected(null)} style={overlay}><div onClick={event => event.stopPropagation()} style={modal}><div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}><div><div style={{ fontSize: 12, color: '#5367d9', fontWeight: 700 }}>{selected.registry} · {selected.registry_id}</div><h2 style={{ fontSize: 23, lineHeight: 1.35, margin: '8px 0 12px' }}>{selected.title}</h2></div><button onClick={() => setSelected(null)} style={styles.input}>Close</button></div><p style={{ fontSize: 13, color: '#6b7588' }}>Original record: <a href={selected.source_url} target="_blank" rel="noreferrer">Open ClinicalTrials.gov page</a></p><div style={detailsGrid}>{[['Sponsor', selected.sponsor], ['Sponsor type', selected.sponsor_type], ['Status', prettyLabel(selected.status)], ['Phase', joinList(selected.phase)], ['Study type', selected.study_type], ['First posted', selected.first_posted || '—'], ['Study start', selected.start_date || '—'], ['Completion', selected.completion_date || '—'], ['Last updated', selected.last_updated || '—'], ['Countries', joinList(selected.country_names)]].map(([label, value]) => <div key={label} style={summaryCard}><div style={mutedLabel}>{label}</div><div style={{ fontSize: 14, fontWeight: 600, overflowWrap: 'anywhere' }}>{String(value || '—')}</div></div>)}</div><h3>Conditions</h3><p style={{ lineHeight: 1.7 }}>{joinList(selected.conditions)}</p><h3>Interventions</h3>{selected.interventions.map((item, index) => <div key={index} style={{ padding: '10px 0', borderBottom: '1px solid #edf0f5' }}><strong>{String(item.name || 'Unnamed intervention')}</strong><span style={{ fontSize: 12, color: '#7a8497' }}> ({String(item.type || 'Type not listed')})</span>{Boolean(item.description) && <p style={{ fontSize: 13, lineHeight: 1.6 }}>{String(item.description)}</p>}</div>)}<section style={{ marginTop: 22 }}><h3>Complete study details</h3><p style={{ fontSize: 13, color: '#68748a' }}>All available ClinicalTrials.gov source fields, grouped by module.</p>{Object.entries(selected.raw || {}).map(([section, value]) => { const rows = flattenRecord(value); return <details key={section} open style={{ margin: '10px 0', border: '1px solid #e6eaf1', borderRadius: 10, padding: '11px 13px' }}><summary style={{ cursor: 'pointer', fontWeight: 700 }}>{prettyLabel(section)} <span style={{ fontWeight: 400, color: '#778197' }}>({rows.length} fields)</span></summary><div style={detailsGrid}>{rows.map((row, index) => <div key={`${row.path}-${index}`} style={summaryCard}><div style={mutedLabel}>{row.path.split(' › ').map(prettyLabel).join(' › ')}</div><div style={{ fontSize: 13, lineHeight: 1.55, overflowWrap: 'anywhere', whiteSpace: 'pre-wrap' }}>{displayValue(row.value)}</div></div>)}</div></details>})}<details style={{ marginTop: 12 }}><summary style={{ cursor: 'pointer', fontWeight: 700 }}>View original source JSON</summary><pre style={jsonStyle}>{JSON.stringify(selected.raw, null, 2)}</pre></details></section></div></div>}
+        {view === 'trials' ? <>
+          <div className="resultline">
+            <span>{loading ? 'Loading trials…' : `${filtered.length.toLocaleString('en-IN')} trial${filtered.length === 1 ? '' : 's'}`}{filtersOn && <button className="btn ghost" style={{ height: 26, marginLeft: 6 }} onClick={resetFilters}>Clear filters</button>}</span>
+            <button className="btn" onClick={() => downloadCsv(filtered)} disabled={!filtered.length}><DownloadIcon /> Export CSV</button>
+          </div>
+          <div style={{ overflowX: 'auto' }}>
+            <table className="table">
+              <thead><tr><th>Trial</th><th className="hide-sm">Sponsor</th><th className="hide-md">Phase</th><th>Status</th><th className="hide-md">First posted</th></tr></thead>
+              <tbody>
+                {pageRows.map(t => <tr key={t.registry_id} onClick={() => openTrial(t.registry_id)}>
+                  <td style={{ minWidth: 280 }}><div className="t-title">{t.title || 'Untitled study'}</div><div className="t-meta"><span className="mono">{t.registry_id}</span>{t.conditions.length > 0 && <> · {t.conditions.slice(0, 2).join(', ')}{t.conditions.length > 2 ? ` +${t.conditions.length - 2}` : ''}</>}</div></td>
+                  <td className="hide-sm" style={{ minWidth: 170 }}><div>{t.sponsor || '—'}</div><div className="t-meta">{sponsorGroup(t.sponsor_type) === 'industry' ? <span className="tag">Industry</span> : sponsorTypeLabel(t.sponsor_type)}</div></td>
+                  <td className="hide-md nowrap">{phaseLabel(t.phase)}</td>
+                  <td><StatusPill status={t.status} /></td>
+                  <td className="hide-md nowrap">{fmtDate(t.first_posted)}</td>
+                </tr>)}
+              </tbody>
+            </table>
+            {!loading && !pageRows.length && <div className="empty"><strong>No trials match</strong>Try a different search or <a href="#" onClick={e => { e.preventDefault(); resetFilters(); }}>clear the filters</a>.</div>}
+          </div>
+          <Pager page={page} total={filtered.length} onChange={setPage} />
+        </> : <>
+          {historyKind === 'updated' && !updates.length && !loading ? <div className="empty"><strong>No changes detected yet</strong>Every night the tracker compares each trial with ClinicalTrials.gov.<br />When a sponsor edits a trial (status, dates, enrolment…), the change shows up here with old and new values.</div> : <>
+            <div>
+              {historyPageRows.map(h => {
+                const labels = changedLabels(h);
+                return <div key={h.id} className="event" onClick={() => openTrial(h.registry_id, 'history')}>
+                  <div className="when">{fmtIST(h.detected_at)}</div>
+                  <div style={{ minWidth: 0 }}>
+                    <div className="t-title">{h.title || h.registry_id}</div>
+                    <div className="t-meta"><span className="mono">{h.registry_id}</span> · {h.sponsor || '—'}</div>
+                    {h.change_type === 'updated' && <div className="what">Changed: {labels.slice(0, 3).join(', ')}{labels.length > 3 ? ` and ${labels.length - 3} more` : ''}</div>}
+                  </div>
+                  <span className={`tag ${h.change_type === 'updated' ? '' : 'plain'}`}>{h.change_type === 'updated' ? `${labels.length} change${labels.length === 1 ? '' : 's'}` : 'Added'}</span>
+                </div>;
+              })}
+              {!loading && !historyPageRows.length && <div className="empty"><strong>Nothing found</strong>No history entries match this search.</div>}
+            </div>
+            <Pager page={historyPage} total={historyRows.length} onChange={setHistoryPage} />
+          </>}
+        </>}
+      </section>
 
-    {historySelected && <div onClick={() => setHistorySelected(null)} style={overlay}><div onClick={event => event.stopPropagation()} style={{ ...modal, maxWidth: 1050 }}><div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center' }}><div><h2 style={{ margin: '0 0 5px' }}>Trial update comparison</h2><div style={{ fontSize: 13, color: '#68748a' }}>{historySelected.registry_id} · {prettyLabel(historySelected.change_type)} · {localTime(historySelected.detected_at)}</div></div><button onClick={() => setHistorySelected(null)} style={styles.input}>Close</button></div><p><strong>Sponsor:</strong> {historySelected.sponsor || '—'}</p>{historySelected.previous ? <><h3>Old and new values</h3><div style={{ overflowX: 'auto', border: '1px solid #edf0f5', borderRadius: 9 }}><table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 620 }}><thead style={{ background: '#f8f9fc' }}><tr>{['Source field', 'Old value', 'New value'].map(label => <th key={label} style={styles.cell}>{label}</th>)}</tr></thead><tbody>{changedValues(historySelected.previous, historySelected.current).map(change => <tr key={change.path}><td style={{ ...styles.cell, fontWeight: 600 }}>{change.path.split(' › ').map(prettyLabel).join(' › ')}</td><td style={{ ...styles.cell, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{change.oldValue}</td><td style={{ ...styles.cell, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{change.newValue}</td></tr>)}</tbody></table></div></> : <p style={{ padding: 12, background: '#f7f8fc', borderRadius: 8 }}>This is the first saved snapshot for this trial, so no earlier version is available.</p>}<details style={{ marginTop: 14 }}><summary style={{ cursor: 'pointer', fontWeight: 700 }}>Show full old and new snapshots</summary><div style={detailsGrid}><div><h3>Previous snapshot</h3><pre style={jsonStyle}>{historySelected.previous ? JSON.stringify(historySelected.previous, null, 2) : 'No previous snapshot.'}</pre></div><div><h3>New/current snapshot</h3><pre style={jsonStyle}>{JSON.stringify(historySelected.current, null, 2)}</pre></div></div></details></div></div>}
+      <footer className="footer">Data from the public ClinicalTrials.gov registry. Each trial links to its original record.</footer>
+    </main>
 
-    <footer style={{ color: '#8b94a5', fontSize: 12, marginTop: 22 }}>Public research dashboard · Daily static data publication · Registry records link to their original source.</footer>
-  </main>;
+    {openTrialData && <TrialDrawer trial={openTrialData} history={history.filter(h => h.registry_id === openTrialData.registry_id)} tab={drawerTab} onTab={setDrawerTab} onClose={closeTrial} />}
+  </>;
 }
 
-function Pager({ page, pageSize, total, onChange }: { page: number; pageSize: number; total: number; onChange: (page: number) => void }) {
-  const pages = Math.max(1, Math.ceil(total / pageSize));
-  return <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginTop: 14 }}><span style={{ fontSize: 13, color: '#6b7588' }}>Showing {total ? page * pageSize + 1 : 0}–{Math.min((page + 1) * pageSize, total)} of {total}</span><div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><button disabled={!page} onClick={() => onChange(Math.max(0, page - 1))} style={styles.input}>Previous</button><span style={{ fontSize: 13, color: '#6b7588' }}>Page {page + 1} / {pages}</span><button disabled={page + 1 >= pages} onClick={() => onChange(Math.min(pages - 1, page + 1))} style={styles.input}>Next</button></div></div>;
+/* ---------- Pieces ---------- */
+function Metric({ label, value, sub }: { label: string; value: string; sub?: string }) {
+  return <div className="metric"><div className="label">{label}</div><div className="value">{value}</div>{sub && <div className="sub">{sub}</div>}</div>;
 }
 
-const overlay: CSSProperties = { position: 'fixed', inset: 0, background: 'rgba(15,23,42,.5)', display: 'flex', justifyContent: 'center', alignItems: 'center', padding: 18, zIndex: 50 };
-const modal: CSSProperties = { background: '#fff', borderRadius: 16, maxWidth: 960, width: '100%', maxHeight: '90vh', overflow: 'auto', padding: 24, boxShadow: '0 20px 70px rgba(0,0,0,.2)' };
-const detailsGrid: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 9, marginTop: 12 };
-const summaryCard: CSSProperties = { background: '#f7f8fc', padding: 11, borderRadius: 8 };
-const mutedLabel: CSSProperties = { fontSize: 11, color: '#718096', marginBottom: 5 };
-const jsonStyle: CSSProperties = { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', background: '#f7f8fc', padding: 12, borderRadius: 9, fontSize: 11, maxHeight: 420, overflow: 'auto' };
+function Pager({ page, total, onChange }: { page: number; total: number; onChange: (p: number) => void }) {
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  if (total <= PAGE_SIZE) return null;
+  return <div className="pager">
+    <span>{page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, total)} of {total.toLocaleString('en-IN')}</span>
+    <div className="btns">
+      <button className="btn" disabled={!page} onClick={() => onChange(page - 1)}>Previous</button>
+      <span style={{ padding: '0 6px' }}>Page {page + 1} of {pages}</span>
+      <button className="btn" disabled={page + 1 >= pages} onClick={() => onChange(page + 1)}>Next</button>
+    </div>
+  </div>;
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return <section className="section"><h3>{title}</h3>{children}</section>;
+}
+function Facts({ items }: { items: Array<[string, ReactNode]> }) {
+  const shown = items.filter(([, v]) => v !== '' && v !== null && v !== undefined && v !== '—');
+  if (!shown.length) return null;
+  return <div className="facts">{shown.map(([k, v]) => <div className="fact" key={k}><div className="k">{k}</div><div className="v">{v}</div></div>)}</div>;
+}
+function cleanText(text: string): string {
+  return text.replace(/\\([<>=*_\[\]()~^#+-])/g, '$1').replace(/\r/g, '');
+}
+function Criteria({ text }: { text: string }) {
+  const blocks: ReactNode[] = [];
+  let list: string[] = [];
+  const flush = () => { if (list.length) { blocks.push(<ul key={`ul${blocks.length}`}>{list.map((li, i) => <li key={i}>{li}</li>)}</ul>); list = []; } };
+  cleanText(text).split('\n').map(l => l.trim()).filter(Boolean).forEach(line => {
+    const bullet = /^([*\-•]|\d+[.)])\s+/.exec(line);
+    if (bullet) list.push(line.slice(bullet[0].length));
+    else if (/:$/.test(line) && line.length < 80) { flush(); blocks.push(<h4 key={`h${blocks.length}`}>{line.replace(/:$/, '')}</h4>); }
+    else { flush(); blocks.push(<p key={`p${blocks.length}`}>{line}</p>); }
+  });
+  flush();
+  return <div className="criteria">{blocks}</div>;
+}
+
+function TrialDrawer({ trial, history, tab, onTab, onClose }: { trial: Trial; history: HistoryItem[]; tab: DrawerTab; onTab: (t: DrawerTab) => void; onClose: () => void }) {
+  const p = obj(trial.raw.protocolSection);
+  const ident = obj(p.identificationModule);
+  const statusM = obj(p.statusModule);
+  const design = obj(p.designModule);
+  const desc = obj(p.descriptionModule);
+  const sponsorM = obj(p.sponsorCollaboratorsModule);
+  const elig = obj(p.eligibilityModule);
+  const outcomes = obj(p.outcomesModule);
+  const contacts = obj(p.contactsLocationsModule);
+  const armsM = obj(p.armsInterventionsModule);
+  const locations = arr(contacts.locations).map(obj);
+  const [showAllLocations, setShowAllLocations] = useState(false);
+  const changes = history.filter(h => h.change_type === 'updated');
+
+  const tabs: Array<[DrawerTab, string]> = [
+    ['overview', 'Overview'], ['design', 'Design & treatments'], ['eligibility', 'Eligibility'],
+    ['outcomes', 'Outcomes'], ['locations', `Locations${locations.length ? ` (${locations.length})` : ''}`],
+    ['history', `Change history${changes.length ? ` (${changes.length})` : ''}`],
+  ];
+  const dateWithType = (s: unknown) => { const o = obj(s); const d = fmtDate(str(o.date)); return d === '—' ? '—' : `${d}${str(o.type) === 'ESTIMATED' ? ' (est.)' : ''}`; };
+  const enrollment = obj(design.enrollmentInfo);
+
+  return <>
+    <div className="scrim" onClick={onClose} />
+    <aside className="drawer" role="dialog" aria-modal="true" aria-label={trial.title}>
+      <div className="d-head">
+        <div className="d-top">
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+            <span className="mono" style={{ color: 'var(--muted)' }}>{trial.registry_id}</span>
+            <StatusPill status={trial.status} />
+            {sponsorGroup(trial.sponsor_type) === 'industry' && <span className="tag">Industry</span>}
+          </div>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <a className="btn" href={trial.source_url} target="_blank" rel="noreferrer" style={{ textDecoration: 'none', color: 'var(--text)' }}>ClinicalTrials.gov <ExternalIcon /></a>
+            <button className="icon-btn" onClick={onClose} aria-label="Close"><CloseIcon /></button>
+          </div>
+        </div>
+        <h2>{trial.title}</h2>
+        <div className="sponsor">{trial.sponsor} · {phaseLabel(trial.phase)} · {humanize(trial.study_type)}</div>
+        <nav className="d-tabs">{tabs.map(([key, label]) => <button key={key} className={`tab ${tab === key ? 'active' : ''}`} onClick={() => onTab(key)}>{label}</button>)}</nav>
+      </div>
+
+      <div className="d-body">
+        {tab === 'overview' && <>
+          {str(desc.briefSummary) && <Section title="Summary"><p className="prose">{cleanText(str(desc.briefSummary))}</p></Section>}
+          <Section title="Key facts">
+            <Facts items={[
+              ['Sponsor', trial.sponsor], ['Sponsor type', sponsorTypeLabel(trial.sponsor_type)],
+              ['Phase', phaseLabel(trial.phase)], ['Study type', humanize(trial.study_type)],
+              ['Enrolment', enrollment.count ? `${enrollment.count} participants${str(enrollment.type) === 'ESTIMATED' ? ' (est.)' : ''}` : '—'],
+              ['Countries', trial.country_names.join(', ') || '—'],
+              ['Start', dateWithType(statusM.startDateStruct)], ['Primary completion', dateWithType(statusM.primaryCompletionDateStruct)],
+              ['Completion', dateWithType(statusM.completionDateStruct)], ['First posted', fmtDate(trial.first_posted)],
+              ['Last updated', fmtDate(trial.last_updated)], ['Official title', str(ident.officialTitle) || '—'],
+              ['Other IDs', arr(ident.secondaryIdInfos).map(x => str(obj(x).id)).filter(Boolean).join(', ') || str(obj(ident.orgStudyIdInfo).id) || '—'],
+              ['Collaborators', arr(sponsorM.collaborators).map(x => str(obj(x).name)).join(', ') || '—'],
+              ['Why stopped', str(statusM.whyStopped) || '—'],
+            ]} />
+          </Section>
+          <Section title="Conditions"><div className="chips">{trial.conditions.map(c => <span key={c} className="chip">{c}</span>)}</div></Section>
+          {arr(obj(p.conditionsModule).keywords).length > 0 && <Section title="Keywords"><div className="chips">{arr(obj(p.conditionsModule).keywords).map(k => <span key={str(k)} className="chip">{str(k)}</span>)}</div></Section>}
+          {str(desc.detailedDescription) && <Section title="Detailed description"><p className="prose">{cleanText(str(desc.detailedDescription))}</p></Section>}
+        </>}
+
+        {tab === 'design' && <>
+          <Section title="Interventions">
+            {arr(armsM.interventions).map((raw, i) => { const it = obj(raw); return <div className="box" key={i}>
+              <div className="box-title">{str(it.name)} <span className="tag plain">{humanize(str(it.type))}</span></div>
+              {arr(it.otherNames).length > 0 && <div className="t-meta">Also known as: {arr(it.otherNames).map(str).join(', ')}</div>}
+              {str(it.description) && <p>{cleanText(str(it.description))}</p>}
+            </div>; })}
+          </Section>
+          {arr(armsM.armGroups).length > 0 && <Section title="Study arms">
+            {arr(armsM.armGroups).map((raw, i) => { const g = obj(raw); return <div className="box" key={i}>
+              <div className="box-title">{str(g.label)} {str(g.type) && <span className="tag plain">{humanize(str(g.type))}</span>}</div>
+              {str(g.description) && <p>{cleanText(str(g.description))}</p>}
+              {arr(g.interventionNames).length > 0 && <div className="t-meta">Receives: {arr(g.interventionNames).map(str).join(', ')}</div>}
+            </div>; })}
+          </Section>}
+          <Section title="Study design">
+            <Facts items={[
+              ['Allocation', humanize(str(path(design, 'designInfo.allocation'))) || '—'],
+              ['Intervention model', humanize(str(path(design, 'designInfo.interventionModel'))) || '—'],
+              ['Primary purpose', humanize(str(path(design, 'designInfo.primaryPurpose'))) || '—'],
+              ['Masking', humanize(str(path(design, 'designInfo.maskingInfo.masking'))) || '—'],
+              ['Who is masked', arr(path(design, 'designInfo.maskingInfo.whoMasked')).map(x => humanize(str(x))).join(', ') || '—'],
+              ['Model description', str(path(design, 'designInfo.interventionModelDescription')) || '—'],
+            ]} />
+          </Section>
+        </>}
+
+        {tab === 'eligibility' && <>
+          <Section title="Who can take part">
+            <Facts items={[
+              ['Sex', humanize(str(elig.sex)) || '—'], ['Age', [str(elig.minimumAge), str(elig.maximumAge)].filter(Boolean).join(' – ') || '—'],
+              ['Healthy volunteers', elig.healthyVolunteers === undefined ? '—' : elig.healthyVolunteers ? 'Accepted' : 'Not accepted'],
+              ['Age groups', arr(elig.stdAges).map(x => humanize(str(x))).join(', ') || '—'],
+            ]} />
+          </Section>
+          {str(elig.eligibilityCriteria) ? <Section title="Criteria"><Criteria text={str(elig.eligibilityCriteria)} /></Section> : <div className="note">No eligibility criteria listed.</div>}
+        </>}
+
+        {tab === 'outcomes' && <>
+          {(['primaryOutcomes', 'secondaryOutcomes', 'otherOutcomes'] as const).map(key => arr(outcomes[key]).length > 0 && <Section key={key} title={key === 'primaryOutcomes' ? 'Primary outcomes' : key === 'secondaryOutcomes' ? 'Secondary outcomes' : 'Other outcomes'}>
+            {arr(outcomes[key]).map((raw, i) => { const o = obj(raw); return <div className="outcome" key={i}>
+              <div className="m">{cleanText(str(o.measure))}</div>
+              {str(o.description) && <p style={{ color: '#4b5563', margin: '4px 0 0', fontSize: 13.5 }}>{cleanText(str(o.description))}</p>}
+              {str(o.timeFrame) && <div className="tf">Time frame: {str(o.timeFrame)}</div>}
+            </div>; })}
+          </Section>)}
+          {!arr(outcomes.primaryOutcomes).length && !arr(outcomes.secondaryOutcomes).length && <div className="note">No outcome measures listed.</div>}
+          {Boolean(trial.raw.hasResults) && <div className="note">Results have been posted for this trial. <a href={`${trial.source_url}?tab=results`} target="_blank" rel="noreferrer">View results on ClinicalTrials.gov</a></div>}
+        </>}
+
+        {tab === 'locations' && <>
+          {arr(contacts.centralContacts).length > 0 && <Section title="Contacts">
+            {arr(contacts.centralContacts).map((raw, i) => { const c = obj(raw); return <div className="box" key={i}><div className="box-title">{str(c.name) || 'Study contact'}</div><div className="t-meta">{[str(c.phone), str(c.email)].filter(Boolean).join(' · ')}</div></div>; })}
+          </Section>}
+          {arr(contacts.overallOfficials).length > 0 && <Section title="Investigators">
+            {arr(contacts.overallOfficials).map((raw, i) => { const c = obj(raw); return <div key={i} style={{ marginBottom: 6 }}><strong>{str(c.name)}</strong> <span className="t-meta">· {humanize(str(c.role))}{str(c.affiliation) ? ` · ${str(c.affiliation)}` : ''}</span></div>; })}
+          </Section>}
+          <Section title="Sites">
+            {locations.length ? <>
+              <table className="mini"><thead><tr><th>Facility</th><th>City</th><th>Country</th></tr></thead>
+                <tbody>{(showAllLocations ? locations : locations.slice(0, 25)).map((l, i) => <tr key={i}><td>{str(l.facility) || '—'}</td><td>{[str(l.city), str(l.state)].filter(Boolean).join(', ') || '—'}</td><td>{str(l.country) || '—'}</td></tr>)}</tbody>
+              </table>
+              {locations.length > 25 && !showAllLocations && <button className="btn" style={{ marginTop: 10 }} onClick={() => setShowAllLocations(true)}>Show all {locations.length} sites</button>}
+            </> : <div className="note">No study sites listed.</div>}
+          </Section>
+        </>}
+
+        {tab === 'history' && <>
+          {history.length === 0 && <div className="note">No history recorded for this trial yet.</div>}
+          {[...history].sort((a, b) => b.id - a.id).map(h => {
+            const diff = computeDiff(h.previous, h.current);
+            return <div className="timeline-item" key={h.id}>
+              <div style={{ fontWeight: 600 }}>{h.change_type === 'updated' ? `${diff.length} field${diff.length === 1 ? '' : 's'} changed` : 'Added to tracker'}</div>
+              <div className="t-meta" style={{ marginBottom: 10 }}>Detected {fmtIST(h.detected_at)} IST{h.source_last_updated ? ` · registry updated ${fmtDate(h.source_last_updated)}` : ''}</div>
+              {h.change_type === 'updated' && diff.length > 0 && <table className="mini">
+                <thead><tr><th style={{ width: '30%' }}>Field</th><th>Before</th><th>After</th></tr></thead>
+                <tbody>{diff.map((d, i) => <tr key={i}><td style={{ fontWeight: 550 }}>{d.label}</td><td><span className="diff-old">{d.before}</span></td><td><span className="diff-new">{d.after}</span></td></tr>)}</tbody>
+              </table>}
+              {h.change_type !== 'updated' && <div className="note">This is the first version saved. Future edits by the sponsor will appear here as before/after changes.</div>}
+            </div>;
+          })}
+        </>}
+      </div>
+    </aside>
+  </>;
+}
