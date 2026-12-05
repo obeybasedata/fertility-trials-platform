@@ -1,0 +1,82 @@
+name: Update trials and deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # 18:30 UTC is 12:00 AM the following day in India Standard Time.
+    - cron: '30 18 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install backend requirements
+        run: python -m pip install -r backend/requirements.txt
+
+      - name: Sync ClinicalTrials.gov and export site data
+        working-directory: backend
+        run: python -m app.sync_job
+
+      - name: Save refreshed records and history
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add frontend/public/data/trials.json frontend/public/data/history.json frontend/public/data/metadata.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Update clinical trial data'
+            git push
+          fi
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend requirements
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build static website
+        working-directory: frontend
+        env:
+          GITHUB_PAGES: 'true'
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+          NEXT_PUBLIC_GITHUB_ACTIONS_URL: https://github.com/${{ github.repository }}/actions/workflows/update-and-deploy.yml
+        run: npm run build
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/out
+
+      - name: Deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

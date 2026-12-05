@@ -1,0 +1,241 @@
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
+from app.agents import AGENTS
+from app.agents.base import FERTILITY_TERMS
+from app import database
+from apscheduler.schedulers.background import BackgroundScheduler
+from apscheduler.triggers.cron import CronTrigger
+from apscheduler.triggers.date import DateTrigger
+from zoneinfo import ZoneInfo
+from datetime import datetime, timedelta
+import asyncio
+import csv
+import io
+import logging
+import hmac
+import os
+import threading
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger("fertility-trials")
+app = FastAPI(title="Fertility Clinical Trials API", version="0.3.0")
+allowed_origins = ["http://localhost:3000", "http://127.0.0.1:3000"]
+allowed_origins.extend(
+    origin.strip().rstrip("/")
+    for origin in os.getenv("FRONTEND_ORIGINS", "").split(",")
+    if origin.strip()
+)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allowed_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+scheduler = BackgroundScheduler(timezone=ZoneInfo("Asia/Kolkata"))
+sync_lock = threading.Lock()
+
+
+async def _collect_and_save(registry: str, limit: int = 1000, start_year: int = 2015,
+                            trigger_type: str = "manual") -> dict:
+    agent_type = AGENTS.get(registry.lower())
+    if not agent_type:
+        raise ValueError(f"Registry agent not implemented: {registry}")
+    if not sync_lock.acquire(blocking=False):
+        raise RuntimeError("A registry sync is already running. Please wait for it to finish.")
+    run_id = database.begin_sync(agent_type.registry_name, trigger_type)
+    try:
+        agent = agent_type()
+        records = await agent.sync(FERTILITY_TERMS, start_year=start_year, limit=limit)
+        saved = database.upsert_trials(records)
+        database.finish_sync(run_id, found=len(records), saved=saved)
+        logger.info("%s sync (%s) completed: found=%s saved=%s", registry, trigger_type, len(records), saved)
+        return {"registry": agent.registry_name, "found": len(records), "accepted": len(records),
+                "rejected": 0, "saved": saved, "database_total": database.count_trials(), "errors": []}
+    except Exception as exc:
+        database.finish_sync(run_id, error=str(exc))
+        logger.exception("Registry sync failed for %s", registry)
+        raise
+    finally:
+        sync_lock.release()
+
+
+def daily_ctgov_sync():
+    """Runs at 00:00 Asia/Kolkata while the backend process is running."""
+    try:
+        asyncio.run(_collect_and_save("clinicaltrials.gov", limit=1000, start_year=2015,
+                                      trigger_type="scheduled"))
+    except Exception as exc:
+        logger.error("Scheduled ClinicalTrials.gov sync failed: %s", exc)
+
+
+@app.on_event("startup")
+def startup():
+    database.init_db()
+    if not scheduler.running:
+        scheduler.add_job(
+            daily_ctgov_sync,
+            CronTrigger(hour=0, minute=0, timezone=ZoneInfo("Asia/Kolkata")),
+            id="daily_ctgov_sync",
+            replace_existing=True,
+            max_instances=1,
+            coalesce=True,
+            misfire_grace_time=86400,
+        )
+        scheduler.start()
+        logger.info("Daily ClinicalTrials.gov sync scheduled for 00:00 Asia/Kolkata")
+        # Catch up after a laptop/backend was off at midnight. Run once shortly after startup
+        # if no sync (manual or scheduled) has completed today in India time.
+        recent = database.recent_sync_runs(limit=1)
+        today_ist = datetime.now(ZoneInfo("Asia/Kolkata")).date()
+        last_done = recent[0].get("completed_at") if recent else None
+        last_date = None
+        if last_done:
+            try:
+                last_date = datetime.fromisoformat(last_done).astimezone(ZoneInfo("Asia/Kolkata")).date()
+            except ValueError:
+                last_date = None
+        if last_date != today_ist:
+            scheduler.add_job(
+                daily_ctgov_sync,
+                DateTrigger(run_date=datetime.now(ZoneInfo("Asia/Kolkata")) + timedelta(seconds=15)),
+                id="startup_catchup_sync",
+                replace_existing=True,
+                max_instances=1,
+            )
+            logger.info("Startup catch-up sync scheduled because no sync completed today")
+
+
+@app.on_event("shutdown")
+def shutdown():
+    if scheduler.running:
+        scheduler.shutdown(wait=False)
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok", "service": "fertility-trials-api"}
+
+
+@app.get("/api/scheduler")
+def scheduler_status():
+    job = scheduler.get_job("daily_ctgov_sync")
+    return {"enabled": scheduler.running, "registry": "ClinicalTrials.gov",
+            "timezone": "Asia/Kolkata", "schedule": "daily at 00:00",
+            "next_run_time": job.next_run_time.isoformat() if job and job.next_run_time else None,
+            "note": "The backend must be running and the computer awake for the scheduled sync."}
+
+
+@app.get("/api/sync-runs")
+def sync_runs(limit: int = Query(20, ge=1, le=100)):
+    return {"items": database.recent_sync_runs(limit)}
+
+
+@app.get("/api/registries")
+def registries():
+    return {"available": list(AGENTS.keys()), "planned": ["chictr", "chinadrugtrials", "ctis", "eudract"]}
+
+
+@app.get("/api/keywords")
+def keywords():
+    return {"keywords": FERTILITY_TERMS}
+
+
+@app.get("/api/stats")
+def stats():
+    return {"total_trials": database.count_trials()}
+
+
+@app.get("/api/sponsors")
+def sponsors(registry: str = Query("", max_length=100)):
+    return {"items": database.list_sponsors(registry)}
+
+
+@app.get("/api/trials")
+def trials(
+    q: str = Query("", max_length=300),
+    registry: str = Query("", max_length=100),
+    status: str = Query("", max_length=100),
+    phase: str = Query("", max_length=100),
+    sponsor: str = Query("", max_length=300),
+    industry_only: bool = False,
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+):
+    items, total = database.list_trials(q=q, registry=registry, status=status, phase=phase,
+                                        sponsor=sponsor, industry_only=industry_only, limit=limit, offset=offset)
+    for item in items:
+        item.pop("raw", None)
+    return {"items": items, "total": total, "limit": limit, "offset": offset}
+
+
+@app.get("/api/trials/export.csv")
+def export_trials(
+    q: str = "", registry: str = "", status: str = "", phase: str = "",
+    sponsor: str = "", industry_only: bool = False
+):
+    output = io.StringIO()
+    writer = csv.DictWriter(output, fieldnames=["registry", "registry_id", "title", "status", "sponsor",
+        "sponsor_type", "conditions", "interventions", "phase", "study_type", "start_date",
+        "completion_date", "first_posted", "last_updated", "country_names", "source_url"])
+    writer.writeheader()
+    offset = 0
+    while True:
+        batch, total = database.list_trials(q=q, registry=registry, status=status, phase=phase,
+                                            sponsor=sponsor, industry_only=industry_only, limit=200, offset=offset)
+        for item in batch:
+            row = {k: item.get(k, "") for k in writer.fieldnames}
+            for key in ("conditions", "interventions", "phase", "country_names"):
+                row[key] = "; ".join(str(x.get("name", x)) if isinstance(x, dict) else str(x) for x in item.get(key, []))
+            writer.writerow(row)
+        offset += len(batch)
+        if not batch or offset >= total:
+            break
+    output.seek(0)
+    return StreamingResponse(iter([output.getvalue()]), media_type="text/csv",
+                             headers={"Content-Disposition": "attachment; filename=fertility_trials.csv"})
+
+
+@app.get("/api/history")
+def history(
+    q: str = Query("", max_length=300),
+    sponsor: str = Query("", max_length=300),
+    registry: str = Query("", max_length=100),
+    change_type: str = Query("", max_length=50),
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+):
+    items, total = database.list_history(q=q, sponsor=sponsor, registry=registry,
+                                         change_type=change_type, limit=limit, offset=offset)
+    return {"items": items, "total": total, "limit": limit, "offset": offset}
+
+
+@app.get("/api/trials/{registry_id}/history")
+def trial_history(registry_id: str):
+    return {"items": database.get_trial_history(registry_id)}
+
+
+@app.get("/api/trials/{registry_id}")
+def trial_detail(registry_id: str):
+    item = database.get_trial(registry_id)
+    if not item:
+        raise HTTPException(status_code=404, detail="Trial not found. Run the registry agent to collect records first.")
+    return item
+
+
+@app.post("/api/sync/{registry}")
+async def sync_registry(registry: str, request: Request, limit: int = Query(1000, ge=1, le=1000),
+                        start_year: int = Query(2015, ge=2015, le=2100)):
+    sync_key = os.getenv("SYNC_API_KEY", "")
+    if sync_key and not hmac.compare_digest(request.headers.get("x-sync-key", ""), sync_key):
+        raise HTTPException(status_code=401, detail="A valid sync key is required to run a manual sync.")
+    try:
+        return await _collect_and_save(registry, limit=limit, start_year=start_year, trigger_type="manual")
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except RuntimeError as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Registry sync failed: {exc}")
