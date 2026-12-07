@@ -49,7 +49,16 @@ jobs:
           git add frontend/public/data/*.json
           if ! git diff --cached --quiet; then
             git commit -m 'Update clinical trial data'
-            git push
+            # Someone may have pushed code while this run was syncing: replay the data commit on top and retry.
+            for attempt in 1 2 3; do
+              if git pull --rebase -X theirs origin main && git push origin HEAD:main; then
+                exit 0
+              fi
+              echo "Push attempt $attempt failed; retrying in 10s"
+              sleep 10
+            done
+            echo "::error::Could not save the refreshed data after 3 attempts."
+            exit 1
           fi
 
       - name: Set up Node.js

@@ -1,0 +1,2 @@
+# Generated data files: keep exactly as written (no Windows line-ending conversion)
+frontend/public/data/*.json -text
