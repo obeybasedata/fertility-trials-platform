@@ -6,6 +6,7 @@ from pathlib import Path
 from app import database
 from app.agents import AGENTS
 from app.agents.base import FERTILITY_TERMS
+from app.drugs import build_drug_data
 
 
 PUBLIC_DATA = Path(__file__).resolve().parents[2] / "frontend" / "public" / "data"
@@ -45,6 +46,9 @@ def restore_static_state() -> None:
         return
 
     trials = json.loads(trial_file.read_text(encoding="utf-8"))
+    for trial in trials:  # website-only fields, rebuilt on every export
+        trial.pop("drug_ids", None)
+        trial.pop("intervention_drug_ids", None)
     for offset in range(0, len(trials), 200):
         database.upsert_trials(trials[offset:offset + 200])
 
@@ -69,10 +73,12 @@ def restore_static_state() -> None:
                 ))
 
 
-def export_static_data() -> None:
+def export_static_data(fetch_drug_info: bool = True) -> None:
     database.init_db()
     PUBLIC_DATA.mkdir(parents=True, exist_ok=True)
     trials = _all_trials()
+    drugs = build_drug_data(trials, PUBLIC_DATA / "drug_enrichment.json", fetch=fetch_drug_info)
+    _write_json(PUBLIC_DATA / "drugs.json", drugs)
     history = _all_history()
     runs = database.recent_sync_runs(limit=100)
     last_success = next((run for run in runs if run.get("completed_at") and not run.get("error")), None)
@@ -81,6 +87,9 @@ def export_static_data() -> None:
     _write_json(PUBLIC_DATA / "metadata.json", {
         "trial_count": len(trials),
         "history_count": len(history),
+        "drug_count": len(drugs),
+        "update_count": sum(1 for h in history if h.get("change_type") == "updated"),
+        "added_count": sum(1 for h in history if h.get("change_type") != "updated"),
         "last_sync": last_success,
     })
 

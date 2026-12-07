@@ -1,0 +1,197 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+
+export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || '';
+export const ACTIONS_URL = process.env.NEXT_PUBLIC_GITHUB_ACTIONS_URL || '';
+export const PAGE_SIZE = 25;
+
+/* ---------- Types ---------- */
+export type Obj = Record<string, unknown>;
+export type Trial = {
+  registry: string; registry_id: string; title: string; status: string;
+  sponsor: string; sponsor_type: string; conditions: string[];
+  interventions: Array<Obj>; phase: string[]; study_type: string;
+  start_date?: string | null; completion_date?: string | null;
+  first_posted?: string | null; last_updated?: string | null;
+  country_names: string[]; source_url: string; retrieved_at?: string; raw: Obj;
+  drug_ids?: string[]; intervention_drug_ids?: string[][];
+};
+export type HistoryItem = {
+  id: number; registry: string; registry_id: string; title: string; sponsor: string;
+  change_type: string; changed_fields: string[]; previous: Obj | null; current: Obj;
+  detected_at: string; source_last_updated?: string | null;
+};
+export type Metadata = {
+  trial_count: number; history_count: number; drug_count?: number; update_count?: number; added_count?: number;
+  last_sync: { completed_at?: string | null; found?: number; saved?: number; error?: string | null } | null;
+};
+export type FdaLabel = {
+  generic_name: string; brand_names: string[]; manufacturers: string[];
+  pharm_class_epc: string[]; pharm_class_moa: string[]; route: string[];
+  rxcui: string | null; unii: string | null; set_id: string | null;
+  indications: string; mechanism: string; boxed_warning: string;
+};
+export type Drug = {
+  id: string; name: string; cls: string; about: string; generic: boolean; uncatalogued: boolean;
+  names_seen: string[]; trial_ids: string[]; fda: FdaLabel | null;
+};
+
+/* ---------- Data loading ---------- */
+const cache = new Map<string, Promise<unknown>>();
+export function loadJson<T>(name: string): Promise<T> {
+  if (!cache.has(name)) {
+    cache.set(name, fetch(`${BASE_PATH}/data/${name}.json`).then(r => {
+      if (!r.ok) throw new Error('The dataset has not been published yet.');
+      return r.json();
+    }));
+  }
+  return cache.get(name) as Promise<T>;
+}
+
+export function useDataset() {
+  const [trials, setTrials] = useState<Trial[]>([]);
+  const [drugs, setDrugs] = useState<Drug[]>([]);
+  const [metadata, setMetadata] = useState<Metadata | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    Promise.all([loadJson<Trial[]>('trials'), loadJson<Drug[]>('drugs').catch(() => []), loadJson<Metadata>('metadata')])
+      .then(([t, d, m]) => { setTrials(t); setDrugs(d as Drug[]); setMetadata(m); })
+      .catch(e => setError(e instanceof Error ? e.message : 'Could not load data.'))
+      .finally(() => setLoading(false));
+  }, []);
+  return { trials, drugs, metadata, loading, error };
+}
+
+/** Update history is large, so it loads only when a view needs it. */
+export function useHistory(enabled: boolean) {
+  const [history, setHistory] = useState<HistoryItem[] | null>(null);
+  useEffect(() => {
+    if (!enabled || history) return;
+    loadJson<HistoryItem[]>('history').then(setHistory).catch(() => setHistory([]));
+  }, [enabled, history]);
+  return history;
+}
+
+/* ---------- Small helpers ---------- */
+export const obj = (v: unknown): Obj => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Obj) : {});
+export const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+export const str = (v: unknown): string => (v === null || v === undefined ? '' : String(v));
+export const path = (o: unknown, p: string): unknown => p.split('.').reduce<unknown>((acc, key) => obj(acc)[key], o);
+
+const SMALL_WORDS = new Set(['of', 'by', 'and', 'or', 'not', 'for', 'to', 'in']);
+export function humanize(value: string): string {
+  if (!value) return '';
+  const words = value.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').trim().toLowerCase().split(/\s+/);
+  return words.map((w, i) => (i > 0 && SMALL_WORDS.has(w) ? w : i === 0 ? w[0].toUpperCase() + w.slice(1) : w)).join(' ');
+}
+export function phaseLabel(phases?: string[]): string {
+  const list = (phases || []).filter(Boolean);
+  if (!list.length) return '—';
+  if (list.every(p => p === 'NA')) return 'N/A';
+  return 'Phase ' + list.map(p => (p === 'EARLY_PHASE1' ? 'Early 1' : p.replace('PHASE', ''))).join('/');
+}
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export function fmtDate(value?: string | null): string {
+  if (!value) return '—';
+  const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(value);
+  if (!m) return value;
+  const month = MONTHS[Number(m[2]) - 1] || m[2];
+  return m[3] ? `${Number(m[3])} ${month} ${m[1]}` : `${month} ${m[1]}`;
+}
+export function fmtIST(value?: string | null): string {
+  if (!value) return '—';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return value;
+  return new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(d);
+}
+export function sponsorTypeLabel(type: string): string {
+  const t = (type || '').toUpperCase();
+  if (t === 'INDUSTRY') return 'Industry';
+  if (t === 'OTHER_GOV' || t === 'FED' || t === 'NIH') return 'Government';
+  if (t === 'NETWORK') return 'Network';
+  if (t === 'INDIV') return 'Individual';
+  if (t === 'OTHER') return 'Academic / other';
+  return 'Unknown';
+}
+export function sponsorGroup(type: string): 'industry' | 'academic' | 'government' {
+  const label = sponsorTypeLabel(type);
+  return label === 'Industry' ? 'industry' : label === 'Government' ? 'government' : 'academic';
+}
+export const ACTIVE_STATUSES = ['RECRUITING', 'NOT_YET_RECRUITING', 'ENROLLING_BY_INVITATION', 'ACTIVE_NOT_RECRUITING'];
+export function statusTone(status: string): string {
+  switch (status) {
+    case 'RECRUITING': case 'ENROLLING_BY_INVITATION': return 'green';
+    case 'NOT_YET_RECRUITING': return 'blue';
+    case 'ACTIVE_NOT_RECRUITING': return 'violet';
+    case 'TERMINATED': case 'WITHDRAWN': case 'SUSPENDED': return 'red';
+    case 'UNKNOWN': return 'amber';
+    default: return '';
+  }
+}
+export function cleanText(text: string): string {
+  return text.replace(/\\([<>=*_\[\]()~^#+-])/g, '$1').replace(/\r/g, '');
+}
+export function drugHref(id: string): string {
+  return `/drugs/?id=${encodeURIComponent(id)}`;
+}
+
+/* ---------- Change-history helpers ---------- */
+export function fieldLabel(rawPath: string): string {
+  const parts = rawPath.replace(/^source\./, '').split('.')
+    .filter(p => p && p !== 'protocolSection' && !/^\d+$/.test(p))
+    .map(p => p.replace(/Module$/, '').replace(/Struct$/, '').replace(/Info$/, ''));
+  return parts.slice(-2).map(humanize).join(' › ') || 'Record';
+}
+const NORMALIZED_LABELS: Record<string, string> = {
+  status: 'Status', title: 'Title', sponsor: 'Sponsor', sponsor_type: 'Sponsor type', phase: 'Phase',
+  conditions: 'Conditions', interventions: 'Interventions', study_type: 'Study type', start_date: 'Start date',
+  completion_date: 'Completion date', first_posted: 'First posted', last_updated: 'Last updated',
+  country_names: 'Countries', source_url: 'Source link',
+};
+export function changedLabels(item: HistoryItem): string[] {
+  const labels = item.changed_fields.filter(f => f.startsWith('source.') && !f.includes('derivedSection')).map(fieldLabel);
+  const fallback = item.changed_fields.filter(f => NORMALIZED_LABELS[f]).map(f => NORMALIZED_LABELS[f]);
+  return [...new Set(labels.length ? labels : fallback)];
+}
+function summarize(value: unknown): string {
+  if (value === null || value === undefined || value === '') return '—';
+  if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+  if (Array.isArray(value)) {
+    if (!value.length) return '—';
+    return value.map(v => (v && typeof v === 'object' ? Object.values(v as Obj).filter(x => typeof x !== 'object').map(String).join(' · ') : String(v))).join('; ');
+  }
+  if (typeof value === 'object') return Object.entries(value as Obj).map(([k, v]) => `${humanize(k)}: ${summarize(v)}`).join(', ');
+  const s = String(value);
+  return /^[A-Z][A-Z0-9_]+$/.test(s) ? humanize(s) : s;
+}
+function flattenLeaves(value: unknown, prefix = '', out: Map<string, string> = new Map()): Map<string, string> {
+  if (value && typeof value === 'object' && !Array.isArray(value)) {
+    for (const [k, v] of Object.entries(value as Obj)) flattenLeaves(v, prefix ? `${prefix}.${k}` : k, out);
+  } else if (prefix) out.set(prefix, summarize(value));
+  return out;
+}
+export function computeDiff(prev: Obj | null, cur: Obj): Array<{ label: string; before: string; after: string }> {
+  if (!prev) return [];
+  const a = flattenLeaves(obj(prev.raw)); const b = flattenLeaves(obj(cur.raw));
+  const keys = [...new Set([...a.keys(), ...b.keys()])].filter(k => !k.startsWith('derivedSection'));
+  return keys.filter(k => a.get(k) !== b.get(k)).map(k => ({ label: fieldLabel(k), before: a.get(k) ?? '—', after: b.get(k) ?? '—' }));
+}
+
+/* ---------- CSV ---------- */
+export function downloadCsv(rows: Trial[], drugNames: Map<string, string>, filename = 'fertility_trials.csv') {
+  const headers = ['Trial ID', 'Title', 'Status', 'Phase', 'Sponsor', 'Sponsor type', 'Drugs', 'Conditions', 'Interventions', 'Study type', 'Start date', 'Completion date', 'First posted', 'Last updated', 'Countries', 'Link'];
+  const quote = (v: unknown) => `"${String(v ?? '').replaceAll('"', '""')}"`;
+  const lines = rows.map(t => [
+    t.registry_id, t.title, humanize(t.status), phaseLabel(t.phase), t.sponsor, sponsorTypeLabel(t.sponsor_type),
+    (t.drug_ids || []).map(id => drugNames.get(id) || id).join('; '),
+    t.conditions.join('; '), t.interventions.map(i => `${str(i.name)} (${humanize(str(i.type))})`).join('; '),
+    humanize(t.study_type), t.start_date, t.completion_date, t.first_posted, t.last_updated, t.country_names.join('; '), t.source_url,
+  ].map(quote).join(','));
+  const blob = new Blob(['﻿' + [headers.map(quote).join(','), ...lines].join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url; link.download = filename; link.click();
+  URL.revokeObjectURL(url);
+}

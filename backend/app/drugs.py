@@ -1,0 +1,223 @@
+"""Drug normalisation, enrichment and profile export.
+
+1. match_drugs(name)   maps a free-text intervention name to catalog drug ids.
+2. enrich(drugs)       fetches FDA label facts from openFDA (cached, refreshed monthly).
+3. build_drug_data()   adds drug ids to each trial and builds drugs.json for the website.
+"""
+from __future__ import annotations
+
+import json
+import re
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any
+
+import httpx
+
+from app.drug_catalog import CATALOG, EXCLUDE_PATTERNS, FALLBACK_JUNK, FORM_WORDS
+
+DRUG_TYPES = {"DRUG", "BIOLOGICAL", "COMBINATION_PRODUCT", "DIETARY_SUPPLEMENT", "GENETIC"}
+OPENFDA = "https://api.fda.gov/drug/label.json"
+REFRESH_DAYS = 30
+
+
+def normalize(text: str) -> str:
+    t = text.lower()
+    t = t.replace("®", " ").replace("™", " ").replace("α", "alfa").replace("β", "beta").replace("µ", "u").replace("μ", "u")
+    t = re.sub(r"\balpha\b", "alfa", t)
+    t = re.sub(r"[-_/,;:+().\[\]]", " ", t)
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def _compile() -> list[tuple[dict, re.Pattern]]:
+    compiled = []
+    for entry in CATALOG:
+        phrases = sorted({normalize(a) for a in entry["aliases"]}, key=len, reverse=True)
+        pattern = re.compile(r"(?<![a-z0-9])(" + "|".join(re.escape(p) for p in phrases) + r")(?![a-z0-9])")
+        compiled.append((entry, pattern))
+    return compiled
+
+
+_COMPILED = _compile()
+_BY_ID = {e["id"]: e for e in CATALOG}
+_EXCLUDE = [re.compile(p) for p in EXCLUDE_PATTERNS]
+# A generic entry is dropped when a specific entry of a related family also matched.
+_GENERIC_SUPPRESSORS = {"gonadotropin": {"fsh", "hmg", "lh", "hcg", "gnrh-agonist", "gnrh-antagonist"}}
+
+
+def slugify(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:60]
+
+
+def _fallback_name(raw: str) -> str | None:
+    """Clean an unmatched name into a drug name, or None when it looks like an arm label."""
+    t = re.sub(r"\(.*?\)", " ", raw.lower())
+    t = re.sub(r"\d+(\.\d+)?\s*(mg|mcg|ug|µg|μg|g|iu|ml|%|units?)\b", " ", t)
+    t = normalize(t)
+    t = re.sub(r"\b\d+(\.\d+)?\b", " ", t)
+    words = [w for w in t.split() if w not in FORM_WORDS]
+    t = " ".join(words).strip()
+    if len(t) < 3 or not re.search(r"[a-z]{3}", t) or len(words) > 4:
+        return None
+    if any(re.search(rf"\b{re.escape(j)}\b", t) for j in FALLBACK_JUNK):
+        return None
+    return t
+
+
+def match_drugs(name: str) -> list[dict]:
+    """Return [{id, name, cls, ...}] for every drug mentioned in an intervention name."""
+    norm = normalize(name)
+    if not norm:
+        return []
+    matched = [entry for entry, pattern in _COMPILED if pattern.search(norm)]
+    if matched:
+        specific_families = {e["family"] for e in matched if not e.get("generic")}
+        kept = []
+        for e in matched:
+            if e.get("generic"):
+                if e["family"] in specific_families:
+                    continue
+                other_families = {o["family"] for o in matched if o is not e}
+                if _GENERIC_SUPPRESSORS.get(e["family"], set()) & other_families:
+                    continue
+            kept.append(e)
+        return kept
+    if any(p.search(norm) for p in _EXCLUDE):
+        return []
+    results = []
+    for part in re.split(r"\s\+\s|\+|;|\bplus\b|\bversus\b|\bvs\b", name, flags=re.I):
+        cleaned = _fallback_name(part)
+        if cleaned:
+            results.append({"id": "x-" + slugify(cleaned), "name": cleaned.title() if cleaned.islower() else cleaned,
+                            "cls": "", "family": "other", "aliases": [cleaned], "fda": cleaned, "about": "", "uncatalogued": True})
+    return results
+
+
+# ---------------------------------------------------------------------------
+# openFDA enrichment
+# ---------------------------------------------------------------------------
+def _first(values: Any, limit: int = 0) -> str:
+    text = values[0] if isinstance(values, list) and values else (values or "")
+    text = re.sub(r"\s+", " ", str(text)).strip()
+    text = re.sub(r"^\d+(\.\d+)?\s+(INDICATIONS (AND|&) USAGE|MECHANISM OF ACTION|Mechanism of Action)\s*", "", text, flags=re.I)
+    if limit and len(text) > limit:
+        text = text[:limit].rsplit(" ", 1)[0] + "…"
+    return text
+
+
+def _fetch_label(client: httpx.Client, generic: str) -> dict | None:
+    query = f'openfda.generic_name:"{generic}"'
+    try:
+        resp = client.get(OPENFDA, params={"search": query, "limit": 1})
+        if resp.status_code == 404:
+            return {}
+        resp.raise_for_status()
+        label = resp.json()["results"][0]
+        time.sleep(0.3)
+        brands = client.get(OPENFDA, params={"search": query, "count": "openfda.brand_name.exact", "limit": 15})
+        brand_names = [b["term"] for b in brands.json().get("results", [])] if brands.status_code == 200 else []
+        time.sleep(0.3)
+    except (httpx.HTTPError, KeyError, IndexError, ValueError):
+        return None  # network / API problem: try again next run
+    o = label.get("openfda", {})
+    generic_lower = generic.lower()
+    return {
+        "generic_name": _first(o.get("generic_name")),
+        "brand_names": sorted({b.title() if b.isupper() else b for b in brand_names if b.lower() != generic_lower})[:12],
+        "manufacturers": sorted(set(o.get("manufacturer_name", [])))[:8],
+        "pharm_class_epc": [c.replace(" [EPC]", "") for c in o.get("pharm_class_epc", [])],
+        "pharm_class_moa": [c.replace(" [MoA]", "") for c in o.get("pharm_class_moa", [])],
+        "route": [r.title() for r in o.get("route", [])],
+        "rxcui": (o.get("rxcui") or [None])[0],
+        "unii": (o.get("unii") or [None])[0],
+        "set_id": label.get("set_id"),
+        "indications": _first(label.get("indications_and_usage"), 1200),
+        "mechanism": _first(label.get("mechanism_of_action"), 900),
+        "boxed_warning": _first(label.get("boxed_warning"), 600),
+    }
+
+
+def enrich(drugs: dict[str, dict], cache_path: Path, max_lookups: int = 250) -> dict[str, dict]:
+    """Return {drug_id: fda_info}. Results (including 'not found') are cached for REFRESH_DAYS."""
+    cache: dict[str, dict] = {}
+    if cache_path.exists():
+        try:
+            cache = json.loads(cache_path.read_text(encoding="utf-8"))
+        except ValueError:
+            cache = {}
+    now = datetime.now(timezone.utc)
+    lookups = 0
+    with httpx.Client(timeout=30, headers={"User-Agent": "FertilityTrialsResearch/0.4"}) as client:
+        for drug_id, drug in sorted(drugs.items(), key=lambda kv: -len(kv[1]["trial_ids"])):
+            generic = drug.get("fda")
+            if not generic:
+                continue
+            cached = cache.get(drug_id)
+            if cached and cached.get("query") == generic:
+                fetched = datetime.fromisoformat(cached["fetched_at"])
+                if now - fetched < timedelta(days=REFRESH_DAYS):
+                    continue
+            if lookups >= max_lookups:
+                break
+            lookups += 1
+            info = _fetch_label(client, generic)
+            if info is None:
+                continue
+            cache[drug_id] = {"query": generic, "fetched_at": now.isoformat(), "label": info or None}
+    cache_path.write_text(json.dumps(cache, ensure_ascii=False, indent=0, sort_keys=True), encoding="utf-8")
+    print(f"openFDA: {lookups} lookups, {sum(1 for c in cache.values() if c.get('label'))} drugs with label data")
+    return {k: v["label"] for k, v in cache.items() if v.get("label")}
+
+
+# ---------------------------------------------------------------------------
+# Export
+# ---------------------------------------------------------------------------
+def build_drug_data(trials: list[dict], cache_path: Path, fetch: bool = True) -> list[dict]:
+    """Annotate trials in place with drug ids and return the drug list for drugs.json."""
+    drugs: dict[str, dict] = {}
+    for trial in trials:
+        per_intervention: list[list[str]] = []
+        ids: list[str] = []
+        for item in trial.get("interventions", []):
+            found: list[str] = []
+            if str(item.get("type", "")).upper() in DRUG_TYPES:
+                names = [str(item.get("name", ""))]
+                for entry in match_drugs(names[0]) or [m for n in item.get("other_names", []) for m in match_drugs(str(n))]:
+                    d = drugs.setdefault(entry["id"], {
+                        "id": entry["id"], "name": entry["name"], "cls": entry.get("cls", ""),
+                        "about": entry.get("about", ""), "generic": bool(entry.get("generic")),
+                        "uncatalogued": bool(entry.get("uncatalogued")), "fda": entry.get("fda"),
+                        "names_seen": {}, "trial_ids": [],
+                    })
+                    d["names_seen"][names[0].strip()] = d["names_seen"].get(names[0].strip(), 0) + 1
+                    if trial["registry_id"] not in d["trial_ids"]:
+                        d["trial_ids"].append(trial["registry_id"])
+                    if entry["id"] not in found:
+                        found.append(entry["id"])
+            per_intervention.append(found)
+            ids.extend(i for i in found if i not in ids)
+        trial["drug_ids"] = ids
+        trial["intervention_drug_ids"] = per_intervention
+
+    labels = enrich(drugs, cache_path) if fetch else {}
+    out = []
+    for drug_id, d in drugs.items():
+        label = labels.get(drug_id)
+        # Uncatalogued names only become profiles when openFDA recognises them or they recur.
+        if d["uncatalogued"] and not label and len(d["trial_ids"]) < 2:
+            for trial in trials:
+                if drug_id in trial.get("drug_ids", []):
+                    trial["drug_ids"].remove(drug_id)
+                    trial["intervention_drug_ids"] = [[x for x in grp if x != drug_id] for grp in trial["intervention_drug_ids"]]
+            continue
+        if d["uncatalogued"] and label and label.get("pharm_class_epc"):
+            d["cls"] = label["pharm_class_epc"][0]
+        names = sorted(d["names_seen"].items(), key=lambda kv: -kv[1])
+        out.append({
+            "id": drug_id, "name": d["name"], "cls": d["cls"], "about": d["about"],
+            "generic": d["generic"], "uncatalogued": d["uncatalogued"],
+            "names_seen": [n for n, _ in names[:15]], "trial_ids": d["trial_ids"], "fda": label,
+        })
+    out.sort(key=lambda x: (-len(x["trial_ids"]), x["name"]))
+    return out
