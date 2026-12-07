@@ -137,6 +137,17 @@ def health():
     return {"status": "ok", "service": "fertility-trials-api"}
 
 
+@app.get("/api/health/agents")
+async def agents_health(agent: str = Query("", description="clinicaltrials.gov, ctis or eudract; empty = all")):
+    """Live test of each registry agent: reach the registry and parse one sample trial."""
+    from app.agents.probe import PROBES, probe_all
+    if agent and agent not in PROBES:
+        raise HTTPException(status_code=404, detail=f"Unknown agent '{agent}'. Use one of: {', '.join(PROBES)}")
+    results = await probe_all([agent] if agent else None)
+    overall = "ok" if all(r["status"] == "ok" for r in results) else "fail"
+    return {"overall": overall, "agents": results}
+
+
 @app.get("/api/health/db")
 def database_health():
     """Local database health: SQLite integrity plus the same data checks the website shows."""

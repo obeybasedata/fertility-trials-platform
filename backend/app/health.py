@@ -37,7 +37,8 @@ def _parse_date(value: str | None) -> date | None:
         return None
 
 
-def build_health(trials: list[dict], history: list[dict], drugs: list[dict], runs: list[dict], data_dir: Path) -> dict:
+def build_health(trials: list[dict], history: list[dict], drugs: list[dict], runs: list[dict], data_dir: Path,
+                 probes: list[dict] | None = None) -> dict:
     checks: list[dict] = []
     ids = [t.get("registry_id", "") for t in trials]
     n = len(trials)
@@ -175,6 +176,11 @@ def build_health(trials: list[dict], history: list[dict], drugs: list[dict], run
     checks.append(_check("file_size", "Storage", "Data files within GitHub's 100 MB file limit", status, f"{biggest[1]} MB",
                          f"Largest file: {biggest[0]}. Split files by registry before any file reaches 100 MB."))
 
+    agents = build_agent_health(trials, runs, probes or [])
+    for ag in agents:
+        checks.append(_check(f"agent_{ag['key']}", "Agents", f"{ag['name']} agent working properly", ag["status"],
+                             ag["headline"], " ".join(ag["notes"]) or "Probe, last run and data quality all passed."))
+
     order = {"fail": 0, "warn": 1, "ok": 2, "info": 3}
     overall = "fail" if any(c["status"] == "fail" for c in checks) else "warn" if any(c["status"] == "warn" for c in checks) else "ok"
     return {
@@ -185,5 +191,81 @@ def build_health(trials: list[dict], history: list[dict], drugs: list[dict], run
                    "updates": sum(1 for h in history if h.get("change_type") == "updated")},
         "file_sizes_mb": sizes,
         "checks": checks,
+        "agents": agents,
         "runs": runs[:30],
     }
+
+
+# ---------------------------------------------------------------------------
+# Per-agent health
+# ---------------------------------------------------------------------------
+AGENTS = [  # key, display name, registry value stored on trials, source description
+    ("clinicaltrials.gov", "ClinicalTrials.gov", "ClinicalTrials.gov", "USA · official API v2"),
+    ("ctis", "CTIS", "CTIS", "EU/EEA · public CTIS API"),
+    ("eudract", "EudraCT", "EudraCT", "EU legacy register · public web pages"),
+]
+# Share of an agent's trials expected to have each field; below this the parser has probably broken.
+COMPLETENESS_FIELDS = [
+    ("title", "Title", lambda t: bool(t.get("title")), 99),
+    ("sponsor", "Sponsor", lambda t: bool(t.get("sponsor")), 90),
+    ("status", "Known status", lambda t: t.get("status") not in (None, "", "UNKNOWN"), 50),
+    ("phase", "Phase", lambda t: bool(t.get("phase")), 60),
+    ("conditions", "Conditions", lambda t: bool(t.get("conditions")), 90),
+    ("medicine", "Named medicine", lambda t: any(i.get("name") and "not published" not in str(i.get("name")) for i in t.get("interventions", [])), 90),
+    ("drug_profile", "Linked drug profile", lambda t: bool(t.get("drug_ids")), 50),
+    ("first_posted", "First-posted date", lambda t: bool(t.get("first_posted")), 95),
+]
+
+
+def build_agent_health(trials: list[dict], runs: list[dict], probes: list[dict]) -> list[dict]:
+    out = []
+    for key, name, registry, source in AGENTS:
+        records = [t for t in trials if t.get("registry") == registry]
+        probe = next((p for p in probes if p.get("agent") == key), None)
+        agent_runs = [r for r in runs if r.get("registry") == registry]
+        last_run = agent_runs[0] if agent_runs else None
+        prev_ok = next((r for r in agent_runs[1:] if not r.get("error") and r.get("found")), None)
+        completeness = []
+        for fkey, label, test, expected in COMPLETENESS_FIELDS:
+            pct = round(100 * sum(1 for t in records if test(t)) / len(records)) if records else None
+            completeness.append({"key": fkey, "label": label, "pct": pct, "expected": expected,
+                                 "ok": pct is None or pct >= expected})
+        notes, status = [], "ok"
+
+        def worse(level: str):
+            nonlocal status
+            order = {"ok": 0, "info": 0, "warn": 1, "fail": 2}
+            if order[level] > order[status]:
+                status = level
+
+        if probe:
+            if probe["status"] != "ok":
+                worse("fail")
+                failed = next((s for s in probe["steps"] if not s["ok"]), None)
+                notes.append(f"Live probe: {probe['summary']}" + (f" ({failed['name']}: {failed['detail']})." if failed else "."))
+        else:
+            notes.append("No live probe result for this sync.")
+        if last_run:
+            if last_run.get("error"):
+                worse("fail")
+                notes.append(f"Last run failed: {last_run['error']}")
+            elif last_run.get("warnings"):
+                worse("warn")
+                notes.append(f"Last run was partial: {len(last_run['warnings'])} source problem(s).")
+            if prev_ok and not last_run.get("error") and last_run.get("found", 0) == 0:
+                worse("fail")
+                notes.append(f"Found 0 trials, previous run found {prev_ok['found']}.")
+        weak = [c for c in completeness if not c["ok"]]
+        if weak:
+            worse("warn")
+            notes.append("Low data quality: " + ", ".join(f"{c['label']} {c['pct']}% (expected ≥{c['expected']}%)" for c in weak) + ".")
+        if not records and not last_run:
+            status = "info" if status == "ok" else status
+            notes.append("No data collected yet; this agent runs on the next sync.")
+        headline = {"ok": "Working", "warn": "Needs attention", "fail": "Not working", "info": "Not run yet"}[status]
+        out.append({
+            "key": key, "name": name, "registry": registry, "source": source, "status": status, "headline": headline,
+            "notes": notes, "records": len(records), "probe": probe, "last_run": last_run,
+            "previous_found": prev_ok.get("found") if prev_ok else None, "completeness": completeness,
+        })
+    return out

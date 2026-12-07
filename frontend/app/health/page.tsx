@@ -8,10 +8,18 @@ import { ACTIONS_URL, TRIAL_ID_RE, fmtIST, loadJson, useDataset } from '../lib/d
 
 type Check = { id: string; group: string; label: string; status: 'ok' | 'warn' | 'fail' | 'info'; value: string | number; detail: string; examples: string[] };
 type Run = { registry?: string; warnings?: string[]; trigger_type: string; started_at: string; completed_at: string | null; found: number; new: number | null; updated: number | null; duration_s: number; error: string | null };
+type ProbeStep = { name: string; kind: 'reach' | 'parse'; ok: boolean; detail: string; ms: number };
+type Agent = {
+  key: string; name: string; registry: string; source: string; status: Check['status']; headline: string; notes: string[];
+  records: number; previous_found: number | null;
+  probe: { status: 'ok' | 'fail'; summary: string; checked_at: string; duration_ms: number; steps: ProbeStep[] } | null;
+  last_run: Run | null;
+  completeness: Array<{ key: string; label: string; pct: number | null; expected: number; ok: boolean }>;
+};
 type Health = {
   generated_at: string; overall: 'ok' | 'warn' | 'fail';
   summary: Record<string, number>; counts: { trials: number; history: number; drugs: number; updates: number };
-  file_sizes_mb: Record<string, number>; checks: Check[]; runs: Run[];
+  file_sizes_mb: Record<string, number>; checks: Check[]; runs: Run[]; agents?: Agent[];
 };
 
 const STATUS_TEXT = { ok: 'Passed', warn: 'Warning', fail: 'Failed', info: 'Info' } as const;
@@ -78,7 +86,12 @@ export default function HealthPage() {
           <Metric label="Drug profiles" value={String(health?.counts.drugs ?? metadata?.drug_count ?? 0)} sub="Built from trial interventions" />
         </section>
 
-        {groups.map(group => <section className="card" key={group} style={{ marginBottom: 16 }}>
+        {health?.agents && health.agents.length > 0 && <section style={{ marginBottom: 16 }}>
+          <div className="section-head" style={{ margin: '4px 0 10px' }}><h3 style={{ margin: 0, fontSize: 16 }}>Agent health</h3><span className="t-meta">Each agent is tested live before every sync: can it reach its registry, and can it still read a sample trial correctly?</span></div>
+          <div className="agent-grid">{health.agents.map(a => <AgentCard key={a.key} agent={a} />)}</div>
+        </section>}
+
+        {groups.filter(g => g !== 'Agents').map(group => <section className="card" key={group} style={{ marginBottom: 16 }}>
           <div className="group-head">{group}</div>
           {checks.filter(c => c.group === group).map(c => <div key={c.id} className={`hrow ${open === c.id ? 'open' : ''}`}>
             <button className="hrow-main" onClick={() => setOpen(open === c.id ? null : c.id)} aria-expanded={open === c.id}>
@@ -128,4 +141,35 @@ export default function HealthPage() {
       <footer className="footer">Checks run in GitHub Actions after each sync and are published with the data. Freshness is checked live in your browser.</footer>
     </main>
   </>;
+}
+
+function AgentCard({ agent }: { agent: Agent }) {
+  const run = agent.last_run;
+  return <article className={`card agent-card ${agent.status}`}>
+    <header className="agent-head">
+      <div><div className="agent-name">{agent.name}</div><div className="t-meta">{agent.source}</div></div>
+      <StatusBadge status={agent.status} />
+    </header>
+    <div className="agent-headline">{agent.headline}</div>
+    <div className="agent-stats">
+      <div><div className="k">Trials stored</div><div className="v">{agent.records.toLocaleString('en-IN')}</div></div>
+      <div><div className="k">Last run</div><div className="v">{run ? (run.error ? 'Failed' : `${run.found} found`) : '—'}</div></div>
+      <div><div className="k">Run time</div><div className="v">{run?.duration_s ? `${Math.round(run.duration_s)}s` : '—'}</div></div>
+    </div>
+
+    <div className="agent-sub">Live probe {agent.probe && <span className="t-meta">· {fmtIST(agent.probe.checked_at)} IST · {Math.round(agent.probe.duration_ms / 100) / 10}s</span>}</div>
+    {agent.probe ? <ul className="probe-steps">{agent.probe.steps.map((st, i) => <li key={i} className={st.ok ? 'ok' : 'fail'}>
+      <span className="hicon" aria-hidden="true">{st.ok ? '✓' : '✕'}</span>
+      <div><div className="step-name">{st.name} <span className="t-meta">{st.ms} ms</span></div><div className="step-detail">{st.detail}</div></div>
+    </li>)}</ul> : <div className="note">No probe result yet. It runs at the start of the next sync.</div>}
+
+    <div className="agent-sub">Data quality <span className="t-meta">· share of this agent&apos;s trials with each field</span></div>
+    <div className="quality">{agent.completeness.map(c => <div key={c.key} className={`q-row ${c.ok ? '' : 'low'}`} title={c.pct === null ? 'No trials yet' : `${c.pct}% (expected at least ${c.expected}%)`}>
+      <span className="q-label">{c.label}</span>
+      <span className="q-track"><span className="q-fill" style={{ width: `${c.pct ?? 0}%` }} /><span className="q-mark" style={{ left: `${c.expected}%` }} /></span>
+      <span className="q-pct">{c.pct === null ? '—' : `${c.pct}%`}</span>
+    </div>)}</div>
+
+    {agent.notes.length > 0 && <ul className="agent-notes">{agent.notes.map((n, i) => <li key={i}>{n}</li>)}</ul>}
+  </article>;
 }

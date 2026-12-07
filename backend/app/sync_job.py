@@ -10,7 +10,11 @@ from app import database
 from app.agents import AGENTS
 from app.agents.base import FERTILITY_TERMS
 from app.drugs import build_drug_data
+from app.agents.probe import probe_all
 from app.health import build_health
+
+# Each registry runs as its own agent so the health page can report on each one.
+SYNC_AGENTS = ("clinicaltrials.gov", "ctis", "eudract")
 
 
 PUBLIC_DATA = Path(__file__).resolve().parents[2] / "frontend" / "public" / "data"
@@ -141,7 +145,8 @@ def _previous_runs() -> list[dict]:
     return []
 
 
-def export_static_data(fetch_drug_info: bool = True, run: dict | list[dict] | None = None) -> dict:
+def export_static_data(fetch_drug_info: bool = True, run: dict | list[dict] | None = None,
+                       probes: list[dict] | None = None) -> dict:
     database.init_db()
     PUBLIC_DATA.mkdir(parents=True, exist_ok=True)
     trials = _all_trials()
@@ -167,18 +172,25 @@ def export_static_data(fetch_drug_info: bool = True, run: dict | list[dict] | No
         "last_sync": last_success,
         "last_run": runs[0] if runs else None,
     })
-    health = build_health(trials, history, drugs, runs, PUBLIC_DATA)
+    health = build_health(trials, history, drugs, runs, PUBLIC_DATA, probes=probes)
     (PUBLIC_DATA / "health.json").write_text(json.dumps(health, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"Health: {health['overall']} {health['summary']}")
     return health
 
 
 async def sync_and_export() -> None:
-    """Sync CT.gov and both Europe registries, then publish the combined dataset."""
+    """Probe each agent, sync ClinicalTrials.gov, CTIS and EudraCT one by one, then publish."""
     restore_static_state()
     current_runs: list[dict] = []
     batch = datetime.now(timezone.utc).isoformat()
-    for agent_key in ("clinicaltrials.gov", "europe"):
+    try:
+        probes = await probe_all(list(SYNC_AGENTS))
+    except Exception as exc:  # a probe bug must never stop the sync
+        probes = []
+        print(f"Agent probes could not run: {exc}")
+    for p in probes:
+        print(f"Probe {p['registry']}: {p['status']} - {p['summary']}")
+    for agent_key in SYNC_AGENTS:
         agent_type = AGENTS[agent_key]
         agent = agent_type()
         started = datetime.now(timezone.utc)
@@ -199,7 +211,7 @@ async def sync_and_export() -> None:
             run.update(found=len(records), saved=saved,
                        new=counts.get("first_seen", 0) + counts.get("baseline", 0),
                        updated=counts.get("updated", 0))
-            run["warnings"] = getattr(agent, "last_errors", [])
+            run["warnings"] = list(getattr(agent, "last_errors", []) or [])
             print(f"{agent_type.registry_name} sync completed: {len(records)} qualifying records, "
                   f"{run['new']} new, {run['updated']} updated.")
             if run["warnings"]:
@@ -214,7 +226,7 @@ async def sync_and_export() -> None:
         run["completed_at"] = finished.isoformat()
         run["duration_s"] = round((finished - started).total_seconds(), 1)
         current_runs.append(run)
-    export_static_data(fetch_drug_info=os.getenv("SKIP_DRUG_INFO") != "1", run=list(reversed(current_runs)))
+    export_static_data(fetch_drug_info=os.getenv("SKIP_DRUG_INFO") != "1", run=list(reversed(current_runs)), probes=probes)
 
 
 if __name__ == "__main__":
