@@ -1254,6 +1254,29 @@
 },
 "query": "v2:beta carotene"
 },
+"x-bisoprolol": {
+"fetched_at": "2026-12-07T12:21:41.022633+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [],
+"exact_match": false,
+"generic_name": "BISOPROLOL FUMARATE",
+"indications": "INDICATIONS AND USAGE Bisoprolol fumarate tablets are indicated in the management of hypertension. It may be used alone or in combination with other antihypertensive agents.",
+"manufacturers": [
+"Solco Healthcare US, LLC"
+],
+"mechanism": "",
+"pharm_class_epc": [],
+"pharm_class_moa": [],
+"route": [
+"Oral"
+],
+"rxcui": "854901",
+"set_id": "084308e4-3b8b-40d6-acbf-d775772a8a73",
+"unii": "UR59KN573L"
+},
+"query": "v2:bisoprolol"
+},
 "x-bisoprolol-fumarate": {
 "fetched_at": "2026-12-07T11:44:53.133364+00:00",
 "label": {
@@ -1342,6 +1365,11 @@
 "label": null,
 "query": "v2:chlortalidone"
 },
+"x-choriogonadotropin-beta": {
+"fetched_at": "2026-12-07T12:21:41.022633+00:00",
+"label": null,
+"query": "v2:choriogonadotropin beta"
+},
 "x-chromium": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": {
@@ -1405,6 +1433,31 @@
 },
 "query": "v2:clindamycin"
 },
+"x-clindamycin-alternova": {
+"fetched_at": "2026-12-07T12:21:41.022633+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [
+"Cleocin Phosphate"
+],
+"exact_match": false,
+"generic_name": "CLINDAMYCIN PHOSPHATE",
+"indications": "INDICATIONS AND USAGE Clindamycin phosphate topical lotion is indicated in the treatment of acne vulgaris. In view of the potential for diarrhea, bloody diarrhea and pseudomembranous colitis, the physician should consider whether other agents are more appropriate (see CONTRAINDICATIONS , WARNINGS and ADVERSE REACTIONS ).",
+"manufacturers": [
+"Bryant Ranch Prepack"
+],
+"mechanism": "Mechanism of Action The mechanism of action of clindamycin in treating acne vulgaris is unknown.",
+"pharm_class_epc": [],
+"pharm_class_moa": [],
+"route": [
+"Topical"
+],
+"rxcui": "197519",
+"set_id": "00fe3546-a166-412f-a543-0ae7763c0ca0",
+"unii": "EH6D7113I8"
+},
+"query": "v2:clindamycin \"alternova\""
+},
 "x-clomiphine-citrate": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
@@ -1440,6 +1493,11 @@
 "label": null,
 "query": "v2:co enzyme q10"
 },
+"x-colecalciferolo": {
+"fetched_at": "2026-12-07T12:21:41.022633+00:00",
+"label": null,
+"query": "v2:colecalciferolo"
+},
 "x-collagen-bmmncs": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
@@ -1474,6 +1532,11 @@
 "fetched_at": "2026-12-07T11:44:53.133364+00:00",
 "label": null,
 "query": "v2:corifollitrophin alfa"
+},
+"x-corifollitropina-alfa": {
+"fetched_at": "2026-12-07T12:21:41.022633+00:00",
+"label": null,
+"query": "v2:corifollitropina alfa"
 },
 "x-cornell-s-c1-c2-media": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -1851,6 +1914,16 @@
 },
 "query": "v2:duloxetine"
 },
+"x-eisen-carboxymaltose": {
+"fetched_at": "2026-12-07T12:21:41.022633+00:00",
+"label": null,
+"query": "v2:eisen carboxymaltose"
+},
+"x-eisen-fumarat": {
+"fetched_at": "2026-12-07T12:21:41.022633+00:00",
+"label": null,
+"query": "v2:eisen fumarat"
+},
 "x-embryoglue": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
@@ -1977,6 +2050,11 @@
 },
 "query": "v2:fentanyl"
 },
+"x-ferinject": {
+"fetched_at": "2026-12-07T12:21:41.022633+00:00",
+"label": null,
+"query": "v2:ferinject"
+},
 "x-ferric-carboxymaltose": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": {
@@ -2016,6 +2094,16 @@
 "fetched_at": "2026-12-07T11:44:53.133364+00:00",
 "label": null,
 "query": "v2:follicle activation"
+},
+"x-follitropina-beta": {
+"fetched_at": "2026-12-07T12:21:41.022633+00:00",
+"label": null,
+"query": "v2:follitropina beta"
+},
+"x-follitropine-alfa-et-beta": {
+"fetched_at": "2026-12-07T12:21:41.022633+00:00",
+"label": null,
+"query": "v2:follitropine alfa et beta"
 },
 "x-fpt": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -2100,6 +2188,11 @@
 "label": null,
 "query": "v2:gonadorelin acetate"
 },
+"x-gonadotropina": {
+"fetched_at": "2026-12-07T12:21:41.022633+00:00",
+"label": null,
+"query": "v2:gonadotropina"
+},
 "x-granulocyte-colony-stimulated-factor": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
@@ -2167,6 +2260,38 @@
 "label": null,
 "query": "v2:hrt"
 },
+"x-human-albumin": {
+"fetched_at": "2026-12-07T12:21:41.022633+00:00",
+"label": {
+"boxed_warning": "WARNING: SERIOUS CARDIOPULMONARY REACTIONS Serious cardiopulmonary reactions, including fatalities, have occurred uncommonly during or following perflutren-containing microsphere administration. Most serious reactions occur within 30 minutes of administration [see Warnings and Precautions (5.1) ]. Assess all patients for the presence of any condition that precludes OPTISON administration [see Contraindications (4) ]. Always have resuscitation equipment and trained personnel readily available [see Warnings and Precautions (5.1) ] . WARNING: SERIOUS CARDIOPULMONARY REACTIONS See full…",
+"brand_names": [],
+"exact_match": false,
+"generic_name": "HUMAN ALBUMIN MICROSPHERES AND PERFLUTREN",
+"indications": "OPTISON is indicated for use in adult and pediatric patients with suboptimal echocardiograms to opacify the left ventricle and to improve the delineation of the left ventricular endocardial borders. OPTISON is an ultrasound contrast agent indicated for use in adult and pediatric patients with suboptimal echocardiograms to opacify the left ventricle and to improve the delineation of the left ventricular endocardial borders ( 1 ).",
+"manufacturers": [
+"GE Healthcare Inc."
+],
+"mechanism": "The OPTISON microspheres create an echogenic contrast effect in the blood. The acoustic impedance of the OPTISON microspheres is much lower than that of the blood. Therefore, impinging ultrasound waves are scattered and reflected at the microsphere-blood interface and ultimately may be visualized in the ultrasound image. At the frequencies used in adult echocardiography (2 MHz to 5 MHz), the microspheres resonate which further increases the extent of ultrasound scattering and reflection.",
+"pharm_class_epc": [
+"Contrast Agent for Ultrasound Imaging"
+],
+"pharm_class_moa": [
+"Ultrasound Contrast Activity"
+],
+"route": [
+"Intravenous"
+],
+"rxcui": null,
+"set_id": "46bcf276-d423-408a-a410-f11383406a94",
+"unii": "T8C6W1N6NW"
+},
+"query": "v2:human albumin"
+},
+"x-human-normal-immunoglobulin": {
+"fetched_at": "2026-12-07T12:21:41.022633+00:00",
+"label": null,
+"query": "v2:human normal immunoglobulin"
+},
 "x-hyaluronan-binding-system": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
@@ -2203,6 +2328,44 @@
 "unii": "0J48LPH2TH"
 },
 "query": "v2:hydrochlorothiazide"
+},
+"x-hydrocortisone": {
+"fetched_at": "2026-12-07T12:21:41.022633+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [
+"Ala-Scalp",
+"Alacort",
+"Alkindi Sprinkle",
+"Cortef",
+"Cortenema",
+"Hydroxym",
+"Khindivi",
+"Procto-Med HC",
+"Proctosol-HC",
+"Texacort"
+],
+"exact_match": true,
+"generic_name": "HYDROCORTISONE",
+"indications": "INDICATIONS AND USAGE Topical corticosteroids are indicated for the relief of the inflammatory and pruritic manifestations of corticosteroid-responsive dermatoses.",
+"manufacturers": [
+"Preferred Pharmaceuticals, Inc."
+],
+"mechanism": "",
+"pharm_class_epc": [
+"Corticosteroid"
+],
+"pharm_class_moa": [
+"Corticosteroid Hormone Receptor Agonists"
+],
+"route": [
+"Topical"
+],
+"rxcui": "310891",
+"set_id": "026728d4-846b-4bd4-9183-ae6c4a714138",
+"unii": "WI4X0X7BPJ"
+},
+"query": "v2:hydrocortisone"
 },
 "x-hydroquinidine-hydrochloride": {
 "fetched_at": "2026-12-07T11:44:53.133364+00:00",
@@ -2579,6 +2742,11 @@
 "label": null,
 "query": "v2:lactated ringers"
 },
+"x-lactobacillus-crispatus": {
+"fetched_at": "2026-12-07T12:21:41.022633+00:00",
+"label": null,
+"query": "v2:lactobacillus crispatus"
+},
 "x-lactobacillus-salivarius-cect5713": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
@@ -2588,6 +2756,11 @@
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:laparoscopy"
+},
+"x-leuprorelina-acetato": {
+"fetched_at": "2026-12-07T12:21:41.022633+00:00",
+"label": null,
+"query": "v2:leuprorelina acetato"
 },
 "x-levofloxacin": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -2613,6 +2786,37 @@
 "unii": "6GNT3Y5LMF"
 },
 "query": "v2:levofloxacin"
+},
+"x-levonorgestrel": {
+"fetched_at": "2026-12-07T12:21:41.022633+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [
+"Kyleena",
+"Liletta",
+"Mirena",
+"Skyla"
+],
+"exact_match": true,
+"generic_name": "LEVONORGESTREL",
+"indications": "Kyleena is indicated to prevent pregnancy for up to 5 years. Replace the system after 5 years if continued use is desired. Kyleena is a progestin-containing intrauterine system (IUS) indicated for prevention of pregnancy for up to 5 years. ( 1 )",
+"manufacturers": [
+"Bayer HealthCare Pharmaceuticals Inc."
+],
+"mechanism": "The local mechanism by which continuously released LNG contributes to the contraceptive effectiveness of Kyleena has not been conclusively demonstrated. Studies of Kyleena and similar LNG IUS prototypes have suggested several mechanisms that prevent pregnancy: thickening of cervical mucus preventing passage of sperm into the uterus, inhibition of sperm capacitation or survival, and alteration of the endometrium .",
+"pharm_class_epc": [
+"Progestin",
+"Progestin-containing Intrauterine System"
+],
+"pharm_class_moa": [],
+"route": [
+"Intrauterine"
+],
+"rxcui": "1811886",
+"set_id": "2e07c155-21e1-4781-9633-ce8bddd47080",
+"unii": "5W7SIA7YZW"
+},
+"query": "v2:levonorgestrel"
 },
 "x-levothyroxine": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -2830,6 +3034,11 @@
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:liposomal bupivacaine"
+},
+"x-livial": {
+"fetched_at": "2026-12-07T12:21:41.022633+00:00",
+"label": null,
+"query": "v2:livial"
 },
 "x-lorazepam": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -3087,6 +3296,11 @@
 "label": null,
 "query": "v2:metronidazole suppositories"
 },
+"x-microgynon": {
+"fetched_at": "2026-12-07T12:21:41.022633+00:00",
+"label": null,
+"query": "v2:microgynon"
+},
 "x-midazolam": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": {
@@ -3230,6 +3444,11 @@
 },
 "query": "v2:nitroglycerin"
 },
+"x-no-inn-assigned-yet": {
+"fetched_at": "2026-12-07T12:21:41.022633+00:00",
+"label": null,
+"query": "v2:no inn assigned yet"
+},
 "x-no-lutinus": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
@@ -3239,6 +3458,11 @@
 "fetched_at": "2026-12-07T11:44:53.133364+00:00",
 "label": null,
 "query": "v2:nomegestrol acetate"
+},
+"x-not-established": {
+"fetched_at": "2026-12-07T12:21:41.022633+00:00",
+"label": null,
+"query": "v2:not established"
 },
 "x-nss": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -3305,6 +3529,11 @@
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:omega fatty acid"
+},
+"x-omifin-comprimidos": {
+"fetched_at": "2026-12-07T12:21:41.022633+00:00",
+"label": null,
+"query": "v2:omifin comprimidos"
 },
 "x-origio": {
 "fetched_at": "2026-12-07T11:44:53.133364+00:00",
@@ -3415,6 +3644,11 @@
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:pep2dia"
+},
+"x-peptide-fertiline": {
+"fetched_at": "2026-12-07T12:21:41.022633+00:00",
+"label": null,
+"query": "v2:peptide fertiline"
 },
 "x-pethidine": {
 "fetched_at": "2026-12-07T11:44:53.133364+00:00",
@@ -3739,6 +3973,11 @@
 },
 "query": "v2:sitagliptin"
 },
+"x-sodium-tungstate": {
+"fetched_at": "2026-12-07T12:21:41.022633+00:00",
+"label": null,
+"query": "v2:sodium tungstate"
+},
 "x-sofosbuvir": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": {
@@ -3902,6 +4141,11 @@
 "label": null,
 "query": "v2:uhcg"
 },
+"x-urofollitropina": {
+"fetched_at": "2026-12-07T12:21:41.022633+00:00",
+"label": null,
+"query": "v2:urofollitropina"
+},
 "x-verapamil": {
 "fetched_at": "2026-12-07T11:44:53.133364+00:00",
 "label": {
@@ -3961,6 +4205,11 @@
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:vivag"
+},
+"x-vivelledot": {
+"fetched_at": "2026-12-07T12:21:41.022633+00:00",
+"label": null,
+"query": "v2:vivelledot"
 },
 "x-warmed-hsg": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
