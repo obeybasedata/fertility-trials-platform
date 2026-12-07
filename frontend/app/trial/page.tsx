@@ -33,7 +33,7 @@ function TrialInner() {
       {error && <div className="card note">{error}</div>}
       {!loading && !error && !trial && <div className="card empty"><strong>Trial not found</strong>{id ? `${id} is not in the tracked dataset.` : 'No trial selected.'} <Link href="/">Browse all trials</Link></div>}
       {trial && <TrialDetail key={trial.registry_id} trial={trial} drugsById={drugsById} />}
-      <footer className="footer">Data from the public ClinicalTrials.gov registry.</footer>
+      <footer className="footer">Data from public clinical trial registries: ClinicalTrials.gov, CTIS and the EU Clinical Trials Register.</footer>
     </main>
   </>;
 }

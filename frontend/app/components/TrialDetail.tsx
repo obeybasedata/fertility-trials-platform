@@ -57,7 +57,13 @@ export function TrialDetail({ trial, drugsById }: { trial: Trial; drugsById: Map
   const dateWithType = (s: unknown) => { const o = obj(s); const d = fmtDate(str(o.date)); return d === '—' ? '—' : `${d}${str(o.type) === 'ESTIMATED' ? ' (est.)' : ''}`; };
   const outcomeCount = ['primaryOutcomes', 'secondaryOutcomes', 'otherOutcomes'].reduce((n, k) => n + arr(outcomes[k]).length, 0);
 
-  const nav: Array<[string, string, boolean]> = [
+  const eu = trial.registry !== 'ClinicalTrials.gov';
+  const nav: Array<[string, string, boolean]> = eu ? [
+    ['overview', 'Overview', true],
+    ['interventions', 'Medicines', true],
+    ['record', 'Registry record', true],
+    ['history', 'Change history', true],
+  ] : [
     ['overview', 'Overview', true],
     ['interventions', 'Drugs & interventions', true],
     ['design', 'Arms & design', true],
@@ -105,13 +111,13 @@ export function TrialDetail({ trial, drugsById }: { trial: Trial; drugsById: Map
         {drugIds.length > 0 && <div style={{ marginTop: 12 }}><DrugChips ids={drugIds} drugsById={drugsById} /></div>}
       </div>
       <div className="trial-actions">
-        <a className="btn primary" href={trial.source_url} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>View on ClinicalTrials.gov <ExternalIcon /></a>
+        <a className="btn primary" href={trial.source_url} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>View on {trial.registry} <ExternalIcon /></a>
         <button className="btn" onClick={copyLink}>{copied ? 'Link copied' : 'Copy link'}</button>
       </div>
       <div className="keystrip">
-        {[['Enrolment', enrollment.count ? `${enrollment.count}${str(enrollment.type) === 'ESTIMATED' ? ' (est.)' : ''}` : '—'],
-          ['Start', dateWithType(statusM.startDateStruct)], ['Primary completion', dateWithType(statusM.primaryCompletionDateStruct)],
-          ['Completion', dateWithType(statusM.completionDateStruct)], ['First posted', fmtDate(trial.first_posted)], ['Last updated', fmtDate(trial.last_updated)],
+        {[['Enrolment', eu ? (str(path(trial.raw, 'overview.totalNumberEnrolled')) || '—') : enrollment.count ? `${enrollment.count}${str(enrollment.type) === 'ESTIMATED' ? ' (est.)' : ''}` : '—'],
+          ['Start', eu ? fmtDate(trial.start_date) : dateWithType(statusM.startDateStruct)], [eu ? 'Registry status' : 'Primary completion', eu ? (str(trial.raw.registry_status) || humanize(trial.status)) : dateWithType(statusM.primaryCompletionDateStruct)],
+          ['Completion', eu ? fmtDate(trial.completion_date) : dateWithType(statusM.completionDateStruct)], ['First posted', fmtDate(trial.first_posted)], ['Last updated', fmtDate(trial.last_updated)],
         ].map(([k, v]) => <div key={k}><div className="k">{k}</div><div className="v">{v}</div></div>)}
       </div>
     </section>
@@ -122,6 +128,7 @@ export function TrialDetail({ trial, drugsById }: { trial: Trial; drugsById: Map
       </nav>
 
       <div className="trial-content">
+        {eu ? <EuBlocks trial={trial} drugsById={drugsById} /> : <>
         <Block id="overview" title="Overview">
           {str(desc.briefSummary) && <Sub title="Summary"><p className="prose">{cleanText(str(desc.briefSummary))}</p></Sub>}
           <Sub title="Key facts">
@@ -223,6 +230,8 @@ export function TrialDetail({ trial, drugsById }: { trial: Trial; drugsById: Map
           {links.map((l, i) => <div className="outcome" key={`l${i}`}><a href={str(l.url)} target="_blank" rel="noreferrer">{str(l.label) || str(l.url)}</a></div>)}
         </Block>}
 
+        </>}
+
         <Block id="history" title="Change history">
           <div ref={historyRef}>
             {allHistory === null && <div className="note">Loading history…</div>}
@@ -243,5 +252,70 @@ export function TrialDetail({ trial, drugsById }: { trial: Trial; drugsById: Map
         </Block>
       </div>
     </div>
+  </>;
+}
+
+/* ---------- CTIS / EudraCT records ---------- */
+const EU_SECTIONS: Record<string, string> = {
+  A: 'Protocol', B: 'Sponsor', C: 'Applicant', D: 'Investigational medicines', E: 'Trial design and condition',
+  F: 'Population', G: 'Investigator networks', H: 'Ethics', N: 'Authority and ethics review', P: 'End of trial',
+};
+
+function EuBlocks({ trial, drugsById }: { trial: Trial; drugsById: Map<string, Drug> }) {
+  const raw = trial.raw;
+  const ov = obj(raw.overview);
+  const summary = obj(raw.summary);
+  const fields = arr(raw.fields).map(f => arr(f)).map(([block, code, label, values]) => ({ block: str(block), code: str(code), label: str(label), value: str(arr(values)[0]) }));
+  const groups = new Map<string, typeof fields>();
+  fields.forEach(f => {
+    const letter = f.code.charAt(0);
+    const key = f.block && f.block.startsWith('D.IMP') ? f.block.replace('D.IMP:', 'Medicine') : (EU_SECTIONS[letter] || 'Other');
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key)!.push(f);
+  });
+  const isCtis = trial.registry === 'CTIS';
+  return <>
+    <Block id="overview" title="Overview">
+      <Sub title="Key facts">
+        <Facts items={[
+          ['Registry', trial.registry], ['Trial number', trial.registry_id],
+          ['Registry status', str(raw.registry_status) || humanize(trial.status)],
+          ['Sponsor', trial.sponsor], ['Sponsor type', isCtis ? str(ov.sponsorType) || sponsorTypeLabel(trial.sponsor_type) : sponsorTypeLabel(trial.sponsor_type)],
+          ['Phase', phaseLabel(trial.phase)], ['Countries', trial.country_names.join(', ') || '—'],
+          ['Start', fmtDate(trial.start_date)], ['End of trial', fmtDate(trial.completion_date)],
+          ['First posted', fmtDate(trial.first_posted)], ['Last updated', fmtDate(trial.last_updated)],
+          ['Enrolment', str(ov.totalNumberEnrolled) || '—'], ['Age group', str(ov.ageGroup) || '—'], ['Sex', str(ov.gender) || '—'],
+          ['Short title', str(ov.shortTitle) || str(raw.lay_title) || '—'],
+          ['Sponsor protocol code', str(summary["sponsor's protocol code number"]) || '—'],
+          ['National authority', str(summary['national competent authority']) || '—'],
+          ['Therapeutic area', arr(ov.therapeuticAreas).map(str).join('; ') || '—'],
+        ]} />
+      </Sub>
+      {trial.conditions.length > 0 && <Sub title="Conditions"><div className="chips">{trial.conditions.map(c => <span key={c} className="chip">{c.length > 160 ? c.slice(0, 160) + '…' : c}</span>)}</div></Sub>}
+      {isCtis && str(ov.primaryEndPoint) && <Sub title="Primary endpoint"><p className="prose">{str(ov.primaryEndPoint)}</p></Sub>}
+      {isCtis && str(ov.endPoint) && <Sub title="Secondary endpoints"><p className="prose">{str(ov.endPoint)}</p></Sub>}
+    </Block>
+
+    <Block id="interventions" title="Medicines" count={trial.interventions.length}>
+      {trial.interventions.map((it, i) => { const ids = (trial.intervention_drug_ids || [])[i] || []; return <div className="box" key={i}>
+        <div className="box-title">{str(it.name)} <span className="tag plain">Medicinal product</span></div>
+        {arr(it.other_names).length > 0 && <div className="t-meta">Listed as: {arr(it.other_names).map(str).join(' · ')}</div>}
+        {str(it.description) && <p>{str(it.description)}</p>}
+        {ids.length > 0 && <div style={{ marginTop: 8 }}><span className="t-meta" style={{ marginRight: 6 }}>Drug profile:</span><DrugChips ids={ids} drugsById={drugsById} /></div>}
+      </div>; })}
+    </Block>
+
+    <Block id="record" title="Registry record">
+      {isCtis ? <>
+        <p className="t-meta" style={{ marginTop: 0 }}>Summary fields from the CTIS public record. The full dossier (documents, sites, results) is on the CTIS portal.</p>
+        <Facts items={[
+          ['Title', str(ov.ctTitle)], ['Medical conditions', str(ov.conditions)], ['Products (as registered)', str(ov.product)],
+          ['Trial region', str(ov.trialRegion) === '1' ? 'EU/EEA only' : str(ov.trialRegion) === '2' ? 'EU/EEA and non-EU/EEA' : '—'],
+          ['Decision date', str(ov.decisionDateOverall) || '—'], ['Results', str(ov.resultsFirstReceived) || '—'],
+        ]} />
+      </> : fields.length ? [...groups.entries()].map(([group, rows]) => <Sub key={group} title={group}>
+        <div style={{ overflowX: 'auto' }}><table className="mini"><tbody>{rows.map((f, i) => <tr key={i}><td className="mono nowrap" style={{ width: 90, color: 'var(--muted)' }}>{f.code}</td><td style={{ width: '38%' }}>{f.label}</td><td>{f.value}</td></tr>)}</tbody></table></div>
+      </Sub>) : <div className="note">This record was collected before structured fields were stored. It will be filled on the next sync.</div>}
+    </Block>
   </>;
 }

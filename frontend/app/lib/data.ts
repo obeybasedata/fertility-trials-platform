@@ -90,7 +90,11 @@ export function phaseLabel(phases?: string[]): string {
   const list = (phases || []).filter(Boolean);
   if (!list.length) return '—';
   if (list.every(p => p === 'NA')) return 'N/A';
-  return 'Phase ' + list.map(p => (p === 'EARLY_PHASE1' ? 'Early 1' : p.replace('PHASE', ''))).join('/');
+  return list.map(p => {
+    if (/^phase\s/i.test(p)) return p;
+    if (p === 'EARLY_PHASE1') return 'Phase Early 1';
+    return 'Phase ' + p.replace('PHASE', '');
+  }).join('/');
 }
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export function fmtDate(value?: string | null): string {
@@ -119,19 +123,24 @@ export function sponsorGroup(type: string): 'industry' | 'academic' | 'governmen
   const label = sponsorTypeLabel(type);
   return label === 'Industry' ? 'industry' : label === 'Government' ? 'government' : 'academic';
 }
-export const ACTIVE_STATUSES = ['RECRUITING', 'NOT_YET_RECRUITING', 'ENROLLING_BY_INVITATION', 'ACTIVE_NOT_RECRUITING'];
+export const ACTIVE_STATUSES = ['RECRUITING', 'NOT_YET_RECRUITING', 'ENROLLING_BY_INVITATION', 'ACTIVE_NOT_RECRUITING', 'ONGOING'];
 export function statusTone(status: string): string {
   switch (status) {
     case 'RECRUITING': case 'ENROLLING_BY_INVITATION': return 'green';
     case 'NOT_YET_RECRUITING': return 'blue';
-    case 'ACTIVE_NOT_RECRUITING': return 'violet';
-    case 'TERMINATED': case 'WITHDRAWN': case 'SUSPENDED': return 'red';
+    case 'ACTIVE_NOT_RECRUITING': case 'ONGOING': return 'violet';
+    case 'TERMINATED': case 'WITHDRAWN': case 'SUSPENDED': case 'NOT_AUTHORISED': return 'red';
     case 'UNKNOWN': return 'amber';
     default: return '';
   }
 }
 export function cleanText(text: string): string {
   return text.replace(/\\([<>=*_\[\]()~^#+-])/g, '$1').replace(/\r/g, '');
+}
+/** Registry IDs: NCT01234567 (ClinicalTrials.gov), 2021-000941-42 (EudraCT), 2025-524327-53-00 (CTIS). */
+export const TRIAL_ID_RE = /^(NCT\d{8}|\d{4}-\d{6}-\d{2}(-\d{2})?)$/;
+export function registryShort(registry: string): string {
+  return registry === 'ClinicalTrials.gov' ? 'CT.gov' : registry;
 }
 export function drugHref(id: string): string {
   return `/drugs/?id=${encodeURIComponent(id)}`;

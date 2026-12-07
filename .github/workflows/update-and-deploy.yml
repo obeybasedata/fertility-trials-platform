@@ -35,7 +35,7 @@ jobs:
       - name: Install backend requirements
         run: python -m pip install -r backend/requirements.txt
 
-      - name: Sync ClinicalTrials.gov and export site data
+      - name: Sync ClinicalTrials.gov + Europe (CTIS/EudraCT) and export site data
         working-directory: backend
         env:
           SYNC_TRIGGER: ${{ github.event_name }}

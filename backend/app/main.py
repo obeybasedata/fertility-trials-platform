@@ -19,7 +19,7 @@ import threading
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("fertility-trials")
-app = FastAPI(title="Fertility Clinical Trials API", version="0.3.0")
+app = FastAPI(title="Fertility Clinical Trials API", version="0.4.0")
 allowed_origins = ["http://localhost:3000", "http://127.0.0.1:3000"]
 allowed_origins.extend(
     origin.strip().rstrip("/")
@@ -71,41 +71,59 @@ def daily_ctgov_sync():
         logger.error("Scheduled ClinicalTrials.gov sync failed: %s", exc)
 
 
+def daily_europe_sync():
+    """Runs the combined CTIS + legacy EudraCT sync at 00:30 Asia/Kolkata."""
+    try:
+        asyncio.run(_collect_and_save("europe", limit=1000, start_year=2015,
+                                      trigger_type="scheduled"))
+    except Exception as exc:
+        logger.error("Scheduled Europe registry sync failed: %s", exc)
+
+
 @app.on_event("startup")
 def startup():
     database.init_db()
     if not scheduler.running:
+        ist = ZoneInfo("Asia/Kolkata")
         scheduler.add_job(
             daily_ctgov_sync,
-            CronTrigger(hour=0, minute=0, timezone=ZoneInfo("Asia/Kolkata")),
-            id="daily_ctgov_sync",
-            replace_existing=True,
-            max_instances=1,
-            coalesce=True,
-            misfire_grace_time=86400,
+            CronTrigger(hour=0, minute=0, timezone=ist),
+            id="daily_ctgov_sync", replace_existing=True, max_instances=1,
+            coalesce=True, misfire_grace_time=86400,
+        )
+        scheduler.add_job(
+            daily_europe_sync,
+            CronTrigger(hour=0, minute=30, timezone=ist),
+            id="daily_europe_sync", replace_existing=True, max_instances=1,
+            coalesce=True, misfire_grace_time=86400,
         )
         scheduler.start()
-        logger.info("Daily ClinicalTrials.gov sync scheduled for 00:00 Asia/Kolkata")
-        # Catch up after a laptop/backend was off at midnight. Run once shortly after startup
-        # if no sync (manual or scheduled) has completed today in India time.
-        recent = database.recent_sync_runs(limit=1)
-        today_ist = datetime.now(ZoneInfo("Asia/Kolkata")).date()
-        last_done = recent[0].get("completed_at") if recent else None
-        last_date = None
-        if last_done:
-            try:
-                last_date = datetime.fromisoformat(last_done).astimezone(ZoneInfo("Asia/Kolkata")).date()
-            except ValueError:
-                last_date = None
-        if last_date != today_ist:
-            scheduler.add_job(
-                daily_ctgov_sync,
-                DateTrigger(run_date=datetime.now(ZoneInfo("Asia/Kolkata")) + timedelta(seconds=15)),
-                id="startup_catchup_sync",
-                replace_existing=True,
-                max_instances=1,
-            )
-            logger.info("Startup catch-up sync scheduled because no sync completed today")
+        logger.info("ClinicalTrials.gov sync scheduled for 00:00 Asia/Kolkata; Europe for 00:30")
+        # Catch up independently for each source group after a laptop/backend was off.
+        recent = database.recent_sync_runs(limit=100)
+        today_ist = datetime.now(ist).date()
+
+        def completed_today(match) -> bool:
+            for row in recent:
+                if not match(row.get("registry", "")) or not row.get("completed_at") or row.get("error"):
+                    continue
+                try:
+                    if datetime.fromisoformat(row["completed_at"]).astimezone(ist).date() == today_ist:
+                        return True
+                except ValueError:
+                    continue
+            return False
+
+        if not completed_today(lambda name: name == "ClinicalTrials.gov"):
+            scheduler.add_job(daily_ctgov_sync,
+                DateTrigger(run_date=datetime.now(ist) + timedelta(seconds=15)),
+                id="startup_catchup_ctgov", replace_existing=True, max_instances=1)
+            logger.info("ClinicalTrials.gov startup catch-up scheduled")
+        if not completed_today(lambda name: "CTIS" in name or "EudraCT" in name or "Europe" in name):
+            scheduler.add_job(daily_europe_sync,
+                DateTrigger(run_date=datetime.now(ist) + timedelta(seconds=60)),
+                id="startup_catchup_europe", replace_existing=True, max_instances=1)
+            logger.info("Europe registry startup catch-up scheduled")
 
 
 @app.on_event("shutdown")
@@ -142,11 +160,16 @@ def database_health():
 
 @app.get("/api/scheduler")
 def scheduler_status():
-    job = scheduler.get_job("daily_ctgov_sync")
-    return {"enabled": scheduler.running, "registry": "ClinicalTrials.gov",
-            "timezone": "Asia/Kolkata", "schedule": "daily at 00:00",
-            "next_run_time": job.next_run_time.isoformat() if job and job.next_run_time else None,
-            "note": "The backend must be running and the computer awake for the scheduled sync."}
+    jobs = []
+    for job_id, registry, schedule in (
+        ("daily_ctgov_sync", "ClinicalTrials.gov", "daily at 00:00"),
+        ("daily_europe_sync", "CTIS + EudraCT", "daily at 00:30"),
+    ):
+        job = scheduler.get_job(job_id)
+        jobs.append({"registry": registry, "schedule": schedule,
+                     "next_run_time": job.next_run_time.isoformat() if job and job.next_run_time else None})
+    return {"enabled": scheduler.running, "timezone": "Asia/Kolkata", "jobs": jobs,
+            "note": "The backend must be running and the computer awake for scheduled syncs."}
 
 
 @app.get("/api/sync-runs")
@@ -156,7 +179,8 @@ def sync_runs(limit: int = Query(20, ge=1, le=100)):
 
 @app.get("/api/registries")
 def registries():
-    return {"available": list(AGENTS.keys()), "planned": ["chictr", "chinadrugtrials", "ctis", "eudract"]}
+    return {"available": list(AGENTS.keys()), "implemented": ["clinicaltrials.gov", "ctis", "eudract", "europe"],
+            "planned": ["chictr", "chinadrugtrials"]}
 
 
 @app.get("/api/keywords")

@@ -43,7 +43,7 @@ function DrugsInner() {
       {drugId && !loading && !drug && <div className="card empty" style={{ marginTop: 24 }}><strong>Drug not found</strong><Link href="/drugs/">Back to all drugs</Link></div>}
       {drug ? <DrugProfile key={drug.id} drug={drug} trialsById={trialsById} drugsById={drugsById} />
         : !drugId && <DrugList drugs={drugs} trialsById={trialsById} loading={loading} />}
-      <footer className="footer">Trial counts from ClinicalTrials.gov. Drug class, mechanism and indications from US FDA labels via openFDA; not medical advice.</footer>
+      <footer className="footer">Trial counts from ClinicalTrials.gov, CTIS and the EU Clinical Trials Register. Drug class, mechanism and indications from US FDA labels via openFDA; not medical advice.</footer>
     </main>
   </>;
 }
@@ -175,7 +175,7 @@ function DrugProfile({ drug, trialsById, drugsById }: { drug: Drug; trialsById: 
     </section>
 
     <section className="metrics">
-      <Metric label="Trials" value={String(trials.length)} sub="since 2015" />
+      <Metric label="Trials" value={String(trials.length)} sub={[...new Set(trials.map(t => t.registry))].join(" · ")} />
       <Metric label="Industry-sponsored" value={String(industry)} sub={trials.length ? `${Math.round((industry / trials.length) * 100)}% of its trials` : ''} />
       <Metric label="Active trials" value={String(active)} sub="Recruiting, upcoming or ongoing" />
       <Metric label="Countries" value={String(countries.size)} sub={ranked(countries).slice(0, 2).map(c => c.label).join(', ')} />
@@ -231,7 +231,7 @@ function DrugProfile({ drug, trialsById, drugsById }: { drug: Drug; trialsById: 
           <thead><tr><th>Trial</th><th className="hide-sm">Sponsor</th><th className="hide-md">Phase</th><th>Status</th><th className="hide-md">First posted</th></tr></thead>
           <tbody>
             {pageRows.map(t => <tr key={t.registry_id} onClick={() => router.push(trialHref(t.registry_id))}>
-              <td style={{ minWidth: 260 }}><Link href={trialHref(t.registry_id)} className="t-title rowlink" onClick={e => e.stopPropagation()}>{t.title}</Link><div className="t-meta"><span className="mono">{t.registry_id}</span> · {t.conditions.slice(0, 2).join(', ')}</div></td>
+              <td style={{ minWidth: 260 }}><Link href={trialHref(t.registry_id)} className="t-title rowlink" onClick={e => e.stopPropagation()}>{t.title}</Link><div className="t-meta">{t.registry !== 'ClinicalTrials.gov' && <span className="tag plain" style={{ marginRight: 6 }}>{t.registry}</span>}<span className="mono">{t.registry_id}</span> · {t.conditions.slice(0, 2).join(', ')}</div></td>
               <td className="hide-sm" style={{ minWidth: 160 }}><div>{t.sponsor}</div><div className="t-meta">{sponsorGroup(t.sponsor_type) === 'industry' ? <span className="tag">Industry</span> : sponsorTypeLabel(t.sponsor_type)}</div></td>
               <td className="hide-md nowrap">{phaseLabel(t.phase)}</td>
               <td><StatusPill status={t.status} /></td>

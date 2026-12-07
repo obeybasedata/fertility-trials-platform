@@ -4,10 +4,10 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { trialHref } from '../components/TrialDetail';
 import { Metric, TopBar } from '../components/ui';
-import { ACTIONS_URL, fmtIST, loadJson, useDataset } from '../lib/data';
+import { ACTIONS_URL, TRIAL_ID_RE, fmtIST, loadJson, useDataset } from '../lib/data';
 
 type Check = { id: string; group: string; label: string; status: 'ok' | 'warn' | 'fail' | 'info'; value: string | number; detail: string; examples: string[] };
-type Run = { trigger_type: string; started_at: string; completed_at: string | null; found: number; new: number | null; updated: number | null; duration_s: number; error: string | null };
+type Run = { registry?: string; warnings?: string[]; trigger_type: string; started_at: string; completed_at: string | null; found: number; new: number | null; updated: number | null; duration_s: number; error: string | null };
 type Health = {
   generated_at: string; overall: 'ok' | 'warn' | 'fail';
   summary: Record<string, number>; counts: { trials: number; history: number; drugs: number; updates: number };
@@ -73,7 +73,7 @@ export default function HealthPage() {
 
         <section className="metrics">
           <Metric label="Last successful sync" value={freshness.value as string} sub={lastOk ? `${fmtIST(lastOk)} IST` : 'No sync yet'} />
-          <Metric label="Trials stored" value={(health?.counts.trials ?? metadata?.trial_count ?? 0).toLocaleString('en-IN')} sub="ClinicalTrials.gov" />
+          <Metric label="Trials stored" value={(health?.counts.trials ?? metadata?.trial_count ?? 0).toLocaleString('en-IN')} sub="All registries" />
           <Metric label="History records" value={(health?.counts.history ?? metadata?.history_count ?? 0).toLocaleString('en-IN')} sub={`${health?.counts.updates ?? 0} detected changes`} />
           <Metric label="Drug profiles" value={String(health?.counts.drugs ?? metadata?.drug_count ?? 0)} sub="Built from trial interventions" />
         </section>
@@ -89,7 +89,7 @@ export default function HealthPage() {
             </button>
             {open === c.id && <div className="hrow-detail">
               <p>{c.detail}</p>
-              {c.examples.length > 0 && <div className="chips">{c.examples.map(x => /^NCT\d+$/.test(x) ? <Link key={x} className="chip mono" href={trialHref(x)}>{x}</Link> : <span key={x} className="chip">{x}</span>)}{c.examples.length >= 25 && <span className="t-meta">first 25 shown</span>}</div>}
+              {c.examples.length > 0 && <div className="chips">{c.examples.map(x => TRIAL_ID_RE.test(x) ? <Link key={x} className="chip mono" href={trialHref(x)}>{x}</Link> : <span key={x} className="chip">{x}</span>)}{c.examples.length >= 25 && <span className="t-meta">first 25 shown</span>}</div>}
             </div>}
           </div>)}
         </section>)}
@@ -98,16 +98,17 @@ export default function HealthPage() {
           <section className="card">
             <div className="group-head">Sync runs</div>
             <div style={{ overflowX: 'auto' }}><table className="mini">
-              <thead><tr><th>Finished (IST)</th><th>Trigger</th><th className="num">Trials</th><th className="num">New</th><th className="num">Changed</th><th className="num">Time</th><th>Result</th></tr></thead>
+              <thead><tr><th>Finished (IST)</th><th>Registry</th><th>Trigger</th><th className="num">Trials</th><th className="num">New</th><th className="num">Changed</th><th className="num">Time</th><th>Result</th></tr></thead>
               <tbody>
                 {health.runs.map((r, i) => <tr key={i}>
                   <td className="nowrap">{fmtIST(r.completed_at || r.started_at)}</td>
+                  <td>{(r.registry || 'ClinicalTrials.gov').replace('Europe (CTIS + EudraCT)', 'CTIS + EudraCT')}</td>
                   <td>{r.trigger_type === 'workflow_dispatch' ? 'Manual' : r.trigger_type === 'push' ? 'Code push' : r.trigger_type === 'schedule' || r.trigger_type === 'scheduled' ? 'Nightly' : r.trigger_type}</td>
                   <td className="num">{r.error ? '—' : r.found}</td><td className="num">{r.new ?? '—'}</td><td className="num">{r.updated ?? '—'}</td>
                   <td className="num">{r.duration_s ? `${Math.round(r.duration_s)}s` : '—'}</td>
-                  <td>{r.error ? <span className="hbadge fail" title={r.error}><span className="hicon">✕</span>Failed</span> : <span className="hbadge ok"><span className="hicon">✓</span>OK</span>}</td>
+                  <td>{r.error ? <span className="hbadge fail" title={r.error}><span className="hicon">✕</span>Failed</span> : r.warnings?.length ? <span className="hbadge warn" title={r.warnings.join(' | ')}><span className="hicon">!</span>Partial</span> : <span className="hbadge ok"><span className="hicon">✓</span>OK</span>}</td>
                 </tr>)}
-                {!health.runs.length && <tr><td colSpan={7} className="t-meta">The run log starts with the next sync.</td></tr>}
+                {!health.runs.length && <tr><td colSpan={8} className="t-meta">The run log starts with the next sync.</td></tr>}
               </tbody>
             </table></div>
             {health.runs.find(r => r.error) && <p className="t-meta" style={{ padding: '0 12px 12px' }}>Latest error: {health.runs.find(r => r.error)!.error}</p>}

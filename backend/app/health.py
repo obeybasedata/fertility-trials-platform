@@ -5,13 +5,14 @@ status: "ok" | "warn" | "fail" | "info"
 """
 from __future__ import annotations
 
+import re
 from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from app.agents.base import DRUG_TYPES, FERTILITY_TERMS
 
-ACTIVE = {"RECRUITING", "NOT_YET_RECRUITING", "ENROLLING_BY_INVITATION", "ACTIVE_NOT_RECRUITING"}
+ACTIVE = {"RECRUITING", "NOT_YET_RECRUITING", "ENROLLING_BY_INVITATION", "ACTIVE_NOT_RECRUITING", "ONGOING"}
 GITHUB_FILE_LIMIT_MB = 100
 
 
@@ -43,19 +44,31 @@ def build_health(trials: list[dict], history: list[dict], drugs: list[dict], run
 
     # ---- Sync -------------------------------------------------------------
     last = runs[0] if runs else None
-    if last:
-        checks.append(_check("last_run", "Sync", "Last sync finished without errors",
-                             "fail" if last.get("error") else "ok", "Error" if last.get("error") else "OK",
-                             last.get("error") or f"Fetched {last.get('found', 0)} qualifying trials from ClinicalTrials.gov."))
-    previous = next((r for r in runs[1:] if not r.get("error") and r.get("found")), None)
-    if last and previous and previous.get("found"):
-        change = (last.get("found", 0) - previous["found"]) / previous["found"]
-        status = "fail" if change < -0.10 else "warn" if change < -0.02 else "ok"
-        checks.append(_check("count_change", "Sync", "Trial count stable since previous sync", status,
-                             f"{change:+.1%}", f"{previous['found']} → {last.get('found', 0)} trials. A sudden drop usually means the registry API changed or failed part-way."))
-    else:
-        checks.append(_check("count_change", "Sync", "Trial count stable since previous sync", "info", "—",
-                             "Needs two successful syncs to compare."))
+    batch = [r for r in runs if last and r.get("batch") and r.get("batch") == last.get("batch")] or ([last] if last else [])
+    for r in batch:
+        name = r.get("registry", "registry")
+        if r.get("error"):
+            status, value, detail = "fail", "Error", r["error"]
+        elif r.get("warnings"):
+            status, value = "warn", "Partial"
+            detail = f"Fetched {r.get('found', 0)} trials, but part of the source failed: " + " | ".join(r["warnings"])[:400]
+        else:
+            status, value, detail = "ok", "OK", f"Fetched {r.get('found', 0)} qualifying trials."
+        checks.append(_check(f"last_run_{name}", "Sync", f"Last {name} sync finished without errors", status, value, detail))
+        previous = next((p for p in runs if p is not r and p not in batch and p.get("registry") == name
+                         and not p.get("error") and p.get("found")), None)
+        if previous and not r.get("error"):
+            change = (r.get("found", 0) - previous["found"]) / previous["found"]
+            st = "fail" if change < -0.10 else "warn" if change < -0.02 else "ok"
+            checks.append(_check(f"count_change_{name}", "Sync", f"{name} trial count stable since previous sync", st,
+                                 f"{change:+.1%}", f"{previous['found']} → {r.get('found', 0)} trials. A sudden drop usually means the registry changed its website/API or failed part-way."))
+    if not batch:
+        checks.append(_check("last_run", "Sync", "Last sync finished without errors", "info", "—", "No sync recorded yet."))
+    registry_counts: dict[str, int] = {}
+    for t in trials:
+        registry_counts[t.get("registry", "?")] = registry_counts.get(t.get("registry", "?"), 0) + 1
+    checks.append(_check("registries", "Sync", "Trials per registry", "info",
+                         " · ".join(f"{k} {v}" for k, v in sorted(registry_counts.items())), "Records stored from each source registry."))
 
     # ---- Integrity ----------------------------------------------------------
     seen, dupes = set(), []
@@ -89,6 +102,21 @@ def build_health(trials: list[dict], history: list[dict], drugs: list[dict], run
                          _count_status(len(no_history) + len(orphan)), len(no_history) + len(orphan),
                          f"{len(no_history)} trials without a history entry; {len(orphan)} history entries for trials no longer in the dataset (removed from the search results).",
                          no_history + orphan))
+
+    eu_ids = {t["registry_id"] for t in trials if t.get("registry") in ("EudraCT", "CTIS")}
+    linked = []
+    for t in trials:
+        if t.get("registry") != "ClinicalTrials.gov":
+            continue
+        ident = ((t.get("raw") or {}).get("protocolSection") or {}).get("identificationModule") or {}
+        for sec in ident.get("secondaryIdInfos") or []:
+            sid = str(sec.get("id", "")).strip()
+            m = re.search(r"\d{4}-\d{6}-\d{2}(-\d{2})?", sid)
+            if m and m.group(0) in eu_ids:
+                linked.append(f"{t['registry_id']} = {m.group(0)}")
+    checks.append(_check("cross_registry", "Integrity", "Trials registered in more than one registry", "info", len(linked),
+                         "These ClinicalTrials.gov trials list a EudraCT/CTIS number that is also in the dataset, so they are counted once per registry. "
+                         "Totals across registries therefore include these duplicates.", linked))
 
     # ---- Scope (Stage 1 rules) ---------------------------------------------
     early = [t["registry_id"] for t in trials if (t.get("first_posted") or "9999") < "2015-01-01"]

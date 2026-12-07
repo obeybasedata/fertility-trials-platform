@@ -1,7 +1,8 @@
-"""Run the scheduled CT.gov sync and refresh the static GitHub Pages data files."""
+"""Run the scheduled USA + Europe registry sync and refresh GitHub Pages data."""
 import asyncio
 import json
 import os
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -42,38 +43,90 @@ def _write_json(path: Path, payload: object) -> None:
 
 
 def restore_static_state() -> None:
-    """Rebuild the ephemeral Actions database from the last published JSON state."""
+    """Merge the last published static dataset/history into the local sync DB.
+
+    The uploaded project can contain a newer public JSON dataset than its local
+    SQLite file. Merge missing/newer published records instead of discarding them
+    when a sync runs on the developer's PC or in a fresh Actions runner.
+    """
     database.init_db()
     trial_file = PUBLIC_DATA / "trials.json"
-    if database.count_trials() or not trial_file.exists():
+    if not trial_file.exists():
         return
 
     trials = json.loads(trial_file.read_text(encoding="utf-8"))
-    for trial in trials:  # website-only fields, rebuilt on every export
+    # Website-only fields are recalculated by build_drug_data() during export.
+    for trial in trials:
         trial.pop("drug_ids", None)
         trial.pop("intervention_drug_ids", None)
-    for offset in range(0, len(trials), 200):
-        database.upsert_trials(trials[offset:offset + 200])
+
+    columns = [
+        "registry", "registry_id", "title", "status", "sponsor", "sponsor_type",
+        "conditions_json", "interventions_json", "phase_json", "study_type",
+        "start_date", "completion_date", "first_posted", "last_updated",
+        "country_names_json", "source_url", "retrieved_at", "raw_json",
+    ]
+    placeholders = ",".join("?" for _ in columns)
+    with database.db_session() as conn:
+        existing_rows = conn.execute("SELECT registry,registry_id,last_updated,retrieved_at FROM trials").fetchall()
+        existing = {(r["registry"], r["registry_id"]): (r["last_updated"] or "", r["retrieved_at"] or "")
+                    for r in existing_rows}
+        for trial in trials:
+            key = (trial.get("registry", ""), trial.get("registry_id", ""))
+            if not all(key):
+                continue
+            static_updated = trial.get("last_updated") or ""
+            static_retrieved = trial.get("retrieved_at") or ""
+            old = existing.get(key)
+            if old and (static_updated, static_retrieved) <= old:
+                continue
+            values = database._normalized_columns(trial)
+            conn.execute(
+                f"INSERT OR REPLACE INTO trials ({','.join(columns)}) VALUES ({placeholders})",
+                values,
+            )
+            existing[key] = (static_updated, static_retrieved)
 
     history_file = PUBLIC_DATA / "history.json"
-    history = json.loads(history_file.read_text(encoding="utf-8")) if history_file.exists() else []
-    if history:
-        with database.db_session() as conn:
-            conn.execute("DELETE FROM trial_history")
-            for item in history:
-                conn.execute("""
-                    INSERT INTO trial_history
-                    (id,registry,registry_id,title,sponsor,change_type,changed_fields_json,
-                     previous_json,current_json,detected_at,source_last_updated)
-                    VALUES (?,?,?,?,?,?,?,?,?,?,?)
-                """, (
-                    item.get("id"), item.get("registry", ""), item.get("registry_id", ""),
-                    item.get("title", ""), item.get("sponsor", ""), item.get("change_type", "updated"),
-                    json.dumps(item.get("changed_fields", []), ensure_ascii=False),
-                    json.dumps(item.get("previous"), ensure_ascii=False) if item.get("previous") is not None else None,
-                    json.dumps(item.get("current", {}), ensure_ascii=False), item.get("detected_at", ""),
-                    item.get("source_last_updated"),
-                ))
+    if not history_file.exists():
+        return
+    history = json.loads(history_file.read_text(encoding="utf-8"))
+    with database.db_session() as conn:
+        def history_key(registry, registry_id, change_type, detected_at, changed_fields_json):
+            try:
+                fields = json.loads(changed_fields_json or "[]")
+            except ValueError:
+                fields = []
+            return (registry, registry_id, change_type, detected_at,
+                    json.dumps(fields, ensure_ascii=False, sort_keys=True))
+
+        existing_history = {
+            history_key(r["registry"], r["registry_id"], r["change_type"], r["detected_at"], r["changed_fields_json"])
+            for r in conn.execute("SELECT registry,registry_id,change_type,detected_at,changed_fields_json FROM trial_history")
+        }
+        keep_ids = not existing_history
+        for item in sorted(history, key=lambda h: (h.get("id") or 0, h.get("detected_at") or "")):
+            changed_fields = item.get("changed_fields", [])
+            key = history_key(item.get("registry", ""), item.get("registry_id", ""),
+                              item.get("change_type", "updated"), item.get("detected_at", ""),
+                              json.dumps(changed_fields, ensure_ascii=False))
+            if key in existing_history:
+                continue
+            conn.execute("""
+                INSERT INTO trial_history
+                (id,registry,registry_id,title,sponsor,change_type,changed_fields_json,
+                 previous_json,current_json,detected_at,source_last_updated)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?)
+            """, (
+                item.get("id") if keep_ids else None,
+                item.get("registry", ""), item.get("registry_id", ""), item.get("title", ""),
+                item.get("sponsor", ""), item.get("change_type", "updated"),
+                json.dumps(changed_fields, ensure_ascii=False),
+                json.dumps(item.get("previous"), ensure_ascii=False) if item.get("previous") is not None else None,
+                json.dumps(item.get("current", {}), ensure_ascii=False), item.get("detected_at", ""),
+                item.get("source_last_updated"),
+            ))
+            existing_history.add(key)
 
 
 def _previous_runs() -> list[dict]:
@@ -88,19 +141,25 @@ def _previous_runs() -> list[dict]:
     return []
 
 
-def export_static_data(fetch_drug_info: bool = True, run: dict | None = None) -> dict:
+def export_static_data(fetch_drug_info: bool = True, run: dict | list[dict] | None = None) -> dict:
     database.init_db()
     PUBLIC_DATA.mkdir(parents=True, exist_ok=True)
     trials = _all_trials()
     drugs = build_drug_data(trials, PUBLIC_DATA / "drug_enrichment.json", fetch=fetch_drug_info)
     history = _all_history()
-    runs = ([run] if run else []) + _previous_runs()
+    current_runs = run if isinstance(run, list) else ([run] if run else [])
+    runs = current_runs + _previous_runs()
     last_success = next((r for r in runs if r.get("completed_at") and not r.get("error")), None)
     _write_json(PUBLIC_DATA / "drugs.json", drugs)
     _write_json(PUBLIC_DATA / "trials.json", trials)
     _write_json(PUBLIC_DATA / "history.json", history)
+    registry_counts: dict[str, int] = {}
+    for trial in trials:
+        key = trial.get("registry", "Unknown")
+        registry_counts[key] = registry_counts.get(key, 0) + 1
     _write_json(PUBLIC_DATA / "metadata.json", {
         "trial_count": len(trials),
+        "registry_counts": registry_counts,
         "history_count": len(history),
         "drug_count": len(drugs),
         "update_count": sum(1 for h in history if h.get("change_type") == "updated"),
@@ -115,35 +174,47 @@ def export_static_data(fetch_drug_info: bool = True, run: dict | None = None) ->
 
 
 async def sync_and_export() -> None:
-    """Sync, then always publish the data and a health report.
-
-    If the registry sync fails, the previous data is republished with the error recorded in
-    health.json, and a marker file makes the workflow's last step fail so GitHub notifies the owner.
-    """
+    """Sync CT.gov and both Europe registries, then publish the combined dataset."""
     restore_static_state()
-    agent_type = AGENTS["clinicaltrials.gov"]
-    started = datetime.now(timezone.utc)
-    run: dict = {"registry": agent_type.registry_name, "trigger_type": os.getenv("SYNC_TRIGGER", "scheduled"),
-                 "started_at": started.isoformat(), "completed_at": None, "found": 0, "saved": 0,
-                 "new": 0, "updated": 0, "duration_s": 0, "error": None}
-    try:
-        records = await agent_type().sync(FERTILITY_TERMS, start_year=2015, limit=1000)
-        saved = database.upsert_trials(records)
-        with database.db_session() as conn:
-            counts = dict(conn.execute(
-                "SELECT change_type, COUNT(*) FROM trial_history WHERE detected_at >= ? GROUP BY change_type",
-                (started.isoformat(),)).fetchall())
-        run.update(found=len(records), saved=saved, new=counts.get("first_seen", 0) + counts.get("baseline", 0),
-                   updated=counts.get("updated", 0))
-        print(f"Sync completed: {len(records)} qualifying records, {run['new']} new, {run['updated']} updated.")
-    except Exception as exc:  # keep publishing; report the failure instead
-        run["error"] = f"{type(exc).__name__}: {exc}"[:500]
-        print(f"Sync FAILED: {run['error']}")
-        Path(os.getenv("SYNC_FAILED_MARKER", "/tmp/sync_failed")).write_text(run["error"], encoding="utf-8")
-    finished = datetime.now(timezone.utc)
-    run["completed_at"] = finished.isoformat()
-    run["duration_s"] = round((finished - started).total_seconds(), 1)
-    export_static_data(fetch_drug_info=os.getenv("SKIP_DRUG_INFO") != "1", run=run)
+    current_runs: list[dict] = []
+    batch = datetime.now(timezone.utc).isoformat()
+    for agent_key in ("clinicaltrials.gov", "europe"):
+        agent_type = AGENTS[agent_key]
+        agent = agent_type()
+        started = datetime.now(timezone.utc)
+        run: dict = {
+            "registry": agent_type.registry_name,
+            "trigger_type": os.getenv("SYNC_TRIGGER", "scheduled"),
+            "started_at": started.isoformat(), "completed_at": None,
+            "found": 0, "saved": 0, "new": 0, "updated": 0,
+            "duration_s": 0, "error": None, "warnings": [], "batch": batch,
+        }
+        try:
+            records = await agent.sync(FERTILITY_TERMS, start_year=2015, limit=1000)
+            saved = database.upsert_trials(records)
+            with database.db_session() as conn:
+                counts = dict(conn.execute(
+                    "SELECT change_type, COUNT(*) FROM trial_history WHERE detected_at >= ? GROUP BY change_type",
+                    (started.isoformat(),)).fetchall())
+            run.update(found=len(records), saved=saved,
+                       new=counts.get("first_seen", 0) + counts.get("baseline", 0),
+                       updated=counts.get("updated", 0))
+            run["warnings"] = getattr(agent, "last_errors", [])
+            print(f"{agent_type.registry_name} sync completed: {len(records)} qualifying records, "
+                  f"{run['new']} new, {run['updated']} updated.")
+            if run["warnings"]:
+                print("Partial source warnings: " + " | ".join(run["warnings"]))
+        except Exception as exc:  # retain last published state and report source failure
+            run["error"] = f"{type(exc).__name__}: {exc}"[:500]
+            print(f"{agent_type.registry_name} sync FAILED: {run['error']}")
+            marker = Path(os.getenv("SYNC_FAILED_MARKER", str(Path(tempfile.gettempdir()) / "fertility_trials_sync_failed")))
+            marker.parent.mkdir(parents=True, exist_ok=True)
+            marker.write_text(run["error"], encoding="utf-8")
+        finished = datetime.now(timezone.utc)
+        run["completed_at"] = finished.isoformat()
+        run["duration_s"] = round((finished - started).total_seconds(), 1)
+        current_runs.append(run)
+    export_static_data(fetch_drug_info=os.getenv("SKIP_DRUG_INFO") != "1", run=list(reversed(current_runs)))
 
 
 if __name__ == "__main__":

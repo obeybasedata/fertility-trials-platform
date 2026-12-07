@@ -13,6 +13,7 @@ export default function TrialsPage() {
   const history = useHistory(view === 'history');
 
   const [query, setQuery] = useState('');
+  const [registry, setRegistry] = useState('');
   const [sponsorType, setSponsorType] = useState('');
   const [status, setStatus] = useState('');
   const [phase, setPhase] = useState('');
@@ -32,8 +33,9 @@ export default function TrialsPage() {
     if (/^NCT\d+$/.test(id)) router.replace(trialHref(id));
   }, [router]);
   const openTrial = (id: string, section?: string) => router.push(trialHref(id, section));
-  function resetFilters() { setQuery(''); setSponsorType(''); setStatus(''); setPhase(''); setSponsor(''); setDrug(''); setPage(0); }
+  function resetFilters() { setQuery(''); setRegistry(''); setSponsorType(''); setStatus(''); setPhase(''); setSponsor(''); setDrug(''); setPage(0); }
 
+  const registries = useMemo(() => [...new Set(trials.map(t => t.registry).filter(Boolean))].sort(), [trials]);
   const sponsors = useMemo(() => [...new Set(trials.map(t => t.sponsor).filter(Boolean))].sort((a, b) => a.localeCompare(b)), [trials]);
   const statuses = useMemo(() => [...new Set(trials.map(t => t.status).filter(Boolean))].sort(), [trials]);
   const phases = useMemo(() => [...new Set(trials.flatMap(t => t.phase || []))].sort(), [trials]);
@@ -42,6 +44,7 @@ export default function TrialsPage() {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return trials.filter(t => {
+      if (registry && t.registry !== registry) return false;
       if (sponsorType && sponsorGroup(t.sponsor_type) !== sponsorType) return false;
       if (status && t.status !== status) return false;
       if (phase && !t.phase.includes(phase)) return false;
@@ -50,9 +53,9 @@ export default function TrialsPage() {
       if (!q) return true;
       return [t.registry_id, t.title, t.sponsor, ...t.conditions, ...t.interventions.map(i => str(i.name)), ...(t.drug_ids || []).map(id => drugNames.get(id) || '')].join(' ').toLowerCase().includes(q);
     });
-  }, [trials, query, sponsorType, status, phase, sponsor, drug, drugNames]);
+  }, [trials, query, registry, sponsorType, status, phase, sponsor, drug, drugNames]);
   const pageRows = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
-  const filtersOn = Boolean(query || sponsorType || status || phase || sponsor || drug);
+  const filtersOn = Boolean(query || registry || sponsorType || status || phase || sponsor || drug);
 
   const updates = useMemo(() => (history || []).filter(h => h.change_type === 'updated'), [history]);
   const additions = useMemo(() => (history || []).filter(h => h.change_type !== 'updated'), [history]);
@@ -74,7 +77,7 @@ export default function TrialsPage() {
 
     <main className="wrap">
       <section className="metrics">
-        <Metric label="Trials tracked" value={num(trials.length)} sub="ClinicalTrials.gov" />
+        <Metric label="Trials tracked" value={num(trials.length)} sub="USA, CTIS & legacy EudraCT" />
         <Metric label="Industry-sponsored" value={num(industryCount)} sub={trials.length ? `${Math.round((industryCount / trials.length) * 100)}% of all trials` : ''} />
         <Metric label="Active trials" value={num(activeCount)} sub="Recruiting, upcoming or ongoing" />
         <Metric label="Drugs profiled" value={num(drugs.length)} sub={`${updateCount} trial change${updateCount === 1 ? '' : 's'} detected`} />
@@ -89,8 +92,11 @@ export default function TrialsPage() {
         </nav>
 
         <div className="toolbar">
-          <label className="search"><SearchIcon /><input className="field" placeholder={view === 'trials' ? 'Search by title, NCT ID, sponsor, drug or condition' : 'Search by trial, NCT ID or sponsor'} value={query} onChange={e => { setQuery(e.target.value); setPage(0); setHistoryPage(0); }} /></label>
+          <label className="search"><SearchIcon /><input className="field" placeholder={view === 'trials' ? 'Search by title, trial ID, sponsor, drug or condition' : 'Search by trial, trial ID or sponsor'} value={query} onChange={e => { setQuery(e.target.value); setPage(0); setHistoryPage(0); }} /></label>
           {view === 'trials' ? <>
+            <select className="field" value={registry} onChange={e => { setRegistry(e.target.value); setPage(0); }} aria-label="Registry">
+              <option value="">All registries</option>{registries.map(r => <option key={r} value={r}>{r}</option>)}
+            </select>
             <select className="field" value={drug} onChange={e => { setDrug(e.target.value); setPage(0); }} aria-label="Drug" style={{ maxWidth: 200 }}>
               <option value="">All drugs</option>{drugOptions.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
             </select>
@@ -122,7 +128,7 @@ export default function TrialsPage() {
               <thead><tr><th>Trial</th><th className="hide-md">Drugs</th><th className="hide-sm">Sponsor</th><th className="hide-md">Phase</th><th>Status</th><th className="hide-md">First posted</th></tr></thead>
               <tbody>
                 {pageRows.map(t => <tr key={t.registry_id} onClick={() => openTrial(t.registry_id)}>
-                  <td style={{ minWidth: 260 }}><Link href={trialHref(t.registry_id)} className="t-title rowlink" onClick={e => e.stopPropagation()}>{t.title || 'Untitled study'}</Link><div className="t-meta"><span className="mono">{t.registry_id}</span>{t.conditions.length > 0 && <> · {t.conditions.slice(0, 2).join(', ')}{t.conditions.length > 2 ? ` +${t.conditions.length - 2}` : ''}</>}</div></td>
+                  <td style={{ minWidth: 260 }}><Link href={trialHref(t.registry_id)} className="t-title rowlink" onClick={e => e.stopPropagation()}>{t.title || 'Untitled study'}</Link><div className="t-meta">{t.registry !== 'ClinicalTrials.gov' && <span className="tag plain" style={{ marginRight: 6 }}>{t.registry}</span>}<span className="mono">{t.registry_id}</span>{t.conditions.length > 0 && <> · {t.conditions.slice(0, 2).join(', ')}{t.conditions.length > 2 ? ` +${t.conditions.length - 2}` : ''}</>}</div></td>
                   <td className="hide-md" style={{ minWidth: 150, maxWidth: 230 }}>{(t.drug_ids || []).length ? <DrugChips ids={t.drug_ids || []} drugsById={drugsById} stop /> : <span className="t-meta">—</span>}</td>
                   <td className="hide-sm" style={{ minWidth: 160 }}><div>{t.sponsor || '—'}</div><div className="t-meta">{sponsorGroup(t.sponsor_type) === 'industry' ? <span className="tag">Industry</span> : sponsorTypeLabel(t.sponsor_type)}</div></td>
                   <td className="hide-md nowrap">{phaseLabel(t.phase)}</td>
@@ -157,7 +163,7 @@ export default function TrialsPage() {
         </>}
       </section>
 
-      <footer className="footer">Data from the public ClinicalTrials.gov registry. Drug details from FDA labels via openFDA. Each trial links to its original record.</footer>
+      <footer className="footer">Data from ClinicalTrials.gov, CTIS and the legacy EU Clinical Trials Register (EudraCT). Drug details from FDA labels via openFDA. Each trial links to its source record.</footer>
     </main>
 
   </>;
