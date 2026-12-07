@@ -1090,10 +1090,71 @@
 "label": null,
 "query": "v2:allorx"
 },
+"x-alprazolam": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": {
+"boxed_warning": "WARNING: RISKS FROM CONCOMITANT USE WITH OPIOIDS; ABUSE, MISUSE, AND ADDICTION; and DEPENDENCE AND WITHDRAWAL REACTIONS Concomitant use of benzodiazepines and opioids may result in profound sedation, respiratory depression, coma, and death. Reserve concomitant prescribing of these drugs for patients for whom alternative treatment options are inadequate. Limit dosages and durations to the minimum required. Follow patients for signs and symptoms of respiratory depression and sedation [see Warnings and Precautions (5.1) , Drug Interactions (7.1) ] . The use of benzodiazepines, including…",
+"brand_names": [
+"Xanax",
+"Xanax XR"
+],
+"exact_match": true,
+"generic_name": "ALPRAZOLAM",
+"indications": "Alprazolam tablets are indicated for the: acute treatment of generalized anxiety disorder (GAD) in adults. treatment of panic disorder (PD), with or without agoraphobia in adults. Alprazolam is a benzodiazepine indicated for the: Acute treatment of generalized anxiety disorder in adults. ( 1 ) Treatment of panic disorder with or without agoraphobia in adults. ( 1 )",
+"manufacturers": [
+"NuCare Pharmaceuticals,Inc."
+],
+"mechanism": "Alprazolam is a 1,4 benzodiazepine. Alprazolam exerts its effect for the acute treatment of generalized anxiety disorder and panic disorder through binding to the benzodiazepine site of gamma-aminobutyric acid-A (GABA A ) receptors in the brain and enhances GABA-mediated synaptic inhibition.",
+"pharm_class_epc": [
+"Benzodiazepine"
+],
+"pharm_class_moa": [],
+"route": [
+"Oral"
+],
+"rxcui": "308047",
+"set_id": "02840ea6-e4a0-96a0-e063-6394a90a19ae",
+"unii": "YU55MQ3IZY"
+},
+"query": "v2:alprazolam"
+},
 "x-amd3100": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:amd3100"
+},
+"x-amlodipine": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [
+"Katerzia",
+"Norliqva",
+"Sdamlo"
+],
+"exact_match": true,
+"generic_name": "AMLODIPINE",
+"indications": "NORLIQVA is a calcium channel blocker for the treatment of: Hypertension ( 1.1 ) NORLIQVA is indicated for the treatment of hypertension in adults and children 6 years of age and older, to lower blood pressure. Lowering blood pressure reduces the risk of fatal and nonfatal cardiovascular events, primarily strokes and myocardial infarctions. Coronary Artery Disease ( 1.2 ) Chronic Stable Angina Vasospastic Angina (Prinzmetal's or Variant Angina) Angiographically Documented Coronary Artery Disease in patients without heart failure or an ejection fraction <40% 1.1 Hypertension NORLIQVA ® is indicated for the treatment of hypertension, to lower blood pressure in adults and children 6 years of age and older. Lowering blood pressure reduces the risk of fatal and nonfatal cardiovascular events, primarily strokes and myocardial infarctions. These benefits have been seen in controlled trials of antihypertensive drugs from a wide variety of pharmacologic classes including NORLIQVA. Control of high blood pressure should be part of comprehensive cardiovascular risk management, including, as appropriate, lipid control, diabetes management, antithrombotic therapy, smoking cessation, exercise,…",
+"manufacturers": [
+"CMP Pharma, Inc."
+],
+"mechanism": "Amlodipine is a dihydropyridine calcium antagonist (calcium ion antagonist or slow-channel blocker) that inhibits the transmembrane influx of calcium ions into vascular smooth muscle and cardiac muscle. Experimental data suggest that amlodipine binds to both dihydropyridine and nondihydropyridine binding sites. The contractile processes of cardiac muscle and vascular smooth muscle are dependent upon the movement of extracellular calcium ions into these cells through specific ion channels. Amlodipine inhibits calcium ion influx across cell membranes selectively, with a greater effect on vascular smooth muscle cells than on cardiac muscle cells. Negative inotropic effects can be detected in vitro but such effects have not been seen in intact animals at therapeutic doses. Serum calcium concentration is not affected by amlodipine. Within the physiologic pH range, amlodipine is an ionized…",
+"pharm_class_epc": [
+"Dihydropyridine Calcium Channel Blocker",
+"Calcium Channel Blocker"
+],
+"pharm_class_moa": [
+"Calcium Channel Antagonists",
+"Cytochrome P450 3A Inhibitors"
+],
+"route": [
+"Oral"
+],
+"rxcui": "2599173",
+"set_id": "614d974f-51c7-4b18-8171-39eb6e8d4c03",
+"unii": "1J444QC288"
+},
+"query": "v2:amlodipine"
 },
 "x-antibiotics-and-probiotics": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -1105,6 +1166,35 @@
 "label": null,
 "query": "v2:aromatase inhibitor"
 },
+"x-atenolol": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [
+"Tenormin"
+],
+"exact_match": true,
+"generic_name": "ATENOLOL",
+"indications": "INDICATIONS AND USAGE Hypertension Atenolol tablets are indicated for the treatment of hypertension, to lower blood pressure. Lowering blood pressure lowers the risk of fatal and non-fatal cardiovascular events, primarily strokes and myocardial infarctions. These benefits have been seen in controlled trials of antihypertensive drugs from a wide variety of pharmacologic classes including atenolol. Control of high blood pressure should be part of comprehensive cardiovascular risk management, including, as appropriate, lipid control, diabetes management, antithrombotic therapy, smoking cessation, exercise, and limited sodium intake. Many patients will require more than 1 drug to achieve blood pressure goals. For specific advice on goals and management, see published guidelines, such as those of the National High Blood Pressure Education Program’s Joint National Committee on Prevention, Detection, Evaluation, and Treatment of High Blood Pressure (JNC). Numerous antihypertensive drugs, from a variety of pharmacologic classes and with different mechanisms of action, have been shown in randomized controlled trials to reduce cardiovascular morbidity and mortality, and it can be concluded…",
+"manufacturers": [
+"Bryant Ranch Prepack"
+],
+"mechanism": "",
+"pharm_class_epc": [
+"beta-Adrenergic Blocker"
+],
+"pharm_class_moa": [
+"Adrenergic beta-Antagonists"
+],
+"route": [
+"Oral"
+],
+"rxcui": "197379",
+"set_id": "09b21985-1818-449d-9b29-98f733cf7b9f",
+"unii": "50VV3VW0TI"
+},
+"query": "v2:atenolol"
+},
 "x-autologous-pfp-intra-ovarian": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
@@ -1114,6 +1204,11 @@
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:azathioprine pill"
+},
+"x-bacterial-contamination": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": null,
+"query": "v2:bacterial contamination"
 },
 "x-bahman": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -1158,6 +1253,29 @@
 "unii": "3LE3D9D6OY"
 },
 "query": "v2:beta carotene"
+},
+"x-bisoprolol-fumarate": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [],
+"exact_match": true,
+"generic_name": "BISOPROLOL FUMARATE",
+"indications": "INDICATIONS AND USAGE Bisoprolol fumarate tablets are indicated in the management of hypertension. It may be used alone or in combination with other antihypertensive agents.",
+"manufacturers": [
+"Solco Healthcare US, LLC"
+],
+"mechanism": "",
+"pharm_class_epc": [],
+"pharm_class_moa": [],
+"route": [
+"Oral"
+],
+"rxcui": "854901",
+"set_id": "084308e4-3b8b-40d6-acbf-d775772a8a73",
+"unii": "UR59KN573L"
+},
+"query": "v2:bisoprolol fumarate"
 },
 "x-bsyj-pill": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -1218,6 +1336,11 @@
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:chinese herb"
+},
+"x-chlortalidone": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": null,
+"query": "v2:chlortalidone"
 },
 "x-chromium": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -1332,10 +1455,25 @@
 "label": null,
 "query": "v2:combined contaraceptive pills"
 },
+"x-controlled-ovarian-hyperstimulatiom": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": null,
+"query": "v2:controlled ovarian hyperstimulatiom"
+},
 "x-controlled-ovarian-stimuation": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:controlled ovarian stimuation"
+},
+"x-cool-cos": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": null,
+"query": "v2:cool cos"
+},
+"x-corifollitrophin-alfa": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": null,
+"query": "v2:corifollitrophin alfa"
 },
 "x-cornell-s-c1-c2-media": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -1346,6 +1484,11 @@
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:cornell's c3"
+},
+"x-cpft-trifluoroacetate": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": null,
+"query": "v2:cpft trifluoroacetate"
 },
 "x-cyclic-peptide-fertiline": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -1489,6 +1632,63 @@
 },
 "query": "v2:dextrose"
 },
+"x-diazepam": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": {
+"boxed_warning": "WARNING: RISKS FROM CONCOMITANT USE WITH OPIOIDS; ABUSE, MISUSE, AND ADDICTION; and DEPENDENCE AND WITHDRAWAL REACTIONS • Concomitant use of benzodiazepines and opioids may result in profound sedation, respiratory depression, coma, and death. Reserve concomitant prescribing of these drugs in patients for whom alternative treatment options are inadequate. Limit dosages and durations to the minimum required. Follow patients for signs and symptoms of respiratory depression and sedation (see WARNINGS and PRECAUTIONS ). • The use of benzodiazepines, including diazepam tablets, exposes users to…",
+"brand_names": [
+"Valium",
+"Valtoco"
+],
+"exact_match": true,
+"generic_name": "DIAZEPAM",
+"indications": "INDICATIONS AND USAGE Diazepam tablets are indicated for the management of anxiety disorders or for the short-term relief of the symptoms of anxiety. Anxiety or tension associated with the stress of everyday life usually does not require treatment with an anxiolytic. In acute alcohol withdrawal, diazepam tablets may be useful in the symptomatic relief of acute agitation, tremor, impending or acute delirium tremens and hallucinosis. Diazepam tablets are a useful adjunct for the relief of skeletal muscle spasm due to reflex spasm to local pathology (such as inflammation of the muscles or joints, or secondary to trauma), spasticity caused by upper motor neuron disorders (such as cerebral palsy and paraplegia), athetosis, and stiff-man syndrome. Oral diazepam tablets may be used adjunctively in convulsive disorders, although it has not proved useful as the sole therapy. The effectiveness of diazepam tablets in long-term use, that is, more than 4 months, has not been assessed by systematic clinical studies. The physician should periodically reassess the usefulness of the drug for the individual patient.",
+"manufacturers": [
+"A-S Medication Solutions"
+],
+"mechanism": "",
+"pharm_class_epc": [
+"Benzodiazepine"
+],
+"pharm_class_moa": [],
+"route": [
+"Oral"
+],
+"rxcui": "197590",
+"set_id": "01f04ee4-fff9-499a-8213-984e16368084",
+"unii": "Q3JTX2Q7TU"
+},
+"query": "v2:diazepam"
+},
+"x-diclofenac": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [
+"Xiclo"
+],
+"exact_match": true,
+"generic_name": "DICLOFENAC",
+"indications": "1. ​INDICATIONS & USAGE Xiclo™ Transdermal Patch is indicated in adults over the age of 12 years old for the treatment of signs and symptoms of osteoarthritis of the joints, and of acute and chronic pain in muscles and joints associated with muscle soreness, strains, sprains, arthritis, simple backache, muscle stiffness, and more.",
+"manufacturers": [
+"Strand Health Group"
+],
+"mechanism": "",
+"pharm_class_epc": [
+"Nonsteroidal Anti-inflammatory Drug"
+],
+"pharm_class_moa": [
+"Cyclooxygenase Inhibitors"
+],
+"route": [
+"Transdermal"
+],
+"rxcui": "2705052",
+"set_id": "2d93a01c-40a9-8fb0-e063-6394a90a2cc6",
+"unii": "144O8QL0L1"
+},
+"query": "v2:diclofenac"
+},
 "x-diclofenac-potassium": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": {
@@ -1515,6 +1715,29 @@
 "unii": "L4D5UA6CB4"
 },
 "query": "v2:diclofenac potassium"
+},
+"x-diclofenac-sodium": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": {
+"boxed_warning": "WARNING: RISK OF SERIOUS CARDIOVASCULAR AND GASTROINTESTINAL EVENTS Cardiovascular Thrombotic Events Nonsteroidal anti-inflammatory drugs (NSAIDs) cause an increased risk of serious cardiovascular thrombotic events, including myocardial infarction, and stroke, which can be fatal. This risk may occur early in treatment and may increase with duration of use. [ see Warnings and Precautions ( 5.1 ) ]. Diclofenac sodium topical solution is contraindicated in the setting of coronary artery bypass graft (CABG) surgery [ see Contraindications ( 4 ) and Warnings and Precautions ( 5.1 ) ].…",
+"brand_names": [],
+"exact_match": true,
+"generic_name": "DICLOFENAC SODIUM",
+"indications": "Diclofenac sodium topical solution is indicated for the treatment of the pain of osteoarthritis of the knee(s). Diclofenac sodium topical solution is a nonsteroidal anti-inflammatory drug indicated for the treatment of the pain of osteoarthritis of the knee(s). ( 1 )",
+"manufacturers": [
+"Alembic Pharmaceuticals Inc."
+],
+"mechanism": "Diclofenac has analgesic, anti-inflammatory, and antipyretic properties. The mechanism of action of diclofenac sodium topical solution, like that of other NSAIDs, is not completely understood but involves inhibition of cyclooxygenase (COX-1 and COX-2). Diclofenac is a potent inhibitor of prostaglandin synthesis in vitro . Diclofenac concentrations reached during therapy have produced in vivo effects. Prostaglandins sensitize afferent nerves and potentiate the action of bradykinin in inducing pain in animal models. Prostaglandins are mediators of inflammation. Because diclofenac is an inhibitor of prostaglandin synthesis, its mode of action may be due to a decrease of prostaglandins in peripheral tissues.",
+"pharm_class_epc": [],
+"pharm_class_moa": [],
+"route": [
+"Topical"
+],
+"rxcui": "1487074",
+"set_id": "02e90e33-384f-4e29-b508-2503def22214",
+"unii": "QTG126297Q"
+},
+"query": "v2:diclofenac sodium"
 },
 "x-dinoprostone": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -1727,6 +1950,33 @@
 "label": null,
 "query": "v2:fairhaven pro for men"
 },
+"x-fentanyl": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": {
+"boxed_warning": "WARNING: SERIOUS AND LIFE-THREATENING RISKS FROM USE OF FENTANYL TRANSDERMAL SYSTEM . WARNING: SERIOUS AND LIFE-THREATENING RISKS FROM USE OF FENTANYL TRANSDERMAL SYSTEM See full prescribing information for complete boxed warning. Fentanyl transdermal system exposes users to risks of addiction, abuse, and misuse, which can lead to overdose and death. Assess patient's risk before prescribing and reasses regularly for these behaviors or conditions. ( 5.1 ) Serious, life-threatening, or fatal respiratory depression may occur especially upon initiation or following a dosage increase. To reduce…",
+"brand_names": [],
+"exact_match": true,
+"generic_name": "FENTANYL",
+"indications": "Fentanyl transdermal system is indicated for the management of severe and persistent pain in opioid-tolerant patients, that requires an opioid analgesic and that cannot be adequately treated with alternative options, including immediate-release opioids. Patients considered opioid-tolerant are those who are taking, for one week or longer, at least 60 mg morphine per day, 25 mcg transdermal fentanyl per hour, 30 mg oral oxycodone per day, 8 mg oral hydromorphone per day, 25 mg oral oxymorphone per day, 60 mg oral hydrocodone per day, or an equianalgesic dose of another opioid. Limitations of Use Because of the risks of addiction, abuse, misuse, overdose, and death, which can occur at any dosage or duration and persist over the course of therapy [see Warnings and Precautions ( 5.1 ) ], reserve opioid analgesics, including fentanyl transdermal system, for use in patients for whom alternative treatment options are ineffective, not tolerated, or would be otherwise inadequate to provide sufficient management of pain. Fentanyl transdermal system is not indicated as an as-needed (prn) analgesic. Fentanyl transdermal system, an opioid agonist, is indicated for the management of severe and…",
+"manufacturers": [
+"ALVOGEN"
+],
+"mechanism": "Fentanyl is an opioid agonist. Fentanyl interacts predominately with the opioid mu-receptor. These mu-binding sites are distributed in the human brain, spinal cord, and other tissues.",
+"pharm_class_epc": [
+"Opioid Agonist"
+],
+"pharm_class_moa": [
+"Full Opioid Agonists"
+],
+"route": [
+"Transdermal"
+],
+"rxcui": "197696",
+"set_id": "242759ef-cb6d-4e3e-9f8d-5e31efa1f289",
+"unii": "UF599785JZ"
+},
+"query": "v2:fentanyl"
+},
 "x-ferric-carboxymaltose": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": {
@@ -1756,6 +2006,16 @@
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:fetal reduction"
+},
+"x-folitime": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": null,
+"query": "v2:folitime"
+},
+"x-follicle-activation": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": null,
+"query": "v2:follicle activation"
 },
 "x-fpt": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -1917,6 +2177,38 @@
 "label": null,
 "query": "v2:hydration"
 },
+"x-hydrochlorothiazide": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [
+"Inzirqo"
+],
+"exact_match": true,
+"generic_name": "HYDROCHLOROTHIAZIDE",
+"indications": "INDICATIONS AND USAGE Hydrochlorothiazide tablets are indicated as adjunctive therapy in edema associated with congestive heart failure, hepatic cirrhosis, and corticosteroid and estrogen therapy. Hydrochlorothiazide has also been found useful in edema due to various forms of renal dysfunction such as nephrotic syndrome, acute glomerulonephritis, and chronic renal failure. Hydrochlorothiazide tablets are indicated in the management of hypertension either as the sole therapeutic agent or to enhance the effectiveness of other antihypertensive drugs in the more severe forms of hypertension. Use in Pregnancy Routine use of diuretics during normal pregnancy is inappropriate and exposes mother and fetus to unnecessary hazard. Diuretics do not prevent development of toxemia of pregnancy and there is no satisfactory evidence that they are useful in the treatment of toxemia. Edema during pregnancy may arise from pathologic causes or from the physiologic and mechanical consequences of pregnancy. Thiazides are indicated in pregnancy when edema is due to pathologic causes, just as they are in the absence of pregnancy (see PRECAUTIONS , Pregnancy ). Dependent edema in pregnancy, resulting from…",
+"manufacturers": [
+"A-S Medication Solutions"
+],
+"mechanism": "",
+"pharm_class_epc": [
+"Thiazide Diuretic"
+],
+"pharm_class_moa": [],
+"route": [
+"Oral"
+],
+"rxcui": "429503",
+"set_id": "01ad3531-5ed9-434c-b7d5-02d72aa82e46",
+"unii": "0J48LPH2TH"
+},
+"query": "v2:hydrochlorothiazide"
+},
+"x-hydroquinidine-hydrochloride": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": null,
+"query": "v2:hydroquinidine hydrochloride"
+},
 "x-ibuprofen": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": {
@@ -1952,6 +2244,11 @@
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:immunomodulatory"
+},
+"x-immunosuppressive-agents": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": null,
+"query": "v2:immunosuppressive agents"
 },
 "x-imuran": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -2047,10 +2344,49 @@
 "label": null,
 "query": "v2:intramuscular diclofenac"
 },
+"x-intrauterine-of-uhcg": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": null,
+"query": "v2:intrauterine of uhcg"
+},
 "x-intravaginal": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:intravaginal"
+},
+"x-investigational-medicinal": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": null,
+"query": "v2:investigational medicinal"
+},
+"x-iodixanol": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": {
+"boxed_warning": "WARNING: NOT FOR INTRATHECAL USE Inadvertent intrathecal administration may cause death, convulsions/seizures, cerebral hemorrhage, coma, paralysis, arachnoiditis, acute renal failure, cardiac arrest, rhabdomyolysis, hyperthermia, and brain edema [see Contraindications ( 4 ) and Adverse Reactions ( 5.1 )] . WARNING: NOT FOR INTRATHECAL USE See full prescribing information for complete boxed warning Inadvertent intrathecal administration may cause death, convulsions/seizures, cerebral hemorrhage, coma, paralysis, arachnoiditis, acute renal failure, cardiac arrest, rhabdomyolysis, hyperthermia,…",
+"brand_names": [
+"Visipaque"
+],
+"exact_match": true,
+"generic_name": "IODIXANOL",
+"indications": "Iodixanol injection is indicated in for: Iodixanol injection is a radiographic contrast agent indicated for the following: Intra-arterial Procedures ( 1.1 ) Adults and pediatric patients 12 years of age and over Intra-arterial digital subtraction angiography (270 mg Iodine/mL and 320 mg Iodine/mL). Angiocardiography (left ventriculography and selective coronary arteriography), peripheral arteriography, visceral arteriography, and cerebral arteriography (320 mg Iodine/mL). Pediatric patients less than 12 years of age Angiocardiography, cerebral arteriography, and visceral arteriography (320 mg Iodine/mL). Intravenous Procedures ( 1.2 ) Adults and pediatric patients 12 years of age and over Computed tomography (CT) imaging head and body (270 mg Iodine/mL and 320 mg Iodine/mL). Excretory urography (270 mg Iodine/mL and 320 mg Iodine/mL). Peripheral venography (270 mg Iodine/mL). Coronary computed tomography angiography (CCTA) to assist diagnostic evaluation of patients with suspected coronary artery disease (320 mg Iodine/mL). Pediatric patients less than 12 years of age CT imaging of the head and body (270 mg Iodine/mL). Excretory urography (270 mg Iodine/mL). 1.1 Intra-arterial…",
+"manufacturers": [
+"FRESENIUS KABI USA, LLC"
+],
+"mechanism": "Intravascular injection of iodixanol opacifies vessels in the path of flow of the contrast agent, permitting visualization of internal structures. In imaging of the body, iodinated contrast agents diffuse from the vascular into the extravascular space. In a normal brain with an intact blood-brain barrier, contrast does not diffuse into the extravascular space. In patients with a disrupted blood- brain barrier, contrast agent accumulates in the interstitial space in the region of disruption.",
+"pharm_class_epc": [
+"Radiographic Contrast Agent"
+],
+"pharm_class_moa": [
+"X-Ray Contrast Activity"
+],
+"route": [
+"Intravascular"
+],
+"rxcui": null,
+"set_id": "0fe89ea2-04f7-46c5-9c35-220d8c144a95",
+"unii": "HW8W27HTXX"
+},
+"query": "v2:iodixanol"
 },
 "x-ionomycin-sigma": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -2138,6 +2474,11 @@
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:ivf icsi"
+},
+"x-ivf-m-hp-inj": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": null,
+"query": "v2:ivf m hp inj"
 },
 "x-ketoprofen": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -2361,6 +2702,11 @@
 },
 "query": "v2:lidocaine"
 },
+"x-lidocaine-hydrochloride-monohydrate": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": null,
+"query": "v2:lidocaine hydrochloride monohydrate"
+},
 "x-lidocaine-patch": {
 "fetched_at": "2026-12-07T10:21:05.661325+00:00",
 "label": {
@@ -2517,6 +2863,11 @@
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:lovenox"
+},
+"x-luteinising-hormone": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": null,
+"query": "v2:luteinising hormone"
 },
 "x-lutinus": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -2677,6 +3028,29 @@
 },
 "query": "v2:metoclopramide"
 },
+"x-metoprolol": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [],
+"exact_match": true,
+"generic_name": "METOPROLOL",
+"indications": "Metoprolol tartrate tablet is a beta-adrenergic blocker indicated for the treatment of: • Hypertension, to lower blood pressure. Lowering blood pressure reduces the risk of fatal and non-fatal cardiovascular events, primarily strokes and myocardial infarctions. ( 1.1 ) • Angina Pectoris. ( 1.2 ) • Myocardial Infarction, to reduce the risk of cardiovascular mortality when used in conjunction with intravenous metoprolol therapy in patients with definite or suspected acute myocardial infarction in hemodynamically stable patients. ( 1.3 ) 1.1 Hypertension Metoprolol tartrate tablets are indicated for the treatment of hypertension in adult patients, to lower blood pressure. Lowering blood pressure lowers the risk of fatal and non-fatal cardiovascular events, primarily strokes and myocardial infarctions. These benefits have been seen in controlled trials of antihypertensive drugs from a wide variety of pharmacologic classes including metoprolol. Control of high blood pressure should be part of comprehensive cardiovascular risk management, including, as appropriate, lipid control, diabetes management, antithrombotic therapy, smoking cessation, exercise, and limited sodium intake. Many…",
+"manufacturers": [
+"Bryant Ranch Prepack"
+],
+"mechanism": "Metoprolol is a beta 1 -selective (cardioselective) adrenergic receptor blocking agent. This preferential effect is not absolute, however, and at higher plasma concentrations, metoprolol also inhibits beta 2 -adrenoreceptors, chiefly located in the bronchial and vascular musculature. Metoprolol has no intrinsic sympathomimetic activity, and membrane-stabilizing activity is detectable only at plasma concentrations much greater than required for beta-blockade. Animal and human experiments indicate that metoprolol slows the sinus rate and decreases AV nodal conduction. The relative beta 1 -selectivity of metoprolol has been confirmed by the following: (1) In normal subjects, metoprolol is unable to reverse the beta 2 -mediated vasodilating effects of epinephrine. This contrasts with the effect of nonselective beta-blockers, which completely reverse the vasodilating effects of epinephrine.…",
+"pharm_class_epc": [],
+"pharm_class_moa": [],
+"route": [
+"Oral"
+],
+"rxcui": "866511",
+"set_id": "00940cc5-d2eb-4841-9138-de97d7b1c674",
+"unii": "W5S57Y3A5L"
+},
+"query": "v2:metoprolol"
+},
 "x-metronidazole": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": {
@@ -2767,6 +3141,11 @@
 },
 "query": "v2:misoprostol"
 },
+"x-misoprostol-prostaglandins-e1-analogue": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": null,
+"query": "v2:misoprostol prostaglandins e1 analogue"
+},
 "x-multivitamin-vitamin-c": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
@@ -2777,6 +3156,33 @@
 "label": null,
 "query": "v2:multivitamins w iron"
 },
+"x-nadolol": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": {
+"boxed_warning": "Exacerbation of Ischemic Heart Disease Following Abrupt Withdrawal Hypersensitivity to catecholamines has been observed in patients withdrawn from beta-blocker therapy; exacerbation of angina and, in some cases, myocardial infarction have occurred after abrupt discontinuation of such therapy. When discontinuing chronically administered nadolol, particularly in patients with ischemic heart disease, the dosage should be gradually reduced over a period of one to two weeks and the patient should be carefully monitored. If angina markedly worsens or acute coronary insufficiency develops, nadolol…",
+"brand_names": [],
+"exact_match": true,
+"generic_name": "NADOLOL",
+"indications": "INDICATIONS AND USAGE Angina Pectoris Nadolol tablets, USP are indicated for the long-term management of patients with angina pectoris. Hypertension Nadolol tablets, USP are indicated for the treatment of hypertension, to lower blood pressure. Lowering blood pressure reduces the risk of fatal and nonfatal cardiovascular events, primarily strokes and myocardial infarctions. These benefits have been seen in controlled trials of antihypertensive drugs from a wide variety of pharmacologic classes including the class to which this drug principally belongs. There are no controlled trials demonstrating risk reduction with Nadolol. Control of high blood pressure should be part of comprehensive cardiovascular risk management, including, as appropriate, lipid control, diabetes management, antithrombotic therapy, smoking cessation, exercise, and limited sodium intake. Many patients will require more than one drug to achieve blood pressure goals. For specific advice on goals and management, see published guidelines, such as those of the National High Blood Pressure Education Program's Joint National Committee on Prevention, Detection, Evaluation, and Treatment of High Blood Pressure (JNC).…",
+"manufacturers": [
+"BluePoint Laboratories"
+],
+"mechanism": "",
+"pharm_class_epc": [
+"beta-Adrenergic Blocker"
+],
+"pharm_class_moa": [
+"Adrenergic beta-Antagonists"
+],
+"route": [
+"Oral"
+],
+"rxcui": "198006",
+"set_id": "0a2acdc0-aab6-462e-a377-67a0f3d55ec6",
+"unii": "FEN504330V"
+},
+"query": "v2:nadolol"
+},
 "x-natesto": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
@@ -2786,6 +3192,11 @@
 "fetched_at": "2026-12-07T10:21:05.661325+00:00",
 "label": null,
 "query": "natesto nasal"
+},
+"x-natriumklorid-ml": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": null,
+"query": "v2:natriumklorid ml"
 },
 "x-nitroglycerin": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -2823,6 +3234,11 @@
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:no lutinus"
+},
+"x-nomegestrol-acetate": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": null,
+"query": "v2:nomegestrol acetate"
 },
 "x-nss": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -2890,6 +3306,40 @@
 "label": null,
 "query": "v2:omega fatty acid"
 },
+"x-origio": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": null,
+"query": "v2:origio"
+},
+"x-orlistat": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [
+"Xenical"
+],
+"exact_match": true,
+"generic_name": "ORLISTAT",
+"indications": "XENICAL is indicated in combination with a reduced calorie diet and increased physical activity to reduce excess body weight and maintain weight reduction long term in: adults and pediatric patients aged 12 years and older with obesity. adults with overweight in the presence of at least one weight-related comorbid condition. XENICAL is an intestinal lipase inhibitor indicated in combination with a reduced calorie diet and increased physical activity to reduce excess body weight and maintain weight reduction long term in: ( 1 ) adults and pediatric patients aged 12 years and older with obesity. adults with overweight in the presence of at least one weight-related comorbid condition.",
+"manufacturers": [
+"H2-Pharma LLC"
+],
+"mechanism": "Orlistat is a reversible inhibitor of gastrointestinal lipases. It exerts its therapeutic activity in the lumen of the stomach and small intestine by forming a covalent bond with the active serine residue site of gastric and pancreatic lipases. The inactivated enzymes are thus unavailable to hydrolyze dietary fat in the form of triglycerides into absorbable free fatty acids and monoglycerides. Undigested triglycerides are not absorbed, resulting in a caloric deﬁcit.",
+"pharm_class_epc": [
+"Intestinal Lipase Inhibitor"
+],
+"pharm_class_moa": [
+"Lipase Inhibitors"
+],
+"route": [
+"Oral"
+],
+"rxcui": "226917",
+"set_id": "6240792b-9224-2d10-e053-2a91aa0a2c3e",
+"unii": "95M8R751W8"
+},
+"query": "v2:orlistat"
+},
 "x-ortho-cyclen": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
@@ -2941,6 +3391,11 @@
 },
 "query": "v2:oxo"
 },
+"x-paracetamol": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": null,
+"query": "v2:paracetamol"
+},
 "x-paracetamol-acetaminophen": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
@@ -2961,10 +3416,25 @@
 "label": null,
 "query": "v2:pep2dia"
 },
+"x-pethidine": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": null,
+"query": "v2:pethidine"
+},
+"x-phytoestrogen": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": null,
+"query": "v2:phytoestrogen"
+},
 "x-placebos": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:placebos"
+},
+"x-platelet-concentrate": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": null,
+"query": "v2:platelet concentrate"
 },
 "x-po-acetaminophen": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -2975,6 +3445,11 @@
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:post ovulation decoction"
+},
+"x-pre-filled-pen-containing": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": null,
+"query": "v2:pre filled pen containing"
 },
 "x-pre-ovulation-decoction": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -3047,6 +3522,34 @@
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:propofol bolus"
+},
+"x-propranolol-hydrochloride": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [
+"Hemangeol",
+"Inderal La",
+"Inderal XL",
+"InnoPran XL"
+],
+"exact_match": true,
+"generic_name": "PROPRANOLOL HYDROCHLORIDE",
+"indications": "INDICATIONS AND USAGE Hypertension Propranolol hydrochloride tablets are indicated in the management of hypertension. It may be used alone or used in combination with other antihypertensive agents, particularly a thiazide diuretic. Propranolol hydrochloride is not indicated in the management of hypertensive emergencies. Angina Pectoris Due to Coronary Atherosclerosis Propranolol hydrochloride tablets are indicated to decrease angina frequency and increase exercise tolerance in patients with angina pectoris. Atrial Fibrillation Propranolol hydrochloride tablets are indicated to control ventricular rate in patients with atrial fibrillation and a rapid ventricular response. Myocardial Infarction Propranolol is indicated to reduce cardiovascular mortality in patients who have survived the acute phase of myocardial infarction and are clinically stable. Migraine Propranolol is indicated for the prophylaxis of common migraine headache. The efficacy of propranolol in the treatment of a migraine attack that has started has not been established, and propranolol is not indicated for such use. Essential Tremor Propranolol is indicated in the management of familial or hereditary essential…",
+"manufacturers": [
+"NCS HealthCare of KY, LLC dba Vangard Labs"
+],
+"mechanism": "",
+"pharm_class_epc": [],
+"pharm_class_moa": [],
+"route": [
+"Oral"
+],
+"rxcui": "856448",
+"set_id": "013a485a-4227-46ae-b19f-c550302fcb96",
+"unii": "F8A3652H1V"
+},
+"query": "v2:propranolol hydrochloride"
 },
 "x-rehydration": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -3270,10 +3773,39 @@
 "label": null,
 "query": "v2:sperm collection"
 },
+"x-ssm": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": null,
+"query": "v2:ssm"
+},
 "x-strogen": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:strogen"
+},
+"x-sufentanil": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": {
+"boxed_warning": "WARNING: SERIOUS AND LIFE-THREATENING RISKS FROM USE OF SUFENTANIL CITRATE ‎INJECTION Addiction, Abuse, and Misuse Because the use of Sufentanil Citrate Injection exposes patients and other users to the risks of opioid addiction, abuse, and misuse, which can lead to overdose and death, assess each patient's risk prior to prescribing and reassess all patients regularly for the development of these behaviors and conditions ‎[see Warnings and Precautions (5.1) ]‎ . Life-Threatening Respiratory Depression Serious, life-threatening, or fatal respiratory depression may occur with use of ‎Sufentanil…",
+"brand_names": [],
+"exact_match": false,
+"generic_name": "SUFENTANIL CITRATE",
+"indications": "Sufentanil Citrate Injection is indicated for intravenous administration in adults and pediatric patients: • as an analgesic adjunct in the maintenance of balanced general anesthesia in patients who are intubated and ventilated. • as a primary anesthetic agent for the induction and maintenance of anesthesia with 100% oxygen in patients undergoing major surgical procedures, in patients who are intubated and ventilated, such as cardiovascular surgery or neurosurgical procedures in the sitting position, to provide favorable myocardial and cerebral oxygen balance or when extended postoperative ventilation is anticipated. Sufentanil Citrate Injection is indicated for epidural administration: • as an analgesic combined with low dose (usually 12.5 mg per administration) bupivacaine usually during labor and vaginal delivery. Sufentanil Citrate Injection is an opioid agonist indicated: ( 1 ) • as an analgesic adjunct in the maintenance of balanced general anesthesia in patients who are intubated and ventilated. • as a primary anesthetic agent for the induction and maintenance of anesthesia with 100% oxygen in patients undergoing major surgical procedures, in patients who are intubated and…",
+"manufacturers": [
+"Hospira, Inc."
+],
+"mechanism": "Sufentanil is an opioid agonist. When used in balanced general anesthesia, sufentanil has been reported to be as much as 10 times as potent as fentanyl. When administered intravenously as a primary anesthetic agent with 100% oxygen, sufentanil is approximately 5 to 7 times as potent as fentanyl.",
+"pharm_class_epc": [],
+"pharm_class_moa": [],
+"route": [
+"Epidural",
+"Intravenous"
+],
+"rxcui": "1809097",
+"set_id": "20293943-46ff-4345-1aa4-929b4e017a25",
+"unii": "S9ZFX8403R"
+},
+"query": "v2:sufentanil"
 },
 "x-tacrolimus": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -3300,6 +3832,11 @@
 "unii": "WM0HAQ4WNM"
 },
 "query": "v2:tacrolimus"
+},
+"x-thiopental": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": null,
+"query": "v2:thiopental"
 },
 "x-thyroxine": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -3340,6 +3877,11 @@
 },
 "query": "v2:tribulus terrestris"
 },
+"x-truvada": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": null,
+"query": "v2:truvada"
+},
 "x-twp": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
@@ -3359,6 +3901,29 @@
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:uhcg"
+},
+"x-verapamil": {
+"fetched_at": "2026-12-07T11:44:53.133364+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [],
+"exact_match": false,
+"generic_name": "VERAPAMIL HYDROCHLORIDE",
+"indications": "INDICATIONS AND USAGE Verapamil Hydrochloride Tablets are indicated for the treatment of the following: Angina 1. Angina at rest including: – Vasospastic (Prinzmetal’s variant) angina – Unstable (crescendo, pre-infarction) angina 2. Chronic stable angina (classic effort-associated angina) Arrhythmias 1. In association with digitalis for the control of ventricular rate at rest and during stress in patients with chronic atrial flutter and/or atrial fibrillation (see WARNINGS; Accessory bypass tract ) 2. Prophylaxis of repetitive paroxysmal supraventricular tachycardia Essential hypertension: Verapamil is indicated for the treatment of hypertension, to lower blood pressure. Lowering blood pressure reduces the risk of fatal and nonfatal cardiovascular events, primarily strokes and myocardial infarctions. These benefits have been seen in controlled trials of antihypertensive drugs from a wide variety of pharmacologic classes, including this drug. Control of high blood pressure should be part of comprehensive cardiovascular risk management, including, as appropriate, lipid control, diabetes management, antithrombotic therapy, smoking cessation, exercise, and limited sodium intake. Many…",
+"manufacturers": [
+"Bryant Ranch Prepack"
+],
+"mechanism": "",
+"pharm_class_epc": [],
+"pharm_class_moa": [],
+"route": [
+"Oral"
+],
+"rxcui": "897666",
+"set_id": "006cf920-04ae-0b53-cb91-85481972abc2",
+"unii": "V3888OEY5R"
+},
+"query": "v2:verapamil"
 },
 "x-vit-e": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",

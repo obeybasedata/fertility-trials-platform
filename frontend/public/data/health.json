@@ -1,42 +1,61 @@
 {
- "generated_at": "2026-12-07T10:42:53.495173+00:00",
- "overall": "ok",
+ "generated_at": "2026-12-07T11:46:03.234198+00:00",
+ "overall": "warn",
  "summary": {
   "fail": 0,
-  "warn": 0,
-  "ok": 11,
-  "info": 5
+  "warn": 1,
+  "ok": 12,
+  "info": 6
  },
  "counts": {
-  "trials": 779,
-  "history": 779,
-  "drugs": 130,
+  "trials": 921,
+  "history": 921,
+  "drugs": 147,
   "updates": 0
  },
  "file_sizes_mb": {
-  "drug_enrichment.json": 0.17,
-  "drugs.json": 0.19,
-  "history.json": 10.89,
+  "drug_enrichment.json": 0.2,
+  "drugs.json": 0.22,
+  "health.json": 0.01,
+  "history.json": 14.74,
   "metadata.json": 0.0,
-  "trials.json": 10.51
+  "trials.json": 14.28
  },
  "checks": [
   {
-   "id": "last_run",
+   "id": "last_run_Europe (CTIS + EudraCT)",
    "group": "Sync",
-   "label": "Last sync finished without errors",
+   "label": "Last Europe (CTIS + EudraCT) sync finished without errors",
    "status": "ok",
    "value": "OK",
-   "detail": "Fetched 779 qualifying trials from ClinicalTrials.gov.",
+   "detail": "Fetched 142 qualifying trials.",
    "examples": []
   },
   {
-   "id": "count_change",
+   "id": "last_run_ClinicalTrials.gov",
    "group": "Sync",
-   "label": "Trial count stable since previous sync",
+   "label": "Last ClinicalTrials.gov sync finished without errors",
+   "status": "ok",
+   "value": "OK",
+   "detail": "Fetched 779 qualifying trials.",
+   "examples": []
+  },
+  {
+   "id": "count_change_ClinicalTrials.gov",
+   "group": "Sync",
+   "label": "ClinicalTrials.gov trial count stable since previous sync",
+   "status": "ok",
+   "value": "+0.0%",
+   "detail": "779 → 779 trials. A sudden drop usually means the registry changed its website/API or failed part-way.",
+   "examples": []
+  },
+  {
+   "id": "registries",
+   "group": "Sync",
+   "label": "Trials per registry",
    "status": "info",
-   "value": "—",
-   "detail": "Needs two successful syncs to compare.",
+   "value": "CTIS 55 · ClinicalTrials.gov 779 · EudraCT 87",
+   "detail": "Records stored from each source registry.",
    "examples": []
   },
   {
@@ -74,6 +93,41 @@
    "value": 0,
    "detail": "0 trials without a history entry; 0 history entries for trials no longer in the dataset (removed from the search results).",
    "examples": []
+  },
+  {
+   "id": "cross_registry",
+   "group": "Integrity",
+   "label": "Trials registered in more than one registry",
+   "status": "info",
+   "value": 28,
+   "detail": "These ClinicalTrials.gov trials list a EudraCT/CTIS number that is also in the dataset, so they are counted once per registry. Totals across registries therefore include these duplicates.",
+   "examples": [
+    "NCT07946796 = 2026-527538-29-00",
+    "NCT07738068 = 2026-525747-33-00",
+    "NCT07691073 = 2025-524761-25-00",
+    "NCT07669584 = 2023-503850-11-00",
+    "NCT07508657 = 2025-524327-53-00",
+    "NCT07242534 = 2025-522525-34-00",
+    "NCT07108621 = 2025-521234-28-00",
+    "NCT06986031 = 2016-003993-42",
+    "NCT06706414 = 2024-512996-11-00",
+    "NCT05899010 = 2022-001045-21",
+    "NCT05076032 = 2021-000001-25",
+    "NCT04983173 = 2021-000941-42",
+    "NCT04695483 = 2020-004329-21",
+    "NCT04524026 = 2017-004433-93",
+    "NCT04510870 = 2019-002040-24",
+    "NCT03809429 = 2017-002783-40",
+    "NCT03795220 = 2018-002207-34",
+    "NCT03763786 = 2018-001915-63",
+    "NCT03727971 = 2018-001137-41",
+    "NCT03677336 = 2018-000105-23",
+    "NCT03423537 = 2016-005208-24",
+    "NCT03115307 = 2016-002321-11",
+    "NCT03115320 = 2016-003959-29",
+    "NCT03030196 = 2016-003546-84",
+    "NCT02946684 = 2015-005682-24"
+   ]
   },
   {
    "id": "date_scope",
@@ -142,7 +196,7 @@
    "group": "Scope",
    "label": "Industry-sponsored trials",
    "status": "info",
-   "value": "83 (11%)",
+   "value": "106 (12%)",
    "detail": "Stage 1 focuses on industry trials; academic trials are kept and can be filtered out.",
    "examples": []
   },
@@ -151,7 +205,7 @@
    "group": "Quality",
    "label": "Trials linked to a drug profile",
    "status": "ok",
-   "value": "640 of 779",
+   "value": "782 of 921",
    "detail": "139 trials list a drug the catalog does not recognise yet. Add their names to drug_catalog.py.",
    "examples": [
     "NCT07669584",
@@ -170,15 +224,15 @@
     "NCT07230600",
     "NCT07226310",
     "NCT07152730",
+    "2024-514350-78-00",
+    "2024-517726-26-00",
     "NCT07003373",
     "NCT06990685",
     "NCT06986031",
     "NCT06869863",
     "NCT06821685",
     "NCT06769204",
-    "NCT06639152",
-    "NCT06599528",
-    "NCT06601452"
+    "NCT06639152"
    ]
   },
   {
@@ -220,23 +274,34 @@
    "id": "stale_active",
    "group": "Quality",
    "label": "Active trials not updated for 2+ years",
-   "status": "ok",
-   "value": 0,
+   "status": "warn",
+   "value": 9,
    "detail": "The sponsor says these are active, but has not updated the record in over two years.",
-   "examples": []
+   "examples": [
+    "2023-504616-15-02",
+    "2024-517312-30-00",
+    "2024-512844-40-00",
+    "2024-514035-19-00",
+    "2022-500308-23-00",
+    "2024-515590-10-00",
+    "2024-513600-33-00",
+    "2024-518057-41-00",
+    "2023-507028-22-00"
+   ]
   },
   {
    "id": "fda_labels",
    "group": "Quality",
    "label": "Named drugs with a US FDA label",
    "status": "info",
-   "value": "95 of 124",
+   "value": "111 of 141",
    "detail": "Drugs without a label may be approved only outside the US, supplements or investigational.",
    "examples": [
-    "Platelet-rich plasma (PRP)",
-    "Dydrogesterone",
+    "Investigational Medicinal",
     "Follitropin delta",
     "Corifollitropin alfa",
+    "Dydrogesterone",
+    "Platelet-rich plasma (PRP)",
     "Follitropin beta",
     "Lutropin alfa (recombinant LH)",
     "DHEA (dehydroepiandrosterone)",
@@ -256,8 +321,7 @@
     "Prednisolone / prednisone",
     "Atosiban",
     "N-acetylcysteine",
-    "Follitropin alfa + lutropin alfa",
-    "Gensci094"
+    "Nolasiban"
    ]
   },
   {
@@ -265,12 +329,40 @@
    "group": "Storage",
    "label": "Data files within GitHub's 100 MB file limit",
    "status": "ok",
-   "value": "10.89 MB",
+   "value": "14.74 MB",
    "detail": "Largest file: history.json. Split files by registry before any file reaches 100 MB.",
    "examples": []
   }
  ],
  "runs": [
+  {
+   "registry": "Europe (CTIS + EudraCT)",
+   "trigger_type": "push",
+   "started_at": "2026-12-07T11:36:28.136684+00:00",
+   "completed_at": "2026-12-07T11:44:52.738766+00:00",
+   "found": 142,
+   "saved": 142,
+   "new": 142,
+   "updated": 0,
+   "duration_s": 504.6,
+   "error": null,
+   "warnings": [],
+   "batch": "2026-12-07T11:36:03.200720+00:00"
+  },
+  {
+   "registry": "ClinicalTrials.gov",
+   "trigger_type": "push",
+   "started_at": "2026-12-07T11:36:03.200748+00:00",
+   "completed_at": "2026-12-07T11:36:28.136666+00:00",
+   "found": 779,
+   "saved": 779,
+   "new": 0,
+   "updated": 0,
+   "duration_s": 24.9,
+   "error": null,
+   "warnings": [],
+   "batch": "2026-12-07T11:36:03.200720+00:00"
+  },
   {
    "registry": "ClinicalTrials.gov",
    "trigger_type": "push",
