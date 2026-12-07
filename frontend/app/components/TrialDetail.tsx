@@ -1,0 +1,247 @@
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import type { Drug, Trial } from '../lib/data';
+import { arr, cleanText, computeDiff, drugHref, fmtDate, fmtIST, humanize, obj, path, phaseLabel, sponsorGroup, sponsorTypeLabel, str, useHistory } from '../lib/data';
+import { Criteria, ExternalIcon, Facts, StatusPill } from './ui';
+
+export function trialHref(id: string, section?: string): string {
+  return `/trial/?id=${encodeURIComponent(id)}${section ? `#${section}` : ''}`;
+}
+
+export function DrugChips({ ids, drugsById, stop = false }: { ids: string[]; drugsById: Map<string, Drug>; stop?: boolean }) {
+  const shown = ids.filter(id => drugsById.has(id));
+  if (!shown.length) return null;
+  return <span className="drug-chips">{shown.map(id => <Link key={id} href={drugHref(id)} className="drug-chip" onClick={e => stop && e.stopPropagation()} title={`Open the ${drugsById.get(id)!.name} drug profile`}>{drugsById.get(id)!.name}</Link>)}</span>;
+}
+
+function Block({ id, title, count, children }: { id: string; title: string; count?: number; children: ReactNode }) {
+  return <section id={id} className="card pad block" data-section>
+    <h2 className="block-title">{title}{count !== undefined && <span className="count">{count}</span>}</h2>
+    {children}
+  </section>;
+}
+
+function Sub({ title, children }: { title: string; children: ReactNode }) {
+  return <div className="section"><h3>{title}</h3>{children}</div>;
+}
+
+export function TrialDetail({ trial, drugsById }: { trial: Trial; drugsById: Map<string, Drug> }) {
+  const p = obj(trial.raw.protocolSection);
+  const ident = obj(p.identificationModule);
+  const statusM = obj(p.statusModule);
+  const design = obj(p.designModule);
+  const desc = obj(p.descriptionModule);
+  const sponsorM = obj(p.sponsorCollaboratorsModule);
+  const elig = obj(p.eligibilityModule);
+  const outcomes = obj(p.outcomesModule);
+  const contacts = obj(p.contactsLocationsModule);
+  const armsM = obj(p.armsInterventionsModule);
+  const refs = obj(p.referencesModule);
+  const oversight = obj(p.oversightModule);
+  const locations = arr(contacts.locations).map(obj);
+  const references = arr(refs.references).map(obj);
+  const links = arr(refs.seeAlsoLinks).map(obj);
+  const enrollment = obj(design.enrollmentInfo);
+  const drugIds = trial.drug_ids || [];
+  const [showAllLocations, setShowAllLocations] = useState(false);
+  const [historyWanted, setHistoryWanted] = useState(false);
+  const allHistory = useHistory(historyWanted);
+  const history = (allHistory || []).filter(h => h.registry_id === trial.registry_id).sort((a, b) => b.id - a.id);
+  const historyRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState('overview');
+  const [copied, setCopied] = useState(false);
+
+  const dateWithType = (s: unknown) => { const o = obj(s); const d = fmtDate(str(o.date)); return d === '—' ? '—' : `${d}${str(o.type) === 'ESTIMATED' ? ' (est.)' : ''}`; };
+  const outcomeCount = ['primaryOutcomes', 'secondaryOutcomes', 'otherOutcomes'].reduce((n, k) => n + arr(outcomes[k]).length, 0);
+
+  const nav: Array<[string, string, boolean]> = [
+    ['overview', 'Overview', true],
+    ['interventions', 'Drugs & interventions', true],
+    ['design', 'Arms & design', true],
+    ['eligibility', 'Eligibility', true],
+    ['outcomes', 'Outcomes', true],
+    ['locations', 'Locations & contacts', true],
+    ['references', 'References', references.length + links.length > 0],
+    ['history', 'Change history', true],
+  ];
+
+  // Highlight the section in view; load the (large) history file only when its section is reached.
+  useEffect(() => {
+    const sections = [...document.querySelectorAll<HTMLElement>('[data-section]')];
+    const io = new IntersectionObserver(entries => {
+      const visible = entries.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+      if (visible[0]) setActive(visible[0].target.id);
+    }, { rootMargin: '-80px 0px -60% 0px' });
+    sections.forEach(s => io.observe(s));
+    const hio = new IntersectionObserver(entries => { if (entries.some(e => e.isIntersecting)) setHistoryWanted(true); }, { rootMargin: '400px' });
+    if (historyRef.current) hio.observe(historyRef.current);
+    if (window.location.hash) {
+      const target = document.getElementById(window.location.hash.slice(1));
+      if (target) setTimeout(() => target.scrollIntoView(), 50);
+      if (window.location.hash === '#history') setHistoryWanted(true);
+    }
+    return () => { io.disconnect(); hio.disconnect(); };
+  }, [trial.registry_id]);
+
+  function copyLink() {
+    navigator.clipboard?.writeText(window.location.href.split('#')[0]).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); });
+  }
+
+  return <>
+    <section className="card trial-head">
+      <div style={{ minWidth: 0 }}>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+          <span className="mono" style={{ color: 'var(--muted)', fontSize: 13 }}>{trial.registry_id}</span>
+          <StatusPill status={trial.status} />
+          {sponsorGroup(trial.sponsor_type) === 'industry' && <span className="tag">Industry</span>}
+          {Boolean(trial.raw.hasResults) && <span className="tag plain">Results posted</span>}
+        </div>
+        <h1>{trial.title}</h1>
+        {str(ident.officialTitle) && str(ident.officialTitle) !== trial.title && <p className="official">{str(ident.officialTitle)}</p>}
+        <div className="byline">{trial.sponsor} · {sponsorTypeLabel(trial.sponsor_type)} · {phaseLabel(trial.phase)} · {humanize(trial.study_type)}</div>
+        {drugIds.length > 0 && <div style={{ marginTop: 12 }}><DrugChips ids={drugIds} drugsById={drugsById} /></div>}
+      </div>
+      <div className="trial-actions">
+        <a className="btn primary" href={trial.source_url} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>View on ClinicalTrials.gov <ExternalIcon /></a>
+        <button className="btn" onClick={copyLink}>{copied ? 'Link copied' : 'Copy link'}</button>
+      </div>
+      <div className="keystrip">
+        {[['Enrolment', enrollment.count ? `${enrollment.count}${str(enrollment.type) === 'ESTIMATED' ? ' (est.)' : ''}` : '—'],
+          ['Start', dateWithType(statusM.startDateStruct)], ['Primary completion', dateWithType(statusM.primaryCompletionDateStruct)],
+          ['Completion', dateWithType(statusM.completionDateStruct)], ['First posted', fmtDate(trial.first_posted)], ['Last updated', fmtDate(trial.last_updated)],
+        ].map(([k, v]) => <div key={k}><div className="k">{k}</div><div className="v">{v}</div></div>)}
+      </div>
+    </section>
+
+    <div className="trial-layout">
+      <nav className="trial-nav" aria-label="Sections">
+        {nav.filter(([, , show]) => show).map(([id, label]) => <a key={id} href={`#${id}`} className={active === id ? 'on' : ''} onClick={e => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }); if (id === 'history') setHistoryWanted(true); window.history.replaceState(null, '', `#${id}`); }}>{label}</a>)}
+      </nav>
+
+      <div className="trial-content">
+        <Block id="overview" title="Overview">
+          {str(desc.briefSummary) && <Sub title="Summary"><p className="prose">{cleanText(str(desc.briefSummary))}</p></Sub>}
+          <Sub title="Key facts">
+            <Facts items={[
+              ['Sponsor', trial.sponsor], ['Sponsor type', sponsorTypeLabel(trial.sponsor_type)],
+              ['Collaborators', arr(sponsorM.collaborators).map(x => str(obj(x).name)).join(', ') || '—'],
+              ['Responsible party', [str(path(sponsorM, 'responsibleParty.investigatorFullName')), str(path(sponsorM, 'responsibleParty.investigatorAffiliation'))].filter(Boolean).join(', ') || humanize(str(path(sponsorM, 'responsibleParty.type'))) || '—'],
+              ['Phase', phaseLabel(trial.phase)], ['Study type', humanize(trial.study_type)],
+              ['Countries', trial.country_names.join(', ') || '—'],
+              ['Org study ID', str(obj(ident.orgStudyIdInfo).id) || '—'],
+              ['Other IDs', arr(ident.secondaryIdInfos).map(x => str(obj(x).id)).filter(Boolean).join(', ') || '—'],
+              ['Status verified', fmtDate(str(statusM.statusVerifiedDate))],
+              ['Why stopped', str(statusM.whyStopped) || '—'],
+              ['FDA-regulated drug', oversight.isFdaRegulatedDrug === undefined ? '—' : oversight.isFdaRegulatedDrug ? 'Yes' : 'No'],
+              ['Data monitoring committee', oversight.oversightHasDmc === undefined ? '—' : oversight.oversightHasDmc ? 'Yes' : 'No'],
+            ]} />
+          </Sub>
+          <Sub title="Conditions"><div className="chips">{trial.conditions.map(c => <span key={c} className="chip">{c}</span>)}</div></Sub>
+          {arr(obj(p.conditionsModule).keywords).length > 0 && <Sub title="Keywords"><div className="chips">{arr(obj(p.conditionsModule).keywords).map(k => <span key={str(k)} className="chip">{str(k)}</span>)}</div></Sub>}
+          {str(desc.detailedDescription) && <Sub title="Detailed description"><p className="prose">{cleanText(str(desc.detailedDescription))}</p></Sub>}
+        </Block>
+
+        <Block id="interventions" title="Drugs & interventions" count={arr(armsM.interventions).length}>
+          {arr(armsM.interventions).map((raw, i) => { const it = obj(raw); const ids = (trial.intervention_drug_ids || [])[i] || []; return <div className="box" key={i}>
+            <div className="box-title">{str(it.name)} <span className="tag plain">{humanize(str(it.type))}</span></div>
+            {arr(it.otherNames).length > 0 && <div className="t-meta">Also known as: {arr(it.otherNames).map(str).join(', ')}</div>}
+            {str(it.description) && <p>{cleanText(str(it.description))}</p>}
+            {arr(it.armGroupLabels).length > 0 && <div className="t-meta" style={{ marginTop: 6 }}>Given in: {arr(it.armGroupLabels).map(str).join(', ')}</div>}
+            {ids.length > 0 && <div style={{ marginTop: 8 }}><span className="t-meta" style={{ marginRight: 6 }}>Drug profile:</span><DrugChips ids={ids} drugsById={drugsById} /></div>}
+          </div>; })}
+        </Block>
+
+        <Block id="design" title="Arms & design">
+          {arr(armsM.armGroups).length > 0 && <Sub title="Study arms">
+            {arr(armsM.armGroups).map((raw, i) => { const g = obj(raw); return <div className="box" key={i}>
+              <div className="box-title">{str(g.label)} {str(g.type) && <span className="tag plain">{humanize(str(g.type))}</span>}</div>
+              {str(g.description) && <p>{cleanText(str(g.description))}</p>}
+              {arr(g.interventionNames).length > 0 && <div className="t-meta">Receives: {arr(g.interventionNames).map(str).join(', ')}</div>}
+            </div>; })}
+          </Sub>}
+          <Sub title="Study design">
+            <Facts items={[
+              ['Allocation', humanize(str(path(design, 'designInfo.allocation'))) || '—'],
+              ['Intervention model', humanize(str(path(design, 'designInfo.interventionModel'))) || '—'],
+              ['Primary purpose', humanize(str(path(design, 'designInfo.primaryPurpose'))) || '—'],
+              ['Masking', humanize(str(path(design, 'designInfo.maskingInfo.masking'))) || '—'],
+              ['Who is masked', arr(path(design, 'designInfo.maskingInfo.whoMasked')).map(x => humanize(str(x))).join(', ') || '—'],
+              ['Model description', str(path(design, 'designInfo.interventionModelDescription')) || '—'],
+              ['Masking description', str(path(design, 'designInfo.maskingInfo.maskingDescription')) || '—'],
+            ]} />
+          </Sub>
+        </Block>
+
+        <Block id="eligibility" title="Eligibility">
+          <Sub title="Who can take part">
+            <Facts items={[
+              ['Sex', humanize(str(elig.sex)) || '—'], ['Age', [str(elig.minimumAge), str(elig.maximumAge)].filter(Boolean).join(' – ') || '—'],
+              ['Healthy volunteers', elig.healthyVolunteers === undefined ? '—' : elig.healthyVolunteers ? 'Accepted' : 'Not accepted'],
+              ['Age groups', arr(elig.stdAges).map(x => humanize(str(x))).join(', ') || '—'],
+            ]} />
+          </Sub>
+          {str(elig.eligibilityCriteria) ? <Sub title="Criteria"><Criteria text={str(elig.eligibilityCriteria)} /></Sub> : <div className="note">No eligibility criteria listed.</div>}
+        </Block>
+
+        <Block id="outcomes" title="Outcomes" count={outcomeCount}>
+          {(['primaryOutcomes', 'secondaryOutcomes', 'otherOutcomes'] as const).map(key => arr(outcomes[key]).length > 0 && <Sub key={key} title={key === 'primaryOutcomes' ? 'Primary outcomes' : key === 'secondaryOutcomes' ? 'Secondary outcomes' : 'Other outcomes'}>
+            {arr(outcomes[key]).map((raw, i) => { const o = obj(raw); return <div className="outcome" key={i}>
+              <div className="m">{cleanText(str(o.measure))}</div>
+              {str(o.description) && <p style={{ color: '#4b5563', margin: '4px 0 0', fontSize: 13.5 }}>{cleanText(str(o.description))}</p>}
+              {str(o.timeFrame) && <div className="tf">Time frame: {str(o.timeFrame)}</div>}
+            </div>; })}
+          </Sub>)}
+          {!outcomeCount && <div className="note">No outcome measures listed.</div>}
+          {Boolean(trial.raw.hasResults) && <div className="note" style={{ marginTop: 8 }}>Results have been posted for this trial. <a href={`${trial.source_url}?tab=results`} target="_blank" rel="noreferrer">View results on ClinicalTrials.gov</a></div>}
+        </Block>
+
+        <Block id="locations" title="Locations & contacts" count={locations.length}>
+          {arr(contacts.centralContacts).length > 0 && <Sub title="Contacts">
+            <div className="contact-grid">{arr(contacts.centralContacts).map((raw, i) => { const c = obj(raw); return <div className="box" key={i}><div className="box-title">{str(c.name) || 'Study contact'}</div><div className="t-meta">{[str(c.phone), str(c.email)].filter(Boolean).join(' · ')}</div></div>; })}</div>
+          </Sub>}
+          {arr(contacts.overallOfficials).length > 0 && <Sub title="Investigators">
+            {arr(contacts.overallOfficials).map((raw, i) => { const c = obj(raw); return <div key={i} style={{ marginBottom: 6 }}><strong>{str(c.name)}</strong> <span className="t-meta">· {humanize(str(c.role))}{str(c.affiliation) ? ` · ${str(c.affiliation)}` : ''}</span></div>; })}
+          </Sub>}
+          <Sub title="Sites">
+            {locations.length ? <>
+              <div style={{ overflowX: 'auto' }}><table className="mini"><thead><tr><th>Facility</th><th>City</th><th>Country</th><th>Status</th></tr></thead>
+                <tbody>{(showAllLocations ? locations : locations.slice(0, 30)).map((l, i) => <tr key={i}><td>{str(l.facility) || '—'}</td><td>{[str(l.city), str(l.state)].filter(Boolean).join(', ') || '—'}</td><td>{str(l.country) || '—'}</td><td>{humanize(str(l.status)) || '—'}</td></tr>)}</tbody>
+              </table></div>
+              {locations.length > 30 && !showAllLocations && <button className="btn" style={{ marginTop: 10 }} onClick={() => setShowAllLocations(true)}>Show all {locations.length} sites</button>}
+            </> : <div className="note">No study sites listed.</div>}
+          </Sub>
+        </Block>
+
+        {references.length + links.length > 0 && <Block id="references" title="References" count={references.length + links.length}>
+          {references.map((r, i) => <div className="outcome" key={i}>
+            <div style={{ fontSize: 13.5 }}>{str(r.citation)}</div>
+            <div className="tf">{humanize(str(r.type))}{str(r.pmid) && <> · <a href={`https://pubmed.ncbi.nlm.nih.gov/${str(r.pmid)}/`} target="_blank" rel="noreferrer">PubMed {str(r.pmid)}</a></>}</div>
+          </div>)}
+          {links.map((l, i) => <div className="outcome" key={`l${i}`}><a href={str(l.url)} target="_blank" rel="noreferrer">{str(l.label) || str(l.url)}</a></div>)}
+        </Block>}
+
+        <Block id="history" title="Change history">
+          <div ref={historyRef}>
+            {allHistory === null && <div className="note">Loading history…</div>}
+            {allHistory !== null && history.length === 0 && <div className="note">No history recorded for this trial yet.</div>}
+            {history.map(h => {
+              const diff = computeDiff(h.previous, h.current);
+              return <div className="timeline-item" key={h.id}>
+                <div style={{ fontWeight: 600 }}>{h.change_type === 'updated' ? `${diff.length} field${diff.length === 1 ? '' : 's'} changed` : 'Added to tracker'}</div>
+                <div className="t-meta" style={{ marginBottom: 10 }}>Detected {fmtIST(h.detected_at)} IST{h.source_last_updated ? ` · registry updated ${fmtDate(h.source_last_updated)}` : ''}</div>
+                {h.change_type === 'updated' && diff.length > 0 && <div style={{ overflowX: 'auto' }}><table className="mini">
+                  <thead><tr><th style={{ width: '28%' }}>Field</th><th>Before</th><th>After</th></tr></thead>
+                  <tbody>{diff.map((d, i) => <tr key={i}><td style={{ fontWeight: 550 }}>{d.label}</td><td><span className="diff-old">{d.before}</span></td><td><span className="diff-new">{d.after}</span></td></tr>)}</tbody>
+                </table></div>}
+                {h.change_type !== 'updated' && <div className="note">First version saved. Later edits by the sponsor appear here as before/after changes.</div>}
+              </div>;
+            })}
+          </div>
+        </Block>
+      </div>
+    </div>
+  </>;
+}

@@ -2,9 +2,8 @@
 
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { TrialDrawer } from '../components/TrialDrawer';
-import type { DrawerTab } from '../components/TrialDrawer';
+import { Suspense, useEffect, useMemo, useState } from 'react';
+import { trialHref } from '../components/TrialDetail';
 import { BackIcon, BarList, DownloadIcon, ExternalIcon, Facts, Metric, Pager, SearchIcon, Section, StatusPill, TopBar, YearColumns } from '../components/ui';
 import type { BarDatum } from '../components/ui';
 import type { Drug, Trial } from '../lib/data';
@@ -117,10 +116,8 @@ function DrugProfile({ drug, trialsById, drugsById }: { drug: Drug; trialsById: 
   const [status, setStatus] = useState('');
   const [sponsor, setSponsor] = useState('');
   const [page, setPage] = useState(0);
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [drawerTab, setDrawerTab] = useState<DrawerTab>('overview');
+  const router = useRouter();
   const [showFullLabel, setShowFullLabel] = useState(false);
-  const closeTrial = useCallback(() => setOpenId(null), []);
   useEffect(() => { window.scrollTo(0, 0); }, [drug.id]);
 
   const industry = trials.filter(t => sponsorGroup(t.sponsor_type) === 'industry').length;
@@ -155,7 +152,6 @@ function DrugProfile({ drug, trialsById, drugsById }: { drug: Drug; trialsById: 
     }
     return out.slice(0, 10);
   })();
-  const openTrial = openId ? trialsById.get(openId) || null : null;
   const drugNames = new Map([...drugsById.values()].map(d => [d.id, d.name]));
 
   return <>
@@ -234,8 +230,8 @@ function DrugProfile({ drug, trialsById, drugsById }: { drug: Drug; trialsById: 
         <table className="table">
           <thead><tr><th>Trial</th><th className="hide-sm">Sponsor</th><th className="hide-md">Phase</th><th>Status</th><th className="hide-md">First posted</th></tr></thead>
           <tbody>
-            {pageRows.map(t => <tr key={t.registry_id} onClick={() => { setOpenId(t.registry_id); setDrawerTab('overview'); }}>
-              <td style={{ minWidth: 260 }}><div className="t-title">{t.title}</div><div className="t-meta"><span className="mono">{t.registry_id}</span> · {t.conditions.slice(0, 2).join(', ')}</div></td>
+            {pageRows.map(t => <tr key={t.registry_id} onClick={() => router.push(trialHref(t.registry_id))}>
+              <td style={{ minWidth: 260 }}><Link href={trialHref(t.registry_id)} className="t-title rowlink" onClick={e => e.stopPropagation()}>{t.title}</Link><div className="t-meta"><span className="mono">{t.registry_id}</span> · {t.conditions.slice(0, 2).join(', ')}</div></td>
               <td className="hide-sm" style={{ minWidth: 160 }}><div>{t.sponsor}</div><div className="t-meta">{sponsorGroup(t.sponsor_type) === 'industry' ? <span className="tag">Industry</span> : sponsorTypeLabel(t.sponsor_type)}</div></td>
               <td className="hide-md nowrap">{phaseLabel(t.phase)}</td>
               <td><StatusPill status={t.status} /></td>
@@ -248,6 +244,5 @@ function DrugProfile({ drug, trialsById, drugsById }: { drug: Drug; trialsById: 
       <Pager page={page} total={filtered.length} onChange={setPage} />
     </section>
 
-    {openTrial && <TrialDrawer trial={openTrial} drugsById={drugsById} tab={drawerTab} onTab={setDrawerTab} onClose={closeTrial} />}
   </>;
 }

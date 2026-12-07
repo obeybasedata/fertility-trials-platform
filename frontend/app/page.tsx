@@ -1,8 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { DrugChips, TrialDrawer } from './components/TrialDrawer';
-import type { DrawerTab } from './components/TrialDrawer';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useEffect, useMemo, useState } from 'react';
+import { DrugChips, trialHref } from './components/TrialDetail';
 import { DownloadIcon, Metric, Pager, SearchIcon, StatusPill, TopBar } from './components/ui';
 import { ACTIVE_STATUSES, PAGE_SIZE, changedLabels, downloadCsv, fmtDate, fmtIST, humanize, phaseLabel, sponsorGroup, sponsorTypeLabel, str, useDataset, useHistory } from './lib/data';
 
@@ -20,27 +21,17 @@ export default function TrialsPage() {
   const [page, setPage] = useState(0);
   const [historyKind, setHistoryKind] = useState<'updated' | 'added'>('updated');
   const [historyPage, setHistoryPage] = useState(0);
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [drawerTab, setDrawerTab] = useState<DrawerTab>('overview');
+  const router = useRouter();
 
   const drugsById = useMemo(() => new Map(drugs.map(d => [d.id, d])), [drugs]);
   const drugNames = useMemo(() => new Map(drugs.map(d => [d.id, d.name])), [drugs]);
 
-  // Deep link: #NCT01234567 opens that trial.
+  // Old links (#NCT01234567) now open the full trial page.
   useEffect(() => {
-    if (loading) return;
     const id = decodeURIComponent(window.location.hash.slice(1));
-    if (id && trials.some(t => t.registry_id === id)) setOpenId(id);
-  }, [loading, trials]);
-
-  function openTrial(id: string, tab: DrawerTab = 'overview') {
-    setOpenId(id); setDrawerTab(tab);
-    window.history.replaceState(null, '', `#${encodeURIComponent(id)}`);
-  }
-  const closeTrial = useCallback(() => {
-    setOpenId(null);
-    window.history.replaceState(null, '', window.location.pathname + window.location.search);
-  }, []);
+    if (/^NCT\d+$/.test(id)) router.replace(trialHref(id));
+  }, [router]);
+  const openTrial = (id: string, section?: string) => router.push(trialHref(id, section));
   function resetFilters() { setQuery(''); setSponsorType(''); setStatus(''); setPhase(''); setSponsor(''); setDrug(''); setPage(0); }
 
   const sponsors = useMemo(() => [...new Set(trials.map(t => t.sponsor).filter(Boolean))].sort((a, b) => a.localeCompare(b)), [trials]);
@@ -76,7 +67,6 @@ export default function TrialsPage() {
 
   const industryCount = trials.filter(t => sponsorGroup(t.sponsor_type) === 'industry').length;
   const activeCount = trials.filter(t => ACTIVE_STATUSES.includes(t.status)).length;
-  const openTrialData = openId ? trials.find(t => t.registry_id === openId) || null : null;
   const num = (n: number) => (loading ? '–' : n.toLocaleString('en-IN'));
 
   return <>
@@ -132,7 +122,7 @@ export default function TrialsPage() {
               <thead><tr><th>Trial</th><th className="hide-md">Drugs</th><th className="hide-sm">Sponsor</th><th className="hide-md">Phase</th><th>Status</th><th className="hide-md">First posted</th></tr></thead>
               <tbody>
                 {pageRows.map(t => <tr key={t.registry_id} onClick={() => openTrial(t.registry_id)}>
-                  <td style={{ minWidth: 260 }}><div className="t-title">{t.title || 'Untitled study'}</div><div className="t-meta"><span className="mono">{t.registry_id}</span>{t.conditions.length > 0 && <> · {t.conditions.slice(0, 2).join(', ')}{t.conditions.length > 2 ? ` +${t.conditions.length - 2}` : ''}</>}</div></td>
+                  <td style={{ minWidth: 260 }}><Link href={trialHref(t.registry_id)} className="t-title rowlink" onClick={e => e.stopPropagation()}>{t.title || 'Untitled study'}</Link><div className="t-meta"><span className="mono">{t.registry_id}</span>{t.conditions.length > 0 && <> · {t.conditions.slice(0, 2).join(', ')}{t.conditions.length > 2 ? ` +${t.conditions.length - 2}` : ''}</>}</div></td>
                   <td className="hide-md" style={{ minWidth: 150, maxWidth: 230 }}>{(t.drug_ids || []).length ? <DrugChips ids={t.drug_ids || []} drugsById={drugsById} stop /> : <span className="t-meta">—</span>}</td>
                   <td className="hide-sm" style={{ minWidth: 160 }}><div>{t.sponsor || '—'}</div><div className="t-meta">{sponsorGroup(t.sponsor_type) === 'industry' ? <span className="tag">Industry</span> : sponsorTypeLabel(t.sponsor_type)}</div></td>
                   <td className="hide-md nowrap">{phaseLabel(t.phase)}</td>
@@ -170,6 +160,5 @@ export default function TrialsPage() {
       <footer className="footer">Data from the public ClinicalTrials.gov registry. Drug details from FDA labels via openFDA. Each trial links to its original record.</footer>
     </main>
 
-    {openTrialData && <TrialDrawer trial={openTrialData} drugsById={drugsById} tab={drawerTab} onTab={setDrawerTab} onClose={closeTrial} />}
   </>;
 }

@@ -1,12 +1,15 @@
 """Run the scheduled CT.gov sync and refresh the static GitHub Pages data files."""
 import asyncio
 import json
+import os
+from datetime import datetime, timezone
 from pathlib import Path
 
 from app import database
 from app.agents import AGENTS
 from app.agents.base import FERTILITY_TERMS
 from app.drugs import build_drug_data
+from app.health import build_health
 
 
 PUBLIC_DATA = Path(__file__).resolve().parents[2] / "frontend" / "public" / "data"
@@ -73,15 +76,27 @@ def restore_static_state() -> None:
                 ))
 
 
-def export_static_data(fetch_drug_info: bool = True) -> None:
+def _previous_runs() -> list[dict]:
+    """Run log carried between GitHub Actions runs (each run starts with an empty database)."""
+    for name in ("health.json",):
+        path = PUBLIC_DATA / name
+        if path.exists():
+            try:
+                return json.loads(path.read_text(encoding="utf-8")).get("runs", [])
+            except ValueError:
+                pass
+    return []
+
+
+def export_static_data(fetch_drug_info: bool = True, run: dict | None = None) -> dict:
     database.init_db()
     PUBLIC_DATA.mkdir(parents=True, exist_ok=True)
     trials = _all_trials()
     drugs = build_drug_data(trials, PUBLIC_DATA / "drug_enrichment.json", fetch=fetch_drug_info)
-    _write_json(PUBLIC_DATA / "drugs.json", drugs)
     history = _all_history()
-    runs = database.recent_sync_runs(limit=100)
-    last_success = next((run for run in runs if run.get("completed_at") and not run.get("error")), None)
+    runs = ([run] if run else []) + _previous_runs()
+    last_success = next((r for r in runs if r.get("completed_at") and not r.get("error")), None)
+    _write_json(PUBLIC_DATA / "drugs.json", drugs)
     _write_json(PUBLIC_DATA / "trials.json", trials)
     _write_json(PUBLIC_DATA / "history.json", history)
     _write_json(PUBLIC_DATA / "metadata.json", {
@@ -91,25 +106,44 @@ def export_static_data(fetch_drug_info: bool = True) -> None:
         "update_count": sum(1 for h in history if h.get("change_type") == "updated"),
         "added_count": sum(1 for h in history if h.get("change_type") != "updated"),
         "last_sync": last_success,
+        "last_run": runs[0] if runs else None,
     })
+    health = build_health(trials, history, drugs, runs, PUBLIC_DATA)
+    (PUBLIC_DATA / "health.json").write_text(json.dumps(health, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"Health: {health['overall']} {health['summary']}")
+    return health
 
 
 async def sync_and_export() -> None:
+    """Sync, then always publish the data and a health report.
+
+    If the registry sync fails, the previous data is republished with the error recorded in
+    health.json, and a marker file makes the workflow's last step fail so GitHub notifies the owner.
+    """
     restore_static_state()
     agent_type = AGENTS["clinicaltrials.gov"]
-    run_id = database.begin_sync(agent_type.registry_name, "scheduled")
+    started = datetime.now(timezone.utc)
+    run: dict = {"registry": agent_type.registry_name, "trigger_type": os.getenv("SYNC_TRIGGER", "scheduled"),
+                 "started_at": started.isoformat(), "completed_at": None, "found": 0, "saved": 0,
+                 "new": 0, "updated": 0, "duration_s": 0, "error": None}
     try:
         records = await agent_type().sync(FERTILITY_TERMS, start_year=2015, limit=1000)
         saved = database.upsert_trials(records)
-        database.finish_sync(run_id, found=len(records), saved=saved)
-        export_static_data()
-        # Ensure all SQLite pages are back in the main database file before CI commits it.
         with database.db_session() as conn:
-            conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-        print(f"Sync completed: {len(records)} qualifying records, {saved} saved/updated.")
-    except Exception as exc:
-        database.finish_sync(run_id, error=str(exc))
-        raise
+            counts = dict(conn.execute(
+                "SELECT change_type, COUNT(*) FROM trial_history WHERE detected_at >= ? GROUP BY change_type",
+                (started.isoformat(),)).fetchall())
+        run.update(found=len(records), saved=saved, new=counts.get("first_seen", 0) + counts.get("baseline", 0),
+                   updated=counts.get("updated", 0))
+        print(f"Sync completed: {len(records)} qualifying records, {run['new']} new, {run['updated']} updated.")
+    except Exception as exc:  # keep publishing; report the failure instead
+        run["error"] = f"{type(exc).__name__}: {exc}"[:500]
+        print(f"Sync FAILED: {run['error']}")
+        Path(os.getenv("SYNC_FAILED_MARKER", "/tmp/sync_failed")).write_text(run["error"], encoding="utf-8")
+    finished = datetime.now(timezone.utc)
+    run["completed_at"] = finished.isoformat()
+    run["duration_s"] = round((finished - started).total_seconds(), 1)
+    export_static_data(fetch_drug_info=os.getenv("SKIP_DRUG_INFO") != "1", run=run)
 
 
 if __name__ == "__main__":

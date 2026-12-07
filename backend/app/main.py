@@ -119,6 +119,27 @@ def health():
     return {"status": "ok", "service": "fertility-trials-api"}
 
 
+@app.get("/api/health/db")
+def database_health():
+    """Local database health: SQLite integrity plus the same data checks the website shows."""
+    from pathlib import Path
+    from app.drugs import build_drug_data
+    from app.health import build_health
+    from app.sync_job import _all_history, _all_trials
+    with database.db_session() as conn:
+        integrity = conn.execute("PRAGMA integrity_check").fetchone()[0]
+        journal = conn.execute("PRAGMA journal_mode").fetchone()[0]
+    trials, history = _all_trials(), _all_history()
+    drugs = build_drug_data(trials, Path("/nonexistent-cache.json"), fetch=False)
+    runs = [{**r, "new": None, "updated": None} for r in database.recent_sync_runs(limit=30)]
+    report = build_health(trials, history, drugs, runs, database.DB_PATH.parent)
+    report["database"] = {"path": str(database.DB_PATH), "integrity_check": integrity, "journal_mode": journal,
+                          "size_mb": round(database.DB_PATH.stat().st_size / 1_048_576, 2) if database.DB_PATH.exists() else 0}
+    if integrity != "ok":
+        report["overall"] = "fail"
+    return report
+
+
 @app.get("/api/scheduler")
 def scheduler_status():
     job = scheduler.get_job("daily_ctgov_sync")

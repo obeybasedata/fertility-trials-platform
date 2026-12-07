@@ -270,4 +270,4 @@ FALLBACK_JUNK = [
 # Dosage-form words stripped from unmatched names before they are judged.
 FORM_WORDS = ["drug", "tablet", "tablets", "tab", "capsule", "capsules", "soft", "gel", "cream", "injection",
               "injections", "infusion", "oral", "iv", "im", "sc", "subcutaneous", "intravenous", "vaginal",
-              "suppository", "solution", "product", "supplementation", "supplement", "daily", "once", "twice"]
+              "suppository", "solution", "patch", "spray", "nasal", "product", "supplementation", "supplement", "daily", "once", "twice"]

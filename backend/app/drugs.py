@@ -106,15 +106,30 @@ def _first(values: Any, limit: int = 0) -> str:
     return text
 
 
+QUERY_VERSION = "v2"  # bump to re-fetch every cached label after changing the lookup rules
+
+
+def _label_queries(generic: str) -> list[str]:
+    """Most specific first: exact single-ingredient prescription label, then looser matches."""
+    exact = f'openfda.generic_name.exact:"{generic.upper()}"'
+    loose = f'openfda.generic_name:"{generic}"'
+    rx = 'openfda.product_type:"HUMAN PRESCRIPTION DRUG"'
+    return [f"{exact} AND {rx}", exact, f"{loose} AND {rx}", loose]
+
+
 def _fetch_label(client: httpx.Client, generic: str) -> dict | None:
-    query = f'openfda.generic_name:"{generic}"'
     try:
-        resp = client.get(OPENFDA, params={"search": query, "limit": 1})
-        if resp.status_code == 404:
+        label, query = None, None
+        for q in _label_queries(generic):
+            resp = client.get(OPENFDA, params={"search": q, "limit": 1})
+            time.sleep(0.3)
+            if resp.status_code == 404:
+                continue
+            resp.raise_for_status()
+            label, query = resp.json()["results"][0], q
+            break
+        if label is None:
             return {}
-        resp.raise_for_status()
-        label = resp.json()["results"][0]
-        time.sleep(0.3)
         brands = client.get(OPENFDA, params={"search": query, "count": "openfda.brand_name.exact", "limit": 15})
         brand_names = [b["term"] for b in brands.json().get("results", [])] if brands.status_code == 200 else []
         time.sleep(0.3)
@@ -124,7 +139,8 @@ def _fetch_label(client: httpx.Client, generic: str) -> dict | None:
     generic_lower = generic.lower()
     return {
         "generic_name": _first(o.get("generic_name")),
-        "brand_names": sorted({b.title() if b.isupper() else b for b in brand_names if b.lower() != generic_lower})[:12],
+        "brand_names": sorted({b.title() if b.isupper() else b for b in brand_names
+                               if generic_lower.split()[0] not in b.lower() and len(b) <= 40})[:12],
         "manufacturers": sorted(set(o.get("manufacturer_name", [])))[:8],
         "pharm_class_epc": [c.replace(" [EPC]", "") for c in o.get("pharm_class_epc", [])],
         "pharm_class_moa": [c.replace(" [MoA]", "") for c in o.get("pharm_class_moa", [])],
@@ -132,6 +148,7 @@ def _fetch_label(client: httpx.Client, generic: str) -> dict | None:
         "rxcui": (o.get("rxcui") or [None])[0],
         "unii": (o.get("unii") or [None])[0],
         "set_id": label.get("set_id"),
+        "exact_match": query.startswith("openfda.generic_name.exact"),
         "indications": _first(label.get("indications_and_usage"), 1200),
         "mechanism": _first(label.get("mechanism_of_action"), 900),
         "boxed_warning": _first(label.get("boxed_warning"), 600),
@@ -154,7 +171,7 @@ def enrich(drugs: dict[str, dict], cache_path: Path, max_lookups: int = 250) -> 
             if not generic:
                 continue
             cached = cache.get(drug_id)
-            if cached and cached.get("query") == generic:
+            if cached and cached.get("query") == f"{QUERY_VERSION}:{generic}":
                 fetched = datetime.fromisoformat(cached["fetched_at"])
                 if now - fetched < timedelta(days=REFRESH_DAYS):
                     continue
@@ -164,7 +181,7 @@ def enrich(drugs: dict[str, dict], cache_path: Path, max_lookups: int = 250) -> 
             info = _fetch_label(client, generic)
             if info is None:
                 continue
-            cache[drug_id] = {"query": generic, "fetched_at": now.isoformat(), "label": info or None}
+            cache[drug_id] = {"query": f"{QUERY_VERSION}:{generic}", "fetched_at": now.isoformat(), "label": info or None}
     cache_path.write_text(json.dumps(cache, ensure_ascii=False, indent=0, sort_keys=True), encoding="utf-8")
     print(f"openFDA: {lookups} lookups, {sum(1 for c in cache.values() if c.get('label'))} drugs with label data")
     return {k: v["label"] for k, v in cache.items() if v.get("label")}

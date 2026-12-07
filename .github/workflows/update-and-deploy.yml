@@ -37,6 +37,9 @@ jobs:
 
       - name: Sync ClinicalTrials.gov and export site data
         working-directory: backend
+        env:
+          SYNC_TRIGGER: ${{ github.event_name }}
+          SYNC_FAILED_MARKER: ${{ runner.temp }}/sync_failed
         run: python -m app.sync_job
 
       - name: Save refreshed records and history
@@ -80,3 +83,11 @@ jobs:
       - name: Deploy GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Report a failed registry sync
+        if: always()
+        run: |
+          if [ -f "${{ runner.temp }}/sync_failed" ]; then
+            echo "::error::Registry sync failed: $(cat "${{ runner.temp }}/sync_failed"). The site was republished with the previous data."
+            exit 1
+          fi

@@ -1,0 +1,161 @@
+"""Data health checks, run on every export and published as health.json.
+
+Each check returns {id, group, label, status, value, detail, examples}.
+status: "ok" | "warn" | "fail" | "info"
+"""
+from __future__ import annotations
+
+from datetime import date, datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from app.agents.base import DRUG_TYPES, FERTILITY_TERMS
+
+ACTIVE = {"RECRUITING", "NOT_YET_RECRUITING", "ENROLLING_BY_INVITATION", "ACTIVE_NOT_RECRUITING"}
+GITHUB_FILE_LIMIT_MB = 100
+
+
+def _check(id: str, group: str, label: str, status: str, value: Any, detail: str, examples: list[str] | None = None) -> dict:
+    return {"id": id, "group": group, "label": label, "status": status, "value": value,
+            "detail": detail, "examples": (examples or [])[:25]}
+
+
+def _count_status(n: int, warn_at: int = 1, fail_at: int | None = None) -> str:
+    if fail_at is not None and n >= fail_at:
+        return "fail"
+    return "warn" if n >= warn_at else "ok"
+
+
+def _parse_date(value: str | None) -> date | None:
+    if not value:
+        return None
+    try:
+        parts = [int(p) for p in value.split("-")]
+        return date(parts[0], parts[1] if len(parts) > 1 else 1, parts[2] if len(parts) > 2 else 1)
+    except (ValueError, IndexError):
+        return None
+
+
+def build_health(trials: list[dict], history: list[dict], drugs: list[dict], runs: list[dict], data_dir: Path) -> dict:
+    checks: list[dict] = []
+    ids = [t.get("registry_id", "") for t in trials]
+    n = len(trials)
+
+    # ---- Sync -------------------------------------------------------------
+    last = runs[0] if runs else None
+    if last:
+        checks.append(_check("last_run", "Sync", "Last sync finished without errors",
+                             "fail" if last.get("error") else "ok", "Error" if last.get("error") else "OK",
+                             last.get("error") or f"Fetched {last.get('found', 0)} qualifying trials from ClinicalTrials.gov."))
+    previous = next((r for r in runs[1:] if not r.get("error") and r.get("found")), None)
+    if last and previous and previous.get("found"):
+        change = (last.get("found", 0) - previous["found"]) / previous["found"]
+        status = "fail" if change < -0.10 else "warn" if change < -0.02 else "ok"
+        checks.append(_check("count_change", "Sync", "Trial count stable since previous sync", status,
+                             f"{change:+.1%}", f"{previous['found']} → {last.get('found', 0)} trials. A sudden drop usually means the registry API changed or failed part-way."))
+    else:
+        checks.append(_check("count_change", "Sync", "Trial count stable since previous sync", "info", "—",
+                             "Needs two successful syncs to compare."))
+
+    # ---- Integrity ----------------------------------------------------------
+    seen, dupes = set(), []
+    for i in ids:
+        if i in seen:
+            dupes.append(i)
+        seen.add(i)
+    checks.append(_check("duplicates", "Integrity", "No duplicate trial IDs", _count_status(len(dupes), fail_at=1),
+                         len(dupes), "Each registry ID must appear once.", dupes))
+
+    required = {"title": "title", "status": "status", "sponsor": "sponsor", "first_posted": "first-posted date", "interventions": "interventions"}
+    missing: dict[str, list[str]] = {k: [] for k in required}
+    for t in trials:
+        for key in required:
+            if not t.get(key):
+                missing[key].append(t.get("registry_id", "?"))
+    total_missing = sorted({i for v in missing.values() for i in v})
+    detail = ", ".join(f"{len(v)} missing {label}" for k, label in required.items() if (v := missing[k])) or "Every trial has a title, status, sponsor, first-posted date and interventions."
+    checks.append(_check("required_fields", "Integrity", "Required fields present", _count_status(len(total_missing), fail_at=max(5, n // 20)),
+                         len(total_missing), detail, total_missing))
+
+    no_raw = [t["registry_id"] for t in trials if not t.get("raw")]
+    checks.append(_check("raw_records", "Integrity", "Full source record stored for every trial", _count_status(len(no_raw)),
+                         len(no_raw), "The complete ClinicalTrials.gov record is kept so nothing is lost.", no_raw))
+
+    trial_ids = set(ids)
+    with_history = {h.get("registry_id") for h in history}
+    no_history = [i for i in ids if i not in with_history]
+    orphan = sorted({h.get("registry_id") for h in history if h.get("registry_id") not in trial_ids})
+    checks.append(_check("history_links", "Integrity", "Update history matches the trial list",
+                         _count_status(len(no_history) + len(orphan)), len(no_history) + len(orphan),
+                         f"{len(no_history)} trials without a history entry; {len(orphan)} history entries for trials no longer in the dataset (removed from the search results).",
+                         no_history + orphan))
+
+    # ---- Scope (Stage 1 rules) ---------------------------------------------
+    early = [t["registry_id"] for t in trials if (t.get("first_posted") or "9999") < "2015-01-01"]
+    checks.append(_check("date_scope", "Scope", "All trials first posted in 2015 or later", _count_status(len(early)),
+                         len(early), "Stage 1 covers trials from 2015 onwards.", early))
+
+    non_drug = [t["registry_id"] for t in trials
+                if not any(str(i.get("type", "")).upper() in DRUG_TYPES for i in t.get("interventions", []))]
+    checks.append(_check("drug_scope", "Scope", "Every trial includes a drug or biological", _count_status(len(non_drug), fail_at=1),
+                         len(non_drug), "Device-only, exercise and therapy-only trials must be excluded.", non_drug))
+
+    device_mix = [t["registry_id"] for t in trials
+                  if any(str(i.get("type", "")).upper() in {"DEVICE", "PROCEDURE", "BEHAVIORAL"} for i in t.get("interventions", []))]
+    checks.append(_check("device_mix", "Scope", "Trials that also have a device, procedure or behavioural arm", "info",
+                         len(device_mix), "Kept because they include a drug. Review if these should be excluded.", device_mix))
+
+    terms = [x.lower() for x in FERTILITY_TERMS]
+    off_topic = [t["registry_id"] for t in trials
+                 if not any(term in " ".join([t.get("title", ""), *t.get("conditions", [])]).lower() for term in terms)]
+    checks.append(_check("keyword_scope", "Scope", "Every trial matches a fertility keyword", _count_status(len(off_topic)),
+                         len(off_topic), "The title or a condition must contain one of the Stage 1 keywords.", off_topic))
+
+    industry = sum(1 for t in trials if str(t.get("sponsor_type", "")).upper() == "INDUSTRY")
+    checks.append(_check("industry_share", "Scope", "Industry-sponsored trials", "info",
+                         f"{industry} ({industry / n:.0%})" if n else "0", "Stage 1 focuses on industry trials; academic trials are kept and can be filtered out."))
+
+    # ---- Quality -----------------------------------------------------------
+    no_drug = [t["registry_id"] for t in trials if not t.get("drug_ids")]
+    checks.append(_check("drug_matching", "Quality", "Trials linked to a drug profile", "warn" if n and len(no_drug) / n > 0.25 else "ok",
+                         f"{n - len(no_drug)} of {n}", f"{len(no_drug)} trials list a drug the catalog does not recognise yet. Add their names to drug_catalog.py.", no_drug))
+
+    unknown = [t["registry_id"] for t in trials if t.get("status") == "UNKNOWN"]
+    checks.append(_check("unknown_status", "Quality", "Trials with unknown status", "info", len(unknown),
+                         "ClinicalTrials.gov marks a trial 'Unknown' when the sponsor has not confirmed its status for 2+ years.", unknown))
+
+    today = datetime.now(timezone.utc).date()
+    stale = []
+    for t in trials:
+        updated = _parse_date(t.get("last_updated"))
+        if t.get("status") in ACTIVE and updated and (today - updated).days > 730:
+            stale.append(t["registry_id"])
+    checks.append(_check("stale_active", "Quality", "Active trials not updated for 2+ years", "warn" if stale else "ok", len(stale),
+                         "The sponsor says these are active, but has not updated the record in over two years.", stale))
+
+    no_label = [d["name"] for d in drugs if not d.get("fda") and not d.get("generic")]
+    checks.append(_check("fda_labels", "Quality", "Named drugs with a US FDA label", "info",
+                         f"{sum(1 for d in drugs if d.get('fda'))} of {sum(1 for d in drugs if not d.get('generic'))}",
+                         "Drugs without a label may be approved only outside the US, supplements or investigational.", no_label))
+
+    # ---- Storage -----------------------------------------------------------
+    sizes = {}
+    for f in sorted(data_dir.glob("*.json")):
+        sizes[f.name] = round(f.stat().st_size / 1_048_576, 2)
+    biggest = max(sizes.items(), key=lambda kv: kv[1]) if sizes else ("—", 0)
+    status = "fail" if biggest[1] > GITHUB_FILE_LIMIT_MB * 0.9 else "warn" if biggest[1] > GITHUB_FILE_LIMIT_MB * 0.5 else "ok"
+    checks.append(_check("file_size", "Storage", "Data files within GitHub's 100 MB file limit", status, f"{biggest[1]} MB",
+                         f"Largest file: {biggest[0]}. Split files by registry before any file reaches 100 MB."))
+
+    order = {"fail": 0, "warn": 1, "ok": 2, "info": 3}
+    overall = "fail" if any(c["status"] == "fail" for c in checks) else "warn" if any(c["status"] == "warn" for c in checks) else "ok"
+    return {
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "overall": overall,
+        "summary": {s: sum(1 for c in checks if c["status"] == s) for s in order},
+        "counts": {"trials": n, "history": len(history), "drugs": len(drugs),
+                   "updates": sum(1 for h in history if h.get("change_type") == "updated")},
+        "file_sizes_mb": sizes,
+        "checks": checks,
+        "runs": runs[:30],
+    }
