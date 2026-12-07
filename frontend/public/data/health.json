@@ -1,10 +1,10 @@
 {
- "generated_at": "2026-12-07T11:46:03.234198+00:00",
- "overall": "warn",
+ "generated_at": "2026-12-07T12:02:01.577913+00:00",
+ "overall": "fail",
  "summary": {
-  "fail": 0,
+  "fail": 1,
   "warn": 1,
-  "ok": 12,
+  "ok": 15,
   "info": 6
  },
  "counts": {
@@ -23,12 +23,21 @@
  },
  "checks": [
   {
-   "id": "last_run_Europe (CTIS + EudraCT)",
+   "id": "last_run_EudraCT",
    "group": "Sync",
-   "label": "Last Europe (CTIS + EudraCT) sync finished without errors",
+   "label": "Last EudraCT sync finished without errors",
    "status": "ok",
    "value": "OK",
-   "detail": "Fetched 142 qualifying trials.",
+   "detail": "Fetched 87 qualifying trials.",
+   "examples": []
+  },
+  {
+   "id": "last_run_CTIS",
+   "group": "Sync",
+   "label": "Last CTIS sync finished without errors",
+   "status": "ok",
+   "value": "OK",
+   "detail": "Fetched 55 qualifying trials.",
    "examples": []
   },
   {
@@ -332,9 +341,439 @@
    "value": "14.74 MB",
    "detail": "Largest file: history.json. Split files by registry before any file reaches 100 MB.",
    "examples": []
+  },
+  {
+   "id": "agent_clinicaltrials.gov",
+   "group": "Agents",
+   "label": "ClinicalTrials.gov agent working properly",
+   "status": "ok",
+   "value": "Working",
+   "detail": "Probe, last run and data quality all passed.",
+   "examples": []
+  },
+  {
+   "id": "agent_ctis",
+   "group": "Agents",
+   "label": "CTIS agent working properly",
+   "status": "ok",
+   "value": "Working",
+   "detail": "Probe, last run and data quality all passed.",
+   "examples": []
+  },
+  {
+   "id": "agent_eudract",
+   "group": "Agents",
+   "label": "EudraCT agent working properly",
+   "status": "fail",
+   "value": "Not working",
+   "detail": "Live probe: Registry reachable, but the agent could not read the response (format may have changed) (Parse a sample trial: Sample trial parsed without: medicine names). Low data quality: Named medicine 0% (expected ≥90%).",
+   "examples": []
+  }
+ ],
+ "agents": [
+  {
+   "key": "clinicaltrials.gov",
+   "name": "ClinicalTrials.gov",
+   "registry": "ClinicalTrials.gov",
+   "source": "USA · official API v2",
+   "status": "ok",
+   "headline": "Working",
+   "notes": [],
+   "records": 779,
+   "probe": {
+    "agent": "clinicaltrials.gov",
+    "registry": "ClinicalTrials.gov",
+    "status": "ok",
+    "summary": "Reachable and parsing correctly",
+    "checked_at": "2026-12-07T11:52:51.489789+00:00",
+    "duration_ms": 124,
+    "steps": [
+     {
+      "name": "Reach ClinicalTrials.gov API",
+      "kind": "reach",
+      "ok": true,
+      "detail": "HTTP 200, 11317 matching studies",
+      "ms": 124
+     },
+     {
+      "name": "Response format",
+      "kind": "parse",
+      "ok": true,
+      "detail": "API v2 format OK (sample NCT04490161)",
+      "ms": 0
+     },
+     {
+      "name": "Parse a sample trial",
+      "kind": "parse",
+      "ok": true,
+      "detail": "Parsed 'Prevention of Vasospasm in SAH Through CSF Treatment'",
+      "ms": 0
+     }
+    ]
+   },
+   "last_run": {
+    "registry": "ClinicalTrials.gov",
+    "trigger_type": "push",
+    "started_at": "2026-12-07T11:52:56.221776+00:00",
+    "completed_at": "2026-12-07T11:53:20.912327+00:00",
+    "found": 779,
+    "saved": 779,
+    "new": 0,
+    "updated": 0,
+    "duration_s": 24.7,
+    "error": null,
+    "warnings": [],
+    "batch": "2026-12-07T11:52:51.342281+00:00"
+   },
+   "previous_found": 779,
+   "completeness": [
+    {
+     "key": "title",
+     "label": "Title",
+     "pct": 100,
+     "expected": 99,
+     "ok": true
+    },
+    {
+     "key": "sponsor",
+     "label": "Sponsor",
+     "pct": 100,
+     "expected": 90,
+     "ok": true
+    },
+    {
+     "key": "status",
+     "label": "Known status",
+     "pct": 69,
+     "expected": 50,
+     "ok": true
+    },
+    {
+     "key": "phase",
+     "label": "Phase",
+     "pct": 92,
+     "expected": 60,
+     "ok": true
+    },
+    {
+     "key": "conditions",
+     "label": "Conditions",
+     "pct": 100,
+     "expected": 90,
+     "ok": true
+    },
+    {
+     "key": "medicine",
+     "label": "Named medicine",
+     "pct": 100,
+     "expected": 90,
+     "ok": true
+    },
+    {
+     "key": "drug_profile",
+     "label": "Linked drug profile",
+     "pct": 82,
+     "expected": 50,
+     "ok": true
+    },
+    {
+     "key": "first_posted",
+     "label": "First-posted date",
+     "pct": 100,
+     "expected": 95,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "key": "ctis",
+   "name": "CTIS",
+   "registry": "CTIS",
+   "source": "EU/EEA · public CTIS API",
+   "status": "ok",
+   "headline": "Working",
+   "notes": [],
+   "records": 55,
+   "probe": {
+    "agent": "ctis",
+    "registry": "CTIS",
+    "status": "ok",
+    "summary": "Reachable and parsing correctly",
+    "checked_at": "2026-12-07T11:52:52.738309+00:00",
+    "duration_ms": 1355,
+    "steps": [
+     {
+      "name": "Reach CTIS search API",
+      "kind": "reach",
+      "ok": true,
+      "detail": "HTTP 200, 51 matching trials",
+      "ms": 1097
+     },
+     {
+      "name": "Search response format",
+      "kind": "parse",
+      "ok": true,
+      "detail": "Search format OK (sample 2026-526869-19-00)",
+      "ms": 0
+     },
+     {
+      "name": "Retrieve a trial record",
+      "kind": "parse",
+      "ok": true,
+      "detail": "Trial record retrieved (41 KB)",
+      "ms": 251
+     },
+     {
+      "name": "Parse a sample trial",
+      "kind": "parse",
+      "ok": true,
+      "detail": "Parsed 'A feasibility randomised controlled trial of a wei' — Tirzepatide, Authorised",
+      "ms": 7
+     }
+    ]
+   },
+   "last_run": {
+    "registry": "CTIS",
+    "trigger_type": "push",
+    "started_at": "2026-12-07T11:53:20.912349+00:00",
+    "completed_at": "2026-12-07T11:53:30.941835+00:00",
+    "found": 55,
+    "saved": 55,
+    "new": 0,
+    "updated": 0,
+    "duration_s": 10.0,
+    "error": null,
+    "warnings": [],
+    "batch": "2026-12-07T11:52:51.342281+00:00"
+   },
+   "previous_found": null,
+   "completeness": [
+    {
+     "key": "title",
+     "label": "Title",
+     "pct": 100,
+     "expected": 99,
+     "ok": true
+    },
+    {
+     "key": "sponsor",
+     "label": "Sponsor",
+     "pct": 100,
+     "expected": 90,
+     "ok": true
+    },
+    {
+     "key": "status",
+     "label": "Known status",
+     "pct": 100,
+     "expected": 50,
+     "ok": true
+    },
+    {
+     "key": "phase",
+     "label": "Phase",
+     "pct": 100,
+     "expected": 60,
+     "ok": true
+    },
+    {
+     "key": "conditions",
+     "label": "Conditions",
+     "pct": 100,
+     "expected": 90,
+     "ok": true
+    },
+    {
+     "key": "medicine",
+     "label": "Named medicine",
+     "pct": 100,
+     "expected": 90,
+     "ok": true
+    },
+    {
+     "key": "drug_profile",
+     "label": "Linked drug profile",
+     "pct": 96,
+     "expected": 50,
+     "ok": true
+    },
+    {
+     "key": "first_posted",
+     "label": "First-posted date",
+     "pct": 100,
+     "expected": 95,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "key": "eudract",
+   "name": "EudraCT",
+   "registry": "EudraCT",
+   "source": "EU legacy register · public web pages",
+   "status": "fail",
+   "headline": "Not working",
+   "notes": [
+    "Live probe: Registry reachable, but the agent could not read the response (format may have changed) (Parse a sample trial: Sample trial parsed without: medicine names).",
+    "Low data quality: Named medicine 0% (expected ≥90%)."
+   ],
+   "records": 87,
+   "probe": {
+    "agent": "eudract",
+    "registry": "EudraCT",
+    "status": "fail",
+    "summary": "Registry reachable, but the agent could not read the response (format may have changed)",
+    "checked_at": "2026-12-07T11:52:56.221234+00:00",
+    "duration_ms": 4837,
+    "steps": [
+     {
+      "name": "Reach EU Clinical Trials Register",
+      "kind": "reach",
+      "ok": true,
+      "detail": "HTTP 200",
+      "ms": 3612
+     },
+     {
+      "name": "Search page format",
+      "kind": "parse",
+      "ok": true,
+      "detail": "Search page OK (20 trials on page 1)",
+      "ms": 13
+     },
+     {
+      "name": "Open a protocol page",
+      "kind": "parse",
+      "ok": true,
+      "detail": "Protocol page retrieved (2015-000655-24/DK)",
+      "ms": 1200
+     },
+     {
+      "name": "Parse a sample trial",
+      "kind": "parse",
+      "ok": false,
+      "detail": "Sample trial parsed without: medicine names",
+      "ms": 12
+     }
+    ]
+   },
+   "last_run": {
+    "registry": "EudraCT",
+    "trigger_type": "push",
+    "started_at": "2026-12-07T11:53:30.941855+00:00",
+    "completed_at": "2026-12-07T12:02:00.599779+00:00",
+    "found": 87,
+    "saved": 87,
+    "new": 0,
+    "updated": 0,
+    "duration_s": 509.7,
+    "error": null,
+    "warnings": [],
+    "batch": "2026-12-07T11:52:51.342281+00:00"
+   },
+   "previous_found": null,
+   "completeness": [
+    {
+     "key": "title",
+     "label": "Title",
+     "pct": 100,
+     "expected": 99,
+     "ok": true
+    },
+    {
+     "key": "sponsor",
+     "label": "Sponsor",
+     "pct": 100,
+     "expected": 90,
+     "ok": true
+    },
+    {
+     "key": "status",
+     "label": "Known status",
+     "pct": 100,
+     "expected": 50,
+     "ok": true
+    },
+    {
+     "key": "phase",
+     "label": "Phase",
+     "pct": 100,
+     "expected": 60,
+     "ok": true
+    },
+    {
+     "key": "conditions",
+     "label": "Conditions",
+     "pct": 100,
+     "expected": 90,
+     "ok": true
+    },
+    {
+     "key": "medicine",
+     "label": "Named medicine",
+     "pct": 0,
+     "expected": 90,
+     "ok": false
+    },
+    {
+     "key": "drug_profile",
+     "label": "Linked drug profile",
+     "pct": 100,
+     "expected": 50,
+     "ok": true
+    },
+    {
+     "key": "first_posted",
+     "label": "First-posted date",
+     "pct": 100,
+     "expected": 95,
+     "ok": true
+    }
+   ]
   }
  ],
  "runs": [
+  {
+   "registry": "EudraCT",
+   "trigger_type": "push",
+   "started_at": "2026-12-07T11:53:30.941855+00:00",
+   "completed_at": "2026-12-07T12:02:00.599779+00:00",
+   "found": 87,
+   "saved": 87,
+   "new": 0,
+   "updated": 0,
+   "duration_s": 509.7,
+   "error": null,
+   "warnings": [],
+   "batch": "2026-12-07T11:52:51.342281+00:00"
+  },
+  {
+   "registry": "CTIS",
+   "trigger_type": "push",
+   "started_at": "2026-12-07T11:53:20.912349+00:00",
+   "completed_at": "2026-12-07T11:53:30.941835+00:00",
+   "found": 55,
+   "saved": 55,
+   "new": 0,
+   "updated": 0,
+   "duration_s": 10.0,
+   "error": null,
+   "warnings": [],
+   "batch": "2026-12-07T11:52:51.342281+00:00"
+  },
+  {
+   "registry": "ClinicalTrials.gov",
+   "trigger_type": "push",
+   "started_at": "2026-12-07T11:52:56.221776+00:00",
+   "completed_at": "2026-12-07T11:53:20.912327+00:00",
+   "found": 779,
+   "saved": 779,
+   "new": 0,
+   "updated": 0,
+   "duration_s": 24.7,
+   "error": null,
+   "warnings": [],
+   "batch": "2026-12-07T11:52:51.342281+00:00"
+  },
   {
    "registry": "Europe (CTIS + EudraCT)",
    "trigger_type": "push",
