@@ -62,20 +62,37 @@ class _ProtocolParser(HTMLParser):
         self._href: str | None = None
         self._anchor: list[str] = []
         self._saved: list[tuple[list, list]] = []   # outer row state while a nested coded row is parsed
+        self._depth = 0                              # current <table> nesting depth
+
+    # The live register pages contain unclosed <td> tags (e.g. in the banner row). Browsers close
+    # them implicitly; we do the same: a new <tr>, </tr> or </table> closes any cell still open in
+    # the current table. Each cell remembers the table depth it was opened at.
+    def _close_cells(self, min_depth: int):
+        while self._cell_stack and self._cell_stack[-1]["depth"] >= min_depth:
+            cell = self._cell_stack.pop()
+            if not self._cell_stack:
+                self._cells.append(cell)
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
-        if tag == "tr" and "tricell" in (a.get("class") or "") and self._cell_stack:
-            # A coded row nested inside another cell (e.g. MedDRA terms): parse it as its own row.
-            self._saved.append((self._cells, self._cell_stack))
-            self._cells, self._cell_stack = [], []
+        if tag == "table":
+            self._depth += 1
+        elif tag == "tr":
+            self._close_cells(self._depth)
+            if "tricell" in (a.get("class") or "") and self._cell_stack:
+                # A coded row nested inside another cell (e.g. MedDRA terms): parse it as its own row.
+                self._saved.append((self._cells, self._cell_stack))
+                self._cells, self._cell_stack = [], []
+            elif not self._cell_stack:
+                if self._cells:  # previous row was never closed
+                    self._finish_row()
+                self._cells = []
         elif tag in ("td", "th"):
-            cell = {"tag": tag, "cls": a.get("class", "") or "", "text": [], "nested": []}
+            self._close_cells(self._depth)  # an unclosed sibling cell in the same row
+            cell = {"tag": tag, "cls": a.get("class", "") or "", "text": [], "nested": [], "depth": self._depth}
             if self._cell_stack:  # a nested cell: its text becomes one "value" of the outer cell
                 self._cell_stack[0]["nested"].append([])
             self._cell_stack.append(cell)
-        elif tag == "tr" and not self._cell_stack:
-            self._cells = []
         elif tag == "a":
             self._href, self._anchor = a.get("href"), []
         elif tag == "br" and self._cell_stack:
@@ -99,10 +116,15 @@ class _ProtocolParser(HTMLParser):
             cell = self._cell_stack.pop()
             if not self._cell_stack:  # finished an outer cell
                 self._cells.append(cell)
-        elif tag == "tr" and not self._cell_stack:
-            self._finish_row()
-            if self._saved:
-                self._cells, self._cell_stack = self._saved.pop()
+        elif tag == "tr":
+            self._close_cells(self._depth)
+            if not self._cell_stack:
+                self._finish_row()
+                if self._saved:
+                    self._cells, self._cell_stack = self._saved.pop()
+        elif tag == "table":
+            self._close_cells(self._depth)
+            self._depth = max(0, self._depth - 1)
         elif tag == "a" and self._href is not None:
             self.links.append((self._href, " ".join(self._anchor)))
             self._href = None
