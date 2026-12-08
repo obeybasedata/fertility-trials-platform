@@ -18,12 +18,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-and-deploy:
+  # Job 1: sync the registries, save the data, build the website.
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      artifact: ${{ steps.names.outputs.artifact }}
+      sync_failed: ${{ steps.syncstate.outputs.failed }}
     steps:
+      # A unique artifact name per attempt: re-running all jobs must not leave two "github-pages" uploads.
+      - name: Name the site artifact
+        id: names
+        run: echo "artifact=github-pages-${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"
+
       - name: Check out repository
         uses: actions/checkout@v4
 
@@ -92,15 +98,32 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: frontend/out
+          name: ${{ steps.names.outputs.artifact }}
 
-      - name: Deploy GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
-
-      - name: Report a failed registry sync
+      - name: Note a failed registry sync
+        id: syncstate
         if: always()
         run: |
           if [ -f "${{ runner.temp }}/sync_failed" ]; then
-            echo "::error::Registry sync failed: $(cat "${{ runner.temp }}/sync_failed"). The site was republished with the previous data."
-            exit 1
+            echo "failed=$(head -c 300 "${{ runner.temp }}/sync_failed" | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
           fi
+
+  # Job 2: publish. If GitHub has a hiccup here, use "Re-run failed jobs": only this short job runs again.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact }}
+
+      - name: Report a failed registry sync
+        if: needs.build.outputs.sync_failed != ''
+        run: |
+          echo "::error::Registry sync failed: ${{ needs.build.outputs.sync_failed }}. The site was republished with the previous data."
+          exit 1
