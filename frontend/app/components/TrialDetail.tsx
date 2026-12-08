@@ -139,8 +139,7 @@ export function TrialDetail({ trial, drugsById }: { trial: Trial; drugsById: Map
               ['Responsible party', [str(path(sponsorM, 'responsibleParty.investigatorFullName')), str(path(sponsorM, 'responsibleParty.investigatorAffiliation'))].filter(Boolean).join(', ') || humanize(str(path(sponsorM, 'responsibleParty.type'))) || '—'],
               ['Phase', phaseLabel(trial.phase)], ['Study type', humanize(trial.study_type)],
               ['Countries', trial.country_names.join(', ') || '—'],
-              ['Org study ID', str(obj(ident.orgStudyIdInfo).id) || '—'],
-              ['Other IDs', arr(ident.secondaryIdInfos).map(x => str(obj(x).id)).filter(Boolean).join(', ') || '—'],
+              ['Other study IDs', otherStudyIds(ident)],
               ['Status verified', fmtDate(str(statusM.statusVerifiedDate))],
               ['Why stopped', str(statusM.whyStopped) || '—'],
               ['FDA-regulated drug', oversight.isFdaRegulatedDrug === undefined ? '—' : oversight.isFdaRegulatedDrug ? 'Yes' : 'No'],
@@ -347,4 +346,16 @@ function Registrations({ trial }: { trial: Trial }) {
     </div>
     {open && <ul className="reg-reasons">{reasons.map((r, i) => <li key={i}>{r.method === 'title' ? '⚠ ' : ''}{r.detail}{r.method === 'title' ? ' (matched on title only)' : ''}</li>)}</ul>}
   </div>;
+}
+
+/** Sponsor's own study ID and every secondary ID in one list, each with its kind (e.g. "PRO001 · Sponsor", "2023-503850-11-00 · CTIS"). */
+const ID_KIND: Record<string, string> = { CTIS: 'CTIS', EUDRACT_NUMBER: 'EudraCT', NIH: 'NIH grant', FDA: 'FDA', REGISTRY: 'Registry', OTHER_GRANT: 'Grant', OTHER: 'Other' };
+function otherStudyIds(ident: Record<string, unknown>) {
+  const seen = new Set<string>();
+  const ids: Array<{ id: string; kind: string }> = [];
+  const add = (id: string, kind: string) => { const k = id.trim(); if (k && !seen.has(k.toLowerCase())) { seen.add(k.toLowerCase()); ids.push({ id: k, kind }); } };
+  add(str(obj(ident.orgStudyIdInfo).id), 'Sponsor');
+  arr(ident.secondaryIdInfos).forEach(x => { const o = obj(x); add(str(o.id), ID_KIND[str(o.type)] || str(o.domain) || humanize(str(o.type)) || 'Other'); });
+  if (!ids.length) return '—';
+  return <span className="idlist">{ids.map(x => <span key={x.id}><span className="mono">{x.id}</span> <span className="t-meta">{x.kind}</span></span>)}</span>;
 }

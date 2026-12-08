@@ -95,6 +95,60 @@ def match_drugs(name: str) -> list[dict]:
     return results
 
 
+_PLACEBO = re.compile(r"\b(placebo|sham|vehicle|dummy)\b", re.I)
+
+
+def _arm_texts(item: dict, trial: dict) -> list[str]:
+    """Labels and descriptions of the trial arms that give this intervention (ClinicalTrials.gov), skipping placebo arms."""
+    arms = (((trial.get("raw") or {}).get("protocolSection") or {}).get("armsInterventionsModule") or {}).get("armGroups") or []
+    name = str(item.get("name", "")).strip().lower()
+    out = []
+    for arm in arms:
+        refs = [str(r).split(":", 1)[-1].strip().lower() for r in arm.get("interventionNames") or []]
+        if name and name in refs and str(arm.get("type", "")).upper() not in ("PLACEBO_COMPARATOR", "SHAM_COMPARATOR", "NO_INTERVENTION"):
+            out += [str(arm.get("label") or ""), str(arm.get("description") or "")]
+    return [t for t in out if t]
+
+
+def _form_only(name: str) -> bool:
+    """True when a name only describes a dosage form, e.g. "Intravaginal gel", "Vaginal product", "Study drug 4%"."""
+    t = normalize(re.sub(r"\d+(\.\d+)?\s*(mg|mcg|ug|g|iu|ml|%)?", " ", name.lower()))
+    return not [w for w in t.split() if w not in FORM_WORDS and w not in ("test", "active", "experimental", "n", "a", "na", "the", "of", "for")]
+
+
+def match_intervention(item: dict, trial: dict) -> list[dict]:
+    """Drugs given by one intervention.
+
+    Catalogued names come first, looked for in the intervention name, then its other names. When the
+    name only describes a dosage form ("Intravaginal gel", "Vaginal product") the drug is often named only
+    in the description or the arm label ("Gel PKB171 200 mg (equivalent to 4% pentoxifylline)"), so those
+    are searched too, never for placebo interventions. Unknown names fall back to an uncatalogued profile.
+    """
+    name = str(item.get("name", ""))
+    others = [str(n) for n in item.get("other_names", []) or []]
+    # A short name such as "Gel PKB171 placebo" or "Letrozole placebo" is a dummy, not the drug. Longer names
+    # ("Clomiphene tablets and decoction placebo") still name a real drug, so they are kept.
+    dummy = lambda text: bool(_PLACEBO.search(text)) and len(normalize(text).split()) <= 4
+    is_placebo = any(_PLACEBO.search(t) for t in [name, *others])
+    name = "" if dummy(name) else name
+    others = [o for o in others if not dummy(o)]
+    catalogued = lambda text: [e for e in match_drugs(text) if not e.get("uncatalogued")]
+    for text in [name, " ; ".join(others)]:  # all other names together: "recombinant hCG", "recombinant FSH" → both
+        found = catalogued(text)
+        if found:
+            return found
+    if not is_placebo and _form_only(name):
+        for text in [str(item.get("description") or ""), *_arm_texts(item, trial)]:
+            found = catalogued(text)
+            if found:
+                return found
+    for text in [name, *others]:
+        found = match_drugs(text)
+        if found:
+            return found
+    return []
+
+
 # ---------------------------------------------------------------------------
 # openFDA enrichment
 # ---------------------------------------------------------------------------
@@ -201,7 +255,7 @@ def build_drug_data(trials: list[dict], cache_path: Path, fetch: bool = True) ->
             found: list[str] = []
             if str(item.get("type", "")).upper() in DRUG_TYPES:
                 names = [str(item.get("name", ""))]
-                for entry in match_drugs(names[0]) or [m for n in item.get("other_names", []) for m in match_drugs(str(n))]:
+                for entry in match_intervention(item, trial):
                     d = drugs.setdefault(entry["id"], {
                         "id": entry["id"], "name": entry["name"], "cls": entry.get("cls", ""),
                         "about": entry.get("about", ""), "generic": bool(entry.get("generic")),

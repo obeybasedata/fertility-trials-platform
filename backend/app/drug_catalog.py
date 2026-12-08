@@ -217,8 +217,9 @@ CATALOG: list[dict] = [
          aliases=["bromocriptine", "parlodel"], fda="bromocriptine mesylate",
          about="Dopamine agonist used for hyperprolactinaemia-related infertility."),
     dict(id="pentoxifylline", name="Pentoxifylline", cls="Phosphodiesterase inhibitor", family="vascular",
-         aliases=["pentoxifylline", "trental"], fda="pentoxifylline",
-         about="Blood-flow agent studied for thin endometrium and sperm motility."),
+         aliases=["pentoxifylline", "pentoxiphylline", "pentoxyfilline", "pentoxyfylline", "pentoxiphyline", "trental",
+                  "pkb171", "pkb 171", "pkb-171"], fda="pentoxifylline", chembl="PENTOXIFYLLINE",
+         about="Blood-flow agent studied for thin endometrium and sperm motility; also tested as a post-coital vaginal gel (PKB171, Prokrea) for male-factor infertility."),
     dict(id="denosumab", name="Denosumab", cls="RANKL inhibitor (monoclonal antibody)", family="mab",
          aliases=["denosumab", "prolia", "xgeva"], fda="denosumab",
          about="Bone-medicine antibody studied for improving semen quality in infertile men."),
@@ -270,4 +271,7 @@ FALLBACK_JUNK = [
 # Dosage-form words stripped from unmatched names before they are judged.
 FORM_WORDS = ["drug", "tablet", "tablets", "tab", "capsule", "capsules", "soft", "gel", "cream", "injection",
               "injections", "infusion", "oral", "iv", "im", "sc", "subcutaneous", "intravenous", "vaginal",
-              "suppository", "solution", "patch", "spray", "nasal", "product", "supplementation", "supplement", "daily", "once", "twice"]
+              "suppository", "solution", "patch", "spray", "nasal", "product", "supplementation", "supplement", "daily", "once", "twice",
+              "intravaginal", "applicator", "with", "pessary", "pessaries", "ovule", "ovules", "insert", "ointment", "foam",
+              "film", "lotion", "syringe", "prefilled", "pre", "filled", "pen", "vial", "sachet", "granules", "powder", "drops",
+              "investigational", "medicinal", "imp", "study", "topical", "transdermal", "rectal", "intrauterine", "local"]

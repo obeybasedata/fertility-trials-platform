@@ -432,3 +432,5 @@ a.reg-chip:hover { border-color: var(--accent); color: var(--accent); text-decor
   .mtimeline li { grid-template-columns: 1fr; gap: 2px; }
 }
 @media (max-width: 560px) { .fgrid, .fgrid.wide, .statrow, .form-grid { grid-template-columns: 1fr; } }
+
+.idlist { display: flex; flex-direction: column; gap: 2px; }
