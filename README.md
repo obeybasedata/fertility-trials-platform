@@ -87,6 +87,25 @@ This project can run at no hosting cost as a static GitHub Pages site. GitHub Ac
 
 The website filters and searches the combined USA and Europe dataset (including a registry filter), displays full source records, compares old/new values, and exports matching trials as CSV. The **Sync history & run logs** link opens GitHub Actions, where the repository owner can manually run or inspect the nightly workflow.
 
+## Drug profiles: researched facts and on-site editing
+
+Each drug profile shows a field grid (INN, company, class, mechanism, route, regulatory status, patents, efficacy and safety signals …), milestones, efficacy/safety results and the trials. Every value is labelled:
+
+- **Automatic** – from the FDA label (openFDA), Drugs@FDA and ChEMBL, refreshed monthly by the nightly job (`backend/app/drug_info.py`).
+- **Researched** – from `backend/data/drug_research.json`, every field with a source link (EMA EPARs, Drugs@FDA, publications). Edit this file to add drugs or facts.
+- **Edited** – changed on the website by a signed-in editor. Edits never overwrite: each one is a new row, so the full history is kept.
+
+### Turn on editing (free Supabase project, about 10 minutes)
+
+1. Create a free project at supabase.com.
+2. In the project: **SQL Editor → New query**, paste `supabase/schema.sql`, click **Run**.
+3. **Authentication → Sign In / Providers**: turn off *Allow new users to sign up*. Then **Authentication → Users → Add user** for each editor (email + password).
+4. **Project Settings → API**: copy the *Project URL* and the *anon public* key.
+5. In GitHub: **Settings → Secrets and variables → Actions → Variables → New repository variable**: `SUPABASE_URL` and `SUPABASE_ANON_KEY`.
+6. Run the workflow (Actions → Update and deploy → Run workflow). An **Editor sign-in** button appears in the top bar.
+
+The anon key is meant to be public; the row-level security rules in the schema let everyone read edits but only signed-in editors add them. Without these variables the site stays read-only.
+
 ## API endpoints
 
 - `GET /health`

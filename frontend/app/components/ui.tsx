@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { SignInControl } from './Editing';
 import type { ReactNode } from 'react';
 import type { Trial } from '../lib/data';
 import { ACTIONS_URL, PAGE_SIZE, cleanText, fmtIST, humanize, registrationsOf, statusTone } from '../lib/data';
@@ -29,6 +30,7 @@ export function TopBar({ active, lastSync, loading, error }: { active: 'trials' 
         <span className={`dot ${error ? 'warn' : ''}`} />
         {loading ? 'Loading…' : error ? 'Data unavailable' : lastSync ? <>Updated {fmtIST(lastSync)} IST</> : 'Awaiting first sync'}
         {ACTIONS_URL && <a href={ACTIONS_URL} target="_blank" rel="noreferrer" style={{ marginLeft: 6 }}>Run log</a>}
+        <span style={{ marginLeft: 8 }}><SignInControl /></span>
       </div>
     </div>
   </header>;

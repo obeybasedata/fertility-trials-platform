@@ -1,0 +1,53 @@
+-- Fertility Trials Tracker: on-site editing for drug profiles.
+-- Run once in Supabase: Dashboard → SQL Editor → New query → paste → Run.
+--
+-- Everyone can READ edits (the public website shows them).
+-- Only signed-in editors can WRITE. Accounts are created by you in
+-- Authentication → Users → "Add user"; turn OFF "Allow new users to sign up"
+-- (Authentication → Sign In / Providers) so nobody can create their own account.
+
+-- 1. Field edits: one row per change, never overwritten (this is the edit history).
+--    field examples: regulatory_status, patents, phase, brand_name, summary,
+--    classification (drug | supplement | not_drug | not_fertility), hide:<item key>
+create table if not exists public.drug_edits (
+  id          bigint generated always as identity primary key,
+  drug_id     text        not null,
+  field       text        not null,
+  value       jsonb,                       -- null clears the field (falls back to research/automatic value)
+  note        text,
+  editor      text        not null default coalesce(auth.jwt() ->> 'email', 'unknown'),
+  created_at  timestamptz not null default now()
+);
+create index if not exists drug_edits_drug_idx on public.drug_edits (drug_id, field, created_at desc);
+
+-- 2. Items added on the site: milestones and efficacy/safety results.
+create table if not exists public.drug_items (
+  id          bigint generated always as identity primary key,
+  drug_id     text        not null,
+  kind        text        not null check (kind in ('milestone', 'result')),
+  data        jsonb       not null,
+  hidden      boolean     not null default false,
+  editor      text        not null default coalesce(auth.jwt() ->> 'email', 'unknown'),
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+create index if not exists drug_items_drug_idx on public.drug_items (drug_id, kind);
+
+-- 3. Row-level security
+alter table public.drug_edits enable row level security;
+alter table public.drug_items enable row level security;
+
+drop policy if exists "public read edits" on public.drug_edits;
+create policy "public read edits" on public.drug_edits for select using (true);
+drop policy if exists "editors add edits" on public.drug_edits;
+create policy "editors add edits" on public.drug_edits for insert to authenticated
+  with check (editor = coalesce(auth.jwt() ->> 'email', 'unknown'));
+-- No update/delete policy on drug_edits: history cannot be rewritten from the website.
+
+drop policy if exists "public read items" on public.drug_items;
+create policy "public read items" on public.drug_items for select using (true);
+drop policy if exists "editors add items" on public.drug_items;
+create policy "editors add items" on public.drug_items for insert to authenticated
+  with check (editor = coalesce(auth.jwt() ->> 'email', 'unknown'));
+drop policy if exists "editors update items" on public.drug_items;
+create policy "editors update items" on public.drug_items for update to authenticated using (true) with check (true);

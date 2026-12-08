@@ -1,0 +1,1242 @@
+{
+ "_about": "Researched drug facts for the fertility tracker. Every field has a source. Edit here or on the website (when on-site editing is set up). Dates: ISO for sorting, 'label' for display.",
+ "follitropin-delta": {
+  "fields": {
+   "inn": "Follitropin delta",
+   "api": "Recombinant human FSH produced in a human cell line (PER.C6)",
+   "candidate": "Fertility-specific",
+   "phase": "Approved",
+   "approved": "Yes (EU)",
+   "regulatory_status": "Approved in the EU (Rekovelle, Ferring) on 12 Dec 2016 for controlled ovarian stimulation in IVF/ICSI; starting dose set by body weight and AMH level",
+   "anticipated_launch": "On the market in the EU since 2016",
+   "efficacy_signal": "Pivotal study vs GONAL-f in 1,326 women: pregnancy ~31% (204/665) vs ~32% (209/661); implantation ~35% vs ~36% — as effective as GONAL-f",
+   "safety_signal": "Common: headache, pelvic pain/discomfort, nausea, tiredness, OHSS (1–10 in 100). Ovarian hyperstimulation syndrome (OHSS) is the key risk; must not be used with ovarian, breast, uterine, pituitary or hypothalamic tumours",
+   "company": "Ferring (Rekovelle)"
+  },
+  "sources": {
+   "regulatory_status": [
+    {
+     "label": "EMA EPAR: Rekovelle",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/rekovelle"
+    }
+   ],
+   "efficacy_signal": [
+    {
+     "label": "EMA EPAR: Rekovelle",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/rekovelle"
+    }
+   ],
+   "safety_signal": [
+    {
+     "label": "EMA EPAR: Rekovelle",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/rekovelle"
+    }
+   ],
+   "anticipated_launch": [
+    {
+     "label": "EMA EPAR: Rekovelle",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/rekovelle"
+    }
+   ],
+   "api": [
+    {
+     "label": "EMA EPAR: Rekovelle",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/rekovelle"
+    }
+   ],
+   "company": [
+    {
+     "label": "EMA EPAR: Rekovelle",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/rekovelle"
+    }
+   ]
+  },
+  "milestones": [
+   {
+    "date": "2016-12-12",
+    "label": "12 Dec 2016",
+    "type": "Regulatory",
+    "region": "EU",
+    "title": "European Commission authorises Rekovelle (follitropin delta)",
+    "detail": "",
+    "status": "past",
+    "source": {
+     "label": "EMA",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/rekovelle"
+    }
+   },
+   {
+    "date": "2023-07-20",
+    "label": "20 Jul 2023",
+    "type": "Regulatory",
+    "region": "EU",
+    "title": "EU product information updated with results of the BEYOND trial",
+    "detail": "",
+    "status": "past",
+    "source": {
+     "label": "EMA procedural steps",
+     "url": "https://www.ema.europa.eu/en/documents/procedural-steps-after/rekovelle-epar-procedural-steps-taken-and-scientific-information-after-authorisation_en.pdf"
+    }
+   }
+  ],
+  "results": [
+   {
+    "kind": "efficacy",
+    "trial": "ESTHER-1 (pivotal)",
+    "phase": "Phase 3",
+    "population": "1,326 women, controlled ovarian stimulation for IVF/ICSI",
+    "duration": "One stimulation cycle",
+    "dose": "Individualised (weight + AMH)",
+    "endpoint": "Pregnancy rate",
+    "result": "~31% (204/665)",
+    "comparator": "GONAL-f ~32% (209/661)",
+    "source": {
+     "label": "EMA EPAR",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/rekovelle"
+    }
+   }
+  ]
+ },
+ "corifollitropin-alfa": {
+  "fields": {
+   "inn": "Corifollitropin alfa",
+   "api": "Long-acting recombinant FSH (FSH with an added peptide that prolongs its action); research code Org 36268",
+   "candidate": "Fertility-specific",
+   "phase": "Approved",
+   "approved": "Yes (EU)",
+   "regulatory_status": "Approved in the EU (Elonva, Organon) on 25 Jan 2010: ovarian stimulation with a GnRH antagonist; also adolescent boys 14+ with hypogonadotropic hypogonadism (with hCG)",
+   "anticipated_launch": "On the market in the EU since 2010",
+   "efficacy_signal": "3 studies, 3,292 women: one injection as effective as 7 days of daily follitropin beta (e.g. 13.8 vs 12.6 eggs; early pregnancy ~39% vs 38%)",
+   "safety_signal": "Common in women: headache, nausea, tiredness, pelvic pain, breast tenderness, OHSS. Not for women with OHSS risk factors such as PCOS",
+   "company": "Organon (Elonva)"
+  },
+  "sources": {
+   "regulatory_status": [
+    {
+     "label": "EMA EPAR: Elonva",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/elonva"
+    }
+   ],
+   "efficacy_signal": [
+    {
+     "label": "EMA EPAR: Elonva",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/elonva"
+    }
+   ],
+   "safety_signal": [
+    {
+     "label": "EMA EPAR: Elonva",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/elonva"
+    }
+   ],
+   "anticipated_launch": [
+    {
+     "label": "EMA EPAR: Elonva",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/elonva"
+    }
+   ],
+   "api": [
+    {
+     "label": "EMA assessment report",
+     "url": "https://www.ema.europa.eu/en/documents/assessment-report/elonva-epar-public-assessment-report_en.pdf"
+    }
+   ],
+   "company": [
+    {
+     "label": "EMA EPAR: Elonva",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/elonva"
+    }
+   ]
+  },
+  "milestones": [
+   {
+    "date": "2010-01-25",
+    "label": "25 Jan 2010",
+    "type": "Regulatory",
+    "region": "EU",
+    "title": "European Commission authorises Elonva (corifollitropin alfa)",
+    "detail": "",
+    "status": "past",
+    "source": {
+     "label": "EMA",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/elonva"
+    }
+   }
+  ],
+  "results": [
+   {
+    "kind": "efficacy",
+    "trial": "Study in women >60 kg",
+    "phase": "Phase 3",
+    "population": "Women 18–36 years, >60 kg",
+    "duration": "One cycle",
+    "dose": "150 µg single injection",
+    "endpoint": "Eggs retrieved; early pregnancy",
+    "result": "13.8 eggs; ~39% pregnant",
+    "comparator": "Follitropin beta daily: 12.6 eggs; ~38%",
+    "source": {
+     "label": "EMA EPAR",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/elonva"
+    }
+   },
+   {
+    "kind": "efficacy",
+    "trial": "Study in women 35–42 years",
+    "phase": "Phase 3",
+    "population": "Women 35–42 years, ≥50 kg",
+    "duration": "One cycle",
+    "dose": "150 µg single injection",
+    "endpoint": "Early pregnancy",
+    "result": "24%",
+    "comparator": "Follitropin beta 27%",
+    "source": {
+     "label": "EMA EPAR",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/elonva"
+    }
+   }
+  ]
+ },
+ "follitropin-alfa": {
+  "fields": {
+   "inn": "Follitropin alfa",
+   "api": "Recombinant human FSH",
+   "candidate": "Fertility-specific",
+   "phase": "Approved",
+   "approved": "Yes (US, EU)",
+   "regulatory_status": "Approved in the EU (GONAL-f) on 20 Oct 1995 and in the US on 29 Sep 1997 (EMD Serono); EU biosimilars Ovaleap and Bemfola reference GONAL-f",
+   "anticipated_launch": "On the market (EU 1995, US 1997); biosimilars available in the EU",
+   "efficacy_signal": "Standard recombinant FSH: anovulation unresponsive to clomiphene, multifollicular stimulation for ART, and spermatogenesis in hypogonadotrophic men (with hCG)",
+   "safety_signal": "Very common: injection-site reactions; in women ovarian cysts and headache. OHSS risk",
+   "company": "Merck KGaA / EMD Serono (GONAL-f)"
+  },
+  "sources": {
+   "regulatory_status": [
+    {
+     "label": "EMA EPAR: GONAL-f",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/gonal-f"
+    },
+    {
+     "label": "Drugs@FDA BLA020378",
+     "url": "https://api.fda.gov/drug/drugsfda.json?search=openfda.generic_name:%22FOLLITROPIN%22"
+    },
+    {
+     "label": "EMA EPAR: Bemfola",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/bemfola"
+    }
+   ],
+   "efficacy_signal": [
+    {
+     "label": "EMA EPAR: GONAL-f",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/gonal-f"
+    }
+   ],
+   "safety_signal": [
+    {
+     "label": "EMA EPAR: GONAL-f",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/gonal-f"
+    }
+   ],
+   "anticipated_launch": [
+    {
+     "label": "EMA EPAR: Ovaleap",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/ovaleap"
+    }
+   ],
+   "company": [
+    {
+     "label": "EMA EPAR: GONAL-f",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/gonal-f"
+    },
+    {
+     "label": "Drugs@FDA BLA020378",
+     "url": "https://api.fda.gov/drug/drugsfda.json?search=openfda.generic_name:%22FOLLITROPIN%22"
+    },
+    {
+     "label": "EMA EPAR: Bemfola",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/bemfola"
+    }
+   ]
+  },
+  "milestones": [
+   {
+    "date": "1995-10-20",
+    "label": "20 Oct 1995",
+    "type": "Regulatory",
+    "region": "EU",
+    "title": "European Commission authorises GONAL-f",
+    "detail": "",
+    "status": "past",
+    "source": {
+     "label": "EMA",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/gonal-f"
+    }
+   },
+   {
+    "date": "1997-09-29",
+    "label": "29 Sep 1997",
+    "type": "Regulatory",
+    "region": "US",
+    "title": "FDA approves GONAL-f (BLA020378, EMD Serono)",
+    "detail": "",
+    "status": "past",
+    "source": {
+     "label": "Drugs@FDA",
+     "url": "https://api.fda.gov/drug/drugsfda.json?search=openfda.generic_name:%22FOLLITROPIN%22"
+    }
+   },
+   {
+    "date": "2004-05-25",
+    "label": "25 May 2004",
+    "type": "Regulatory",
+    "region": "US",
+    "title": "FDA approves GONAL-f RFF Redi-ject pen (BLA021684)",
+    "detail": "",
+    "status": "past",
+    "source": {
+     "label": "Drugs@FDA",
+     "url": "https://api.fda.gov/drug/drugsfda.json?search=openfda.generic_name:%22FOLLITROPIN%22"
+    }
+   }
+  ],
+  "results": [
+   {
+    "kind": "efficacy",
+    "trial": "Ovaleap biosimilar study",
+    "phase": "Phase 3",
+    "population": "299 women undergoing fertility treatment",
+    "duration": "One cycle",
+    "dose": "Ovaleap vs GONAL-f",
+    "endpoint": "Oocytes collected",
+    "result": "Comparable to GONAL-f",
+    "comparator": "GONAL-f",
+    "source": {
+     "label": "EMA EPAR: Ovaleap",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/ovaleap"
+    }
+   }
+  ]
+ },
+ "follitropin-beta": {
+  "fields": {
+   "inn": "Follitropin beta",
+   "api": "Recombinant human FSH",
+   "candidate": "Fertility-specific",
+   "phase": "Approved",
+   "approved": "Yes (US, EU)",
+   "regulatory_status": "Approved in the EU (Puregon, Organon) in May 1996; US Follistim AQ approved 23 Mar 2004",
+   "anticipated_launch": "On the market (EU 1996)",
+   "efficacy_signal": "Anovulation (incl. PCOS) after clomiphene failure, controlled ovarian stimulation for ART, and deficient spermatogenesis in hypogonadotrophic men",
+   "safety_signal": "Injection-site reactions; about 4% of treated women had signs of OHSS",
+   "company": "Organon (Puregon / Follistim AQ)"
+  },
+  "sources": {
+   "regulatory_status": [
+    {
+     "label": "EMA EPAR: Puregon",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/puregon"
+    },
+    {
+     "label": "Drugs@FDA BLA021211",
+     "url": "https://api.fda.gov/drug/drugsfda.json?search=openfda.generic_name:%22FOLLITROPIN%22"
+    }
+   ],
+   "efficacy_signal": [
+    {
+     "label": "EMA EPAR: Puregon",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/puregon"
+    }
+   ],
+   "safety_signal": [
+    {
+     "label": "EMA EPAR: Puregon",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/puregon"
+    }
+   ],
+   "anticipated_launch": [
+    {
+     "label": "EMA EPAR: Puregon",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/puregon"
+    }
+   ],
+   "company": [
+    {
+     "label": "EMA EPAR: Puregon",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/puregon"
+    },
+    {
+     "label": "Drugs@FDA BLA021211",
+     "url": "https://api.fda.gov/drug/drugsfda.json?search=openfda.generic_name:%22FOLLITROPIN%22"
+    }
+   ]
+  },
+  "milestones": [
+   {
+    "date": "1996-05-03",
+    "label": "May 1996",
+    "type": "Regulatory",
+    "region": "EU",
+    "title": "European Commission authorises Puregon",
+    "detail": "EMA lists the decision as 2 or 3 May 1996",
+    "status": "past",
+    "source": {
+     "label": "EMA",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/puregon"
+    }
+   },
+   {
+    "date": "2004-03-23",
+    "label": "23 Mar 2004",
+    "type": "Regulatory",
+    "region": "US",
+    "title": "FDA approves Follistim AQ (BLA021211)",
+    "detail": "",
+    "status": "past",
+    "source": {
+     "label": "Drugs@FDA",
+     "url": "https://api.fda.gov/drug/drugsfda.json?search=openfda.generic_name:%22FOLLITROPIN%22"
+    }
+   }
+  ],
+  "results": []
+ },
+ "choriogonadotropin-alfa": {
+  "fields": {
+   "inn": "Choriogonadotropin alfa",
+   "api": "Recombinant human chorionic gonadotropin",
+   "candidate": "Fertility-specific",
+   "phase": "Approved",
+   "approved": "Yes (US, EU)",
+   "regulatory_status": "Approved in the US (Ovidrel, EMD Serono) on 20 Sep 2000 and in the EU (Ovitrelle) on 2 Feb 2001: trigger of final follicular maturation in ART and of ovulation in anovulatory women",
+   "anticipated_launch": "On the market (US 2000, EU 2001)",
+   "efficacy_signal": "Studies in 1,140 patients: as effective as urinary hCG (250 µg = 500 µg); ovulation in 92% of anovulatory women in one study",
+   "safety_signal": "Up to 1 in 10: injection-site reactions, headache, nausea, vomiting, abdominal pain/bloating, OHSS. Not for active thromboembolic disorders",
+   "company": "Merck KGaA / EMD Serono (Ovitrelle / Ovidrel)"
+  },
+  "sources": {
+   "regulatory_status": [
+    {
+     "label": "Drugs@FDA BLA021149",
+     "url": "https://api.fda.gov/drug/drugsfda.json?search=openfda.generic_name:%22CHORIOGONADOTROPIN%20ALFA%22"
+    },
+    {
+     "label": "EMA EPAR: Ovitrelle",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/ovitrelle"
+    }
+   ],
+   "efficacy_signal": [
+    {
+     "label": "EMA EPAR: Ovitrelle",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/ovitrelle"
+    }
+   ],
+   "safety_signal": [
+    {
+     "label": "EMA EPAR: Ovitrelle",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/ovitrelle"
+    }
+   ],
+   "anticipated_launch": [
+    {
+     "label": "EMA EPAR: Ovitrelle",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/ovitrelle"
+    }
+   ],
+   "company": [
+    {
+     "label": "Drugs@FDA BLA021149",
+     "url": "https://api.fda.gov/drug/drugsfda.json?search=openfda.generic_name:%22CHORIOGONADOTROPIN%20ALFA%22"
+    },
+    {
+     "label": "EMA EPAR: Ovitrelle",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/ovitrelle"
+    }
+   ]
+  },
+  "milestones": [
+   {
+    "date": "2000-09-20",
+    "label": "20 Sep 2000",
+    "type": "Regulatory",
+    "region": "US",
+    "title": "FDA approves Ovidrel (BLA021149)",
+    "detail": "",
+    "status": "past",
+    "source": {
+     "label": "Drugs@FDA",
+     "url": "https://api.fda.gov/drug/drugsfda.json?search=openfda.generic_name:%22CHORIOGONADOTROPIN%20ALFA%22"
+    }
+   },
+   {
+    "date": "2001-02-02",
+    "label": "2 Feb 2001",
+    "type": "Regulatory",
+    "region": "EU",
+    "title": "European Commission authorises Ovitrelle",
+    "detail": "",
+    "status": "past",
+    "source": {
+     "label": "EMA",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/ovitrelle"
+    }
+   }
+  ],
+  "results": [
+   {
+    "kind": "efficacy",
+    "trial": "Ovitrelle vs urinary hCG",
+    "phase": "Phase 3",
+    "population": "1,140 patients, mainly women in fertility treatment",
+    "duration": "One cycle",
+    "dose": "250 or 500 µg",
+    "endpoint": "Eggs released / ovulation",
+    "result": "Equivalent to urinary hCG; 250 µg = 500 µg",
+    "comparator": "Urinary hCG",
+    "source": {
+     "label": "EMA EPAR",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/ovitrelle"
+    }
+   }
+  ]
+ },
+ "hcg": {
+  "fields": {
+   "inn": "Chorionic gonadotropin (urinary)",
+   "api": "Human chorionic gonadotropin purified from urine",
+   "candidate": "Fertility-specific",
+   "phase": "Approved",
+   "approved": "Yes (US)",
+   "regulatory_status": "Long-established in the US: chorionic gonadotropin (Fresenius Kabi, BLA017067, approved 5 Mar 1973) and Pregnyl (Organon, BLA017692, 20 Oct 1976)",
+   "anticipated_launch": "On the market for decades; recombinant alternative choriogonadotropin alfa (Ovidrel/Ovitrelle) since 2000",
+   "efficacy_signal": "Reference trigger: recombinant hCG trials (1,140 patients) were benchmarked against urinary hCG and found equivalent"
+  },
+  "sources": {
+   "regulatory_status": [
+    {
+     "label": "Drugs@FDA BLA017067",
+     "url": "https://api.fda.gov/drug/drugsfda.json?search=openfda.generic_name:%22CHORIONIC%20GONADOTROPIN%22"
+    },
+    {
+     "label": "Drugs@FDA BLA017692",
+     "url": "https://api.fda.gov/drug/drugsfda.json?search=openfda.generic_name:%22CHORIOGONADOTROPIN%20ALFA%22"
+    }
+   ],
+   "efficacy_signal": [
+    {
+     "label": "EMA EPAR: Ovitrelle",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/ovitrelle"
+    }
+   ],
+   "anticipated_launch": [
+    {
+     "label": "EMA EPAR: Ovitrelle",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/ovitrelle"
+    }
+   ]
+  },
+  "milestones": [
+   {
+    "date": "1973-03-05",
+    "label": "5 Mar 1973",
+    "type": "Regulatory",
+    "region": "US",
+    "title": "FDA approves chorionic gonadotropin (BLA017067)",
+    "detail": "",
+    "status": "past",
+    "source": {
+     "label": "Drugs@FDA",
+     "url": "https://api.fda.gov/drug/drugsfda.json?search=openfda.generic_name:%22CHORIONIC%20GONADOTROPIN%22"
+    }
+   },
+   {
+    "date": "1976-10-20",
+    "label": "20 Oct 1976",
+    "type": "Regulatory",
+    "region": "US",
+    "title": "FDA approves Pregnyl (BLA017692, Organon)",
+    "detail": "",
+    "status": "past",
+    "source": {
+     "label": "Drugs@FDA",
+     "url": "https://api.fda.gov/drug/drugsfda.json?search=openfda.generic_name:%22CHORIOGONADOTROPIN%20ALFA%22"
+    }
+   }
+  ],
+  "results": []
+ },
+ "menotropins": {
+  "fields": {
+   "inn": "Menotropins",
+   "api": "Highly purified human menopausal gonadotropin (FSH + LH activity) from urine",
+   "candidate": "Fertility-specific",
+   "phase": "Approved",
+   "approved": "Yes (US)",
+   "regulatory_status": "US: Menopur (Ferring, BLA021663) approved 29 Oct 2004",
+   "anticipated_launch": "On the market (US 2004)",
+   "efficacy_signal": "MERiT (731 women, IVF): ongoing pregnancy 27% vs 22% with rFSH — non-inferior (superiority not shown). MEGASET-HR (high responders): ongoing pregnancy 35.5% vs 30.7%, non-inferior",
+   "safety_signal": "Class risk of OHSS with gonadotropin stimulation",
+   "company": "Ferring (Menopur)"
+  },
+  "sources": {
+   "regulatory_status": [
+    {
+     "label": "Drugs@FDA BLA021663",
+     "url": "https://api.fda.gov/drug/drugsfda.json?search=openfda.generic_name:%22MENOTROPINS%22"
+    }
+   ],
+   "anticipated_launch": [
+    {
+     "label": "Drugs@FDA",
+     "url": "https://api.fda.gov/drug/drugsfda.json?search=openfda.generic_name:%22MENOTROPINS%22"
+    }
+   ],
+   "efficacy_signal": [
+    {
+     "label": "Andersen et al. 2006 (PubMed 16873892)",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/16873892/"
+    },
+    {
+     "label": "Ferring: MEGASET-HR (2020)",
+     "url": "https://www.businesswire.com/news/home/20200514005724/en"
+    }
+   ],
+   "company": [
+    {
+     "label": "Drugs@FDA BLA021663",
+     "url": "https://api.fda.gov/drug/drugsfda.json?search=openfda.generic_name:%22MENOTROPINS%22"
+    }
+   ]
+  },
+  "milestones": [
+   {
+    "date": "2004-10-29",
+    "label": "29 Oct 2004",
+    "type": "Regulatory",
+    "region": "US",
+    "title": "FDA approves Menopur (BLA021663, Ferring)",
+    "detail": "",
+    "status": "past",
+    "source": {
+     "label": "Drugs@FDA",
+     "url": "https://api.fda.gov/drug/drugsfda.json?search=openfda.generic_name:%22MENOTROPINS%22"
+    }
+   },
+   {
+    "date": "2020-05-14",
+    "label": "14 May 2020",
+    "type": "Readout",
+    "region": "US",
+    "title": "MEGASET-HR meets its non-inferiority endpoint vs rFSH in high responders",
+    "detail": "",
+    "status": "past",
+    "source": {
+     "label": "Ferring (Business Wire)",
+     "url": "https://www.businesswire.com/news/home/20200514005724/en"
+    }
+   }
+  ],
+  "results": [
+   {
+    "kind": "efficacy",
+    "trial": "MERiT",
+    "phase": "Phase 3",
+    "population": "731 women undergoing IVF (long agonist protocol)",
+    "duration": "One cycle",
+    "dose": "HP-hMG",
+    "endpoint": "Ongoing pregnancy per cycle",
+    "result": "27%",
+    "comparator": "rFSH 22% (OR 1.25, 0.89–1.75)",
+    "source": {
+     "label": "PubMed 16873892",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/16873892/"
+    }
+   },
+   {
+    "kind": "efficacy",
+    "trial": "MEGASET-HR",
+    "phase": "Phase 4",
+    "population": "Predicted high responders, GnRH antagonist cycle",
+    "duration": "Fresh transfer",
+    "dose": "Menopur",
+    "endpoint": "Ongoing pregnancy per cycle start",
+    "result": "35.5%",
+    "comparator": "rFSH 30.7%",
+    "source": {
+     "label": "Ferring (Business Wire)",
+     "url": "https://www.businesswire.com/news/home/20200514005724/en"
+    }
+   }
+  ]
+ },
+ "cetrorelix": {
+  "fields": {
+   "inn": "Cetrorelix",
+   "api": "Cetrorelix acetate (GnRH antagonist peptide)",
+   "candidate": "Fertility-specific",
+   "phase": "Approved",
+   "approved": "Yes (US, EU)",
+   "regulatory_status": "Approved in the EU (Cetrotide) in April 1999 and in the US on 11 Aug 2000 (EMD Serono, NDA021197): prevention of premature ovulation during controlled ovarian stimulation",
+   "anticipated_launch": "On the market (EU 1999, US 2000); generics available in the US",
+   "efficacy_signal": "3 studies, 814 women: no LH surge in 95–97% vs 97–98% with buserelin/triptorelin; pregnancy 23% vs 32% with agonist comparators",
+   "safety_signal": "Common: mild-moderate ovarian overstimulation, injection-site reactions. First injection under medical supervision (30-minute observation) because of severe allergic reactions",
+   "company": "Merck KGaA / EMD Serono (Cetrotide)"
+  },
+  "sources": {
+   "regulatory_status": [
+    {
+     "label": "EMA EPAR: Cetrotide",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/cetrotide"
+    },
+    {
+     "label": "Drugs@FDA NDA021197",
+     "url": "https://api.fda.gov/drug/drugsfda.json?search=openfda.generic_name:%22CETRORELIX%20ACETATE%22"
+    }
+   ],
+   "efficacy_signal": [
+    {
+     "label": "EMA EPAR: Cetrotide",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/cetrotide"
+    }
+   ],
+   "safety_signal": [
+    {
+     "label": "EMA EPAR: Cetrotide",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/cetrotide"
+    }
+   ],
+   "anticipated_launch": [
+    {
+     "label": "Drugs@FDA",
+     "url": "https://api.fda.gov/drug/drugsfda.json?search=openfda.generic_name:%22CETRORELIX%20ACETATE%22"
+    }
+   ],
+   "company": [
+    {
+     "label": "EMA EPAR: Cetrotide",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/cetrotide"
+    },
+    {
+     "label": "Drugs@FDA NDA021197",
+     "url": "https://api.fda.gov/drug/drugsfda.json?search=openfda.generic_name:%22CETRORELIX%20ACETATE%22"
+    }
+   ]
+  },
+  "milestones": [
+   {
+    "date": "1999-04-13",
+    "label": "13 Apr 1999",
+    "type": "Regulatory",
+    "region": "EU",
+    "title": "European Commission authorises Cetrotide",
+    "detail": "",
+    "status": "past",
+    "source": {
+     "label": "EMA",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/cetrotide"
+    }
+   },
+   {
+    "date": "2000-08-11",
+    "label": "11 Aug 2000",
+    "type": "Regulatory",
+    "region": "US",
+    "title": "FDA approves Cetrotide (NDA021197)",
+    "detail": "",
+    "status": "past",
+    "source": {
+     "label": "Drugs@FDA",
+     "url": "https://api.fda.gov/drug/drugsfda.json?search=openfda.generic_name:%22CETRORELIX%20ACETATE%22"
+    }
+   }
+  ],
+  "results": [
+   {
+    "kind": "efficacy",
+    "trial": "Cetrotide vs GnRH agonists (3 studies)",
+    "phase": "Phase 3",
+    "population": "814 women, controlled ovarian stimulation",
+    "duration": "One cycle",
+    "dose": "Cetrotide",
+    "endpoint": "No LH surge; pregnancy",
+    "result": "95–97% no surge; 23% pregnant",
+    "comparator": "Buserelin 98% / triptorelin 97%; 32% pregnant",
+    "source": {
+     "label": "EMA EPAR",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/cetrotide"
+    }
+   }
+  ]
+ },
+ "ganirelix": {
+  "fields": {
+   "inn": "Ganirelix",
+   "api": "Ganirelix acetate (GnRH antagonist peptide)",
+   "candidate": "Fertility-specific",
+   "phase": "Approved",
+   "approved": "Yes (US, EU)",
+   "regulatory_status": "Approved in the US on 29 Jul 1999 (Organon, NDA021057) and in the EU (Orgalutran) in May 2000: prevention of premature ovulation during ovarian stimulation",
+   "anticipated_launch": "On the market (US 1999, EU 2000)",
+   "efficacy_signal": "3 studies, 1,335 women vs GnRH agonists: 7.9–11.6 eggs per woman and 20–31% pregnant; agonists slightly higher",
+   "safety_signal": "Very common: injection-site redness/swelling. Not in pregnancy, breastfeeding, or moderate-severe kidney/liver disease. OHSS can occur",
+   "company": "Organon (Orgalutran)"
+  },
+  "sources": {
+   "regulatory_status": [
+    {
+     "label": "Drugs@FDA NDA021057",
+     "url": "https://api.fda.gov/drug/drugsfda.json?search=openfda.generic_name:%22GANIRELIX%20ACETATE%22"
+    },
+    {
+     "label": "EMA EPAR: Orgalutran",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/orgalutran"
+    }
+   ],
+   "efficacy_signal": [
+    {
+     "label": "EMA EPAR: Orgalutran",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/orgalutran"
+    }
+   ],
+   "safety_signal": [
+    {
+     "label": "EMA EPAR: Orgalutran",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/orgalutran"
+    }
+   ],
+   "anticipated_launch": [
+    {
+     "label": "EMA EPAR: Orgalutran",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/orgalutran"
+    }
+   ],
+   "company": [
+    {
+     "label": "Drugs@FDA NDA021057",
+     "url": "https://api.fda.gov/drug/drugsfda.json?search=openfda.generic_name:%22GANIRELIX%20ACETATE%22"
+    },
+    {
+     "label": "EMA EPAR: Orgalutran",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/orgalutran"
+    }
+   ]
+  },
+  "milestones": [
+   {
+    "date": "1999-07-29",
+    "label": "29 Jul 1999",
+    "type": "Regulatory",
+    "region": "US",
+    "title": "FDA approves ganirelix acetate (NDA021057, Organon)",
+    "detail": "",
+    "status": "past",
+    "source": {
+     "label": "Drugs@FDA",
+     "url": "https://api.fda.gov/drug/drugsfda.json?search=openfda.generic_name:%22GANIRELIX%20ACETATE%22"
+    }
+   },
+   {
+    "date": "2000-05-17",
+    "label": "May 2000",
+    "type": "Regulatory",
+    "region": "EU",
+    "title": "European Commission authorises Orgalutran",
+    "detail": "",
+    "status": "past",
+    "source": {
+     "label": "EMA",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/orgalutran"
+    }
+   }
+  ],
+  "results": [
+   {
+    "kind": "efficacy",
+    "trial": "Orgalutran vs GnRH agonists (3 studies)",
+    "phase": "Phase 3",
+    "population": "1,335 women, ovarian stimulation for IVF",
+    "duration": "One cycle",
+    "dose": "Orgalutran",
+    "endpoint": "Eggs; pregnancy",
+    "result": "7.9–11.6 eggs; 20–31% pregnant",
+    "comparator": "Buserelin, leuprorelin, triptorelin (slightly higher)",
+    "source": {
+     "label": "EMA EPAR",
+     "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/orgalutran"
+    }
+   }
+  ]
+ },
+ "letrozole": {
+  "fields": {
+   "inn": "Letrozole",
+   "api": "Letrozole (non-steroidal aromatase inhibitor)",
+   "candidate": "Repurposed (off-label in fertility)",
+   "phase": "Approved",
+   "regulatory_status": "Approved for breast cancer (US label: adjuvant, extended adjuvant and advanced breast cancer in postmenopausal women). Use for ovulation induction is off-label",
+   "anticipated_launch": "On the market; generics widely available",
+   "efficacy_signal": "PPCOS II (750 women with PCOS, NEJM 2014): live birth 27.5% vs 19.1% with clomiphene (rate ratio 1.44); ovulation 62% vs 48%",
+   "safety_signal": "PPCOS II: pregnancy loss 31.8% vs 29.1%, twins 3.4% vs 7.4%; overall congenital anomalies not significantly different (4 major vs 1)"
+  },
+  "sources": {
+   "regulatory_status": [
+    {
+     "label": "FDA label via openFDA",
+     "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name:%22letrozole%22&limit=1"
+    }
+   ],
+   "efficacy_signal": [
+    {
+     "label": "Legro et al., NEJM 2014 (PubMed 25006718)",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/25006718/"
+    }
+   ],
+   "safety_signal": [
+    {
+     "label": "PubMed 25006718",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/25006718/"
+    }
+   ]
+  },
+  "milestones": [
+   {
+    "date": "2014-07-10",
+    "label": "10 Jul 2014",
+    "type": "Readout",
+    "region": "US",
+    "title": "PPCOS II published: letrozole beats clomiphene for live birth in PCOS",
+    "detail": "",
+    "status": "past",
+    "source": {
+     "label": "NEJM / PubMed 25006718",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/25006718/"
+    }
+   }
+  ],
+  "results": [
+   {
+    "kind": "efficacy",
+    "trial": "PPCOS II",
+    "phase": "Phase 3",
+    "population": "750 women 18–40 with PCOS",
+    "duration": "Up to 5 cycles",
+    "dose": "2.5–7.5 mg daily",
+    "endpoint": "Cumulative live birth",
+    "result": "27.5% (103/374)",
+    "comparator": "Clomiphene 19.1% (72/376)",
+    "source": {
+     "label": "PubMed 25006718",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/25006718/"
+    }
+   },
+   {
+    "kind": "safety",
+    "trial": "PPCOS II",
+    "phase": "Phase 3",
+    "population": "750 women 18–40 with PCOS",
+    "duration": "Up to 5 cycles",
+    "dose": "2.5–7.5 mg daily",
+    "endpoint": "Twin pregnancy",
+    "result": "3.4%",
+    "comparator": "Clomiphene 7.4%",
+    "source": {
+     "label": "PubMed 25006718",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/25006718/"
+    }
+   }
+  ]
+ },
+ "clomiphene": {
+  "fields": {
+   "inn": "Clomifene (clomiphene citrate)",
+   "api": "Clomiphene citrate (selective estrogen receptor modulator)",
+   "candidate": "Fertility-specific",
+   "phase": "Approved",
+   "approved": "Yes (US)",
+   "regulatory_status": "FDA-approved in 1967 (Clomid, Merrell) for ovulatory dysfunction; generics available",
+   "anticipated_launch": "On the market since 1967",
+   "efficacy_signal": "Long-standing first-line oral ovulation inducer; in PPCOS II live birth was 19.1% vs 27.5% with letrozole in PCOS",
+   "safety_signal": "Hot flushes, mood changes and visual disturbances; higher twin rate than letrozole in PPCOS II (7.4% vs 3.4%)",
+   "company": "Merrell (original Clomid developer)"
+  },
+  "sources": {
+   "regulatory_status": [
+    {
+     "label": "Embryo Project Encyclopedia (ASU)",
+     "url": "https://embryo.asu.edu/pages/clomiphene-citrate"
+    }
+   ],
+   "anticipated_launch": [
+    {
+     "label": "Brown University (2017)",
+     "url": "https://www.brown.edu/news/2017-09-13/clomiphene"
+    }
+   ],
+   "efficacy_signal": [
+    {
+     "label": "PubMed 25006718",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/25006718/"
+    }
+   ],
+   "safety_signal": [
+    {
+     "label": "NEJM Journal Watch",
+     "url": "https://clinician.nejm.org/nejm-jw.NA35018"
+    }
+   ],
+   "company": [
+    {
+     "label": "Embryo Project Encyclopedia (ASU)",
+     "url": "https://embryo.asu.edu/pages/clomiphene-citrate"
+    }
+   ]
+  },
+  "milestones": [
+   {
+    "date": "1967-01-01",
+    "label": "1967",
+    "type": "Regulatory",
+    "region": "US",
+    "title": "FDA approves Clomid (Merrell) — first oral ovulation-induction drug",
+    "detail": "",
+    "status": "past",
+    "source": {
+     "label": "Embryo Project Encyclopedia",
+     "url": "https://embryo.asu.edu/pages/clomiphene-citrate"
+    }
+   },
+   {
+    "date": "2014-07-10",
+    "label": "10 Jul 2014",
+    "type": "Readout",
+    "region": "US",
+    "title": "PPCOS II: letrozole outperforms clomiphene for live birth in PCOS",
+    "detail": "",
+    "status": "past",
+    "source": {
+     "label": "PubMed 25006718",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/25006718/"
+    }
+   }
+  ],
+  "results": [
+   {
+    "kind": "efficacy",
+    "trial": "PPCOS II",
+    "phase": "Phase 3",
+    "population": "750 women 18–40 with PCOS",
+    "duration": "Up to 5 cycles",
+    "dose": "50–150 mg daily",
+    "endpoint": "Cumulative live birth",
+    "result": "19.1% (72/376)",
+    "comparator": "Letrozole 27.5%",
+    "source": {
+     "label": "PubMed 25006718",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/25006718/"
+    }
+   }
+  ]
+ },
+ "progesterone": {
+  "fields": {
+   "inn": "Progesterone",
+   "api": "Natural micronised progesterone (vaginal insert, gel, capsules, injection)",
+   "candidate": "Fertility-specific",
+   "phase": "Approved",
+   "approved": "Yes (US)",
+   "regulatory_status": "US: Endometrin vaginal insert (Ferring) approved 21 Jun 2007 to support implantation and early pregnancy in ART, women under 35, up to 10 weeks",
+   "anticipated_launch": "On the market; several vaginal and injectable forms",
+   "efficacy_signal": "Standard of care for luteal phase support; Endometrin label: efficacy in women 35 and older not clearly established",
+   "safety_signal": "Endometrin contraindications include undiagnosed vaginal bleeding, missed abortion/ectopic pregnancy and severe liver disease; avoid other vaginal products"
+  },
+  "sources": {
+   "regulatory_status": [
+    {
+     "label": "FDA label (Endometrin)",
+     "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/022057s012lbl.pdf"
+    },
+    {
+     "label": "Drugs.com approval history",
+     "url": "https://www.drugs.com/history/endometrin.html"
+    }
+   ],
+   "efficacy_signal": [
+    {
+     "label": "DailyMed: Endometrin",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2ba50fa9-b349-40cb-9a4b-1af8faa4ec09"
+    }
+   ],
+   "safety_signal": [
+    {
+     "label": "FDA label (Endometrin)",
+     "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/022057s012lbl.pdf"
+    }
+   ]
+  },
+  "milestones": [
+   {
+    "date": "2007-06-21",
+    "label": "21 Jun 2007",
+    "type": "Regulatory",
+    "region": "US",
+    "title": "FDA approves Endometrin for luteal support in ART",
+    "detail": "",
+    "status": "past",
+    "source": {
+     "label": "Drugs.com",
+     "url": "https://www.drugs.com/history/endometrin.html"
+    }
+   }
+  ],
+  "results": [
+   {
+    "kind": "efficacy",
+    "trial": "LOTUS I (comparator arm)",
+    "phase": "Phase 3",
+    "population": "1,034 women, IVF with fresh transfer",
+    "duration": "To 12 weeks of gestation",
+    "dose": "Vaginal progesterone 600 mg/day",
+    "endpoint": "Pregnancy at 12 weeks",
+    "result": "33.1%",
+    "comparator": "Oral dydrogesterone 37.6%",
+    "source": {
+     "label": "PubMed 28333318",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/28333318"
+    }
+   }
+  ]
+ },
+ "dydrogesterone": {
+  "fields": {
+   "inn": "Dydrogesterone",
+   "api": "Dydrogesterone (oral retro-progesterone)",
+   "candidate": "Fertility-specific",
+   "phase": "Approved",
+   "regulatory_status": "Used orally for luteal phase support in IVF; key evidence comes from the Abbott-sponsored LOTUS trials",
+   "efficacy_signal": "LOTUS I (1,034 women): pregnancy at 12 weeks 37.6% vs 33.1% with vaginal progesterone (non-inferior). LOTUS II (vs vaginal gel): 38.7% vs 35.0% in the full analysis set",
+   "safety_signal": "Oral route avoids vaginal irritation and discharge seen with vaginal progesterone"
+  },
+  "sources": {
+   "efficacy_signal": [
+    {
+     "label": "PubMed 28333318 (LOTUS I)",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/28333318"
+    },
+    {
+     "label": "LOTUS II (Griesinger et al.)",
+     "url": "https://research.uni-luebeck.de/en/publications/oral-dydrogesterone-versus-intravaginal-micronized-progesterone-g/"
+    }
+   ],
+   "regulatory_status": [
+    {
+     "label": "LOTUS II report (Abbott-sponsored)",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6238366"
+    }
+   ],
+   "safety_signal": [
+    {
+     "label": "LOTUS II (PMC)",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6238366"
+    }
+   ]
+  },
+  "milestones": [
+   {
+    "date": "2017-03-22",
+    "label": "2017",
+    "type": "Readout",
+    "region": "International",
+    "title": "LOTUS I published: oral dydrogesterone non-inferior to vaginal progesterone",
+    "detail": "",
+    "status": "past",
+    "source": {
+     "label": "PubMed 28333318",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/28333318"
+    }
+   }
+  ],
+  "results": [
+   {
+    "kind": "efficacy",
+    "trial": "LOTUS I",
+    "phase": "Phase 3",
+    "population": "1,034 women, IVF fresh transfer (38 sites)",
+    "duration": "To 12 weeks of gestation",
+    "dose": "10 mg three times daily",
+    "endpoint": "Pregnancy at 12 weeks",
+    "result": "37.6%",
+    "comparator": "Vaginal progesterone 33.1% (diff 4.7%, −1.2 to 10.6)",
+    "source": {
+     "label": "PubMed 28333318",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/28333318"
+    }
+   },
+   {
+    "kind": "efficacy",
+    "trial": "LOTUS II",
+    "phase": "Phase 3",
+    "population": "Women in IVF (520 vs 514)",
+    "duration": "To 12 weeks of gestation",
+    "dose": "10 mg three times daily",
+    "endpoint": "Pregnancy at 12 weeks (FAS)",
+    "result": "38.7% (191/494)",
+    "comparator": "Vaginal gel 35.0% (171/489)",
+    "source": {
+     "label": "Griesinger et al.",
+     "url": "https://research.uni-luebeck.de/en/publications/oral-dydrogesterone-versus-intravaginal-micronized-progesterone-g/"
+    }
+   }
+  ]
+ },
+ "triptorelin": {
+  "fields": {
+   "inn": "Triptorelin",
+   "api": "Triptorelin (GnRH agonist peptide)",
+   "candidate": "Fertility-specific",
+   "phase": "Approved",
+   "efficacy_signal": "GnRH-agonist trigger (class evidence, Cochrane): far less OHSS than hCG (OR 0.05), but lower live birth in fresh autologous cycles — best for freeze-all and egg donation",
+   "safety_signal": "As a trigger it greatly lowers but does not remove the risk of early severe OHSS"
+  },
+  "sources": {
+   "efficacy_signal": [
+    {
+     "label": "Cochrane review CD008046",
+     "url": "https://www.cochrane.org/CD008046"
+    }
+   ],
+   "safety_signal": [
+    {
+     "label": "Gynecol Obstet Invest 2022 (PubMed 36070703)",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/36070703/"
+    }
+   ]
+  },
+  "milestones": [],
+  "results": [
+   {
+    "kind": "safety",
+    "trial": "Cochrane review (GnRH agonist vs hCG trigger)",
+    "phase": "Meta-analysis",
+    "population": "3 RCTs, 374 women (OHSS outcome)",
+    "duration": "—",
+    "dose": "GnRH agonist trigger",
+    "endpoint": "OHSS",
+    "result": "OR 0.05 (0.01–0.28)",
+    "comparator": "hCG trigger",
+    "source": {
+     "label": "Cochrane CD008046",
+     "url": "https://www.cochrane.org/CD008046"
+    }
+   }
+  ]
+ },
+ "estradiol": {
+  "fields": {
+   "inn": "Estradiol",
+   "api": "Estradiol / estradiol valerate",
+   "candidate": "Repurposed (off-label in fertility)",
+   "phase": "Approved"
+  },
+  "sources": {},
+  "milestones": [],
+  "results": []
+ }
+}

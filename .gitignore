@@ -1,5 +1,6 @@
 backend/.venv/
-backend/data/
+backend/data/*
+!backend/data/drug_research.json
 frontend/node_modules/
 frontend/.next/
 frontend/.env.local

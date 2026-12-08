@@ -15,6 +15,7 @@ from typing import Any
 
 import httpx
 
+from app.drug_info import build_auto_fields, fetch_drug_info, load_research
 from app.drug_catalog import CATALOG, EXCLUDE_PATTERNS, FALLBACK_JUNK, FORM_WORDS
 
 DRUG_TYPES = {"DRUG", "BIOLOGICAL", "COMBINATION_PRODUCT", "DIETARY_SUPPLEMENT", "GENETIC"}
@@ -204,7 +205,8 @@ def build_drug_data(trials: list[dict], cache_path: Path, fetch: bool = True) ->
                     d = drugs.setdefault(entry["id"], {
                         "id": entry["id"], "name": entry["name"], "cls": entry.get("cls", ""),
                         "about": entry.get("about", ""), "generic": bool(entry.get("generic")),
-                        "uncatalogued": bool(entry.get("uncatalogued")), "fda": entry.get("fda"),
+                        "uncatalogued": bool(entry.get("uncatalogued")), "fda": entry.get("fda"), "chembl": entry.get("chembl"),
+                        "aliases": [a for a in entry.get("aliases", []) if a.lower() != entry["name"].lower()],
                         "names_seen": {}, "trial_ids": [],
                     })
                     d["names_seen"][names[0].strip()] = d["names_seen"].get(names[0].strip(), 0) + 1
@@ -217,7 +219,24 @@ def build_drug_data(trials: list[dict], cache_path: Path, fetch: bool = True) ->
         trial["drug_ids"] = ids
         trial["intervention_drug_ids"] = per_intervention
 
-    labels = enrich(drugs, cache_path) if fetch else {}
+    if fetch:
+        labels = enrich(drugs, cache_path)
+    else:  # offline: use cached FDA labels
+        try:
+            cached = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.exists() else {}
+        except ValueError:
+            cached = {}
+        labels = {k: v["label"] for k, v in cached.items() if isinstance(v, dict) and v.get("label")}
+    info_path = cache_path.parent / "drug_info.json"
+    if fetch:
+        infos = fetch_drug_info(drugs, info_path)
+    else:  # offline: use whatever is cached
+        try:
+            infos = {k: v for k, v in json.loads(info_path.read_text(encoding="utf-8")).items()} if info_path.exists() else {}
+        except ValueError:
+            infos = {}
+    research = load_research(Path(__file__).resolve().parent.parent / "data" / "drug_research.json")
+    trials_by_id = {t["registry_id"]: t for t in trials}
     out = []
     for drug_id, d in drugs.items():
         label = labels.get(drug_id)
@@ -235,6 +254,8 @@ def build_drug_data(trials: list[dict], cache_path: Path, fetch: bool = True) ->
             "id": drug_id, "name": d["name"], "cls": d["cls"], "about": d["about"],
             "generic": d["generic"], "uncatalogued": d["uncatalogued"],
             "names_seen": [n for n, _ in names[:15]], "trial_ids": d["trial_ids"], "fda": label,
+            "auto": build_auto_fields(d, label, infos.get(drug_id), [trials_by_id[i] for i in d["trial_ids"] if i in trials_by_id]),
+            "research": research.get(drug_id),
         })
     out.sort(key=lambda x: (-len(x["trial_ids"]), x["name"]))
     return out

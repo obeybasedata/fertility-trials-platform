@@ -3,30 +3,17 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useMemo, useState } from 'react';
-import { trialHref } from '../components/TrialDetail';
-import { BackIcon, BarList, DownloadIcon, ExternalIcon, Facts, Metric, Pager, RegistryIds, SearchIcon, Section, StatusPill, TopBar, YearColumns } from '../components/ui';
-import type { BarDatum } from '../components/ui';
+import { DrugProfile, StageBar } from '../components/DrugProfile';
+import { DownloadIcon, SearchIcon, Section, TopBar } from '../components/ui';
 import type { Drug, Trial } from '../lib/data';
-import { ACTIVE_STATUSES, PAGE_SIZE, downloadCsv, primaryOf, drugHref, fmtDate, humanize, phaseLabel, sponsorGroup, sponsorTypeLabel, useDataset } from '../lib/data';
+import { BASE_PATH, PAGE_SIZE, drugHref, primaryOf, sponsorGroup, str, useDataset } from '../lib/data';
+import { approvalsOf, defaultClassification, hiddenKeys, isActive, isRecruiting, milestonesOf, nextMilestone, resolveField, STAGES, stageOf } from '../lib/drugmeta';
+import type { MilestoneRow } from '../lib/drugmeta';
+import { useEditing, valueText } from '../lib/editing';
 
 export default function DrugsPage() {
   return <Suspense fallback={null}><DrugsInner /></Suspense>;
 }
-
-const PHASE_ORDER = ['Early 1', '1', '1/2', '2', '2/3', '3', '4', 'N/A', '—'];
-function phaseKey(t: Trial): string {
-  const label = phaseLabel(t.phase);
-  return label.startsWith('Phase ') ? label.slice(6) : label;
-}
-function countBy<T>(items: T[], key: (item: T) => string | string[]): Map<string, number> {
-  const m = new Map<string, number>();
-  for (const it of items) {
-    const k = key(it);
-    for (const v of Array.isArray(k) ? k : [k]) if (v) m.set(v, (m.get(v) || 0) + 1);
-  }
-  return m;
-}
-const ranked = (m: Map<string, number>): BarDatum[] => [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([label, value]) => ({ label, value }));
 
 function DrugsInner() {
   const { trials, drugs, metadata, loading, error } = useDataset();
@@ -43,207 +30,157 @@ function DrugsInner() {
       {drugId && !loading && !drug && <div className="card empty" style={{ marginTop: 24 }}><strong>Drug not found</strong><Link href="/drugs/">Back to all drugs</Link></div>}
       {drug ? <DrugProfile key={drug.id} drug={drug} trialsById={trialsById} drugsById={drugsById} />
         : !drugId && <DrugList drugs={drugs} trialsById={trialsById} loading={loading} />}
-      <footer className="footer">Trial counts from ClinicalTrials.gov, CTIS and the EU Clinical Trials Register. Drug class, mechanism and indications from US FDA labels via openFDA; not medical advice.</footer>
+      <footer className="footer">Trial counts from ClinicalTrials.gov, CTIS and the EU Clinical Trials Register. Automatic drug facts from US FDA labels (openFDA), Drugs@FDA and ChEMBL; researched facts link to their sources (EMA, FDA, publications). Not medical advice.</footer>
     </main>
   </>;
 }
 
-/* ============================== List ============================== */
+/* ============================== List (pipeline) ============================== */
+type Row = {
+  d: Drug; total: number; active: number; recruiting: number; industry: number; latest: string;
+  stage: ReturnType<typeof stageOf>; approvals: ReturnType<typeof approvalsOf>; regStatus: string; company: string;
+  next?: MilestoneRow; milestones: MilestoneRow[]; classification: string;
+};
+
+function csvCell(v: unknown): string { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }
+
 function DrugList({ drugs, trialsById, loading }: { drugs: Drug[]; trialsById: Map<string, Trial>; loading: boolean }) {
   const router = useRouter();
+  const ed = useEditing();
   const [query, setQuery] = useState('');
   const [cls, setCls] = useState('');
-  const [sort, setSort] = useState<'trials' | 'active' | 'industry' | 'name'>('trials');
-  const [hideGeneric, setHideGeneric] = useState(false);
+  const [reg, setReg] = useState('');
+  const [stageF, setStageF] = useState('');
+  const [sort, setSort] = useState<'trials' | 'advanced' | 'active' | 'name'>('trials');
+  const [hideGeneric, setHideGeneric] = useState(true);
+  const [view, setView] = useState<'cards' | 'table'>('cards');
   const [page, setPage] = useState(0);
+  useEffect(() => { try { const v = localStorage.getItem('drugView'); if (v === 'cards' || v === 'table') setView(v); } catch { /* storage unavailable */ } }, []);
+  const changeView = (v: 'cards' | 'table') => { setView(v); try { localStorage.setItem('drugView', v); } catch { /* ignore */ } };
 
-  const rows = useMemo(() => drugs.map(d => {
+  const rows: Row[] = useMemo(() => drugs.map(d => {
     const ts = [...new Map(d.trial_ids.map(id => trialsById.get(id)).filter((t): t is Trial => Boolean(t)).map(t => primaryOf(trialsById, t)).map(t => [t.registry_id, t])).values()];
-    const latest = ts.map(t => t.first_posted || '').sort().pop() || '';
-    return { d, total: ts.length, active: ts.filter(t => ACTIVE_STATUSES.includes(t.status)).length, industry: ts.filter(t => sponsorGroup(t.sponsor_type) === 'industry').length, latest };
-  }), [drugs, trialsById]);
+    const latestEdit = (f: string) => ed.latest(d.id, f);
+    const f = (k: string) => resolveField(d, k, latestEdit(k));
+    const approvedV = f('approved').value;
+    const milestones = milestonesOf(d, ed.itemsFor(d.id, 'milestone'), hiddenKeys(ed.editsFor(d.id)));
+    return {
+      d, total: ts.length, active: ts.filter(isActive).length, recruiting: ts.filter(isRecruiting).length,
+      industry: ts.filter(t => sponsorGroup(t.sponsor_type) === 'industry').length,
+      latest: ts.map(t => t.first_posted || '').sort().pop() || '',
+      stage: stageOf(d, ts, f('phase').value, approvedV), approvals: approvalsOf(d, approvedV),
+      regStatus: str(f('regulatory_status').value), company: valueText(f('company').value),
+      milestones, next: nextMilestone(milestones),
+      classification: str(latestEdit('classification')?.value) || defaultClassification(d),
+    };
+  }), [drugs, trialsById, ed]);
   const classes = useMemo(() => [...new Set(drugs.map(d => d.cls).filter(Boolean))].sort(), [drugs]);
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = rows.filter(r => (!cls || r.d.cls === cls) && (!hideGeneric || !r.d.generic)
-      && (!q || [r.d.name, r.d.cls, ...r.d.names_seen, ...(r.d.fda?.brand_names || [])].join(' ').toLowerCase().includes(q)));
-    const by = { trials: (r: typeof rows[0]) => r.total, active: (r: typeof rows[0]) => r.active, industry: (r: typeof rows[0]) => r.industry, name: () => 0 };
+    const list = rows.filter(r => (!cls || r.d.cls === cls)
+      && (!hideGeneric || r.classification === 'drug')
+      && (!reg || (reg === 'us' ? r.approvals.us : reg === 'eu' ? r.approvals.eu : reg === 'any' ? r.stage.index === 3 : r.stage.index < 3))
+      && (!stageF || (stageF === 'none' ? r.stage.index < 0 : String(r.stage.index) === stageF))
+      && (!q || [r.d.name, r.d.cls, r.company, ...r.d.names_seen, ...(r.d.fda?.brand_names || [])].join(' ').toLowerCase().includes(q)));
+    const by = { trials: (r: Row) => r.total, active: (r: Row) => r.active, advanced: (r: Row) => r.stage.index * 10000 + r.total, name: () => 0 };
     return list.sort((a, b) => (sort === 'name' ? a.d.name.localeCompare(b.d.name) : by[sort](b) - by[sort](a) || a.d.name.localeCompare(b.d.name)));
-  }, [rows, query, cls, sort, hideGeneric]);
-  const pageRows = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+  }, [rows, query, cls, reg, stageF, sort, hideGeneric]);
+  const perPage = view === 'cards' ? 24 : PAGE_SIZE;
+  const pageRows = filtered.slice(page * perPage, (page + 1) * perPage);
+  const reset = () => setPage(0);
+
+  const allMilestones = rows.filter(r => r.classification === 'drug').flatMap(r => r.milestones.map(m => ({ m, d: r.d })));
+  const upcoming = allMilestones.filter(x => x.m.upcoming).sort((a, b) => (a.m.date || '').localeCompare(b.m.date || '')).slice(0, 5);
+  const strip = upcoming.length ? upcoming : allMilestones.filter(x => !x.m.upcoming).sort((a, b) => (b.m.date || '').localeCompare(a.m.date || '')).slice(0, 5);
+  const stageCounts = STAGES.map((s, i) => ({ s, n: rows.filter(r => r.classification === 'drug' && r.stage.index === i).length }));
+
+  function exportCsv() {
+    const head = ['Drug', 'Class', 'Development stage', 'Approved', 'Regulatory status', 'Company', 'Next milestone', 'Trials', 'Active trials', 'Recruiting', 'Industry trials', 'Profile'];
+    const lines = filtered.map(r => [r.d.name, r.d.cls, r.stage.label, r.approvals.text || 'No', r.regStatus, r.company, r.next ? `${r.next.label}: ${r.next.title}` : '', r.total, r.active, r.recruiting, r.industry, `${location.origin}${BASE_PATH}${drugHref(r.d.id)}`].map(csvCell).join(','));
+    const blob = new Blob(['﻿' + [head.join(','), ...lines].join('\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'fertility_drug_pipeline.csv'; a.click(); URL.revokeObjectURL(a.href);
+  }
 
   return <>
     <div className="page-head">
-      <h2>Drug profiles</h2>
-      <p>Every drug studied in the tracked fertility trials. Brand names, abbreviations and spelling variants are grouped into one profile. Open a drug to see its trials, sponsors, development stage and FDA label details.</p>
+      <h2>Drug pipeline</h2>
+      <p>Every drug studied in the tracked fertility trials, with its development stage, regulatory status and milestones. Brand names and spelling variants are grouped into one profile.</p>
     </div>
+
+    <section className="metrics">
+      {stageCounts.map(({ s, n }, i) => <button key={s} className={`metric as-btn ${stageF === String(i) ? 'on' : ''}`} onClick={() => { setStageF(stageF === String(i) ? '' : String(i)); reset(); }}>
+        <div className="label">{s === 'Approved' ? 'Approved / marketed' : `Highest stage: ${s}`}</div><div className="value">{n}</div><div className="sub">named drugs · click to filter</div>
+      </button>)}
+    </section>
+
+    {strip.length > 0 && <section className="card pad" style={{ marginBottom: 16 }}>
+      <Section title={upcoming.length ? 'Upcoming milestones' : 'Recent milestones'} aside={!upcoming.length ? <span className="t-meta">No upcoming milestones recorded yet{ed.configured ? ' — editors can add them on a drug profile' : ''}</span> : undefined}>
+        <div className="mstrip">{strip.map(({ m, d }) => <Link key={d.id + m.key} href={drugHref(d.id)} className="mcard">
+          <div className="m-when">{m.label}</div><div className="m-drug">{d.name}</div><div className="t-meta">{m.title}</div>
+          <div className="m-meta"><span className="tag plain">{m.type}</span>{m.region && <span className="tag plain">{m.region}</span>}</div>
+        </Link>)}</div>
+      </Section>
+    </section>}
+
     <section className="card">
       <div className="toolbar">
-        <label className="search"><SearchIcon /><input className="field" placeholder="Search drug, brand name or class (e.g. Gonal-f, letrozole, GnRH)" value={query} onChange={e => { setQuery(e.target.value); setPage(0); }} /></label>
-        <select className="field" value={cls} onChange={e => { setCls(e.target.value); setPage(0); }} aria-label="Drug class" style={{ maxWidth: 260 }}>
+        <label className="search"><SearchIcon /><input className="field" placeholder="Search drug, brand, company or class" value={query} onChange={e => { setQuery(e.target.value); reset(); }} /></label>
+        <select className="field" value={reg} onChange={e => { setReg(e.target.value); reset(); }} aria-label="Regulatory status">
+          <option value="">Any regulatory status</option><option value="any">Approved (anywhere)</option><option value="us">Approved in the US</option><option value="eu">Approved in the EU</option><option value="no">Not approved / unknown</option>
+        </select>
+        <select className="field" value={stageF} onChange={e => { setStageF(e.target.value); reset(); }} aria-label="Development stage">
+          <option value="">Any stage</option>{STAGES.map((s, i) => <option key={s} value={String(i)}>{s}</option>)}<option value="none">Phase not stated</option>
+        </select>
+        <select className="field" value={cls} onChange={e => { setCls(e.target.value); reset(); }} aria-label="Drug class" style={{ maxWidth: 220 }}>
           <option value="">All drug classes</option>{classes.map(c => <option key={c} value={c}>{c}</option>)}
         </select>
         <select className="field" value={sort} onChange={e => setSort(e.target.value as typeof sort)} aria-label="Sort">
-          <option value="trials">Most trials</option><option value="active">Most active trials</option><option value="industry">Most industry trials</option><option value="name">A–Z</option>
+          <option value="trials">Most trials</option><option value="advanced">Most advanced</option><option value="active">Most active trials</option><option value="name">A–Z</option>
         </select>
-        <label className="check"><input type="checkbox" checked={hideGeneric} onChange={e => { setHideGeneric(e.target.checked); setPage(0); }} /> Hide unspecified (e.g. "GnRH agonist")</label>
       </div>
-      <div className="resultline"><span>{loading ? 'Loading drugs…' : `${filtered.length} drug${filtered.length === 1 ? '' : 's'}`}</span></div>
-      <div style={{ overflowX: 'auto' }}>
+      <div className="resultline">
+        <span>{loading ? 'Loading drugs…' : `${filtered.length} drug${filtered.length === 1 ? '' : 's'}`}</span>
+        <span style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+          <label className="check"><input type="checkbox" checked={hideGeneric} onChange={e => { setHideGeneric(e.target.checked); reset(); }} /> Named drugs only</label>
+          <div className="segmented"><button className={view === 'cards' ? 'on' : ''} onClick={() => changeView('cards')}>Cards</button><button className={view === 'table' ? 'on' : ''} onClick={() => changeView('table')}>Table</button></div>
+          <button className="btn" onClick={exportCsv}><DownloadIcon /> Export</button>
+        </span>
+      </div>
+      {view === 'cards' ? <div className="dcards">
+        {pageRows.map(r => <Link key={r.d.id} href={drugHref(r.d.id)} className="dcard">
+          <div className="dcard-head"><div><div className="t-title">{r.d.name}</div><div className="t-meta">{r.d.cls || 'Class not classified'}{r.company ? ` · ${r.company}` : ''}</div></div>{r.d.research && <span className="origin research" title="Has researched profile fields">Researched</span>}</div>
+          <StageBar index={r.stage.index} label={r.stage.label} />
+          <div className="dcard-reg">{r.approvals.text || (r.stage.index === 3 ? (r.stage.fromTrials ? 'Marketed (Phase 4 trials)' : 'Approved / marketed') : r.stage.index >= 0 ? `In development · ${r.stage.label}` : 'Stage not stated')}</div>
+          <div className="dcard-next">{r.next ? <><span className="pill blue">Next</span> {r.next.label} — {r.next.title}</> : r.milestones.length ? <span className="t-meta">Latest: {r.milestones[r.milestones.length - 1].label} — {r.milestones[r.milestones.length - 1].title}</span> : <span className="t-meta">No milestones recorded</span>}</div>
+          <div className="dcard-stats"><span><strong>{r.total}</strong> trials</span><span><strong>{r.active}</strong> active</span><span><strong>{r.industry}</strong> industry</span></div>
+        </Link>)}
+      </div> : <div style={{ overflowX: 'auto' }}>
         <table className="table">
-          <thead><tr><th>Drug</th><th className="num">Trials</th><th className="num hide-sm">Active</th><th className="num hide-sm">Industry</th><th className="hide-md">Latest trial posted</th></tr></thead>
+          <thead><tr><th>Drug</th><th>Stage</th><th className="hide-md">Regulatory status</th><th className="hide-md">Next milestone</th><th className="num">Trials</th><th className="num hide-sm">Active</th><th className="num hide-sm">Industry</th></tr></thead>
           <tbody>
             {pageRows.map(r => <tr key={r.d.id} onClick={() => router.push(drugHref(r.d.id))}>
-              <td><div className="t-title"><Link href={drugHref(r.d.id)} onClick={e => e.stopPropagation()} style={{ color: 'var(--text)' }}>{r.d.name}</Link></div><div className="t-meta">{r.d.cls || r.d.fda?.pharm_class_epc?.[0] || 'Class not classified'}{r.d.fda?.brand_names?.length ? ` · ${r.d.fda.brand_names.slice(0, 3).join(', ')}` : ''}</div></td>
+              <td><div className="t-title"><Link href={drugHref(r.d.id)} onClick={e => e.stopPropagation()} style={{ color: 'var(--text)' }}>{r.d.name}</Link></div><div className="t-meta">{r.d.cls || 'Class not classified'}</div></td>
+              <td style={{ minWidth: 170 }}><StageBar index={r.stage.index} label={r.stage.label} /></td>
+              <td className="hide-md" style={{ maxWidth: 300 }}><div>{r.approvals.text || '—'}</div>{r.regStatus && <div className="t-meta clamp2">{r.regStatus}</div>}</td>
+              <td className="hide-md" style={{ maxWidth: 240 }}>{r.next ? <><strong>{r.next.label}</strong><div className="t-meta">{r.next.title}</div></> : <span className="t-meta">—</span>}</td>
               <td className="num"><strong>{r.total}</strong></td>
               <td className="num hide-sm">{r.active}</td>
               <td className="num hide-sm">{r.industry}</td>
-              <td className="hide-md nowrap">{fmtDate(r.latest)}</td>
             </tr>)}
           </tbody>
         </table>
-        {!loading && !pageRows.length && <div className="empty"><strong>No drugs match</strong>Try a different search.</div>}
-      </div>
-      <Pager page={page} total={filtered.length} onChange={setPage} />
+      </div>}
+      {!loading && !pageRows.length && <div className="empty"><strong>No drugs match</strong>Try a different search or filter.</div>}
+      <div className="pager-wrap"><PagerN page={page} total={filtered.length} per={perPage} onChange={setPage} /></div>
     </section>
   </>;
 }
 
-/* ============================== Profile ============================== */
-function DrugProfile({ drug, trialsById, drugsById }: { drug: Drug; trialsById: Map<string, Trial>; drugsById: Map<string, Drug> }) {
-  // One entry per combined trial (a trial registered on CT.gov and CTIS counts once).
-  const trials = useMemo(() => [...new Map(drug.trial_ids.map(id => trialsById.get(id)).filter((t): t is Trial => Boolean(t)).map(t => primaryOf(trialsById, t)).map(t => [t.registry_id, t])).values()], [drug, trialsById]);
-  const [query, setQuery] = useState('');
-  const [status, setStatus] = useState('');
-  const [sponsor, setSponsor] = useState('');
-  const [page, setPage] = useState(0);
-  const router = useRouter();
-  const [showFullLabel, setShowFullLabel] = useState(false);
-  useEffect(() => { window.scrollTo(0, 0); }, [drug.id]);
-
-  const industry = trials.filter(t => sponsorGroup(t.sponsor_type) === 'industry').length;
-  const active = trials.filter(t => ACTIVE_STATUSES.includes(t.status)).length;
-  const countries = countBy(trials, t => t.country_names);
-  const phases: BarDatum[] = (() => {
-    const m = countBy(trials, phaseKey);
-    return PHASE_ORDER.filter(p => m.has(p)).map(p => ({ label: p === 'N/A' ? 'Not applicable' : p === '—' ? 'Not stated' : `Phase ${p}`, value: m.get(p)! }));
-  })();
-  const statuses = ranked(countBy(trials, t => humanize(t.status) || 'Unknown'));
-  const sponsors = ranked(countBy(trials, t => t.sponsor)).map(d => ({ ...d, onClick: () => { setSponsor(d.label); setPage(0); document.getElementById('drug-trials')?.scrollIntoView({ behavior: 'smooth' }); } }));
-  const conditions = ranked(countBy(trials, t => [...new Set(t.conditions)]));
-  const years = new Map<number, number>();
-  trials.forEach(t => { const y = Number((t.first_posted || '').slice(0, 4)); if (y) years.set(y, (years.get(y) || 0) + 1); });
-  const thisYear = new Date().getFullYear();
-  const combined = ranked(countBy(trials, t => (t.drug_ids || []).filter(id => id !== drug.id && drugsById.has(id))))
-    .map(d => ({ label: drugsById.get(d.label)!.name, value: d.value, href: drugHref(d.label) }));
-  const topSponsorTypes = ranked(countBy(trials, t => sponsorTypeLabel(t.sponsor_type)));
-
-  const filtered = trials.filter(t => (!status || t.status === status) && (!sponsor || t.sponsor === sponsor)
-    && (!query || `${t.registry_id} ${t.title} ${t.sponsor} ${t.conditions.join(' ')}`.toLowerCase().includes(query.toLowerCase())))
-    .sort((a, b) => (b.first_posted || '').localeCompare(a.first_posted || ''));
-  const pageRows = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
-  const fda = drug.fda;
-  const otherNames = (() => {
-    const seen = new Set([drug.name.toLowerCase()]);
-    const out: string[] = [];
-    for (const raw of [...(fda?.brand_names || []), ...drug.names_seen]) {
-      const n = raw.replace(/[®™]/g, '').replace(/\s+/g, ' ').trim();
-      if (!n || n.length > 32 || /\d/.test(n) || /[+;]/.test(n) || seen.has(n.toLowerCase())) continue;
-      seen.add(n.toLowerCase()); out.push(n);
-    }
-    return out.slice(0, 10);
-  })();
-  const drugNames = new Map([...drugsById.values()].map(d => [d.id, d.name]));
-
-  return <>
-    <div className="crumbs"><Link href="/drugs/"><BackIcon /> All drugs</Link></div>
-
-    <section className="card profile-head">
-      <div>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-          {drug.cls && <span className="tag">{drug.cls}</span>}
-          {drug.generic && <span className="tag plain">Unspecified product</span>}
-          {fda ? <span className="tag plain">US FDA label found</span> : <span className="tag plain">No US FDA label</span>}
-        </div>
-        <h2>{drug.name}</h2>
-        {drug.about && <p className="lead">{drug.about}</p>}
-        {otherNames.length > 0 && <div className="t-meta" style={{ marginTop: 8 }}><strong style={{ color: 'var(--muted)' }}>Also listed as:</strong> {otherNames.join(' · ')}</div>}
-      </div>
-      <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-        <button className="btn" onClick={() => document.getElementById('drug-trials')?.scrollIntoView({ behavior: 'smooth' })}>View trials</button>
-        <button className="btn" onClick={() => downloadCsv(trials, drugNames, `${drug.id}_trials.csv`)}><DownloadIcon /> Export trials</button>
-      </div>
-    </section>
-
-    <section className="metrics">
-      <Metric label="Trials" value={String(trials.length)} sub={[...new Set(trials.map(t => t.registry))].join(" · ")} />
-      <Metric label="Industry-sponsored" value={String(industry)} sub={trials.length ? `${Math.round((industry / trials.length) * 100)}% of its trials` : ''} />
-      <Metric label="Active trials" value={String(active)} sub="Recruiting, upcoming or ongoing" />
-      <Metric label="Countries" value={String(countries.size)} sub={ranked(countries).slice(0, 2).map(c => c.label).join(', ')} />
-    </section>
-
-    <div className="grid2">
-      <section className="card pad"><Section title="Development stage"><BarList data={phases} total={trials.length} max={10} /></Section></section>
-      <section className="card pad"><Section title="Trial status"><BarList data={statuses} total={trials.length} /></Section></section>
-      <section className="card pad span2"><Section title="Trials over time"><YearColumns counts={years} from={2015} to={thisYear} /></Section></section>
-      <section className="card pad"><Section title="Top sponsors" aside={<span className="t-meta">{topSponsorTypes.map(s => `${s.label} ${s.value}`).join(' · ')}</span>}><BarList data={sponsors} total={trials.length} /></Section></section>
-      <section className="card pad"><Section title="Conditions studied"><BarList data={conditions} total={trials.length} /></Section></section>
-      <section className="card pad"><Section title="Countries"><BarList data={ranked(countries)} total={trials.length} /></Section></section>
-      <section className="card pad"><Section title="Often studied with">{combined.length ? <BarList data={combined} unit="shared trials" /> : <div className="note">Not combined with other profiled drugs in these trials.</div>}</Section></section>
-    </div>
-
-    <section className="card pad" style={{ marginTop: 16 }}>
-      <Section title="FDA label information" aside={fda?.set_id ? <a href={`https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=${fda.set_id}`} target="_blank" rel="noreferrer" className="t-meta">Full label on DailyMed <ExternalIcon /></a> : undefined}>
-        {fda ? <>
-          <Facts items={[
-            ['Pharmacologic class', fda.pharm_class_epc.join(', ') || '—'],
-            ['Mechanism', fda.pharm_class_moa.join(', ') || '—'],
-            ['Route', fda.route.join(', ') || '—'],
-            ['US brand names', fda.brand_names.join(', ') || '—'],
-            ['Labelled by', fda.manufacturers.slice(0, 5).join(', ') + (fda.manufacturers.length > 5 ? ` +${fda.manufacturers.length - 5}` : '') || '—'],
-            ['RxNorm ID', fda.rxcui ? <a href={`https://mor.nlm.nih.gov/RxNav/search?searchBy=RXCUI&searchTerm=${fda.rxcui}`} target="_blank" rel="noreferrer">{fda.rxcui}</a> : '—'],
-          ]} />
-          {fda.boxed_warning && <div className="warnbox"><strong>Boxed warning.</strong> {fda.boxed_warning}</div>}
-          {fda.indications && <div style={{ marginTop: 16 }}>
-            <div className="label-h">Approved uses (US label)</div>
-            <p className={`prose ${showFullLabel ? '' : 'clamp'}`}>{fda.indications}</p>
-          </div>}
-          {fda.mechanism && <div style={{ marginTop: 12 }}>
-            <div className="label-h">How it works</div>
-            <p className={`prose ${showFullLabel ? '' : 'clamp'}`}>{fda.mechanism}</p>
-          </div>}
-          {(fda.indications.length > 300 || fda.mechanism.length > 300) && <button className="btn ghost" style={{ paddingLeft: 0 }} onClick={() => setShowFullLabel(v => !v)}>{showFullLabel ? 'Show less' : 'Read more'}</button>}
-          <div className="t-meta" style={{ marginTop: 8 }}>The US label lists FDA-approved uses. Use in fertility treatment may be off-label.</div>
-        </> : <div className="note">No US FDA drug label was found for this drug. It may be approved only outside the US (for example in Europe or China), sold as a supplement, investigational, or not a single named product.</div>}
-      </Section>
-    </section>
-
-    <section className="card" id="drug-trials" style={{ marginTop: 16 }}>
-      <div className="toolbar">
-        <strong style={{ marginRight: 8 }}>Trials with {drug.name}</strong>
-        <label className="search"><SearchIcon /><input className="field" placeholder="Search these trials" value={query} onChange={e => { setQuery(e.target.value); setPage(0); }} /></label>
-        <select className="field" value={status} onChange={e => { setStatus(e.target.value); setPage(0); }} aria-label="Status">
-          <option value="">Any status</option>{[...new Set(trials.map(t => t.status))].sort().map(s => <option key={s} value={s}>{humanize(s)}</option>)}
-        </select>
-        {sponsor && <button className="btn" onClick={() => setSponsor('')}>Sponsor: {sponsor} ✕</button>}
-      </div>
-      <div style={{ overflowX: 'auto' }}>
-        <table className="table">
-          <thead><tr><th>Trial</th><th className="hide-sm">Sponsor</th><th className="hide-md">Phase</th><th>Status</th><th className="hide-md">First posted</th></tr></thead>
-          <tbody>
-            {pageRows.map(t => <tr key={t.registry_id} onClick={() => router.push(trialHref(t.registry_id))}>
-              <td style={{ minWidth: 260 }}><Link href={trialHref(t.registry_id)} className="t-title rowlink" onClick={e => e.stopPropagation()}>{t.title}</Link><div className="t-meta"><RegistryIds trial={t} compact /> · {t.conditions.slice(0, 2).join(', ')}</div></td>
-              <td className="hide-sm" style={{ minWidth: 160 }}><div>{t.sponsor}</div><div className="t-meta">{sponsorGroup(t.sponsor_type) === 'industry' ? <span className="tag">Industry</span> : sponsorTypeLabel(t.sponsor_type)}</div></td>
-              <td className="hide-md nowrap">{phaseLabel(t.phase)}</td>
-              <td><StatusPill status={t.status} /></td>
-              <td className="hide-md nowrap">{fmtDate(t.first_posted)}</td>
-            </tr>)}
-          </tbody>
-        </table>
-        {!pageRows.length && <div className="empty"><strong>No trials match</strong>Change the search or status filter.</div>}
-      </div>
-      <Pager page={page} total={filtered.length} onChange={setPage} />
-    </section>
-
-  </>;
+function PagerN({ page, total, per, onChange }: { page: number; total: number; per: number; onChange: (p: number) => void }) {
+  const pages = Math.max(1, Math.ceil(total / per));
+  if (pages <= 1) return null;
+  return <div className="pager"><span>Page {page + 1} of {pages}</span><div className="btns">
+    <button className="btn" disabled={page === 0} onClick={() => onChange(page - 1)}>Previous</button>
+    <button className="btn" disabled={page >= pages - 1} onClick={() => onChange(page + 1)}>Next</button>
+  </div></div>;
 }

@@ -39,7 +39,15 @@ export type FdaLabel = {
 export type Drug = {
   id: string; name: string; cls: string; about: string; generic: boolean; uncatalogued: boolean;
   names_seen: string[]; trial_ids: string[]; fda: FdaLabel | null;
+  /** Automatic profile fields (FDA label, Drugs@FDA, ChEMBL, trials), each with its source. */
+  auto?: Record<string, { value: unknown; source: string }> & { _links?: { chembl?: string } };
+  /** Researched facts from backend/data/drug_research.json. */
+  research?: DrugResearch | null;
 };
+export type SourceRef = { label: string; url: string };
+export type Milestone = { date: string; label: string; type: string; region: string; title: string; detail?: string; status?: string; source?: SourceRef | null };
+export type ResultRow = { kind: 'efficacy' | 'safety'; trial: string; phase?: string; population?: string; duration?: string; dose?: string; endpoint: string; result: string; comparator?: string; source?: SourceRef | null };
+export type DrugResearch = { fields: Record<string, string>; sources: Record<string, SourceRef[]>; milestones: Milestone[]; results: ResultRow[] };
 
 /* ---------- Data loading ---------- */
 const cache = new Map<string, Promise<unknown>>();

@@ -1,0 +1,124 @@
+'use client';
+
+/**
+ * On-site editing (drug profiles), backed by Supabase.
+ * The site stays read-only when NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY are not set.
+ * Value shown for a field = latest edit, else researched value, else automatic value.
+ */
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
+
+const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
+const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+const CONFIGURED = Boolean(URL_ && KEY);
+let client: Promise<SupabaseClient> | null = null;
+/** The Supabase library loads only when editing is configured, so read-only visitors don't download it. */
+function sb(): Promise<SupabaseClient> | null {
+  if (!CONFIGURED) return null;
+  if (!client) client = import('@supabase/supabase-js').then(m => m.createClient(URL_, KEY, { auth: { persistSession: true, autoRefreshToken: true } }));
+  return client;
+}
+
+export type Edit = { id: number; drug_id: string; field: string; value: unknown; note: string | null; editor: string; created_at: string };
+export type Item = { id: number; drug_id: string; kind: 'milestone' | 'result'; data: Record<string, unknown>; hidden: boolean; editor: string; created_at: string };
+
+type Ctx = {
+  configured: boolean; ready: boolean; email: string | null; error: string;
+  editsFor: (drugId: string) => Edit[];
+  latest: (drugId: string, field: string) => Edit | undefined;
+  itemsFor: (drugId: string, kind: Item['kind']) => Item[];
+  signIn: (email: string, password: string) => Promise<string | null>;
+  signOut: () => Promise<void>;
+  saveEdit: (drugId: string, field: string, value: unknown, note?: string) => Promise<string | null>;
+  saveItem: (drugId: string, kind: Item['kind'], data: Record<string, unknown>) => Promise<string | null>;
+  setItemHidden: (id: number, hidden: boolean) => Promise<string | null>;
+};
+const EditingContext = createContext<Ctx | null>(null);
+
+export function EditingProvider({ children }: { children: ReactNode }) {
+  const [email, setEmail] = useState<string | null>(null);
+  const [edits, setEdits] = useState<Edit[]>([]);
+  const [items, setItems] = useState<Item[]>([]);
+  const [ready, setReady] = useState(false);
+  const [error, setError] = useState('');
+  const configured = CONFIGURED;
+
+  const load = useCallback(async () => {
+    const p = sb();
+    if (!p) { setReady(true); return; }
+    const c = await p;
+    const [e, i] = await Promise.all([
+      c.from('drug_edits').select('*').order('created_at', { ascending: false }).limit(5000),
+      c.from('drug_items').select('*').order('created_at', { ascending: true }).limit(2000),
+    ]);
+    if (e.error || i.error) setError((e.error || i.error)!.message);
+    setEdits((e.data as Edit[]) || []);
+    setItems((i.data as Item[]) || []);
+    setReady(true);
+  }, []);
+
+  useEffect(() => {
+    load();
+    const p = sb();
+    if (!p) return;
+    let unsub = () => {};
+    p.then(c => {
+      c.auth.getSession().then(({ data }) => setEmail(data.session?.user.email ?? null));
+      const { data } = c.auth.onAuthStateChange((_event, session) => setEmail(session?.user.email ?? null));
+      unsub = () => data.subscription.unsubscribe();
+    });
+    return () => unsub();
+  }, [load]);
+
+  const value = useMemo<Ctx>(() => {
+    const byDrug = new Map<string, Edit[]>();
+    edits.forEach(e => { if (!byDrug.has(e.drug_id)) byDrug.set(e.drug_id, []); byDrug.get(e.drug_id)!.push(e); });
+    return {
+      configured, ready, email, error,
+      editsFor: id => byDrug.get(id) || [],
+      latest: (id, field) => (byDrug.get(id) || []).find(e => e.field === field),
+      itemsFor: (id, kind) => items.filter(i => i.drug_id === id && i.kind === kind),
+      async signIn(mail, password) {
+        const p = sb(); if (!p) return 'Editing is not set up.'; const c = await p;
+        const { error: err } = await c.auth.signInWithPassword({ email: mail, password });
+        return err ? err.message : null;
+      },
+      async signOut() { const p = sb(); if (p) await (await p).auth.signOut(); },
+      async saveEdit(drugId, field, v, note) {
+        const p = sb(); if (!p) return 'Editing is not set up.'; const c = await p;
+        const { error: err } = await c.from('drug_edits').insert({ drug_id: drugId, field, value: v, note: note || null });
+        if (!err) await load();
+        return err ? err.message : null;
+      },
+      async saveItem(drugId, kind, data) {
+        const p = sb(); if (!p) return 'Editing is not set up.'; const c = await p;
+        const { error: err } = await c.from('drug_items').insert({ drug_id: drugId, kind, data });
+        if (!err) await load();
+        return err ? err.message : null;
+      },
+      async setItemHidden(id, hidden) {
+        const p = sb(); if (!p) return 'Editing is not set up.'; const c = await p;
+        const { error: err } = await c.from('drug_items').update({ hidden, updated_at: new Date().toISOString() }).eq('id', id);
+        if (!err) await load();
+        return err ? err.message : null;
+      },
+    };
+  }, [configured, ready, email, error, edits, items, load]);
+
+  return <EditingContext.Provider value={value}>{children}</EditingContext.Provider>;
+}
+
+export function useEditing(): Ctx {
+  const ctx = useContext(EditingContext);
+  if (!ctx) throw new Error('useEditing must be used inside <EditingProvider>');
+  return ctx;
+}
+
+/** Text form of a field value (lists joined), used in edit boxes and history. */
+export function valueText(v: unknown): string {
+  if (v === null || v === undefined) return '';
+  if (Array.isArray(v)) return v.map(x => String(x)).join(', ');
+  if (typeof v === 'object') return JSON.stringify(v);
+  return String(v);
+}
