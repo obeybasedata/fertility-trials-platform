@@ -1513,6 +1513,29 @@
 "label": null,
 "query": "v2:combined contaraceptive pills"
 },
+"x-containing": {
+"fetched_at": "2026-12-08T19:10:20.925041+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [],
+"exact_match": false,
+"generic_name": "MENTHOL, CAMPHOR, METHYL SALICYLATE, CAPSICUM OLEORESIN (CONTAINING CAPSAICIN)",
+"indications": "Uses Directions Uses Directions",
+"manufacturers": [
+"BH GLOBAL HOLDINGS LLC"
+],
+"mechanism": "",
+"pharm_class_epc": [],
+"pharm_class_moa": [],
+"route": [
+"Topical"
+],
+"rxcui": null,
+"set_id": "1ddddbb6-2d01-c894-e063-6394a90acd58",
+"unii": "5TJD82A1ET"
+},
+"query": "v2:containing"
+},
 "x-controlled-ovarian-hyperstimulatiom": {
 "fetched_at": "2026-12-07T11:44:53.133364+00:00",
 "label": null,
@@ -2787,6 +2810,11 @@
 },
 "query": "v2:levofloxacin"
 },
+"x-levofloxacin-co-administered-metronidazole": {
+"fetched_at": "2026-12-08T19:10:20.925041+00:00",
+"label": null,
+"query": "v2:levofloxacin co administered metronidazole"
+},
 "x-levonorgestrel": {
 "fetched_at": "2026-12-07T12:21:41.022633+00:00",
 "label": {
@@ -3469,6 +3497,11 @@
 "label": null,
 "query": "v2:nss"
 },
+"x-of-uhcg": {
+"fetched_at": "2026-12-08T19:10:20.925041+00:00",
+"label": null,
+"query": "v2:of uhcg"
+},
 "x-ofloxacin": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": {
@@ -3574,6 +3607,11 @@
 "label": null,
 "query": "v2:ortho cyclen"
 },
+"x-ovulation-decoction": {
+"fetched_at": "2026-12-08T19:10:20.925041+00:00",
+"label": null,
+"query": "v2:ovulation decoction"
+},
 "x-ovulatory-agent": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
@@ -3634,6 +3672,11 @@
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:parnaparin sodium"
+},
+"x-pbmc-immunomodulated-ifnt": {
+"fetched_at": "2026-12-08T19:10:20.925041+00:00",
+"label": null,
+"query": "v2:pbmc immunomodulated ifnt"
 },
 "x-pbmc-immunomodulated-with-ifnt": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -3714,6 +3757,11 @@
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:progevera"
+},
+"x-prontogest": {
+"fetched_at": "2026-12-08T19:10:20.925041+00:00",
+"label": null,
+"query": "v2:prontogest"
 },
 "x-prontogest-pessaries": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -3911,6 +3959,11 @@
 "unii": "8O386558JE"
 },
 "query": "v2:sage"
+},
+"x-sage-step-human-albumin": {
+"fetched_at": "2026-12-08T19:10:20.925041+00:00",
+"label": null,
+"query": "v2:sage step human albumin"
 },
 "x-salidroside": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",

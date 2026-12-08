@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-08T18:26:47.250763+00:00",
+ "generated_at": "2026-12-08T19:20:51.819104+00:00",
  "overall": "warn",
  "summary": {
   "fail": 0,
@@ -11,13 +11,13 @@
   "trials": 918,
   "unique_trials": 862,
   "history": 2562,
-  "drugs": 145,
+  "drugs": 146,
   "updates": 1644
  },
  "file_sizes_mb": {
   "drug_enrichment.json": 0.21,
-  "drug_info.json": 0.09,
-  "drugs.json": 0.34,
+  "drug_info.json": 0.12,
+  "drugs.json": 0.36,
   "health.json": 0.02,
   "history.json": 60.09,
   "metadata.json": 0.0,
@@ -246,10 +246,9 @@
    "group": "Quality",
    "label": "Trials linked to a drug profile",
    "status": "ok",
-   "value": "770 of 918",
-   "detail": "148 trials list a drug the catalog does not recognise yet. Add their names to drug_catalog.py.",
+   "value": "777 of 918",
+   "detail": "141 trials list a drug the catalog does not recognise yet. Add their names to drug_catalog.py.",
    "examples": [
-    "NCT07669584",
     "NCT07641387",
     "NCT07509411",
     "NCT07477340",
@@ -269,11 +268,12 @@
     "2024-517726-26-00",
     "NCT07003373",
     "NCT06990685",
-    "NCT06986031",
     "NCT06869863",
     "NCT06821685",
     "NCT06769204",
-    "NCT06639152"
+    "NCT06639152",
+    "NCT06599528",
+    "NCT06601452"
    ]
   },
   {
@@ -334,31 +334,31 @@
    "group": "Quality",
    "label": "Named drugs with a US FDA label",
    "status": "info",
-   "value": "108 of 139",
+   "value": "108 of 140",
    "detail": "Drugs without a label may be approved only outside the US, supplements or investigational.",
    "examples": [
     "Corifollitropin alfa",
     "Follitropin delta",
     "Dydrogesterone",
-    "Platelet-rich plasma (PRP)",
     "Follitropin beta",
+    "Platelet-rich plasma (PRP)",
     "Lutropin alfa (recombinant LH)",
     "DHEA (dehydroepiandrosterone)",
     "Heparin / LMWH",
+    "Urofollitropin (urinary FSH)",
     "Vitamin D",
     "Myo-inositol",
-    "Urofollitropin (urinary FSH)",
     "Mesenchymal stem cells / exosomes",
     "Dienogest",
     "Folic acid",
     "Prednisolone / prednisone",
+    "Antioxidants (combination)",
     "Coenzyme Q10",
     "Combined oral contraceptive pill",
     "Intralipid",
     "L-carnitine",
     "Melatonin",
     "Nolasiban",
-    "Antioxidants (combination)",
     "Atosiban",
     "N-acetylcysteine",
     "Follitropin alfa + lutropin alfa"
@@ -416,15 +416,15 @@
     "registry": "ClinicalTrials.gov",
     "status": "ok",
     "summary": "Reachable and parsing correctly",
-    "checked_at": "2026-12-08T18:13:23.589725+00:00",
-    "duration_ms": 232,
+    "checked_at": "2026-12-08T19:00:50.456444+00:00",
+    "duration_ms": 100,
     "steps": [
      {
       "name": "Reach ClinicalTrials.gov API",
       "kind": "reach",
       "ok": true,
       "detail": "HTTP 200, 11327 matching studies",
-      "ms": 232
+      "ms": 100
      },
      {
       "name": "Response format",
@@ -445,16 +445,16 @@
    "last_run": {
     "registry": "ClinicalTrials.gov",
     "trigger_type": "push",
-    "started_at": "2026-12-08T18:13:28.118558+00:00",
-    "completed_at": "2026-12-08T18:13:58.508369+00:00",
+    "started_at": "2026-12-08T19:00:57.501417+00:00",
+    "completed_at": "2026-12-08T19:01:21.288056+00:00",
     "found": 779,
     "saved": 779,
     "new": 0,
     "updated": 0,
-    "duration_s": 30.4,
+    "duration_s": 23.8,
     "error": null,
     "warnings": [],
-    "batch": "2026-12-08T18:13:23.331738+00:00"
+    "batch": "2026-12-08T19:00:50.338785+00:00"
    },
    "previous_found": 779,
    "completeness": [
@@ -530,15 +530,15 @@
     "registry": "CTIS",
     "status": "ok",
     "summary": "Reachable and parsing correctly",
-    "checked_at": "2026-12-08T18:13:24.697532+00:00",
-    "duration_ms": 1319,
+    "checked_at": "2026-12-08T19:00:51.478710+00:00",
+    "duration_ms": 1107,
     "steps": [
      {
       "name": "Reach CTIS search API",
       "kind": "reach",
       "ok": true,
       "detail": "HTTP 200, 51 matching trials",
-      "ms": 1044
+      "ms": 845
      },
      {
       "name": "Search response format",
@@ -552,30 +552,30 @@
       "kind": "parse",
       "ok": true,
       "detail": "Trial record retrieved (41 KB)",
-      "ms": 268
+      "ms": 226
      },
      {
       "name": "Parse a sample trial",
       "kind": "parse",
       "ok": true,
       "detail": "Parsed 'A feasibility randomised controlled trial of a wei' — Tirzepatide, Authorised",
-      "ms": 7
+      "ms": 36
      }
     ]
    },
    "last_run": {
     "registry": "CTIS",
     "trigger_type": "push",
-    "started_at": "2026-12-08T18:13:58.508387+00:00",
-    "completed_at": "2026-12-08T18:14:09.177267+00:00",
+    "started_at": "2026-12-08T19:01:21.288078+00:00",
+    "completed_at": "2026-12-08T19:01:30.537071+00:00",
     "found": 53,
     "saved": 53,
     "new": 0,
     "updated": 0,
-    "duration_s": 10.7,
+    "duration_s": 9.2,
     "error": null,
     "warnings": [],
-    "batch": "2026-12-08T18:13:23.331738+00:00"
+    "batch": "2026-12-08T19:00:50.338785+00:00"
    },
    "previous_found": 53,
    "completeness": [
@@ -651,52 +651,52 @@
     "registry": "EudraCT",
     "status": "ok",
     "summary": "Reachable and parsing correctly",
-    "checked_at": "2026-12-08T18:13:28.117391+00:00",
-    "duration_ms": 4738,
+    "checked_at": "2026-12-08T19:00:57.500490+00:00",
+    "duration_ms": 7129,
     "steps": [
      {
       "name": "Reach EU Clinical Trials Register",
       "kind": "reach",
       "ok": true,
       "detail": "HTTP 200",
-      "ms": 3493
+      "ms": 5430
      },
      {
       "name": "Search page format",
       "kind": "parse",
       "ok": true,
       "detail": "Search page OK (20 trials on page 1)",
-      "ms": 17
+      "ms": 10
      },
      {
       "name": "Open a protocol page",
       "kind": "parse",
       "ok": true,
       "detail": "Protocol page retrieved (2015-000655-24/DK)",
-      "ms": 1212
+      "ms": 1680
      },
      {
       "name": "Parse a sample trial",
       "kind": "parse",
       "ok": true,
       "detail": "Parsed 'Denosumab and male infertility: a prospective inte' — rigshospitalet, PHASE1, PHASE2",
-      "ms": 16
+      "ms": 9
      }
     ]
    },
    "last_run": {
     "registry": "EudraCT",
     "trigger_type": "push",
-    "started_at": "2026-12-08T18:14:09.177400+00:00",
-    "completed_at": "2026-12-08T18:22:04.560524+00:00",
+    "started_at": "2026-12-08T19:01:30.537091+00:00",
+    "completed_at": "2026-12-08T19:10:19.677139+00:00",
     "found": 86,
     "saved": 86,
     "new": 0,
     "updated": 0,
-    "duration_s": 475.4,
+    "duration_s": 529.1,
     "error": null,
     "warnings": [],
-    "batch": "2026-12-08T18:13:23.331738+00:00"
+    "batch": "2026-12-08T19:00:50.338785+00:00"
    },
    "previous_found": 86,
    "completeness": [
@@ -745,7 +745,7 @@
     {
      "key": "drug_profile",
      "label": "Linked drug profile",
-     "pct": 87,
+     "pct": 90,
      "expected": 50,
      "ok": true
     },
@@ -760,6 +760,48 @@
   }
  ],
  "runs": [
+  {
+   "registry": "EudraCT",
+   "trigger_type": "push",
+   "started_at": "2026-12-08T19:01:30.537091+00:00",
+   "completed_at": "2026-12-08T19:10:19.677139+00:00",
+   "found": 86,
+   "saved": 86,
+   "new": 0,
+   "updated": 0,
+   "duration_s": 529.1,
+   "error": null,
+   "warnings": [],
+   "batch": "2026-12-08T19:00:50.338785+00:00"
+  },
+  {
+   "registry": "CTIS",
+   "trigger_type": "push",
+   "started_at": "2026-12-08T19:01:21.288078+00:00",
+   "completed_at": "2026-12-08T19:01:30.537071+00:00",
+   "found": 53,
+   "saved": 53,
+   "new": 0,
+   "updated": 0,
+   "duration_s": 9.2,
+   "error": null,
+   "warnings": [],
+   "batch": "2026-12-08T19:00:50.338785+00:00"
+  },
+  {
+   "registry": "ClinicalTrials.gov",
+   "trigger_type": "push",
+   "started_at": "2026-12-08T19:00:57.501417+00:00",
+   "completed_at": "2026-12-08T19:01:21.288056+00:00",
+   "found": 779,
+   "saved": 779,
+   "new": 0,
+   "updated": 0,
+   "duration_s": 23.8,
+   "error": null,
+   "warnings": [],
+   "batch": "2026-12-08T19:00:50.338785+00:00"
+  },
   {
    "registry": "EudraCT",
    "trigger_type": "push",
