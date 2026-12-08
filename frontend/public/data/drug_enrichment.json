@@ -1514,7 +1514,7 @@
 "query": "v2:combined contaraceptive pills"
 },
 "x-containing": {
-"fetched_at": "2026-12-08T19:36:07.292831+00:00",
+"fetched_at": "2026-12-08T20:16:47.539956+00:00",
 "label": {
 "boxed_warning": "",
 "brand_names": [],
@@ -2811,7 +2811,7 @@
 "query": "v2:levofloxacin"
 },
 "x-levofloxacin-co-administered-metronidazole": {
-"fetched_at": "2026-12-08T19:36:07.292831+00:00",
+"fetched_at": "2026-12-08T20:16:47.539956+00:00",
 "label": null,
 "query": "v2:levofloxacin co administered metronidazole"
 },
@@ -3498,7 +3498,7 @@
 "query": "v2:nss"
 },
 "x-of-uhcg": {
-"fetched_at": "2026-12-08T19:36:07.292831+00:00",
+"fetched_at": "2026-12-08T20:16:47.539956+00:00",
 "label": null,
 "query": "v2:of uhcg"
 },
@@ -3608,7 +3608,7 @@
 "query": "v2:ortho cyclen"
 },
 "x-ovulation-decoction": {
-"fetched_at": "2026-12-08T19:36:07.292831+00:00",
+"fetched_at": "2026-12-08T20:16:47.539956+00:00",
 "label": null,
 "query": "v2:ovulation decoction"
 },
@@ -3674,7 +3674,7 @@
 "query": "v2:parnaparin sodium"
 },
 "x-pbmc-immunomodulated-ifnt": {
-"fetched_at": "2026-12-08T19:36:07.292831+00:00",
+"fetched_at": "2026-12-08T20:16:47.539956+00:00",
 "label": null,
 "query": "v2:pbmc immunomodulated ifnt"
 },
@@ -3759,7 +3759,7 @@
 "query": "v2:progevera"
 },
 "x-prontogest": {
-"fetched_at": "2026-12-08T19:36:07.292831+00:00",
+"fetched_at": "2026-12-08T20:16:47.539956+00:00",
 "label": null,
 "query": "v2:prontogest"
 },
@@ -3961,7 +3961,7 @@
 "query": "v2:sage"
 },
 "x-sage-step-human-albumin": {
-"fetched_at": "2026-12-08T19:36:07.292831+00:00",
+"fetched_at": "2026-12-08T20:16:47.539956+00:00",
 "label": null,
 "query": "v2:sage step human albumin"
 },
