@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Drug, Trial } from '../lib/data';
-import { arr, cleanText, computeDiff, drugHref, fmtDate, fmtIST, humanize, obj, path, phaseLabel, sponsorGroup, sponsorTypeLabel, str, useHistory } from '../lib/data';
+import { arr, cleanText, computeDiff, drugHref, registrationsOf, fmtDate, fmtIST, humanize, obj, path, phaseLabel, sponsorGroup, sponsorTypeLabel, str, useHistory } from '../lib/data';
 import { Criteria, ExternalIcon, Facts, StatusPill } from './ui';
 
 export function trialHref(id: string, section?: string): string {
@@ -109,6 +109,7 @@ export function TrialDetail({ trial, drugsById }: { trial: Trial; drugsById: Map
         {str(ident.officialTitle) && str(ident.officialTitle) !== trial.title && <p className="official">{str(ident.officialTitle)}</p>}
         <div className="byline">{trial.sponsor} · {sponsorTypeLabel(trial.sponsor_type)} · {phaseLabel(trial.phase)} · {humanize(trial.study_type)}</div>
         {drugIds.length > 0 && <div style={{ marginTop: 12 }}><DrugChips ids={drugIds} drugsById={drugsById} /></div>}
+        <Registrations trial={trial} />
       </div>
       <div className="trial-actions">
         <a className="btn primary" href={trial.source_url} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>View on {trial.registry} <ExternalIcon /></a>
@@ -318,4 +319,32 @@ function EuBlocks({ trial, drugsById }: { trial: Trial; drugsById: Map<string, D
       </Sub>) : <div className="note">This record was collected before structured fields were stored. It will be filled on the next sync.</div>}
     </Block>
   </>;
+}
+
+/* ---------- Registrations of the same trial in other registries ---------- */
+const REG_LABEL: Record<string, string> = { 'ClinicalTrials.gov': 'NCT ID', CTIS: 'CTIS ID', EudraCT: 'EudraCT ID' };
+
+function Registrations({ trial }: { trial: Trial }) {
+  const regs = registrationsOf(trial);
+  const primaryId = trial.group_id || trial.registry_id;
+  const reasons = trial.link_reasons || [];
+  const [open, setOpen] = useState(false);
+  if (regs.length < 2) return null;
+  return <div className="registrations">
+    {!trial.is_primary && trial.is_primary !== undefined && <div className="reg-note">
+      This is the <strong>{trial.registry}</strong> record of a trial that is also registered elsewhere. <Link href={trialHref(primaryId)}>Open the combined trial ({primaryId})</Link>
+    </div>}
+    <div className="reg-row">
+      <span className="reg-label">Registered as</span>
+      {regs.map(r => {
+        const current = r.registry === trial.registry && r.id === trial.registry_id;
+        const inner = <><span className="reg-name">{REG_LABEL[r.registry] || r.registry}</span><span className="mono">{r.id}</span>{r.id === primaryId && regs.length > 1 && <span className="reg-primary">primary</span>}</>;
+        return current ? <span key={r.registry + r.id} className="reg-chip current" title="You are viewing this record">{inner}</span>
+          : r.in_dataset ? <Link key={r.registry + r.id} className="reg-chip" href={trialHref(r.id)} title={`Open the ${r.registry} record`}>{inner}</Link>
+          : <a key={r.registry + r.id} className="reg-chip ext" href={r.url} target="_blank" rel="noreferrer" title={`Listed by this trial; not in the tracked dataset. Opens ${r.registry}.`}>{inner} <ExternalIcon /></a>;
+      })}
+      {reasons.length > 0 && <button className="linklike reg-why" onClick={() => setOpen(v => !v)}>{open ? 'Hide' : 'Why combined?'}</button>}
+    </div>
+    {open && <ul className="reg-reasons">{reasons.map((r, i) => <li key={i}>{r.method === 'title' ? '⚠ ' : ''}{r.detail}{r.method === 'title' ? ' (matched on title only)' : ''}</li>)}</ul>}
+  </div>;
 }

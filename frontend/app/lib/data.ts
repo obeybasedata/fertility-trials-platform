@@ -16,14 +16,18 @@ export type Trial = {
   first_posted?: string | null; last_updated?: string | null;
   country_names: string[]; source_url: string; retrieved_at?: string; raw: Obj;
   drug_ids?: string[]; intervention_drug_ids?: string[][];
+  // Cross-registry linking (same trial on ClinicalTrials.gov / CTIS / EudraCT)
+  group_id?: string; is_primary?: boolean; registrations?: Registration[];
+  link_reasons?: Array<{ method: 'id' | 'ctis' | 'title'; records: string[]; detail: string }>;
 };
+export type Registration = { registry: string; id: string; url: string; status: string | null; in_dataset: boolean };
 export type HistoryItem = {
   id: number; registry: string; registry_id: string; title: string; sponsor: string;
   change_type: string; changed_fields: string[]; previous: Obj | null; current: Obj;
   detected_at: string; source_last_updated?: string | null;
 };
 export type Metadata = {
-  trial_count: number; history_count: number; drug_count?: number; update_count?: number; added_count?: number;
+  trial_count: number; unique_trial_count?: number; linked_trial_count?: number; history_count: number; drug_count?: number; update_count?: number; added_count?: number;
   last_sync: { completed_at?: string | null; found?: number; saved?: number; error?: string | null } | null;
 };
 export type FdaLabel = {
@@ -142,6 +146,18 @@ export const TRIAL_ID_RE = /^(NCT\d{8}|\d{4}-\d{6}-\d{2}(-\d{2})?)$/;
 export function registryShort(registry: string): string {
   return registry === 'ClinicalTrials.gov' ? 'CT.gov' : registry;
 }
+/** All registrations of a trial (its own ID when the data predates linking). */
+export function registrationsOf(t: Trial): Registration[] {
+  return t.registrations?.length ? t.registrations : [{ registry: t.registry, id: t.registry_id, url: t.source_url, status: t.status, in_dataset: true }];
+}
+/** One record per combined trial: the primary record of each group. */
+export function uniqueTrials(rows: Trial[]): Trial[] {
+  return rows.filter(t => t.is_primary !== false);
+}
+/** Map record IDs to the record shown for their group (used by drug profiles). */
+export function primaryOf(trialsById: Map<string, Trial>, t: Trial): Trial {
+  return (t.group_id && trialsById.get(t.group_id)) || t;
+}
 export function drugHref(id: string): string {
   return `/drugs/?id=${encodeURIComponent(id)}`;
 }
@@ -190,10 +206,11 @@ export function computeDiff(prev: Obj | null, cur: Obj): Array<{ label: string; 
 
 /* ---------- CSV ---------- */
 export function downloadCsv(rows: Trial[], drugNames: Map<string, string>, filename = 'fertility_trials.csv') {
-  const headers = ['Trial ID', 'Title', 'Status', 'Phase', 'Sponsor', 'Sponsor type', 'Drugs', 'Conditions', 'Interventions', 'Study type', 'Start date', 'Completion date', 'First posted', 'Last updated', 'Countries', 'Link'];
+  const headers = ['Trial ID', 'NCT ID', 'CTIS ID', 'EudraCT ID', 'Title', 'Status', 'Phase', 'Sponsor', 'Sponsor type', 'Drugs', 'Conditions', 'Interventions', 'Study type', 'Start date', 'Completion date', 'First posted', 'Last updated', 'Countries', 'Link'];
   const quote = (v: unknown) => `"${String(v ?? '').replaceAll('"', '""')}"`;
+  const ids = (t: Trial, reg: string) => registrationsOf(t).filter(r => r.registry === reg).map(r => r.id).join('; ');
   const lines = rows.map(t => [
-    t.registry_id, t.title, humanize(t.status), phaseLabel(t.phase), t.sponsor, sponsorTypeLabel(t.sponsor_type),
+    t.registry_id, ids(t, 'ClinicalTrials.gov'), ids(t, 'CTIS'), ids(t, 'EudraCT'), t.title, humanize(t.status), phaseLabel(t.phase), t.sponsor, sponsorTypeLabel(t.sponsor_type),
     (t.drug_ids || []).map(id => drugNames.get(id) || id).join('; '),
     t.conditions.join('; '), t.interventions.map(i => `${str(i.name)} (${humanize(str(i.type))})`).join('; '),
     humanize(t.study_type), t.start_date, t.completion_date, t.first_posted, t.last_updated, t.country_names.join('; '), t.source_url,

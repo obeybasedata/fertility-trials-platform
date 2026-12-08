@@ -10,6 +10,8 @@ from app import database
 from app.agents import AGENTS
 from app.agents.base import FERTILITY_TERMS
 from app.drugs import build_drug_data
+from app.linking import build_trial_groups
+from app.agents.base import matches_fertility_terms
 from app.agents.probe import probe_all
 from app.health import build_health
 
@@ -61,8 +63,8 @@ def restore_static_state() -> None:
     trials = json.loads(trial_file.read_text(encoding="utf-8"))
     # Website-only fields are recalculated by build_drug_data() during export.
     for trial in trials:
-        trial.pop("drug_ids", None)
-        trial.pop("intervention_drug_ids", None)
+        for website_field in ("drug_ids", "intervention_drug_ids", "group_id", "is_primary", "registrations", "link_reasons"):
+            trial.pop(website_field, None)
 
     columns = [
         "registry", "registry_id", "title", "status", "sponsor", "sponsor_type",
@@ -150,8 +152,24 @@ def export_static_data(fetch_drug_info: bool = True, run: dict | list[dict] | No
     database.init_db()
     PUBLIC_DATA.mkdir(parents=True, exist_ok=True)
     trials = _all_trials()
-    drugs = build_drug_data(trials, PUBLIC_DATA / "drug_enrichment.json", fetch=fetch_drug_info)
     history = _all_history()
+    # Re-apply the scope rule to every stored record, so a record collected under an older,
+    # looser rule (e.g. "IVF" = idiopathic ventricular fibrillation) leaves the dataset.
+    out_of_scope = {(t["registry"], t["registry_id"]) for t in trials
+                    if not matches_fertility_terms(" ".join([t.get("title", ""), *t.get("conditions", [])]))}
+    if out_of_scope:
+        print(f"Removing {len(out_of_scope)} records outside the fertility scope: "
+              + ", ".join(rid for _, rid in sorted(out_of_scope)))
+        trials = [t for t in trials if (t["registry"], t["registry_id"]) not in out_of_scope]
+        history = [h for h in history if (h.get("registry"), h.get("registry_id")) not in out_of_scope]
+        with database.db_session() as conn:
+            for reg, rid in out_of_scope:
+                conn.execute("DELETE FROM trials WHERE registry=? AND registry_id=?", (reg, rid))
+                conn.execute("DELETE FROM trial_history WHERE registry=? AND registry_id=?", (reg, rid))
+    drugs = build_drug_data(trials, PUBLIC_DATA / "drug_enrichment.json", fetch=fetch_drug_info)
+    linking = build_trial_groups(trials)  # same trial in several registries -> one combined trial
+    print(f"Cross-registry linking: {linking['records']} records -> {linking['groups']} unique trials "
+          f"({linking['linked_groups']} registered in more than one registry)")
     current_runs = run if isinstance(run, list) else ([run] if run else [])
     runs = current_runs + _previous_runs()
     last_success = next((r for r in runs if r.get("completed_at") and not r.get("error")), None)
@@ -164,6 +182,8 @@ def export_static_data(fetch_drug_info: bool = True, run: dict | list[dict] | No
         registry_counts[key] = registry_counts.get(key, 0) + 1
     _write_json(PUBLIC_DATA / "metadata.json", {
         "trial_count": len(trials),
+        "unique_trial_count": linking["groups"],
+        "linked_trial_count": linking["linked_groups"],
         "registry_counts": registry_counts,
         "history_count": len(history),
         "drug_count": len(drugs),
@@ -172,7 +192,7 @@ def export_static_data(fetch_drug_info: bool = True, run: dict | list[dict] | No
         "last_sync": last_success,
         "last_run": runs[0] if runs else None,
     })
-    health = build_health(trials, history, drugs, runs, PUBLIC_DATA, probes=probes)
+    health = build_health(trials, history, drugs, runs, PUBLIC_DATA, probes=probes, linking=linking)
     (PUBLIC_DATA / "health.json").write_text(json.dumps(health, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"Health: {health['overall']} {health['summary']}")
     return health

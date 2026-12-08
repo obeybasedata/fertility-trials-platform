@@ -18,7 +18,7 @@ type Agent = {
 };
 type Health = {
   generated_at: string; overall: 'ok' | 'warn' | 'fail';
-  summary: Record<string, number>; counts: { trials: number; history: number; drugs: number; updates: number };
+  summary: Record<string, number>; counts: { trials: number; unique_trials?: number; history: number; drugs: number; updates: number };
   file_sizes_mb: Record<string, number>; checks: Check[]; runs: Run[]; agents?: Agent[];
 };
 
@@ -81,7 +81,7 @@ export default function HealthPage() {
 
         <section className="metrics">
           <Metric label="Last successful sync" value={freshness.value as string} sub={lastOk ? `${fmtIST(lastOk)} IST` : 'No sync yet'} />
-          <Metric label="Trials stored" value={(health?.counts.trials ?? metadata?.trial_count ?? 0).toLocaleString('en-IN')} sub="All registries" />
+          <Metric label="Unique trials" value={(health?.counts.unique_trials ?? metadata?.unique_trial_count ?? health?.counts.trials ?? 0).toLocaleString('en-IN')} sub={`${(health?.counts.trials ?? metadata?.trial_count ?? 0).toLocaleString('en-IN')} registry records`} />
           <Metric label="History records" value={(health?.counts.history ?? metadata?.history_count ?? 0).toLocaleString('en-IN')} sub={`${health?.counts.updates ?? 0} detected changes`} />
           <Metric label="Drug profiles" value={String(health?.counts.drugs ?? metadata?.drug_count ?? 0)} sub="Built from trial interventions" />
         </section>

@@ -10,7 +10,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from app.agents.base import DRUG_TYPES, FERTILITY_TERMS
+from app.agents.base import DRUG_TYPES, FERTILITY_TERMS, matches_fertility_terms
 
 ACTIVE = {"RECRUITING", "NOT_YET_RECRUITING", "ENROLLING_BY_INVITATION", "ACTIVE_NOT_RECRUITING", "ONGOING"}
 GITHUB_FILE_LIMIT_MB = 100
@@ -38,7 +38,7 @@ def _parse_date(value: str | None) -> date | None:
 
 
 def build_health(trials: list[dict], history: list[dict], drugs: list[dict], runs: list[dict], data_dir: Path,
-                 probes: list[dict] | None = None) -> dict:
+                 probes: list[dict] | None = None, linking: dict | None = None) -> dict:
     checks: list[dict] = []
     ids = [t.get("registry_id", "") for t in trials]
     n = len(trials)
@@ -104,20 +104,17 @@ def build_health(trials: list[dict], history: list[dict], drugs: list[dict], run
                          f"{len(no_history)} trials without a history entry; {len(orphan)} history entries for trials no longer in the dataset (removed from the search results).",
                          no_history + orphan))
 
-    eu_ids = {t["registry_id"] for t in trials if t.get("registry") in ("EudraCT", "CTIS")}
-    linked = []
-    for t in trials:
-        if t.get("registry") != "ClinicalTrials.gov":
-            continue
-        ident = ((t.get("raw") or {}).get("protocolSection") or {}).get("identificationModule") or {}
-        for sec in ident.get("secondaryIdInfos") or []:
-            sid = str(sec.get("id", "")).strip()
-            m = re.search(r"\d{4}-\d{6}-\d{2}(-\d{2})?", sid)
-            if m and m.group(0) in eu_ids:
-                linked.append(f"{t['registry_id']} = {m.group(0)}")
-    checks.append(_check("cross_registry", "Integrity", "Trials registered in more than one registry", "info", len(linked),
-                         "These ClinicalTrials.gov trials list a EudraCT/CTIS number that is also in the dataset, so they are counted once per registry. "
-                         "Totals across registries therefore include these duplicates.", linked))
+    if linking:
+        m = linking["methods"]
+        checks.append(_check("cross_registry", "Integrity", "Same trial in several registries combined", "info",
+                             f"{linking['records']} records → {linking['groups']} unique trials",
+                             f"{linking['linked_groups']} trials are registered in more than one registry and are shown once, with all their IDs. "
+                             f"Links: {m['id']} by registry numbers listed in a record, {m['ctis']} by CTIS resubmission number, "
+                             f"{m['title']} by identical title only (worth a manual look).", linking["examples"]))
+        checks.append(_check("cross_registry_conflicts", "Integrity", "Combined trials whose registries disagree on status", "info",
+                             len(linking["conflicts"]),
+                             "One registry says active, another says ended. Usually the EU legacy register (EudraCT) was not updated after the trial moved to CTIS; "
+                             "the primary record (ClinicalTrials.gov, then CTIS) is shown.", linking["conflicts"]))
 
     # ---- Scope (Stage 1 rules) ---------------------------------------------
     early = [t["registry_id"] for t in trials if (t.get("first_posted") or "9999") < "2015-01-01"]
@@ -134,9 +131,8 @@ def build_health(trials: list[dict], history: list[dict], drugs: list[dict], run
     checks.append(_check("device_mix", "Scope", "Trials that also have a device, procedure or behavioural arm", "info",
                          len(device_mix), "Kept because they include a drug. Review if these should be excluded.", device_mix))
 
-    terms = [x.lower() for x in FERTILITY_TERMS]
     off_topic = [t["registry_id"] for t in trials
-                 if not any(term in " ".join([t.get("title", ""), *t.get("conditions", [])]).lower() for term in terms)]
+                 if not matches_fertility_terms(" ".join([t.get("title", ""), *t.get("conditions", [])]))]
     checks.append(_check("keyword_scope", "Scope", "Every trial matches a fertility keyword", _count_status(len(off_topic)),
                          len(off_topic), "The title or a condition must contain one of the Stage 1 keywords.", off_topic))
 
@@ -187,7 +183,7 @@ def build_health(trials: list[dict], history: list[dict], drugs: list[dict], run
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "overall": overall,
         "summary": {s: sum(1 for c in checks if c["status"] == s) for s in order},
-        "counts": {"trials": n, "history": len(history), "drugs": len(drugs),
+        "counts": {"trials": n, "unique_trials": (linking or {}).get("groups", n), "history": len(history), "drugs": len(drugs),
                    "updates": sum(1 for h in history if h.get("change_type") == "updated")},
         "file_sizes_mb": sizes,
         "checks": checks,

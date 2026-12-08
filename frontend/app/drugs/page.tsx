@@ -4,10 +4,10 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { trialHref } from '../components/TrialDetail';
-import { BackIcon, BarList, DownloadIcon, ExternalIcon, Facts, Metric, Pager, SearchIcon, Section, StatusPill, TopBar, YearColumns } from '../components/ui';
+import { BackIcon, BarList, DownloadIcon, ExternalIcon, Facts, Metric, Pager, RegistryIds, SearchIcon, Section, StatusPill, TopBar, YearColumns } from '../components/ui';
 import type { BarDatum } from '../components/ui';
 import type { Drug, Trial } from '../lib/data';
-import { ACTIVE_STATUSES, PAGE_SIZE, downloadCsv, drugHref, fmtDate, humanize, phaseLabel, sponsorGroup, sponsorTypeLabel, useDataset } from '../lib/data';
+import { ACTIVE_STATUSES, PAGE_SIZE, downloadCsv, primaryOf, drugHref, fmtDate, humanize, phaseLabel, sponsorGroup, sponsorTypeLabel, useDataset } from '../lib/data';
 
 export default function DrugsPage() {
   return <Suspense fallback={null}><DrugsInner /></Suspense>;
@@ -58,7 +58,7 @@ function DrugList({ drugs, trialsById, loading }: { drugs: Drug[]; trialsById: M
   const [page, setPage] = useState(0);
 
   const rows = useMemo(() => drugs.map(d => {
-    const ts = d.trial_ids.map(id => trialsById.get(id)).filter((t): t is Trial => Boolean(t));
+    const ts = [...new Map(d.trial_ids.map(id => trialsById.get(id)).filter((t): t is Trial => Boolean(t)).map(t => primaryOf(trialsById, t)).map(t => [t.registry_id, t])).values()];
     const latest = ts.map(t => t.first_posted || '').sort().pop() || '';
     return { d, total: ts.length, active: ts.filter(t => ACTIVE_STATUSES.includes(t.status)).length, industry: ts.filter(t => sponsorGroup(t.sponsor_type) === 'industry').length, latest };
   }), [drugs, trialsById]);
@@ -111,7 +111,8 @@ function DrugList({ drugs, trialsById, loading }: { drugs: Drug[]; trialsById: M
 
 /* ============================== Profile ============================== */
 function DrugProfile({ drug, trialsById, drugsById }: { drug: Drug; trialsById: Map<string, Trial>; drugsById: Map<string, Drug> }) {
-  const trials = useMemo(() => drug.trial_ids.map(id => trialsById.get(id)).filter((t): t is Trial => Boolean(t)), [drug, trialsById]);
+  // One entry per combined trial (a trial registered on CT.gov and CTIS counts once).
+  const trials = useMemo(() => [...new Map(drug.trial_ids.map(id => trialsById.get(id)).filter((t): t is Trial => Boolean(t)).map(t => primaryOf(trialsById, t)).map(t => [t.registry_id, t])).values()], [drug, trialsById]);
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('');
   const [sponsor, setSponsor] = useState('');
@@ -231,7 +232,7 @@ function DrugProfile({ drug, trialsById, drugsById }: { drug: Drug; trialsById: 
           <thead><tr><th>Trial</th><th className="hide-sm">Sponsor</th><th className="hide-md">Phase</th><th>Status</th><th className="hide-md">First posted</th></tr></thead>
           <tbody>
             {pageRows.map(t => <tr key={t.registry_id} onClick={() => router.push(trialHref(t.registry_id))}>
-              <td style={{ minWidth: 260 }}><Link href={trialHref(t.registry_id)} className="t-title rowlink" onClick={e => e.stopPropagation()}>{t.title}</Link><div className="t-meta">{t.registry !== 'ClinicalTrials.gov' && <span className="tag plain" style={{ marginRight: 6 }}>{t.registry}</span>}<span className="mono">{t.registry_id}</span> · {t.conditions.slice(0, 2).join(', ')}</div></td>
+              <td style={{ minWidth: 260 }}><Link href={trialHref(t.registry_id)} className="t-title rowlink" onClick={e => e.stopPropagation()}>{t.title}</Link><div className="t-meta"><RegistryIds trial={t} compact /> · {t.conditions.slice(0, 2).join(', ')}</div></td>
               <td className="hide-sm" style={{ minWidth: 160 }}><div>{t.sponsor}</div><div className="t-meta">{sponsorGroup(t.sponsor_type) === 'industry' ? <span className="tag">Industry</span> : sponsorTypeLabel(t.sponsor_type)}</div></td>
               <td className="hide-md nowrap">{phaseLabel(t.phase)}</td>
               <td><StatusPill status={t.status} /></td>

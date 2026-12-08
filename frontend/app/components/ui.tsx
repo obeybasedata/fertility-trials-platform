@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { ACTIONS_URL, PAGE_SIZE, cleanText, fmtIST, humanize, statusTone } from '../lib/data';
+import type { Trial } from '../lib/data';
+import { ACTIONS_URL, PAGE_SIZE, cleanText, fmtIST, humanize, registrationsOf, statusTone } from '../lib/data';
 
 /* ---------- Icons ---------- */
 export const SearchIcon = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>;
@@ -120,4 +121,13 @@ export function YearColumns({ counts, from, to }: { counts: Map<number, number>;
     </div>
     <div className="t-meta" style={{ marginTop: 6 }}>Year first posted ({from}–{to}). Hover a column for the count.</div>
   </div>;
+}
+
+/** Every registry ID of a trial, e.g. "CT.gov NCT04983173 · CTIS 2024-514322-23-00 · EudraCT 2021-000941-42". */
+export function RegistryIds({ trial, compact = false }: { trial: Trial; compact?: boolean }) {
+  const regs = registrationsOf(trial);
+  const short = (r: string) => (r === 'ClinicalTrials.gov' ? 'NCT' : r);
+  return <span className="reg-ids">{regs.map(r => <span key={r.registry + r.id} className={`reg-id ${r.in_dataset ? '' : 'ext'}`} title={`${r.registry}: ${r.id}${r.in_dataset ? '' : ' (registration listed by the trial; not in the tracked dataset)'}`}>
+    {!compact || regs.length > 1 ? <span className="reg-name">{short(r.registry)}</span> : null}<span className="mono">{r.id}</span>
+  </span>)}</span>;
 }
