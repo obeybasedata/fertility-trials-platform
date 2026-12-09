@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 import asyncio
 import httpx
-from app.agents.base import RegistryAgent, FERTILITY_TERMS
+from app.agents.base import RegistryAgent, SEARCH_TERMS
 from app.models import TrialRecord
 
 API = "https://clinicaltrials.gov/api/v2/studies"
@@ -10,7 +10,7 @@ class ClinicalTrialsGovAgent(RegistryAgent):
     registry_name = "ClinicalTrials.gov"
 
     async def search(self, keywords: list[str] | None = None, start_year: int = 2015, limit: int = 1000) -> list[TrialRecord]:
-        terms = keywords or FERTILITY_TERMS
+        terms = keywords or SEARCH_TERMS
         # Page through the full result set for each keyword; deduplicate by NCT ID.
         # `limit` is the API page size (up to 1000), not a total-record cap.
         records: dict[str, TrialRecord] = {}

@@ -23,6 +23,18 @@ FERTILITY_TERMS = [
     "intrauterine insemination", "ovulation induction", "fertility treatment",
 ]
 
+# Extra search words: trials about fertility treatment whose titles use none of the Stage 1 keywords
+# (e.g. "Natural Versus Artificial Cycle for Frozen-Thawed Embryo Transfer"). The registries are searched
+# with these too; every result is then read in full (app/relevance.py) before it is kept.
+SEARCH_EXTRA_TERMS = [
+    "embryo transfer", "frozen embryo", "oocyte", "ovarian stimulation", "controlled ovarian", "poor responders",
+    "luteal phase support", "implantation failure", "assisted reproduction", "sperm", "semen", "spermatogenesis",
+    "anovulation", "ovulation", "fertility preservation", "blastocyst",
+]
+SEARCH_TERMS = FERTILITY_TERMS + SEARCH_EXTRA_TERMS
+# EudraCT pages are slow to read: only the most productive extra words are used there.
+EUDRACT_SEARCH_TERMS = FERTILITY_TERMS + ["embryo transfer", "oocyte", "ovarian stimulation", "sperm"]
+
 EXCLUDED_INTERVENTION_TERMS = [
     "device", "physical therapy", "exercise", "training", "lifestyle intervention",
 ]
@@ -92,8 +104,10 @@ def excluded_trials() -> dict[str, str]:
 
 def scope_problem(trial: dict) -> str | None:
     """Why a stored trial is outside the Stage 1 scope, or None when it belongs."""
-    if not matches_fertility_terms(" ".join([trial.get("title", ""), *trial.get("conditions", [])])):
-        return "no fertility keyword"
+    from app.relevance import fertility_relevance  # local import: relevance.py imports this module
+    relevant, why = fertility_relevance(trial)
+    if not relevant:
+        return f"not about fertility ({why})"
     reason = excluded_trials().get(trial.get("registry_id", ""))
     if reason:
         return f"excluded by hand: {reason}"
@@ -103,8 +117,8 @@ def scope_problem(trial: dict) -> str | None:
 
 
 def is_fertility_drug_trial(trial: TrialRecord) -> bool:
-    text = " ".join([trial.title, *trial.conditions])
-    if not matches_fertility_terms(text):
+    from app.relevance import fertility_relevance
+    if not fertility_relevance(trial.model_dump())[0]:  # reads the whole record, not only the title
         return False
     if not trial.interventions:
         return False

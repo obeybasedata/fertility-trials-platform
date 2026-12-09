@@ -8,7 +8,7 @@ from typing import Any
 
 import httpx
 
-from app.agents.base import RegistryAgent, FERTILITY_TERMS, is_fertility_drug_trial
+from app.agents.base import RegistryAgent, FERTILITY_TERMS, SEARCH_TERMS, is_fertility_drug_trial
 from app.models import TrialRecord
 
 BASE = "https://euclinicaltrials.eu/ctis-public-api"
@@ -222,7 +222,7 @@ class CTISAgent(RegistryAgent):
     registry_name = "CTIS"
 
     async def search(self, keywords: list[str] | None = None, start_year: int = 2015, limit: int = 1000) -> list[TrialRecord]:
-        terms = keywords or FERTILITY_TERMS
+        terms = keywords or SEARCH_TERMS
         max_records = max(1, min(int(limit), 250))
         page_size = 100
         overviews: dict[str, dict[str, Any]] = {}

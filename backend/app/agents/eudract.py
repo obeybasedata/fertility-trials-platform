@@ -17,7 +17,7 @@ from typing import Any
 
 import httpx
 
-from app.agents.base import RegistryAgent, FERTILITY_TERMS, is_fertility_drug_trial
+from app.agents.base import RegistryAgent, FERTILITY_TERMS, EUDRACT_SEARCH_TERMS, is_fertility_drug_trial
 from app.models import TrialRecord
 
 BASE = "https://www.clinicaltrialsregister.eu"
@@ -273,7 +273,7 @@ class EudraCTAgent(RegistryAgent):
     registry_name = "EudraCT"
 
     async def search(self, keywords: list[str] | None = None, start_year: int = 2015, limit: int = 1000) -> list[TrialRecord]:
-        terms = keywords or FERTILITY_TERMS
+        terms = keywords or EUDRACT_SEARCH_TERMS
         found: dict[str, dict[str, Any]] = {}
         self.last_errors: list[str] = []
         async with httpx.AsyncClient(timeout=40, headers=HEADERS, follow_redirects=True) as client:

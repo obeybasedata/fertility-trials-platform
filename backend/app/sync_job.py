@@ -228,7 +228,7 @@ async def sync_and_export() -> None:
             "duration_s": 0, "error": None, "warnings": [], "batch": batch,
         }
         try:
-            records = await agent.sync(FERTILITY_TERMS, start_year=2015, limit=1000)
+            records = await agent.sync(None, start_year=2015, limit=1000)  # each agent uses its own search words
             saved = database.upsert_trials(records)
             with database.db_session() as conn:
                 counts = dict(conn.execute(

@@ -1,0 +1,152 @@
+"""Is a trial about fertility? Decided by reading the whole record, not only its title.
+
+Stage 1 keyword list (base.FERTILITY_TERMS) is still the core. A trial is relevant when:
+
+1. its title, official title, conditions or keywords contain a Stage 1 keyword, or a term that only
+   occurs in fertility treatment (embryo transfer, ovarian stimulation, sperm, ...); or
+2. the rest of the record (summary, description, inclusion criteria, arms, outcomes, EU protocol
+   fields) clearly describes fertility treatment: a Stage 1 keyword in the inclusion criteria, or a
+   Stage 1 keyword plus another fertility term elsewhere in the record.
+
+Text in the exclusion criteria is ignored ("women undergoing IVF are excluded" is not a fertility
+trial). A trial whose title or conditions are about contraception, menopause, pregnancy
+complications and the like is not relevant unless its title/conditions also name a Stage 1 keyword.
+The drug rules (base.has_real_drug, hand exclusions) are applied separately.
+"""
+from __future__ import annotations
+
+import re
+from typing import Any
+
+from app.agents.base import ACRONYM_CLASHES, FERTILITY_TERMS
+
+# Terms that only mean fertility treatment. Used on the title, official title, conditions and keywords.
+CONTEXT_TERMS = [
+    "embryo transfer", "frozen embryo", "frozen-thawed embryo", "thawed embryo", "FET", "blastocyst", "embryo quality",
+    "oocyte", "oocytes", "egg retrieval", "ovum pick-up", "ovarian stimulation", "controlled ovarian", "COS", "COH",
+    "ovarian hyperstimulation", "ovarian response", "poor ovarian", "poor ovarian responder", "diminished ovarian reserve",
+    "low ovarian reserve", "reduced ovarian reserve", "final oocyte maturation", "ovulation trigger", "triggering of ovulation",
+    "luteal phase support", "luteal support", "endometrial preparation", "implantation failure", "implantation rate",
+    "assisted reproduction", "assisted reproductive", "fertility preservation", "spermatogenesis",
+    "semen parameters", "semen quality", "semen analysis", "sperm quality", "sperm parameters", "sperm DNA", "sperm motility",
+    "sperm count", "sperm concentration", "sperm injection", "oligozoospermia", "asthenozoospermia", "asthenospermia",
+    "teratozoospermia", "oligoasthenoteratozoospermia", "male factor", "anovulation", "anovulatory", "ovulation rate",
+    "ovulation induction", "induction of ovulation", "time to pregnancy", "clinical pregnancy rate", "ongoing pregnancy rate",
+    "live birth rate", "infertile", "subfertile", "fertility", "chorionic gonadotropin", "chorionic gonadotrophin",
+    "menopausal gonadotropin", "IUI", "ICSI", "IVF", "IVM",
+]
+# Stricter list for the rest of the record (summary, description, arms, outcomes): generic words such as
+# "fertility", "conceive" or "sperm" appear in contraception requirements and are left out.
+TEXT_TERMS = [t for t in CONTEXT_TERMS if t not in {"fertility", "infertile", "subfertile", "IUI", "ICSI", "IVF", "IVM", "COS", "COH",
+                                                    "FET", "male factor", "chorionic gonadotropin", "chorionic gonadotrophin"}]
+# Title/condition topics that are reproductive (or mention sperm, semen, ART …) but are not fertility treatment.
+OFF_TOPIC = [
+    "contracepti", "birth control", "menopaus", "postmenopausal", "hot flash", "hot flush", "preterm", "pre-term",
+    "preeclampsia", "pre-eclampsia", "labor induction", "labour induction", "induction of labo", "postpartum", "post-partum",
+    "cesarean", "caesarean", "precocious puberty", "puberty", "abortion", "termination of pregnancy", "miscarriage management",
+    "ectopic pregnancy", "gestational diabetes", "prostate", "erectile", "gender-affirming", "transgender",
+    # procedure comfort around egg collection: anaesthesia, pain, anxiety
+    "anesthe", "anaesthe", "analges", "sedation", "sedoanalgesia", "hypoxia", "postoperative pain", "post-operative pain",
+    "pain during", "pain control", "pain relief", "anxiety", "hypnosis", "virtual reality", "nociception", "sleep disturbance",
+    "respiratory depression", "nerve block", "spermatic cord", "bupivacaine", "opioid", "fentanyl",
+    # infections and cancer care that only touch reproduction
+    "virus", "viral", "vaccine", "covid", "sars-cov", "hiv", "hepatitis", "fertility-sparing", "fertility sparing",
+    "carcinoma", "neoadjuvant", "cervical cancer", "endometrial cancer", "atypical hyperplasia", "sarcoma", "melanoma", "lymphoma", "leukemia", "leukaemia", "stem cell transplant",
+    "hematopoietic", "macular",
+] + list(ACRONYM_CLASHES)
+
+SHORT = {"ivf", "icsi", "iui", "ivm", "fet", "cos", "coh", "hiv"}
+
+
+def _pattern(terms: list[str]) -> re.Pattern:
+    parts = []
+    for t in sorted({t.lower() for t in terms}, key=len, reverse=True):
+        esc = re.escape(t).replace(r"\ ", r"[\s-]+")
+        # Short words and acronyms must stand alone ("FET" not "fetal", "ART cycle" in capitals only via case below).
+        parts.append(rf"\b{esc}\b" if t in SHORT or len(t) <= 4 else rf"\b{esc}")
+    return re.compile("|".join(parts), re.I)
+
+
+KEYWORD_RE = _pattern(FERTILITY_TERMS)
+CONTEXT_RE = _pattern(CONTEXT_TERMS)
+TEXT_RE = _pattern(TEXT_TERMS)
+OFF_TOPIC_RE = re.compile("|".join((r"\b" + re.escape(t) + r"\b") if t in SHORT else re.escape(t) for t in OFF_TOPIC), re.I)
+EXCLUSION_SPLIT = re.compile(r"exclusion\s+criteria|non-?inclusion criteria|criteria for exclusion", re.I)
+
+
+def _strings(value: Any, skip_key=lambda k: False) -> list[str]:
+    out: list[str] = []
+    if isinstance(value, dict):
+        for k, v in value.items():
+            if not skip_key(str(k)):
+                out += _strings(v, skip_key)
+    elif isinstance(value, list):
+        for v in value:
+            out += _strings(v, skip_key)
+    elif isinstance(value, str) and len(value) > 2:
+        out.append(value)
+    return out
+
+
+def _sections(trial: dict) -> tuple[str, str]:
+    """(primary text, rest of the record), with exclusion criteria left out."""
+    raw = trial.get("raw") or {}
+    proto = raw.get("protocolSection") or {}
+    ident = proto.get("identificationModule") or {}
+    cond = proto.get("conditionsModule") or {}
+    primary = [trial.get("title", ""), ident.get("officialTitle", ""), *trial.get("conditions", []), *(cond.get("keywords") or [])]
+    if proto:  # ClinicalTrials.gov
+        desc = proto.get("descriptionModule") or {}
+        elig = str((proto.get("eligibilityModule") or {}).get("eligibilityCriteria") or "")
+        inclusion = EXCLUSION_SPLIT.split(elig, maxsplit=1)[0]
+        rest = [desc.get("briefSummary", ""), desc.get("detailedDescription", ""), inclusion,
+                *_strings(proto.get("armsInterventionsModule")), *_strings(proto.get("outcomesModule"))]
+        return " \n".join(map(str, primary)), " \n".join(map(str, rest)) + "\n[INCLUSION]" + inclusion
+    # CTIS / EudraCT: read every text field except exclusion criteria (EudraCT code E.4).
+    fields = raw.get("fields")
+    if isinstance(fields, list):
+        rest = [" ".join(_strings(row[3] if len(row) > 3 else [])) for row in fields
+                if isinstance(row, list) and len(row) > 1 and not str(row[1]).startswith("E.4")]
+        inclusion = " ".join(" ".join(_strings(row[3])) for row in fields if isinstance(row, list) and len(row) > 3 and str(row[1]).startswith("E.3"))
+    else:
+        rest = _strings(raw, skip_key=lambda k: "exclusion" in k.lower())
+        inclusion = " ".join(s for k, v in _walk(raw) if "inclusion" in k.lower() for s in _strings(v))
+    return " \n".join(map(str, primary)), " \n".join(rest) + "\n[INCLUSION]" + inclusion
+
+
+def _walk(value: Any, key: str = ""):
+    if isinstance(value, dict):
+        for k, v in value.items():
+            yield k, v
+            yield from _walk(v, k)
+    elif isinstance(value, list):
+        for v in value:
+            yield from _walk(v, key)
+
+
+def _terms(regex: re.Pattern, text: str) -> set[str]:
+    return {m.group(0).lower() for m in regex.finditer(text)}
+
+
+def fertility_relevance(trial: dict) -> tuple[bool, str]:
+    primary, rest = _sections(trial)
+    rest_body, _, inclusion = rest.partition("[INCLUSION]")
+    p_kw = _terms(KEYWORD_RE, primary)
+    p_ctx = _terms(CONTEXT_RE, primary)
+    off = sorted({m.group(0).lower() for m in OFF_TOPIC_RE.finditer(primary)})
+    if p_kw:
+        if any(c in primary.lower() for c in ACRONYM_CLASHES) and p_kw <= {"ivf", "icsi", "iui"}:
+            return False, "IVF here means a heart condition"
+        return True, f"title/conditions name {sorted(p_kw)[0]}"
+    if off:
+        return False, f"about {off[0]}, not fertility treatment"
+    if p_ctx:
+        return True, f"title/conditions are about {sorted(p_ctx)[0]}"
+    r_ctx = _terms(TEXT_RE, rest_body)
+    i_kw = _terms(KEYWORD_RE, inclusion)
+    if i_kw and r_ctx:
+        return True, f"inclusion criteria require {sorted(i_kw)[0]} ({sorted(r_ctx)[0]})"
+    r_kw = _terms(KEYWORD_RE, rest_body)
+    if r_kw and len(r_ctx) >= 2:
+        return True, f"record describes {sorted(r_kw)[0]} with {', '.join(sorted(r_ctx)[:2])}"
+    return False, "no fertility treatment in the record"

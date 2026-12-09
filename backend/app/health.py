@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from app.agents.base import DRUG_TYPES, FERTILITY_TERMS, has_real_drug, matches_fertility_terms
+from app.relevance import fertility_relevance
 
 ACTIVE = {"RECRUITING", "NOT_YET_RECRUITING", "ENROLLING_BY_INVITATION", "ACTIVE_NOT_RECRUITING", "ONGOING"}
 GITHUB_FILE_LIMIT_MB = 100
@@ -131,10 +132,10 @@ def build_health(trials: list[dict], history: list[dict], drugs: list[dict], run
     checks.append(_check("device_mix", "Scope", "Trials that also have a device, procedure or behavioural arm", "info",
                          len(device_mix), "Kept because they include a drug. Review if these should be excluded.", device_mix))
 
-    off_topic = [t["registry_id"] for t in trials
-                 if not matches_fertility_terms(" ".join([t.get("title", ""), *t.get("conditions", [])]))]
-    checks.append(_check("keyword_scope", "Scope", "Every trial matches a fertility keyword", _count_status(len(off_topic)),
-                         len(off_topic), "The title or a condition must contain one of the Stage 1 keywords.", off_topic))
+    off_topic = [t["registry_id"] for t in trials if not fertility_relevance(t)[0]]
+    checks.append(_check("keyword_scope", "Scope", "Every trial is about fertility", _count_status(len(off_topic)),
+                         len(off_topic), "Each record is read in full: a Stage 1 keyword or fertility-treatment terms in the title, "
+                         "conditions or inclusion criteria; contraception, menopause, anaesthesia and similar topics are left out.", off_topic))
 
     no_drug = [t["registry_id"] for t in trials if not has_real_drug(t.get("interventions") or [])]
     checks.append(_check("real_drug", "Scope", "Every trial gives an actual drug", _count_status(len(no_drug)), len(no_drug),

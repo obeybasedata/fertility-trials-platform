@@ -48,7 +48,7 @@ async def _collect_and_save(registry: str, limit: int = 1000, start_year: int = 
     run_id = database.begin_sync(agent_type.registry_name, trigger_type)
     try:
         agent = agent_type()
-        records = await agent.sync(FERTILITY_TERMS, start_year=start_year, limit=limit)
+        records = await agent.sync(None, start_year=start_year, limit=limit)
         saved = database.upsert_trials(records)
         database.finish_sync(run_id, found=len(records), saved=saved)
         logger.info("%s sync (%s) completed: found=%s saved=%s", registry, trigger_type, len(records), saved)
