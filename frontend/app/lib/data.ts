@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || '';
 export const ACTIONS_URL = process.env.NEXT_PUBLIC_GITHUB_ACTIONS_URL || '';
@@ -23,9 +23,12 @@ export type Trial = {
 export type Registration = { registry: string; id: string; url: string; status: string | null; in_dataset: boolean };
 export type HistoryItem = {
   id: number; registry: string; registry_id: string; title: string; sponsor: string;
-  change_type: string; changed_fields: string[]; previous: Obj | null; current: Obj;
+  change_type: string; changed_fields: string[];
+  /** Readable list of changed fields (published history). Older files carried full snapshots instead. */
+  diff?: FieldChange[] | null; previous?: Obj | null; current?: Obj;
   detected_at: string; source_last_updated?: string | null;
 };
+export type FieldChange = { label: string; before: string; after: string };
 export type Metadata = {
   trial_count: number; unique_trial_count?: number; linked_trial_count?: number; history_count: number; drug_count?: number; update_count?: number; added_count?: number;
   last_sync: { completed_at?: string | null; found?: number; saved?: number; error?: string | null } | null;
@@ -205,11 +208,16 @@ function flattenLeaves(value: unknown, prefix = '', out: Map<string, string> = n
   } else if (prefix) out.set(prefix, summarize(value));
   return out;
 }
-export function computeDiff(prev: Obj | null, cur: Obj): Array<{ label: string; before: string; after: string }> {
-  if (!prev) return [];
+export function computeDiff(prev: Obj | null | undefined, cur: Obj | undefined): FieldChange[] {
+  if (!prev || !cur) return [];
   const a = flattenLeaves(obj(prev.raw)); const b = flattenLeaves(obj(cur.raw));
   const keys = [...new Set([...a.keys(), ...b.keys()])].filter(k => !k.startsWith('derivedSection'));
   return keys.filter(k => a.get(k) !== b.get(k)).map(k => ({ label: fieldLabel(k), before: a.get(k) ?? '—', after: b.get(k) ?? '—' }));
+}
+
+/** The changed fields of a history entry. */
+export function diffOf(h: HistoryItem): FieldChange[] {
+  return h.diff ?? computeDiff(h.previous, h.current);
 }
 
 /* ---------- CSV ---------- */
@@ -228,4 +236,30 @@ export function downloadCsv(rows: Trial[], drugNames: Map<string, string>, filen
   const link = document.createElement('a');
   link.href = url; link.download = filename; link.click();
   URL.revokeObjectURL(url);
+}
+
+
+/**
+ * useState that remembers its value in this browser (localStorage), so filters, sort and page
+ * survive opening a trial and coming back, reloading, or returning another day.
+ * The first render uses the default (the page is pre-rendered), then the saved value is applied.
+ */
+export function usePersistentState<T>(key: string, initial: T): [T, (v: T | ((prev: T) => T)) => void] {
+  const storageKey = `ftt:${key}`;
+  const [value, setValue] = useState<T>(initial);
+  const loaded = useRef(false);
+  useEffect(() => {
+    loaded.current = false;
+    try {
+      const saved = window.localStorage.getItem(storageKey);
+      setValue(saved !== null ? (JSON.parse(saved) as T) : initial);
+    } catch { /* storage unavailable: keep the default */ }
+    loaded.current = true;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storageKey]);
+  useEffect(() => {
+    if (!loaded.current) return;
+    try { window.localStorage.setItem(storageKey, JSON.stringify(value)); } catch { /* ignore */ }
+  }, [storageKey, value]);
+  return [value, setValue];
 }

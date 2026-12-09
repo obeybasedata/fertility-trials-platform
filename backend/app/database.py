@@ -63,6 +63,9 @@ def init_db() -> None:
                 detected_at TEXT NOT NULL, source_last_updated TEXT
             )
         """)
+        cols = {r[1] for r in conn.execute("PRAGMA table_info(trial_history)")}
+        if "diff_json" not in cols:  # readable list of changed fields; snapshots are no longer published
+            conn.execute("ALTER TABLE trial_history ADD COLUMN diff_json TEXT")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_history_trial ON trial_history(registry, registry_id, id DESC)")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_history_detected ON trial_history(detected_at DESC)")
         conn.execute("""
@@ -275,6 +278,7 @@ def list_history(q: str = "", sponsor: str = "", registry: str = "", change_type
         d["changed_fields"] = json.loads(d.pop("changed_fields_json") or "[]")
         d["previous"] = json.loads(d.pop("previous_json")) if d.get("previous_json") else None
         d["current"] = json.loads(d.pop("current_json") or "{}")
+        d["diff"] = json.loads(d.pop("diff_json")) if d.get("diff_json") else None
         out.append(d)
     return out, total
 

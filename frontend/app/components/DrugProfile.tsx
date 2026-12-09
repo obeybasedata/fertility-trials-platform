@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Drug, SourceRef, Trial } from '../lib/data';
-import { PAGE_SIZE, downloadCsv, drugHref, fmtDate, humanize, phaseLabel, primaryOf, sponsorGroup, sponsorTypeLabel, str } from '../lib/data';
+import { PAGE_SIZE, downloadCsv, drugHref, fmtDate, humanize, phaseLabel, primaryOf, sponsorGroup, sponsorTypeLabel, str, usePersistentState } from '../lib/data';
 import { useEditing, valueText } from '../lib/editing';
 import {
   CLASSIFICATIONS, CONTINENT_NAMES, FIELDS, FIELD_LABELS, STAGES, approvalsOf, continentsOf, defaultClassification,
@@ -60,7 +60,7 @@ export function DrugProfile({ drug, trialsById, drugsById }: { drug: Drug; trial
   const [editing, setEditing] = useState<{ field: string; label: string; current: unknown; multiline?: boolean } | null>(null);
   const [adding, setAdding] = useState<'milestone' | 'result' | null>(null);
   const [showHistory, setShowHistory] = useState(false);
-  const [msFilter, setMsFilter] = useState<'all' | 'upcoming' | 'past'>('all');
+  const [msFilter, setMsFilter] = usePersistentState<'all' | 'upcoming' | 'past'>(`drug.${drug.id}.milestones`, 'all');
   const [showFullLabel, setShowFullLabel] = useState(false);
   useEffect(() => { window.scrollTo(0, 0); }, [drug.id]);
 
@@ -264,14 +264,14 @@ function ResultTable({ rows, canEdit, onHide }: { rows: ResultEntry[]; canEdit: 
 /* ============================== Trials ============================== */
 function TrialsSection({ drug, trials, drugsById }: { drug: Drug; trials: Trial[]; drugsById: Map<string, Drug> }) {
   const router = useRouter();
-  const [query, setQuery] = useState('');
-  const [status, setStatus] = useState('');
-  const [sponsorType, setSponsorType] = useState('');
-  const [continent, setContinent] = useState('');
-  const [sponsor, setSponsor] = useState('');
-  const [sort, setSort] = useState<'newest' | 'oldest' | 'largest' | 'phase'>('newest');
-  const [grouped, setGrouped] = useState(false);
-  const [page, setPage] = useState(0);
+  const [query, setQuery] = usePersistentState(`drug.${drug.id}.query`, '');
+  const [status, setStatus] = usePersistentState(`drug.${drug.id}.status`, '');
+  const [sponsorType, setSponsorType] = usePersistentState(`drug.${drug.id}.sponsorType`, '');
+  const [continent, setContinent] = usePersistentState(`drug.${drug.id}.continent`, '');
+  const [sponsor, setSponsor] = usePersistentState(`drug.${drug.id}.sponsor`, '');
+  const [sort, setSort] = usePersistentState<'newest' | 'oldest' | 'largest' | 'phase'>(`drug.${drug.id}.sort`, 'newest');
+  const [grouped, setGrouped] = usePersistentState(`drug.${drug.id}.grouped`, false);
+  const [page, setPage] = usePersistentState(`drug.${drug.id}.page`, 0);
   const reset = () => setPage(0);
 
   const phaseCounts = countBy(trials, phaseKey);
@@ -301,6 +301,7 @@ function TrialsSection({ drug, trials, drugsById }: { drug: Drug; trials: Trial[
         : (b.first_posted || '').localeCompare(a.first_posted || ''));
   if (grouped) filtered.sort((a, b) => phaseIdx(a) - phaseIdx(b));
   const pageRows = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+  useEffect(() => { if (page > 0 && page * PAGE_SIZE >= filtered.length) setPage(0); }, [page, filtered.length, setPage]);
   const total = trials.length || 1;
 
   let lastGroup = '';
@@ -363,7 +364,8 @@ function TrialsSection({ drug, trials, drugsById }: { drug: Drug; trials: Trial[
         <label className="check"><input type="checkbox" checked={grouped} onChange={e => setGrouped(e.target.checked)} /> Group by phase</label>
         {sponsor && <button className="btn" onClick={() => setSponsor('')}>Sponsor: {sponsor} ✕</button>}
       </div>
-      <div className="resultline"><span>{filtered.length} of {trials.length} trials</span></div>
+      <div className="resultline"><span>{filtered.length} of {trials.length} trials
+        {(query || status || sponsorType || continent || sponsor) && <button className="btn ghost" style={{ height: 26, marginLeft: 6 }} onClick={() => { setQuery(''); setStatus(''); setSponsorType(''); setContinent(''); setSponsor(''); setPage(0); }}>Clear filters</button>}</span></div>
       <div style={{ overflowX: 'auto' }}>
         <table className="table">
           <thead><tr><th>Trial</th><th className="hide-sm">Sponsor</th><th className="hide-md">Phase</th><th>Status</th><th className="hide-md">First posted</th></tr></thead>

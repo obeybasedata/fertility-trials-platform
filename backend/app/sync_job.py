@@ -12,6 +12,7 @@ from app.agents.base import FERTILITY_TERMS
 from app.drugs import build_drug_data
 from app.linking import build_trial_groups
 from app.agents.base import matches_fertility_terms, scope_problem
+from app.history_diff import compact_entry
 from app.agents.probe import probe_all
 from app.health import build_health
 
@@ -118,19 +119,20 @@ def restore_static_state() -> None:
                               json.dumps(changed_fields, ensure_ascii=False))
             if key in existing_history:
                 continue
+            # Published entries are compact (a readable diff, no snapshots); older files still carry
+            # snapshots, which are turned into a diff here.
+            diff = compact_entry(item)["diff"]
             conn.execute("""
                 INSERT INTO trial_history
                 (id,registry,registry_id,title,sponsor,change_type,changed_fields_json,
-                 previous_json,current_json,detected_at,source_last_updated)
-                VALUES (?,?,?,?,?,?,?,?,?,?,?)
+                 previous_json,current_json,detected_at,source_last_updated,diff_json)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
             """, (
                 item.get("id") if keep_ids else None,
                 item.get("registry", ""), item.get("registry_id", ""), item.get("title", ""),
                 item.get("sponsor", ""), item.get("change_type", "updated"),
-                json.dumps(changed_fields, ensure_ascii=False),
-                json.dumps(item.get("previous"), ensure_ascii=False) if item.get("previous") is not None else None,
-                json.dumps(item.get("current", {}), ensure_ascii=False), item.get("detected_at", ""),
-                item.get("source_last_updated"),
+                json.dumps(changed_fields, ensure_ascii=False), None, "{}", item.get("detected_at", ""),
+                item.get("source_last_updated"), json.dumps(diff, ensure_ascii=False),
             ))
             existing_history.add(key)
 
@@ -176,6 +178,9 @@ def export_static_data(fetch_drug_info: bool = True, run: dict | list[dict] | No
     last_success = next((r for r in runs if r.get("completed_at") and not r.get("error")), None)
     _write_json(PUBLIC_DATA / "drugs.json", drugs)
     _write_json(PUBLIC_DATA / "trials.json", trials)
+    # Drop before/after snapshots (keeps the file small) and nightly "updates" in which nothing a reader
+    # cares about changed: only real modifications are published.
+    history = [e for e in (compact_entry(h) for h in history) if e.get("change_type") != "updated" or e.get("diff")]
     _write_json(PUBLIC_DATA / "history.json", history)
     registry_counts: dict[str, int] = {}
     for trial in trials:

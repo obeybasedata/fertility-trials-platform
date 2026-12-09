@@ -484,3 +484,19 @@ a.reg-chip:hover { border-color: var(--accent); color: var(--accent); text-decor
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 18px -18px 0; }
   .kpi { padding: 12px 18px; }
 }
+.trial-tabs .tab-link { margin-left: auto; color: var(--accent); border: 1px solid #b9ded8; background: var(--accent-soft); }
+.trial-tabs .tab-link:hover { background: #d5ede9; color: var(--accent); }
+.crumb-sep { color: var(--faint); margin: 0 8px; }
+.crumbs { display: flex; align-items: center; }
+
+/* ---------- Change history page ---------- */
+.changes { padding: 4px 0; }
+.change-day { padding: 14px 20px 6px; font-size: 12px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); background: #fafbfb; border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); }
+.change-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; padding: 16px 20px; border-bottom: 1px solid var(--line-soft); }
+.change-card:hover { background: #fcfdfd; }
+.change-top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.change-title { display: block; margin-top: 8px; font-weight: 600; font-size: 15px; color: var(--text); line-height: 1.4; }
+.change-title:hover { color: var(--accent); text-decoration: none; }
+.change-fields { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }
+.change-actions { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+@media (max-width: 720px) { .change-card { grid-template-columns: 1fr; } .change-actions { flex-direction: row; align-items: center; } }

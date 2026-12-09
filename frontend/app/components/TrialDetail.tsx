@@ -1,14 +1,20 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Drug, Trial } from '../lib/data';
-import { arr, cleanText, computeDiff, drugHref, registrationsOf, fmtDate, fmtIST, humanize, obj, path, phaseLabel, sponsorGroup, sponsorTypeLabel, str, useHistory } from '../lib/data';
+import { arr, cleanText, diffOf, drugHref, registrationsOf, fmtDate, fmtIST, humanize, obj, path, phaseLabel, sponsorGroup, sponsorTypeLabel, str, useHistory } from '../lib/data';
 import { Criteria, ExternalIcon, Facts, StatusPill } from './ui';
 
 export function trialHref(id: string, section?: string): string {
+  if (section === 'history') return trialHistoryHref(id);
   return `/trial/?id=${encodeURIComponent(id)}${section ? `#${section}` : ''}`;
+}
+
+/** The change history of a trial has its own page (it loads the large history file). */
+export function trialHistoryHref(id: string): string {
+  return `/trial/history/?id=${encodeURIComponent(id)}`;
 }
 
 export function DrugChips({ ids, drugsById, stop = false }: { ids: string[]; drugsById: Map<string, Drug>; stop?: boolean }) {
@@ -47,10 +53,6 @@ export function TrialDetail({ trial, drugsById }: { trial: Trial; drugsById: Map
   const enrollment = obj(design.enrollmentInfo);
   const drugIds = trial.drug_ids || [];
   const [showAllLocations, setShowAllLocations] = useState(false);
-  const [historyWanted, setHistoryWanted] = useState(false);
-  const allHistory = useHistory(historyWanted);
-  const history = (allHistory || []).filter(h => h.registry_id === trial.registry_id).sort((a, b) => b.id - a.id);
-  const historyRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState('interventions');
   const [showFullSummary, setShowFullSummary] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -63,7 +65,6 @@ export function TrialDetail({ trial, drugsById }: { trial: Trial; drugsById: Map
     ['interventions', 'Medicines', true],
     ['endpoints', 'Endpoints', Boolean(str(obj(trial.raw.overview).primaryEndPoint))],
     ['record', 'Registry record', true],
-    ['history', 'Change history', true],
   ] : [
     ['interventions', 'Drugs & interventions', true],
     ['design', 'Arms & design', true],
@@ -71,10 +72,9 @@ export function TrialDetail({ trial, drugsById }: { trial: Trial; drugsById: Map
     ['outcomes', 'Outcomes', true],
     ['locations', 'Locations & contacts', true],
     ['references', 'References', references.length + links.length > 0],
-    ['history', 'Change history', true],
   ];
 
-  // Highlight the section in view; load the (large) history file only when its section is reached.
+  // Highlight the section in view.
   useEffect(() => {
     const sections = [...document.querySelectorAll<HTMLElement>('[data-section]')];
     const io = new IntersectionObserver(entries => {
@@ -82,14 +82,11 @@ export function TrialDetail({ trial, drugsById }: { trial: Trial; drugsById: Map
       if (visible[0]) setActive(visible[0].target.id);
     }, { rootMargin: '-80px 0px -60% 0px' });
     sections.forEach(s => io.observe(s));
-    const hio = new IntersectionObserver(entries => { if (entries.some(e => e.isIntersecting)) setHistoryWanted(true); }, { rootMargin: '400px' });
-    if (historyRef.current) hio.observe(historyRef.current);
     if (window.location.hash) {
       const target = document.getElementById(window.location.hash.slice(1));
       if (target) setTimeout(() => target.scrollIntoView(), 50);
-      if (window.location.hash === '#history') setHistoryWanted(true);
     }
-    return () => { io.disconnect(); hio.disconnect(); };
+    return () => io.disconnect();
   }, [trial.registry_id]);
 
   const euOv = obj(trial.raw.overview);
@@ -164,7 +161,8 @@ export function TrialDetail({ trial, drugsById }: { trial: Trial; drugsById: Map
     </section>
 
     <nav className="trial-tabs" aria-label="Sections">
-      {nav.filter(([, , show]) => show).map(([id, label]) => <a key={id} href={`#${id}`} className={active === id ? 'on' : ''} onClick={e => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }); if (id === 'history') setHistoryWanted(true); window.history.replaceState(null, '', `#${id}`); }}>{label}</a>)}
+      {nav.filter(([, , show]) => show).map(([id, label]) => <a key={id} href={`#${id}`} className={active === id ? 'on' : ''} onClick={e => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }); window.history.replaceState(null, '', `#${id}`); }}>{label}</a>)}
+      <Link href={trialHistoryHref(trial.registry_id)} className="tab-link">Change history →</Link>
     </nav>
 
     <div className="trial-body">
@@ -251,24 +249,6 @@ export function TrialDetail({ trial, drugsById }: { trial: Trial; drugsById: Map
 
         </>}
 
-        <Block id="history" title="Change history">
-          <div ref={historyRef}>
-            {allHistory === null && <div className="note">Loading history…</div>}
-            {allHistory !== null && history.length === 0 && <div className="note">No history recorded for this trial yet.</div>}
-            {history.map(h => {
-              const diff = computeDiff(h.previous, h.current);
-              return <div className="timeline-item" key={h.id}>
-                <div style={{ fontWeight: 600 }}>{h.change_type === 'updated' ? `${diff.length} field${diff.length === 1 ? '' : 's'} changed` : 'Added to tracker'}</div>
-                <div className="t-meta" style={{ marginBottom: 10 }}>Detected {fmtIST(h.detected_at)} IST{h.source_last_updated ? ` · registry updated ${fmtDate(h.source_last_updated)}` : ''}</div>
-                {h.change_type === 'updated' && diff.length > 0 && <div style={{ overflowX: 'auto' }}><table className="mini">
-                  <thead><tr><th style={{ width: '28%' }}>Field</th><th>Before</th><th>After</th></tr></thead>
-                  <tbody>{diff.map((d, i) => <tr key={i}><td style={{ fontWeight: 550 }}>{d.label}</td><td><span className="diff-old">{d.before}</span></td><td><span className="diff-new">{d.after}</span></td></tr>)}</tbody>
-                </table></div>}
-                {h.change_type !== 'updated' && <div className="note">First version saved. Later edits by the sponsor appear here as before/after changes.</div>}
-              </div>;
-            })}
-          </div>
-        </Block>
       </div>
 
       <aside className="trial-aside">
@@ -285,6 +265,58 @@ export function TrialDetail({ trial, drugsById }: { trial: Trial; drugsById: Map
           <div className="chips">{keywords.map(k => <span key={k} className="chip">{k}</span>)}</div>
         </section>}
       </aside>
+    </div>
+  </>;
+}
+
+/* ---------- Change history page ---------- */
+export function TrialHistory({ trial }: { trial: Trial }) {
+  const allHistory = useHistory(true);
+  // Nightly refreshes where nothing changed are left out.
+  const history = (allHistory || []).filter(h => h.registry_id === trial.registry_id && (h.change_type !== 'updated' || diffOf(h).length > 0)).sort((a, b) => b.id - a.id);
+  const updates = history.filter(h => h.change_type === 'updated' && diffOf(h).length > 0).length;
+  return <>
+    <section className="card trial-hero history-hero">
+      <div className="hero-top">
+        <div className="hero-tags">
+          <span className="hero-id mono">{trial.registry_id}</span>
+          <StatusPill status={trial.status} />
+          <span className="tag plain">{trial.registry}</span>
+        </div>
+        <div className="trial-actions">
+          <Link className="btn" href={trialHref(trial.registry_id)} style={{ textDecoration: 'none' }}>Trial details</Link>
+          <a className="btn primary" href={trial.source_url} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>View on {trial.registry} <ExternalIcon /></a>
+        </div>
+      </div>
+      <div className="hero-label" style={{ marginTop: 16 }}>Change history</div>
+      <h1 style={{ marginTop: 6 }}>{trial.title}</h1>
+      <div className="hero-meta" style={{ paddingBottom: 22 }}>
+        <span><em>Sponsor</em>{trial.sponsor}</span>
+        <span><em>Versions</em>{allHistory === null ? '…' : history.length}</span>
+        <span><em>Updates by the sponsor</em>{allHistory === null ? '…' : updates}</span>
+        <span><em>Last updated in registry</em>{fmtDate(trial.last_updated)}</span>
+      </div>
+    </section>
+    <div style={{ marginTop: 16 }}>
+      <Block id="history" title="Timeline">
+          <div>
+            {allHistory === null && <div className="note">Loading history…</div>}
+            {allHistory !== null && history.length === 0 && <div className="note">No history recorded for this trial yet.</div>}
+            {history.map(h => {
+              const diff = diffOf(h);
+              return <div className="timeline-item" key={h.id}>
+                <div style={{ fontWeight: 600 }}>{h.change_type !== 'updated' ? 'Added to tracker' : diff.length ? `${diff.length} field${diff.length === 1 ? '' : 's'} changed` : 'Minor registry update'}</div>
+                <div className="t-meta" style={{ marginBottom: 10 }}>Detected {fmtIST(h.detected_at)} IST{h.source_last_updated ? ` · registry updated ${fmtDate(h.source_last_updated)}` : ''}</div>
+                {h.change_type === 'updated' && diff.length > 0 && <div style={{ overflowX: 'auto' }}><table className="mini">
+                  <thead><tr><th style={{ width: '28%' }}>Field</th><th>Before</th><th>After</th></tr></thead>
+                  <tbody>{diff.map((d, i) => <tr key={i}><td style={{ fontWeight: 550 }}>{d.label}</td><td><span className="diff-old">{d.before}</span></td><td><span className="diff-new">{d.after}</span></td></tr>)}</tbody>
+                </table></div>}
+                {h.change_type === 'updated' && !diff.length && <div className="note">The registry refreshed this record, but none of the fields shown on this site changed (for example an internal date or formatting).</div>}
+                {h.change_type !== 'updated' && <div className="note">First version saved. Later edits by the sponsor appear here as before/after changes.</div>}
+              </div>;
+            })}
+          </div>
+        </Block>
     </div>
   </>;
 }

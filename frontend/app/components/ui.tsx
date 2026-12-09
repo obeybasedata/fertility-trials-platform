@@ -14,7 +14,7 @@ export const ExternalIcon = () => <svg width="13" height="13" viewBox="0 0 24 24
 export const BackIcon = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>;
 
 /* ---------- Layout ---------- */
-export function TopBar({ active, lastSync, loading, error }: { active: 'trials' | 'drugs' | 'health'; lastSync?: string | null; loading: boolean; error: string }) {
+export function TopBar({ active, lastSync, loading, error }: { active: 'trials' | 'drugs' | 'changes' | 'health'; lastSync?: string | null; loading: boolean; error: string }) {
   return <header className="topbar">
     <div className="wrap">
       <div className="brand">
@@ -24,6 +24,7 @@ export function TopBar({ active, lastSync, loading, error }: { active: 'trials' 
       <nav className="mainnav">
         <Link href="/" className={active === 'trials' ? 'on' : ''}>Trials</Link>
         <Link href="/drugs/" className={active === 'drugs' ? 'on' : ''}>Drug profiles</Link>
+        <Link href="/changes/" className={active === 'changes' ? 'on' : ''}>Change history</Link>
         <Link href="/health/" className={active === 'health' ? 'on' : ''}>Data health</Link>
       </nav>
       <div className="sync-info">
@@ -40,7 +41,7 @@ export function StatusPill({ status }: { status: string }) {
   return <span className={`pill ${statusTone(status)}`}>{status === 'UNKNOWN' ? 'Unknown status' : humanize(status) || '—'}</span>;
 }
 
-export function Metric({ label, value, sub }: { label: string; value: string; sub?: string }) {
+export function Metric({ label, value, sub }: { label: string; value: string; sub?: ReactNode }) {
   return <div className="metric"><div className="label">{label}</div><div className="value">{value}</div>{sub && <div className="sub">{sub}</div>}</div>;
 }
 

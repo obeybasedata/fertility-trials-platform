@@ -44,3 +44,20 @@ def test_hand_exclusions_are_applied():
     t = {"registry_id": "2024-513078-23-00", "title": "Risk of infertility ... oocyte cryopreservation", "conditions": ["Infertility"],
          "interventions": [{"type": "DRUG", "name": "Follitropin Beta"}]}
     assert scope_problem(t).startswith("excluded by hand")
+
+
+def test_history_entries_are_published_as_compact_diffs():
+    from app.history_diff import compact_entry, field_label
+    prev = {"raw": {"protocolSection": {"statusModule": {"overallStatus": "RECRUITING"}}}}
+    cur = {"raw": {"protocolSection": {"statusModule": {"overallStatus": "COMPLETED"}}}}
+    out = compact_entry({"id": 1, "change_type": "updated", "previous": prev, "current": cur})
+    assert "previous" not in out and "current" not in out
+    assert out["diff"] == [{"label": "Status › Overall status", "before": "Recruiting", "after": "Completed"}]
+    assert field_label("source.protocolSection.designModule.enrollmentInfo.count") == "Enrollment › Count"
+
+
+def test_new_sections_from_a_parser_upgrade_are_not_changes():
+    from app.history_diff import compute_diff
+    prev = {"raw": {"overview": {"status": "Ongoing"}}}
+    cur = {"raw": {"overview": {"status": "Ongoing"}, "fields": [["A", "A.1", "x", ["y"]]]}}
+    assert compute_diff(prev, cur) == []

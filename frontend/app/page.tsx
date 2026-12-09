@@ -5,24 +5,20 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { DrugChips, trialHref } from './components/TrialDetail';
 import { DownloadIcon, Metric, Pager, RegistryIds, SearchIcon, StatusPill, TopBar } from './components/ui';
-import { ACTIVE_STATUSES, PAGE_SIZE, changedLabels, downloadCsv, fmtDate, fmtIST, humanize, phaseLabel, sponsorGroup, sponsorTypeLabel, registrationsOf, str, uniqueTrials, useDataset, useHistory } from './lib/data';
+import { ACTIVE_STATUSES, PAGE_SIZE, downloadCsv, fmtDate, humanize, phaseLabel, sponsorGroup, sponsorTypeLabel, registrationsOf, str, uniqueTrials, useDataset, usePersistentState } from './lib/data';
 
 export default function TrialsPage() {
   const { trials, drugs, metadata, loading, error } = useDataset();
-  const [view, setView] = useState<'trials' | 'history'>('trials');
-  const history = useHistory(view === 'history');
 
-  const [query, setQuery] = useState('');
-  const [registry, setRegistry] = useState('');
-  const [showRecords, setShowRecords] = useState(false); // false = one row per combined trial
-  const [sponsorType, setSponsorType] = useState('');
-  const [status, setStatus] = useState('');
-  const [phase, setPhase] = useState('');
-  const [sponsor, setSponsor] = useState('');
-  const [drug, setDrug] = useState('');
-  const [page, setPage] = useState(0);
-  const [historyKind, setHistoryKind] = useState<'updated' | 'added'>('updated');
-  const [historyPage, setHistoryPage] = useState(0);
+  const [query, setQuery] = usePersistentState('trials.query', '');
+  const [registry, setRegistry] = usePersistentState('trials.registry', '');
+  const [showRecords, setShowRecords] = usePersistentState('trials.showRecords', false); // false = one row per combined trial
+  const [sponsorType, setSponsorType] = usePersistentState('trials.sponsorType', '');
+  const [status, setStatus] = usePersistentState('trials.status', '');
+  const [phase, setPhase] = usePersistentState('trials.phase', '');
+  const [sponsor, setSponsor] = usePersistentState('trials.sponsor', '');
+  const [drug, setDrug] = usePersistentState('trials.drug', '');
+  const [page, setPage] = usePersistentState('trials.page', 0);
   const router = useRouter();
 
   const drugsById = useMemo(() => new Map(drugs.map(d => [d.id, d])), [drugs]);
@@ -67,18 +63,9 @@ export default function TrialsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trials, query, registry, sponsorType, status, phase, sponsor, drug, drugNames, showRecords, groupDrugs]);
   const pageRows = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+  // A remembered page can be past the end once the data or filters change: go back to page 1.
+  useEffect(() => { if (trials.length && page > 0 && page * PAGE_SIZE >= filtered.length) setPage(0); }, [trials.length, page, filtered.length, setPage]);
   const filtersOn = Boolean(query || registry || sponsorType || status || phase || sponsor || drug);
-
-  const updates = useMemo(() => (history || []).filter(h => h.change_type === 'updated'), [history]);
-  const additions = useMemo(() => (history || []).filter(h => h.change_type !== 'updated'), [history]);
-  const updateCount = metadata?.update_count ?? updates.length;
-  const addedCount = metadata?.added_count ?? additions.length;
-  const historyRows = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const list = historyKind === 'updated' ? updates : additions;
-    return q ? list.filter(h => `${h.registry_id} ${h.title} ${h.sponsor}`.toLowerCase().includes(q)) : list;
-  }, [historyKind, updates, additions, query]);
-  const historyPageRows = historyRows.slice(historyPage * PAGE_SIZE, (historyPage + 1) * PAGE_SIZE);
 
   const industryCount = uniqueTrials(trials).filter(t => sponsorGroup(t.sponsor_type) === 'industry').length;
   const activeCount = uniqueTrials(trials).filter(t => ACTIVE_STATUSES.includes(t.status)).length;
@@ -93,20 +80,16 @@ export default function TrialsPage() {
         <Metric label="Unique trials" value={num(uniqueCount)} sub={`${trials.length} registry records · ${multiRegistry} in several registries`} />
         <Metric label="Industry-sponsored" value={num(industryCount)} sub={uniqueCount ? `${Math.round((industryCount / uniqueCount) * 100)}% of unique trials` : ''} />
         <Metric label="Active trials" value={num(activeCount)} sub="Recruiting, upcoming or ongoing" />
-        <Metric label="Drugs profiled" value={num(drugs.length)} sub={`${updateCount} trial change${updateCount === 1 ? '' : 's'} detected`} />
+        <Metric label="Drugs profiled" value={num(drugs.length)} sub={<Link href="/changes/">See what changed in the registries →</Link>} />
       </section>
 
       {error && <div className="card note" style={{ marginBottom: 16 }}>{error}</div>}
 
       <section className="card">
-        <nav className="tabs">
-          <button className={`tab ${view === 'trials' ? 'active' : ''}`} onClick={() => setView('trials')}>Trials <span className="count">{showRecords ? trials.length : uniqueCount}</span></button>
-          <button className={`tab ${view === 'history' ? 'active' : ''}`} onClick={() => setView('history')}>Update history <span className="count">{updateCount}</span></button>
-        </nav>
 
         <div className="toolbar">
-          <label className="search"><SearchIcon /><input className="field" placeholder={view === 'trials' ? 'Search by title, trial ID, sponsor, drug or condition' : 'Search by trial, trial ID or sponsor'} value={query} onChange={e => { setQuery(e.target.value); setPage(0); setHistoryPage(0); }} /></label>
-          {view === 'trials' ? <>
+          <label className="search"><SearchIcon /><input className="field" placeholder="Search by title, trial ID, sponsor, drug or condition" value={query} onChange={e => { setQuery(e.target.value); setPage(0); }} /></label>
+          <>
             <select className="field" value={registry} onChange={e => { setRegistry(e.target.value); setPage(0); }} aria-label="Registry">
               <option value="">All registries</option>{registries.map(r => <option key={r} value={r}>{r}</option>)}
             </select>
@@ -125,13 +108,10 @@ export default function TrialsPage() {
             <select className="field" value={sponsor} onChange={e => { setSponsor(e.target.value); setPage(0); }} aria-label="Sponsor" style={{ maxWidth: 200 }}>
               <option value="">All sponsors</option>{sponsors.map(s => <option key={s} value={s}>{s}</option>)}
             </select>
-          </> : <div className="segmented">
-            <button className={historyKind === 'updated' ? 'on' : ''} onClick={() => { setHistoryKind('updated'); setHistoryPage(0); }}>Changes ({updateCount})</button>
-            <button className={historyKind === 'added' ? 'on' : ''} onClick={() => { setHistoryKind('added'); setHistoryPage(0); }}>New trials ({addedCount})</button>
-          </div>}
+          </>
         </div>
 
-        {view === 'trials' ? <>
+        <>
           <div className="resultline">
             <span>{loading ? 'Loading trials…' : `${filtered.length.toLocaleString('en-IN')} ${showRecords ? 'registry record' : 'trial'}${filtered.length === 1 ? '' : 's'}`}{filtersOn && <button className="btn ghost" style={{ height: 26, marginLeft: 6 }} onClick={resetFilters}>Clear filters</button>}
               <label className="check" style={{ marginLeft: 12 }} title="By default a trial registered in several registries is shown once, with all its IDs"><input type="checkbox" checked={showRecords} onChange={e => { setShowRecords(e.target.checked); setPage(0); }} /> Show each registry record separately</label></span>
@@ -154,27 +134,7 @@ export default function TrialsPage() {
             {!loading && !pageRows.length && <div className="empty"><strong>No trials match</strong>Try a different search or <a href="#" onClick={e => { e.preventDefault(); resetFilters(); }}>clear the filters</a>.</div>}
           </div>
           <Pager page={page} total={filtered.length} onChange={setPage} />
-        </> : <>
-          {history === null ? <div className="empty">Loading update history…</div>
-            : historyKind === 'updated' && !updates.length ? <div className="empty"><strong>No changes detected yet</strong>Every night the tracker compares each trial with ClinicalTrials.gov.<br />When a sponsor edits a trial (status, dates, enrolment…), the change shows up here with old and new values.</div> : <>
-            <div>
-              {historyPageRows.map(h => {
-                const labels = changedLabels(h);
-                return <div key={h.id} className="event" onClick={() => openTrial(h.registry_id, 'history')}>
-                  <div className="when">{fmtIST(h.detected_at)}</div>
-                  <div style={{ minWidth: 0 }}>
-                    <div className="t-title">{h.title || h.registry_id}</div>
-                    <div className="t-meta"><span className="mono">{h.registry_id}</span> · {h.sponsor || '—'}</div>
-                    {h.change_type === 'updated' && <div className="what">Changed: {labels.slice(0, 3).join(', ')}{labels.length > 3 ? ` and ${labels.length - 3} more` : ''}</div>}
-                  </div>
-                  <span className={`tag ${h.change_type === 'updated' ? '' : 'plain'}`}>{h.change_type === 'updated' ? `${labels.length} change${labels.length === 1 ? '' : 's'}` : 'Added'}</span>
-                </div>;
-              })}
-              {!historyPageRows.length && <div className="empty"><strong>Nothing found</strong>No history entries match this search.</div>}
-            </div>
-            <Pager page={historyPage} total={historyRows.length} onChange={setHistoryPage} />
-          </>}
-        </>}
+        </>
       </section>
 
       <footer className="footer">Data from ClinicalTrials.gov, CTIS and the legacy EU Clinical Trials Register (EudraCT). Drug details from FDA labels via openFDA. Each trial links to its source record.</footer>

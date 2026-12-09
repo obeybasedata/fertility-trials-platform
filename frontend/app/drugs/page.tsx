@@ -6,7 +6,7 @@ import { Suspense, useEffect, useMemo, useState } from 'react';
 import { DrugProfile, StageBar } from '../components/DrugProfile';
 import { DownloadIcon, SearchIcon, Section, TopBar } from '../components/ui';
 import type { Drug, Trial } from '../lib/data';
-import { BASE_PATH, PAGE_SIZE, drugHref, primaryOf, sponsorGroup, str, useDataset } from '../lib/data';
+import { BASE_PATH, PAGE_SIZE, drugHref, primaryOf, sponsorGroup, str, useDataset, usePersistentState } from '../lib/data';
 import { approvalsOf, defaultClassification, hiddenKeys, isActive, isRecruiting, milestonesOf, nextMilestone, resolveField, STAGES, stageOf } from '../lib/drugmeta';
 import type { MilestoneRow } from '../lib/drugmeta';
 import { useEditing, valueText } from '../lib/editing';
@@ -47,16 +47,15 @@ function csvCell(v: unknown): string { const s = String(v ?? ''); return /[",\n]
 function DrugList({ drugs, trialsById, loading }: { drugs: Drug[]; trialsById: Map<string, Trial>; loading: boolean }) {
   const router = useRouter();
   const ed = useEditing();
-  const [query, setQuery] = useState('');
-  const [cls, setCls] = useState('');
-  const [reg, setReg] = useState('');
-  const [stageF, setStageF] = useState('');
-  const [sort, setSort] = useState<'trials' | 'advanced' | 'active' | 'name'>('trials');
-  const [hideGeneric, setHideGeneric] = useState(true);
-  const [view, setView] = useState<'cards' | 'table'>('cards');
-  const [page, setPage] = useState(0);
-  useEffect(() => { try { const v = localStorage.getItem('drugView'); if (v === 'cards' || v === 'table') setView(v); } catch { /* storage unavailable */ } }, []);
-  const changeView = (v: 'cards' | 'table') => { setView(v); try { localStorage.setItem('drugView', v); } catch { /* ignore */ } };
+  const [query, setQuery] = usePersistentState('drugs.query', '');
+  const [cls, setCls] = usePersistentState('drugs.cls', '');
+  const [reg, setReg] = usePersistentState('drugs.reg', '');
+  const [stageF, setStageF] = usePersistentState('drugs.stageF', '');
+  const [sort, setSort] = usePersistentState<'trials' | 'advanced' | 'active' | 'name'>('drugs.sort', 'trials');
+  const [hideGeneric, setHideGeneric] = usePersistentState('drugs.hideGeneric', true);
+  const [view, setView] = usePersistentState<'cards' | 'table'>('drugs.view', 'cards');
+  const [page, setPage] = usePersistentState('drugs.page', 0);
+  const changeView = (v: 'cards' | 'table') => { setView(v); setPage(0); };
 
   const rows: Row[] = useMemo(() => drugs.map(d => {
     const ts = [...new Map(d.trial_ids.map(id => trialsById.get(id)).filter((t): t is Trial => Boolean(t)).map(t => primaryOf(trialsById, t)).map(t => [t.registry_id, t])).values()];
@@ -87,6 +86,7 @@ function DrugList({ drugs, trialsById, loading }: { drugs: Drug[]; trialsById: M
   }, [rows, query, cls, reg, stageF, sort, hideGeneric]);
   const perPage = view === 'cards' ? 24 : PAGE_SIZE;
   const pageRows = filtered.slice(page * perPage, (page + 1) * perPage);
+  useEffect(() => { if (drugs.length && page > 0 && page * perPage >= filtered.length) setPage(0); }, [drugs.length, page, perPage, filtered.length, setPage]);
   const reset = () => setPage(0);
 
   const allMilestones = rows.filter(r => r.classification === 'drug').flatMap(r => r.milestones.map(m => ({ m, d: r.d })));
@@ -139,7 +139,8 @@ function DrugList({ drugs, trialsById, loading }: { drugs: Drug[]; trialsById: M
         </select>
       </div>
       <div className="resultline">
-        <span>{loading ? 'Loading drugs…' : `${filtered.length} drug${filtered.length === 1 ? '' : 's'}`}</span>
+        <span>{loading ? 'Loading drugs…' : `${filtered.length} drug${filtered.length === 1 ? '' : 's'}`}
+          {(query || cls || reg || stageF) && <button className="btn ghost" style={{ height: 26, marginLeft: 6 }} onClick={() => { setQuery(''); setCls(''); setReg(''); setStageF(''); setPage(0); }}>Clear filters</button>}</span>
         <span style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
           <label className="check"><input type="checkbox" checked={hideGeneric} onChange={e => { setHideGeneric(e.target.checked); reset(); }} /> Named drugs only</label>
           <div className="segmented"><button className={view === 'cards' ? 'on' : ''} onClick={() => changeView('cards')}>Cards</button><button className={view === 'table' ? 'on' : ''} onClick={() => changeView('table')}>Table</button></div>
