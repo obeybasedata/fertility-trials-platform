@@ -51,7 +51,8 @@ export function TrialDetail({ trial, drugsById }: { trial: Trial; drugsById: Map
   const allHistory = useHistory(historyWanted);
   const history = (allHistory || []).filter(h => h.registry_id === trial.registry_id).sort((a, b) => b.id - a.id);
   const historyRef = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState('overview');
+  const [active, setActive] = useState('interventions');
+  const [showFullSummary, setShowFullSummary] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const dateWithType = (s: unknown) => { const o = obj(s); const d = fmtDate(str(o.date)); return d === '—' ? '—' : `${d}${str(o.type) === 'ESTIMATED' ? ' (est.)' : ''}`; };
@@ -59,12 +60,11 @@ export function TrialDetail({ trial, drugsById }: { trial: Trial; drugsById: Map
 
   const eu = trial.registry !== 'ClinicalTrials.gov';
   const nav: Array<[string, string, boolean]> = eu ? [
-    ['overview', 'Overview', true],
     ['interventions', 'Medicines', true],
+    ['endpoints', 'Endpoints', Boolean(str(obj(trial.raw.overview).primaryEndPoint))],
     ['record', 'Registry record', true],
     ['history', 'Change history', true],
   ] : [
-    ['overview', 'Overview', true],
     ['interventions', 'Drugs & interventions', true],
     ['design', 'Arms & design', true],
     ['eligibility', 'Eligibility', true],
@@ -92,65 +92,84 @@ export function TrialDetail({ trial, drugsById }: { trial: Trial; drugsById: Map
     return () => { io.disconnect(); hio.disconnect(); };
   }, [trial.registry_id]);
 
+  const euOv = obj(trial.raw.overview);
+  const euSummary = obj(trial.raw.summary);
+  const details: Array<[string, ReactNode]> = eu ? [
+    ['Sponsor', trial.sponsor],
+    ['Sponsor type', trial.registry === 'CTIS' ? str(euOv.sponsorType) || sponsorTypeLabel(trial.sponsor_type) : sponsorTypeLabel(trial.sponsor_type)],
+    ['Phase', phaseLabel(trial.phase)],
+    ['Countries', trial.country_names.join(', ') || '—'],
+    ['Age group', str(euOv.ageGroup) || '—'], ['Sex', str(euOv.gender) || '—'],
+    ['Sponsor protocol code', str(euSummary["sponsor's protocol code number"]) || '—'],
+    ['National authority', str(euSummary['national competent authority']) || '—'],
+    ['Therapeutic area', arr(euOv.therapeuticAreas).map(str).join('; ') || '—'],
+  ] : [
+    ['Sponsor', trial.sponsor], ['Sponsor type', sponsorTypeLabel(trial.sponsor_type)],
+    ['Collaborators', arr(sponsorM.collaborators).map(x => str(obj(x).name)).join(', ') || '—'],
+    ['Responsible party', [str(path(sponsorM, 'responsibleParty.investigatorFullName')), str(path(sponsorM, 'responsibleParty.investigatorAffiliation'))].filter(Boolean).join(', ') || humanize(str(path(sponsorM, 'responsibleParty.type'))) || '—'],
+    ['Phase', phaseLabel(trial.phase)], ['Study type', humanize(trial.study_type)],
+    ['Countries', trial.country_names.join(', ') || '—'],
+    ['Other study IDs', otherStudyIds(ident)],
+    ['Status verified', fmtDate(str(statusM.statusVerifiedDate))],
+    ...(str(statusM.whyStopped) ? [['Why stopped', str(statusM.whyStopped)] as [string, ReactNode]] : []),
+    ['FDA-regulated drug', oversight.isFdaRegulatedDrug === undefined ? '—' : oversight.isFdaRegulatedDrug ? 'Yes' : 'No'],
+    ['Data monitoring committee', oversight.oversightHasDmc === undefined ? '—' : oversight.oversightHasDmc ? 'Yes' : 'No'],
+  ];
+  const keywords = eu ? [] : arr(obj(p.conditionsModule).keywords).map(str);
+  const summaryText = eu ? '' : cleanText(str(desc.briefSummary));
+  const detailText = eu ? '' : cleanText(str(desc.detailedDescription));
+  const kpis: Array<[string, string]> = [
+    ['Enrolment', eu ? (str(path(trial.raw, 'overview.totalNumberEnrolled')) || '—') : enrollment.count ? `${enrollment.count}${str(enrollment.type) === 'ESTIMATED' ? ' (est.)' : ''}` : '—'],
+    ['Start', eu ? fmtDate(trial.start_date) : dateWithType(statusM.startDateStruct)],
+    [eu ? 'Registry status' : 'Primary completion', eu ? (str(trial.raw.registry_status) || humanize(trial.status)) : dateWithType(statusM.primaryCompletionDateStruct)],
+    ['Completion', eu ? fmtDate(trial.completion_date) : dateWithType(statusM.completionDateStruct)],
+    ['First posted', fmtDate(trial.first_posted)], ['Last updated', fmtDate(trial.last_updated)],
+  ];
+
   function copyLink() {
     navigator.clipboard?.writeText(window.location.href.split('#')[0]).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); });
   }
 
   return <>
-    <section className="card trial-head">
-      <div style={{ minWidth: 0 }}>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-          <span className="mono" style={{ color: 'var(--muted)', fontSize: 13 }}>{trial.registry_id}</span>
+    <section className="card trial-hero">
+      <div className="hero-top">
+        <div className="hero-tags">
+          <span className="hero-id mono">{trial.registry_id}</span>
           <StatusPill status={trial.status} />
           {sponsorGroup(trial.sponsor_type) === 'industry' && <span className="tag">Industry</span>}
           {Boolean(trial.raw.hasResults) && <span className="tag plain">Results posted</span>}
+          <span className="tag plain">{trial.registry}</span>
         </div>
-        <h1>{trial.title}</h1>
-        {str(ident.officialTitle) && str(ident.officialTitle) !== trial.title && <p className="official">{str(ident.officialTitle)}</p>}
-        <div className="byline">{trial.sponsor} · {sponsorTypeLabel(trial.sponsor_type)} · {phaseLabel(trial.phase)} · {humanize(trial.study_type)}</div>
-        {drugIds.length > 0 && <div style={{ marginTop: 12 }}><DrugChips ids={drugIds} drugsById={drugsById} /></div>}
-        <Registrations trial={trial} />
+        <div className="trial-actions">
+          <button className="btn" onClick={copyLink}>{copied ? 'Link copied' : 'Copy link'}</button>
+          <a className="btn primary" href={trial.source_url} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>View on {trial.registry} <ExternalIcon /></a>
+        </div>
       </div>
-      <div className="trial-actions">
-        <a className="btn primary" href={trial.source_url} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>View on {trial.registry} <ExternalIcon /></a>
-        <button className="btn" onClick={copyLink}>{copied ? 'Link copied' : 'Copy link'}</button>
+      <h1>{trial.title}</h1>
+      {str(ident.officialTitle) && str(ident.officialTitle) !== trial.title && <p className="official">{str(ident.officialTitle)}</p>}
+      <div className="hero-meta">
+        <span><em>Sponsor</em>{trial.sponsor}</span>
+        <span><em>Phase</em>{phaseLabel(trial.phase)}</span>
+        <span><em>Study type</em>{humanize(trial.study_type) || '—'}</span>
+        {trial.country_names.length > 0 && <span><em>Countries</em>{trial.country_names.length > 3 ? `${trial.country_names.slice(0, 3).join(', ')} +${trial.country_names.length - 3}` : trial.country_names.join(', ')}</span>}
       </div>
-      <div className="keystrip">
-        {[['Enrolment', eu ? (str(path(trial.raw, 'overview.totalNumberEnrolled')) || '—') : enrollment.count ? `${enrollment.count}${str(enrollment.type) === 'ESTIMATED' ? ' (est.)' : ''}` : '—'],
-          ['Start', eu ? fmtDate(trial.start_date) : dateWithType(statusM.startDateStruct)], [eu ? 'Registry status' : 'Primary completion', eu ? (str(trial.raw.registry_status) || humanize(trial.status)) : dateWithType(statusM.primaryCompletionDateStruct)],
-          ['Completion', eu ? fmtDate(trial.completion_date) : dateWithType(statusM.completionDateStruct)], ['First posted', fmtDate(trial.first_posted)], ['Last updated', fmtDate(trial.last_updated)],
-        ].map(([k, v]) => <div key={k}><div className="k">{k}</div><div className="v">{v}</div></div>)}
-      </div>
+      {drugIds.length > 0 && <div className="hero-drugs"><span className="hero-label">Drugs</span><DrugChips ids={drugIds} drugsById={drugsById} /></div>}
+      {summaryText && <div className="hero-summary">
+        <p className={showFullSummary ? '' : 'clamp3'}>{summaryText}</p>
+        {showFullSummary && detailText && <><div className="hero-label" style={{ marginTop: 14 }}>Detailed description</div><p>{detailText}</p></>}
+        {(summaryText.length > 320 || detailText) && <button className="linklike" onClick={() => setShowFullSummary(v => !v)}>{showFullSummary ? 'Show less' : detailText ? 'Read full description' : 'Read more'}</button>}
+      </div>}
+      <Registrations trial={trial} />
+      <div className="kpis">{kpis.map(([k, v]) => <div key={k} className="kpi"><div className="k">{k}</div><div className="v">{v}</div></div>)}</div>
     </section>
 
-    <div className="trial-layout">
-      <nav className="trial-nav" aria-label="Sections">
-        {nav.filter(([, , show]) => show).map(([id, label]) => <a key={id} href={`#${id}`} className={active === id ? 'on' : ''} onClick={e => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }); if (id === 'history') setHistoryWanted(true); window.history.replaceState(null, '', `#${id}`); }}>{label}</a>)}
-      </nav>
+    <nav className="trial-tabs" aria-label="Sections">
+      {nav.filter(([, , show]) => show).map(([id, label]) => <a key={id} href={`#${id}`} className={active === id ? 'on' : ''} onClick={e => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }); if (id === 'history') setHistoryWanted(true); window.history.replaceState(null, '', `#${id}`); }}>{label}</a>)}
+    </nav>
 
+    <div className="trial-body">
       <div className="trial-content">
         {eu ? <EuBlocks trial={trial} drugsById={drugsById} /> : <>
-        <Block id="overview" title="Overview">
-          {str(desc.briefSummary) && <Sub title="Summary"><p className="prose">{cleanText(str(desc.briefSummary))}</p></Sub>}
-          <Sub title="Key facts">
-            <Facts items={[
-              ['Sponsor', trial.sponsor], ['Sponsor type', sponsorTypeLabel(trial.sponsor_type)],
-              ['Collaborators', arr(sponsorM.collaborators).map(x => str(obj(x).name)).join(', ') || '—'],
-              ['Responsible party', [str(path(sponsorM, 'responsibleParty.investigatorFullName')), str(path(sponsorM, 'responsibleParty.investigatorAffiliation'))].filter(Boolean).join(', ') || humanize(str(path(sponsorM, 'responsibleParty.type'))) || '—'],
-              ['Phase', phaseLabel(trial.phase)], ['Study type', humanize(trial.study_type)],
-              ['Countries', trial.country_names.join(', ') || '—'],
-              ['Other study IDs', otherStudyIds(ident)],
-              ['Status verified', fmtDate(str(statusM.statusVerifiedDate))],
-              ['Why stopped', str(statusM.whyStopped) || '—'],
-              ['FDA-regulated drug', oversight.isFdaRegulatedDrug === undefined ? '—' : oversight.isFdaRegulatedDrug ? 'Yes' : 'No'],
-              ['Data monitoring committee', oversight.oversightHasDmc === undefined ? '—' : oversight.oversightHasDmc ? 'Yes' : 'No'],
-            ]} />
-          </Sub>
-          <Sub title="Conditions"><div className="chips">{trial.conditions.map(c => <span key={c} className="chip">{c}</span>)}</div></Sub>
-          {arr(obj(p.conditionsModule).keywords).length > 0 && <Sub title="Keywords"><div className="chips">{arr(obj(p.conditionsModule).keywords).map(k => <span key={str(k)} className="chip">{str(k)}</span>)}</div></Sub>}
-          {str(desc.detailedDescription) && <Sub title="Detailed description"><p className="prose">{cleanText(str(desc.detailedDescription))}</p></Sub>}
-        </Block>
-
         <Block id="interventions" title="Drugs & interventions" count={arr(armsM.interventions).length}>
           {arr(armsM.interventions).map((raw, i) => { const it = obj(raw); const ids = (trial.intervention_drug_ids || [])[i] || []; return <div className="box" key={i}>
             <div className="box-title">{str(it.name)} <span className="tag plain">{humanize(str(it.type))}</span></div>
@@ -251,6 +270,21 @@ export function TrialDetail({ trial, drugsById }: { trial: Trial; drugsById: Map
           </div>
         </Block>
       </div>
+
+      <aside className="trial-aside">
+        <section className="card aside-card">
+          <h3>Trial details</h3>
+          <dl className="dl">{details.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        </section>
+        {trial.conditions.length > 0 && <section className="card aside-card">
+          <h3>Conditions</h3>
+          <div className="chips">{trial.conditions.map(c => <span key={c} className="chip">{c.length > 120 ? c.slice(0, 120) + '…' : c}</span>)}</div>
+        </section>}
+        {keywords.length > 0 && <section className="card aside-card">
+          <h3>Keywords</h3>
+          <div className="chips">{keywords.map(k => <span key={k} className="chip">{k}</span>)}</div>
+        </section>}
+      </aside>
     </div>
   </>;
 }
@@ -264,7 +298,6 @@ const EU_SECTIONS: Record<string, string> = {
 function EuBlocks({ trial, drugsById }: { trial: Trial; drugsById: Map<string, Drug> }) {
   const raw = trial.raw;
   const ov = obj(raw.overview);
-  const summary = obj(raw.summary);
   const fields = arr(raw.fields).map(f => arr(f)).map(([block, code, label, values]) => ({ block: str(block), code: str(code), label: str(label), value: str(arr(values)[0]) }));
   const groups = new Map<string, typeof fields>();
   fields.forEach(f => {
@@ -275,27 +308,6 @@ function EuBlocks({ trial, drugsById }: { trial: Trial; drugsById: Map<string, D
   });
   const isCtis = trial.registry === 'CTIS';
   return <>
-    <Block id="overview" title="Overview">
-      <Sub title="Key facts">
-        <Facts items={[
-          ['Registry', trial.registry], ['Trial number', trial.registry_id],
-          ['Registry status', str(raw.registry_status) || humanize(trial.status)],
-          ['Sponsor', trial.sponsor], ['Sponsor type', isCtis ? str(ov.sponsorType) || sponsorTypeLabel(trial.sponsor_type) : sponsorTypeLabel(trial.sponsor_type)],
-          ['Phase', phaseLabel(trial.phase)], ['Countries', trial.country_names.join(', ') || '—'],
-          ['Start', fmtDate(trial.start_date)], ['End of trial', fmtDate(trial.completion_date)],
-          ['First posted', fmtDate(trial.first_posted)], ['Last updated', fmtDate(trial.last_updated)],
-          ['Enrolment', str(ov.totalNumberEnrolled) || '—'], ['Age group', str(ov.ageGroup) || '—'], ['Sex', str(ov.gender) || '—'],
-          ['Short title', str(ov.shortTitle) || str(raw.lay_title) || '—'],
-          ['Sponsor protocol code', str(summary["sponsor's protocol code number"]) || '—'],
-          ['National authority', str(summary['national competent authority']) || '—'],
-          ['Therapeutic area', arr(ov.therapeuticAreas).map(str).join('; ') || '—'],
-        ]} />
-      </Sub>
-      {trial.conditions.length > 0 && <Sub title="Conditions"><div className="chips">{trial.conditions.map(c => <span key={c} className="chip">{c.length > 160 ? c.slice(0, 160) + '…' : c}</span>)}</div></Sub>}
-      {isCtis && str(ov.primaryEndPoint) && <Sub title="Primary endpoint"><p className="prose">{str(ov.primaryEndPoint)}</p></Sub>}
-      {isCtis && str(ov.endPoint) && <Sub title="Secondary endpoints"><p className="prose">{str(ov.endPoint)}</p></Sub>}
-    </Block>
-
     <Block id="interventions" title="Medicines" count={trial.interventions.length}>
       {trial.interventions.map((it, i) => { const ids = (trial.intervention_drug_ids || [])[i] || []; return <div className="box" key={i}>
         <div className="box-title">{str(it.name)} <span className="tag plain">Medicinal product</span></div>
@@ -304,6 +316,11 @@ function EuBlocks({ trial, drugsById }: { trial: Trial; drugsById: Map<string, D
         {ids.length > 0 && <div style={{ marginTop: 8 }}><span className="t-meta" style={{ marginRight: 6 }}>Drug profile:</span><DrugChips ids={ids} drugsById={drugsById} /></div>}
       </div>; })}
     </Block>
+
+    {isCtis && str(ov.primaryEndPoint) && <Block id="endpoints" title="Endpoints">
+      <Sub title="Primary endpoint"><p className="prose">{str(ov.primaryEndPoint)}</p></Sub>
+      {str(ov.endPoint) && <Sub title="Secondary endpoints"><p className="prose">{str(ov.endPoint)}</p></Sub>}
+    </Block>}
 
     <Block id="record" title="Registry record">
       {isCtis ? <>
