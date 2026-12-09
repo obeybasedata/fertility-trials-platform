@@ -1,4 +1,33 @@
 {
+"anastrozole": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [
+"Arimidex"
+],
+"exact_match": true,
+"generic_name": "ANASTROZOLE",
+"indications": "Anastrozole is an aromatase inhibitor indicated for: Adjuvant treatment of postmenopausal women with hormone receptor-positive early breast cancer ( 1.1 ) First-line treatment of postmenopausal women with hormone receptor-positive or hormone receptor unknown locally advanced or metastatic breast cancer ( 1.2 ) Treatment of advanced breast cancer in postmenopausal women with disease progression following tamoxifen therapy. Patients with ER-negative disease and patients who did not respond to previous tamoxifen therapy rarely responded to anastrozole ( 1.3 ) 1.1 Adjuvant Treatment Anastrozole tablets are indicated for adjuvant treatment of postmenopausal women with hormone receptor-positive early breast cancer. 1.2 First-Line Treatment Anastrozole tablets are indicated for the first-line treatment of postmenopausal women with hormone receptor-positive or hormone receptor unknown locally advanced or metastatic breast cancer. 1.3 Second-Line Treatment Anastrozole tablets are indicated for the treatment of advanced breast cancer in postmenopausal women with disease progression following tamoxifen therapy. Patients with ER-negative disease and patients who did not respond to previous…",
+"manufacturers": [
+"Accord Healthcare Inc."
+],
+"mechanism": "The growth of many cancers of the breast is stimulated or maintained by estrogens. In postmenopausal women, estrogens are mainly derived from the action of the aromatase enzyme, which converts adrenal androgens (primarily androstenedione and testosterone) to estrone and estradiol. The suppression of estrogen biosynthesis in peripheral tissues and in the cancer tissue itself can therefore be achieved by specifically inhibiting the aromatase enzyme. Anastrozole is a selective non-steroidal aromatase inhibitor. It significantly lowers serum estradiol concentrations and has no detectable effect on formation of adrenal corticosteroids or aldosterone.",
+"pharm_class_epc": [
+"Aromatase Inhibitor"
+],
+"pharm_class_moa": [
+"Aromatase Inhibitors"
+],
+"route": [
+"Oral"
+],
+"rxcui": "199224",
+"set_id": "03586c40-eb32-45c5-beb7-6762a6b78790",
+"unii": "2Z07MYW1AZ"
+},
+"query": "v2:anastrozole"
+},
 "aspirin": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": {
@@ -26,6 +55,31 @@
 "unii": "R16CO5Y76E"
 },
 "query": "v2:aspirin"
+},
+"bromocriptine": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [
+"Cycloset"
+],
+"exact_match": true,
+"generic_name": "BROMOCRIPTINE MESYLATE",
+"indications": "INDICATIONS AND USAGE Hyperprolactinemia-Associated Dysfunctions Bromocriptine mesylate tablets are indicated for the treatment of dysfunctions associated with hyperprolactinemia including amenorrhea with or without galactorrhea, infertility or hypogonadism . Bromocriptine mesylate tablets treatment is indicated in patients with prolactin-secreting adenomas , which may be the basic underlying endocrinopathy contributing to the above clinical presentations. Reduction in tumor size has been demonstrated in both male and female patients with macroadenomas. In cases where adenectomy is elected, a course of bromocriptine mesylate tablets therapy may be used to reduce the tumor mass prior to surgery. Acromegaly Bromocriptine mesylate tablets therapy is indicated in the treatment of acromegaly. Bromocriptine mesylate tablets therapy, alone or as adjunctive therapy with pituitary irradiation or surgery, reduces serum growth hormone by 50% or more in approximately ½ of patients treated, although not usually to normal levels. Since the effects of external pituitary radiation may not become maximal for several years, adjunctive therapy with bromocriptine mesylate tablets offers potential…",
+"manufacturers": [
+"Padagis US LLC"
+],
+"mechanism": "",
+"pharm_class_epc": [],
+"pharm_class_moa": [],
+"route": [
+"Oral"
+],
+"rxcui": "197411",
+"set_id": "0ee2da00-faf8-4c51-a696-9462fa4f6050",
+"unii": "FFP983J3OD"
+},
+"query": "v2:bromocriptine mesylate"
 },
 "cabergoline": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -1014,6 +1068,11 @@
 "label": null,
 "query": "v2:urofollitropin"
 },
+"x-14c-shr7280": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:14c shr7280"
+},
 "x-acetaminophen": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": {
@@ -1052,6 +1111,40 @@
 "label": null,
 "query": "v2:ad svf"
 },
+"x-adenosylcobalamin": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:adenosylcobalamin"
+},
+"x-albendazole": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [
+"Albenza"
+],
+"exact_match": true,
+"generic_name": "ALBENDAZOLE",
+"indications": "Albendazole is an anthelmintic drug indicated for: Treatment of parenchymal neurocysticercosis due to active lesions caused by larval forms of the pork tapeworm, Taenia solium . ( 1.1 ) Treatment of cystic hydatid disease of the liver, lung, and peritoneum, caused by the larval form of the dog tapeworm, Echinococcus granulosus . ( 1.2 ) 1.1 Neurocysticercosis Albendazole is indicated for the treatment of parenchymal neurocysticercosis due to active lesions caused by larval forms of the pork tapeworm, Taenia solium . 1.2 Hydatid Disease Albendazole is indicated for the treatment of cystic hydatid disease of the liver, lung, and peritoneum, caused by the larval form of the dog tapeworm, Echinococcus granulosus .",
+"manufacturers": [
+"Amneal Pharmaceuticals of New York LLC"
+],
+"mechanism": "Albendazole is a synthetic, antihelminthic drug of the class benzimidazole [see Clinical Pharmacology (12.4) ] .",
+"pharm_class_epc": [
+"Anthelmintic"
+],
+"pharm_class_moa": [
+"Cytochrome P450 1A Inducers"
+],
+"route": [
+"Oral"
+],
+"rxcui": "199672",
+"set_id": "06b5eefc-0b95-4862-b9b6-770063f2adf0",
+"unii": "F4216019LN"
+},
+"query": "v2:albendazole"
+},
 "x-albumin": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": {
@@ -1079,6 +1172,11 @@
 "unii": "ZIF514RVZR"
 },
 "query": "v2:albumin %"
+},
+"x-alfa-lactalbumin": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:alfa lactalbumin"
 },
 "x-alfa-lipoic-acid": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -1156,15 +1254,124 @@
 },
 "query": "v2:amlodipine"
 },
+"x-amnion-amnion-epithelial-cells": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:amnion amnion epithelial cells"
+},
+"x-amnion-endometrium-cells": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:amnion endometrium cells"
+},
+"x-amnion-ensc-aesc": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:amnion ensc aesc"
+},
+"x-amnion-only": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:amnion only"
+},
+"x-anti-interleukin": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [
+"Guna-Flam",
+"Guna-Hemorrhoids",
+"Guna-Spasm"
+],
+"exact_match": false,
+"generic_name": "ACTIVATED CHARCOAL - ARNICA MONTANA - ATROPA BELLADONNA - CANAKINUMAB - HYDROCOTYLE ASIATICA EXTRACT - AESCULUS HIPPOCASTANUM FLOWER - MELISSA OFFICINALIS - PAEONIA OFFICINALIS ROOT - PODOPHYLLUM PELTATUM ROOT - PORK LIVER - STRYCHNOS NUX-VOMICA SEED - SUS SCROFA SMALL INTESTINE MUCOSA LYMPH FOLLICLE - SUS SCROFA VEIN - HAMAMELIS VIRGINIANA ROOT BARK/STEM BARK - ANTI-INTERLEUKIN-1.ALPHA. IMMUNOGLOBULIN G RABBIT -",
+"indications": "Take 15 minutes before meals.",
+"manufacturers": [
+"Guna spa"
+],
+"mechanism": "",
+"pharm_class_epc": [
+"Non-Standardized Plant Allergenic Extract"
+],
+"pharm_class_moa": [],
+"route": [
+"Oral"
+],
+"rxcui": null,
+"set_id": "0fd0dcef-79c6-4489-a533-996aa5331d9c",
+"unii": "KK0Z92II8M"
+},
+"query": "v2:anti interleukin"
+},
+"x-anti-mullerian-hormone-level": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:anti mullerian hormone level"
+},
+"x-antibiotic": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [
+"Aerosoothe",
+"Bacitracin Zinc",
+"Equate",
+"First Aid Kit, Lil Drug Store",
+"First Aid Kit, Orazen Inc",
+"Leader Poly Bacitracin"
+],
+"exact_match": false,
+"generic_name": "TRIPLE ANTIBIOTIC",
+"indications": "Use Use first aid to help prevent infection in minor cuts scrapes burns",
+"manufacturers": [
+"Lil' Drug Store products, Inc."
+],
+"mechanism": "",
+"pharm_class_epc": [],
+"pharm_class_moa": [],
+"route": [
+"Topical"
+],
+"rxcui": "204602",
+"set_id": "0d98477b-aa33-ebb7-e063-6294a90a597f",
+"unii": "19371312D4"
+},
+"query": "v2:antibiotic"
+},
+"x-antibiotic-administration": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:antibiotic administration"
+},
 "x-antibiotics-and-probiotics": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:antibiotics and probiotics"
 },
+"x-antimullerian-hormone": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:antimullerian hormone"
+},
+"x-arbaclofen-er": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:arbaclofen er"
+},
 "x-aromatase-inhibitor": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:aromatase inhibitor"
+},
+"x-ascot": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:ascot"
+},
+"x-ataluren": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:ataluren"
 },
 "x-atenolol": {
 "fetched_at": "2026-12-07T11:44:53.133364+00:00",
@@ -1195,6 +1402,31 @@
 },
 "query": "v2:atenolol"
 },
+"x-atrasentan": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": {
+"boxed_warning": "WARNING: EMBRYO-FETAL TOXICITY VANRAFIA is contraindicated for use in pregnant patients; it may cause major birth defects based on animal data [see Contraindications (4.1), Warnings and Precautions (5.1), Use in Specific Populations (8.1)] . Exclude pregnancy prior to initiation of treatment with VANRAFIA. Advise use of effective contraception before the initiation of treatment, during treatment, and for two weeks after discontinuation of treatment with VANRAFIA. Stop VANRAFIA as soon as possible if the patient becomes pregnant [see Dosage and Administration (2.1), Contraindications (4.1),…",
+"brand_names": [
+"Vanrafia"
+],
+"exact_match": true,
+"generic_name": "ATRASENTAN",
+"indications": "VANRAFIA is indicated to reduce proteinuria in adults with primary immunoglobulin A nephropathy (IgAN) at risk of rapid disease progression, generally a urine protein-to-creatinine ratio (UPCR) ≥ 1.5 g/g. This indication is approved under accelerated approval based on a reduction of proteinuria [see Clinical Studies (14.1)] . It has not been established whether VANRAFIA slows kidney function decline in patients with IgAN. Continued approval for this indication may be contingent upon verification and description of clinical benefit in a confirmatory clinical trial. VANRAFIA is an endothelin receptor antagonist indicated to reduce proteinuria in adults with primary immunoglobulin A nephropathy (IgAN) at risk of rapid disease progression, generally a urine protein-to-creatinine ratio (UPCR) ≥ 1.5 g/g. ( 1 ) This indication is approved under accelerated approval based on a reduction of proteinuria. It has not been established whether VANRAFIA slows kidney function decline in patients with IgAN. Continued approval for this indication may be contingent upon verification and description of clinical benefit in a confirmatory clinical trial. ( 1 )",
+"manufacturers": [
+"Novartis Pharmaceuticals Corporation"
+],
+"mechanism": "Atrasentan is an ET A receptor antagonist (Ki = 0.034 nM) with >1800-fold selectivity for the ET A receptor compared to the endothelin type B receptor (Ki = 63.3 nM). Endothelin (ET)-1 is thought to contribute to the pathogenesis of IgAN via the ET A R.",
+"pharm_class_epc": [],
+"pharm_class_moa": [],
+"route": [
+"Oral"
+],
+"rxcui": "2710454",
+"set_id": "9a7e7f85-bfd0-44a0-beda-3bcfa8215c64",
+"unii": "E4G31X93ZA"
+},
+"query": "v2:atrasentan"
+},
 "x-autologous-pfp-intra-ovarian": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
@@ -1219,6 +1451,16 @@
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:behavioral patterns"
+},
+"x-beidougen": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:beidougen"
+},
+"x-bemiparin-sodium": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:bemiparin sodium"
 },
 "x-beta-carotene": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -1253,6 +1495,11 @@
 "unii": "3LE3D9D6OY"
 },
 "query": "v2:beta carotene"
+},
+"x-biological-vaccine": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:biological vaccine"
 },
 "x-bisoprolol": {
 "fetched_at": "2026-12-07T12:21:41.022633+00:00",
@@ -1300,10 +1547,74 @@
 },
 "query": "v2:bisoprolol fumarate"
 },
+"x-bortezomib": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [
+"Boruzu",
+"Velcade"
+],
+"exact_match": true,
+"generic_name": "BORTEZOMIB",
+"indications": "Bortezomib for injection is a proteasome inhibitor indicated for: • treatment of adult patients with multiple myeloma ( 1.1 ) • treatment of adult patients with mantle cell lymphoma ( 1.2 ) 1.1 Multiple Myeloma Bortezomib for injection is indicated for the treatment of adult patients with multiple myeloma. 1.2 Mantle Cell Lymphoma Bortezomib for injection is indicated for the treatment of adult patients with mantle cell lymphoma.",
+"manufacturers": [
+"Camber Pharmaceuticals, Inc."
+],
+"mechanism": "Bortezomib is a reversible inhibitor of the chymotrypsin-like activity of the 26S proteasome in mammalian cells. The 26S proteasome is a large protein complex that degrades ubiquitinated proteins. The ubiquitin-proteasome pathway plays an essential role in regulating the intracellular concentration of specific proteins, thereby maintaining homeostasis within cells. Inhibition of the 26S proteasome prevents this targeted proteolysis, which can affect multiple signaling cascades within the cell. This disruption of normal homeostatic mechanisms can lead to cell death. Experiments have demonstrated that bortezomib is cytotoxic to a variety of cancer cell types in vitro . Bortezomib causes a delay in tumor growth in vivo in nonclinical tumor models, including multiple myeloma.",
+"pharm_class_epc": [
+"Proteasome Inhibitor"
+],
+"pharm_class_moa": [
+"Proteasome Inhibitors"
+],
+"route": [
+"Intravenous",
+"Subcutaneous"
+],
+"rxcui": "402243",
+"set_id": "04aafa6a-a50d-4a47-a831-be8e8bb992ac",
+"unii": "69G8BD63PP"
+},
+"query": "v2:bortezomib"
+},
 "x-bsyj-pill": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:bsyj pill"
+},
+"x-budesonide": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [
+"Eohilia",
+"Pulmicort Flexhaler",
+"Pulmicort Respules",
+"Tarpeyo",
+"Uceris"
+],
+"exact_match": true,
+"generic_name": "BUDESONIDE",
+"indications": "Budesonide delayed-release capsules are a corticosteroid indicated for: Treatment of mild to moderate active Crohn’s disease involving the ileum and/or the ascending colon, in patients 8 years and older. ( 1.1 ) Maintenance of clinical remission of mild to moderate Crohn’s disease involving the ileum and/or the ascending colon for up to 3 months in adults. ( 1.2 ) 1.1 Treatment of Mild to Moderate Active Crohn’s Disease Budesonide delayed-release capsules are indicated for the treatment of mild to moderate active Crohn’s disease involving the ileum and/or the ascending colon in patients 8 years of age and older. 1.2 Maintenance of Clinical Remission of Mild to Moderate Crohn’s Disease Budesonide delayed-release capsules are indicated for the maintenance of clinical remission of mild to moderate Crohn’s disease involving the ileum and/or the ascending colon for up to 3 months in adults.",
+"manufacturers": [
+"Amneal Pharmaceuticals of New York LLC"
+],
+"mechanism": "Budesonide is an anti-inflammatory corticosteroid and has a high glucocorticoid effect and a weak mineralocorticoid effect, and the affinity of budesonide to glucocorticoid receptors, which reflects the intrinsic potency of the drug, is about 200-fold that of cortisol and 15-fold that of prednisolone.",
+"pharm_class_epc": [
+"Corticosteroid"
+],
+"pharm_class_moa": [
+"Corticosteroid Hormone Receptor Agonists"
+],
+"route": [
+"Oral"
+],
+"rxcui": "1244214",
+"set_id": "10336e42-0e9d-45c4-80bc-5149d5ec9e1c",
+"unii": "Q3OKS62Q6X"
+},
+"query": "v2:budesonide"
 },
 "x-buffer": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -1325,20 +1636,118 @@
 "label": null,
 "query": "v2:bushen tongzhi formula"
 },
+"x-ca-ionophore": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:ca ionophore"
+},
 "x-ca-ionophore-a23187": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:ca ionophore a23187"
+},
+"x-cabozantinib": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [
+"Cabometyx",
+"Cometriq"
+],
+"exact_match": true,
+"generic_name": "CABOZANTINIB",
+"indications": "COMETRIQ is indicated for the treatment of patients with progressive, metastatic medullary thyroid cancer (MTC). COMETRIQ is a kinase inhibitor indicated for the treatment of patients with progressive, metastatic medullary thyroid cancer (MTC). ( 1 )",
+"manufacturers": [
+"Exelixis, Inc."
+],
+"mechanism": "In vitro biochemical and/or cellular assays have shown that cabozantinib inhibits the tyrosine kinase activity of RET, MET, VEGFR-1, -2 and -3, KIT, TRKB, FLT-3, AXL, ROS1, TYRO3, MER, and TIE-2. These receptor tyrosine kinases are involved in both normal cellular function and pathologic processes such as oncogenesis, metastasis, tumor angiogenesis, drug resistance, and maintenance of the tumor microenvironment.",
+"pharm_class_epc": [],
+"pharm_class_moa": [],
+"route": [
+"Oral"
+],
+"rxcui": null,
+"set_id": "1a0c3bea-c87b-4d25-bb44-5f0174da6b34",
+"unii": "DR7ST46X58"
+},
+"query": "v2:cabozantinib"
+},
+"x-calcium-gluconate": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [],
+"exact_match": true,
+"generic_name": "CALCIUM GLUCONATE",
+"indications": "Calcium Gluconate in Sodium Chloride Injection is indicated for pediatric and adult patients for the treatment of acute symptomatic hypocalcemia. Limitations of Use The safety of Calcium Gluconate in Sodium Chloride Injection for long term use has not been established. • Calcium Gluconate in Sodium Chloride Injection is a form of calcium indicated for pediatric and adult patients for the treatment of acute symptomatic hypocalcemia. (1) • Limitations of Use: The safety of Calcium Gluconate Injection for long term use has not been established. (1)",
+"manufacturers": [
+"WG Critical Care, LLC"
+],
+"mechanism": "Intravenous administration of calcium gluconate increases serum ionized calcium level. Calcium gluconate dissociates into ionized calcium in plasma. Ionized calcium and gluconate are constituents of body fluids.",
+"pharm_class_epc": [],
+"pharm_class_moa": [],
+"route": [
+"Intravenous"
+],
+"rxcui": "2117608",
+"set_id": "0deed071-d89d-420e-b4b4-797dce0ad8f0",
+"unii": "CZN0MI5R31"
+},
+"query": "v2:calcium gluconate"
+},
+"x-calcium-infsuion": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:calcium infsuion"
 },
 "x-calcium-ionophore-a23187": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:calcium ionophore a23187"
 },
+"x-cannabis": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:cannabis"
+},
+"x-cannabis-plant": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:cannabis plant"
+},
 "x-capa-ivm": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:capa ivm"
+},
+"x-carfilzomib": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [
+"Kyprolis"
+],
+"exact_match": true,
+"generic_name": "CARFILZOMIB",
+"indications": "Kyprolis is a proteasome inhibitor that is indicated: for the treatment of adult patients with relapsed or refractory multiple myeloma who have received one to three lines of therapy in combination with Lenalidomide and dexamethasone; or Dexamethasone; or Daratumumab and dexamethasone; or Daratumumab and hyaluronidase-fihj and dexamethasone; or Isatuximab and dexamethasone. ( 1 , 14 ) as a single agent for the treatment of patients with relapsed or refractory multiple myeloma who have received one or more lines of therapy. ( 1 , 14 ) 1.1 Relapsed or Refractory Multiple Myeloma Kyprolis is indicated for the treatment of adult patients with relapsed or refractory multiple myeloma who have received one to three lines of therapy in combination with: Lenalidomide and dexamethasone; or Dexamethasone; or Daratumumab and dexamethasone; or Daratumumab and hyaluronidase-fihj and dexamethasone; or Isatuximab and dexamethasone. Kyprolis is indicated as a single agent for the treatment of adult patients with relapsed or refractory multiple myeloma who have received one or more lines of therapy.",
+"manufacturers": [
+"Onyx Pharmaceuticals, Inc."
+],
+"mechanism": "Carfilzomib is a tetrapeptide epoxyketone proteasome inhibitor that irreversibly binds to the N-terminal threonine-containing active sites of the 20S proteasome, the proteolytic core particle within the 26S proteasome. Carfilzomib had antiproliferative and proapoptotic activities in vitro in solid and hematologic tumor cells. In animals, carfilzomib inhibited proteasome activity in blood and tissue and delayed tumor growth in models of multiple myeloma, hematologic, and solid tumors.",
+"pharm_class_epc": [
+"Proteasome Inhibitor"
+],
+"pharm_class_moa": [
+"Proteasome Inhibitors"
+],
+"route": [
+"Intravenous"
+],
+"rxcui": "1806934",
+"set_id": "ea66eb30-e665-4693-99a1-a9d3b4bbe2d6",
+"unii": "72X6E3J5AR"
+},
+"query": "v2:carfilzomib"
 },
 "x-cbd-bfgf": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -1349,6 +1758,45 @@
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:cerazet"
+},
+"x-cerazette": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:cerazette"
+},
+"x-certolizumab-cimzia": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:certolizumab cimzia"
+},
+"x-certolizumab-pegol": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": {
+"boxed_warning": "WARNING: SERIOUS INFECTIONS and MALIGNANCY SERIOUS INFECTIONS Patients treated with CIMZIA are at increased risk for developing serious infections that may lead to hospitalization or death [see Warnings and Precautions (5.1) and Adverse Reactions (6.1) ] . Most patients who developed these infections were taking concomitant immunosuppressants such as methotrexate or corticosteroids. CIMZIA should be discontinued if a patient develops a serious infection or sepsis. Reported infections include: Active tuberculosis, including reactivation of latent tuberculosis. Patients with tuberculosis have…",
+"brand_names": [
+"Cimzia"
+],
+"exact_match": true,
+"generic_name": "CERTOLIZUMAB PEGOL",
+"indications": "CIMZIA is a tumor necrosis factor (TNF) blocker indicated for: Reducing signs and symptoms of Crohn's disease and maintaining clinical response in adult patients with moderately to severely active disease who have had an inadequate response to conventional therapy ( 1.1 ) Treatment of adults with moderately to severely active rheumatoid arthritis ( 1.2 ) Treatment of active polyarticular juvenile idiopathic arthritis (pJIA) in patients 2 years of age and older ( 1.3 ) Treatment of adult patients with active psoriatic arthritis. ( 1.4 ) Treatment of adults with active ankylosing spondylitis ( 1.5 ) Treatment of adults with active non-radiographic axial spondyloarthritis with objective signs of inflammation ( 1.6 ) Treatment of adults with moderate-to-severe plaque psoriasis who are candidates for systemic therapy or phototherapy ( 1.7 ) 1.1 Crohn's Disease CIMZIA is indicated for reducing signs and symptoms of Crohn's disease and maintaining clinical response in adult patients with moderately to severely active disease who have had an inadequate response to conventional therapy. 1.2 Rheumatoid Arthritis CIMZIA is indicated for the treatment of adults with moderately to severely…",
+"manufacturers": [
+"UCB, Inc."
+],
+"mechanism": "Certolizumab pegol binds to human TNFα with a KD of 90pM. TNFα is a key pro-inflammatory cytokine with a central role in inflammatory processes. Certolizumab pegol selectively neutralizes TNFα (IC 90 of 4 ng/mL for inhibition of human TNFα in the in vitro L929 murine fibrosarcoma cytotoxicity assay) but does not neutralize lymphotoxin α (TNFβ). Certolizumab pegol cross-reacts poorly with TNF from rodents and rabbits, therefore in vivo efficacy was evaluated using animal models in which human TNFα was the physiologically active molecule. Certolizumab pegol was shown to neutralize membrane-associated and soluble human TNFα in a dose-dependent manner. Incubation of monocytes with certolizumab pegol resulted in a dose-dependent inhibition of LPS-induced TNFα and IL-1β production in human monocytes. Certolizumab pegol does not contain a fragment crystallizable (Fc) region, which is normally…",
+"pharm_class_epc": [
+"Tumor Necrosis Factor Blocker"
+],
+"pharm_class_moa": [
+"Tumor Necrosis Factor Receptor Blocking Activity"
+],
+"route": [
+"Subcutaneous"
+],
+"rxcui": "795081",
+"set_id": "b4c2c9dc-a0bb-4d64-a667-a67ebe88392d",
+"unii": "UMD07X179E"
+},
+"query": "v2:certolizumab pegol"
 },
 "x-cfa": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -1513,6 +1961,33 @@
 "label": null,
 "query": "v2:combined contaraceptive pills"
 },
+"x-compound": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [
+"Instant Hand Sanitizeing Wipe"
+],
+"exact_match": false,
+"generic_name": "COMPOUND OYSTER PEPTIDE",
+"indications": "Thisproductisuable for men.Long em use helpsnouish the kidneys antvila energyenhancephyskcal igoimprowve thequalty of sexual le,imprvemornimg erecions and hardnes,andeeve postcoita fatigue. This product ispurely derived from botanical extracls, making it suitable for long-term use withno reported adverse side effects",
+"manufacturers": [
+"Bispit Canada Ltd."
+],
+"mechanism": "",
+"pharm_class_epc": [
+"Non-Standardized Food Allergenic Extract"
+],
+"pharm_class_moa": [],
+"route": [
+"Oral"
+],
+"rxcui": null,
+"set_id": "3b778dc1-d1ac-1415-e063-6394a90aeb39",
+"unii": "TG711Q7A1Q"
+},
+"query": "v2:compound"
+},
 "x-containing": {
 "fetched_at": "2026-12-08T20:16:47.539956+00:00",
 "label": {
@@ -1581,6 +2056,32 @@
 "label": null,
 "query": "v2:cyclic peptide fertiline"
 },
+"x-cyclophosphamide": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [
+"Frindovyx"
+],
+"exact_match": true,
+"generic_name": "CYCLOPHOSPHAMIDE",
+"indications": "Cyclophosphamide for injection is an alkylating drug indicated for treatment of adults and pediatric patients with: Malignant Diseases: malignant lymphomas: Hodgkin’s disease, lymphocytic lymphoma, mixed-cell type lymphoma, histiocytic lymphoma, Burkitt’s lymphoma; multiple myeloma, leukemias, mycosis fungoides, neuroblastoma, adenocarcinoma of ovary, retinoblastoma, breast carcinoma ( 1.1 ) Minimal Change Nephrotic Syndrome in Pediatric Patients: biopsy proven minimal change nephrotic syndrome patients who failed to adequately respond to or are unable to tolerate adrenocorticosteroid therapy ( 1.2 ) Limitations of Use: The safety and effectiveness for the treatment of nephrotic syndrome in adults or other renal disease has not been established. (1.2) 1.1 Malignant Diseases Cyclophosphamide for injection is indicated for the treatment of adult and pediatric patients with: malignant lymphomas (Stages III and IV of the Ann Arbor staging system), Hodgkin's disease, lymphocytic lymphoma (nodular or diffuse), mixed-cell type lymphoma, histiocytic lymphoma, Burkitt's lymphoma multiple myeloma leukemias: chronic lymphocytic leukemia, chronic granulocytic leukemia (it is usually…",
+"manufacturers": [
+"XGen Pharmaceuticals DJB, Inc."
+],
+"mechanism": "The mechanism of action has not been fully characterized. However, cross-linking of tumor cell DNA may be involved. The active alkylating metabolites of cyclophosphamide interfere with the growth of susceptible rapidly proliferating malignant cells",
+"pharm_class_epc": [],
+"pharm_class_moa": [],
+"route": [
+"Intravenous",
+"Oral"
+],
+"rxcui": "1734917",
+"set_id": "02e64046-687d-449e-e063-6294a90a6c32",
+"unii": "8N3DW7272P"
+},
+"query": "v2:cyclophosphamide"
+},
 "x-daclatasvir": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
@@ -1612,6 +2113,76 @@
 "unii": "N29QWW3BUO"
 },
 "query": "v2:danazol"
+},
+"x-dapagliflozin": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [
+"Farxiga"
+],
+"exact_match": true,
+"generic_name": "DAPAGLIFLOZIN",
+"indications": "FARXIGA (dapagliflozin) is indicated: • To reduce the risk of sustained eGFR decline, end-stage kidney disease, cardiovascular (CV) death, and hospitalization for heart failure in adults with chronic kidney disease at risk of progression. • To reduce the risk of CV death, hospitalization for heart failure, and urgent heart failure visit in adults with heart failure. • To reduce the risk of hospitalization for heart failure in adults with type 2 diabetes mellitus and either established CV disease or multiple CV risk factors. • As an adjunct to diet and exercise to improve glycemic control in adults and pediatric patients aged 10 years and older with type 2 diabetes mellitus. Limitations of Use • FARXIGA is not recommended for use to improve glycemic control in patients with type 1 diabetes mellitus [see Warnings and Precautions (5.1) ] . • FARXIGA is not recommended for use to improve glycemic control in patients with type 2 diabetes mellitus with an eGFR less than 45 mL/min/1.73 m 2 . FARXIGA is likely to be ineffective in this setting based upon its mechanism of action. • FARXIGA is not recommended for the treatment of chronic kidney disease in patients with polycystic kidney…",
+"manufacturers": [
+"A-S Medication Solutions"
+],
+"mechanism": "Sodium-glucose cotransporter 2 (SGLT2), expressed in the proximal renal tubules, is responsible for the majority of the reabsorption of filtered glucose from the tubular lumen. Dapagliflozin is an inhibitor of SGLT2. By inhibiting SGLT2, dapagliflozin reduces reabsorption of filtered glucose and thereby promotes urinary glucose excretion. Dapagliflozin also reduces sodium reabsorption and increases the delivery of sodium to the distal tubule. This may influence several physiological functions including, but not restricted to, lowering both pre- and afterload of the heart and downregulation of sympathetic activity, and decreased intraglomerular pressure which is believed to be mediated by increased tubuloglomerular feedback.",
+"pharm_class_epc": [],
+"pharm_class_moa": [],
+"route": [
+"Oral"
+],
+"rxcui": "1486977",
+"set_id": "01f90c94-71cb-4a1f-81ff-8004b850529b",
+"unii": "887K2391VH"
+},
+"query": "v2:dapagliflozin"
+},
+"x-dapagliflozin-farxiga": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:dapagliflozin farxiga"
+},
+"x-daratumumab": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [
+"Darzalex",
+"Darzalex IV"
+],
+"exact_match": true,
+"generic_name": "DARATUMUMAB",
+"indications": "DARZALEX is indicated for the treatment of adult patients with multiple myeloma: in combination with lenalidomide and dexamethasone in newly diagnosed patients who are ineligible for autologous stem cell transplant and in patients with relapsed or refractory multiple myeloma who have received at least one prior therapy. in combination with bortezomib, melphalan and prednisone in newly diagnosed patients who are ineligible for autologous stem cell transplant. in combination with bortezomib, thalidomide, and dexamethasone in newly diagnosed patients who are eligible for autologous stem cell transplant. in combination with bortezomib and dexamethasone in patients who have received at least one prior therapy. in combination with carfilzomib and dexamethasone in patients with relapsed or refractory multiple myeloma who have received one to three prior lines of therapy. in combination with pomalidomide and dexamethasone in patients who have received at least two prior therapies including lenalidomide and a proteasome inhibitor. as monotherapy, in patients who have received at least three prior lines of therapy including a proteasome inhibitor (PI) and an immunomodulatory agent or who…",
+"manufacturers": [
+"Janssen Biotech, Inc."
+],
+"mechanism": "CD38 is a transmembrane glycoprotein (48 kDa) expressed on the surface of hematopoietic cells, including multiple myeloma and other cell types and tissues and has multiple functions, such as receptor mediated adhesion, signaling, and modulation of cyclase and hydrolase activity. Daratumumab is an IgG1κ human monoclonal antibody (mAb) that binds to CD38 and inhibits the growth of CD38 expressing tumor cells by inducing apoptosis directly through Fc mediated cross linking as well as by immune-mediated tumor cell lysis through complement dependent cytotoxicity (CDC), antibody dependent cell mediated cytotoxicity (ADCC) and antibody dependent cellular phagocytosis (ADCP). A subset of myeloid derived suppressor cells (CD38+MDSCs), regulatory T cells (CD38+T regs ) and B cells (CD38+B regs ) are decreased by daratumumab.",
+"pharm_class_epc": [
+"CD38-directed Cytolytic Antibody"
+],
+"pharm_class_moa": [
+"CD38-directed Antibody Interactions"
+],
+"route": [
+"Intravenous"
+],
+"rxcui": "1721951",
+"set_id": "a4d0efe9-5e54-467e-9eb4-56fa7d53b60b",
+"unii": "4Z63YK6E0E"
+},
+"query": "v2:daratumumab"
+},
+"x-darqeen": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:darqeen"
+},
+"x-dead-sea-peloid": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:dead sea peloid"
 },
 "x-degarelix": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -1717,6 +2288,11 @@
 "unii": "IY9XDZ35W2"
 },
 "query": "v2:dextrose"
+},
+"x-dezamizumab": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:dezamizumab"
 },
 "x-diazepam": {
 "fetched_at": "2026-12-07T11:44:53.133364+00:00",
@@ -1937,6 +2513,11 @@
 },
 "query": "v2:duloxetine"
 },
+"x-duostim": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:duostim"
+},
 "x-eisen-carboxymaltose": {
 "fetched_at": "2026-12-07T12:21:41.022633+00:00",
 "label": null,
@@ -1971,6 +2552,16 @@
 "fetched_at": "2026-12-07T10:21:05.661325+00:00",
 "label": null,
 "query": "emla spray"
+},
+"x-enantone": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:enantone"
+},
+"x-epelsiban": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:epelsiban"
 },
 "x-erzhi-tiangui-granule": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -2041,6 +2632,11 @@
 "label": null,
 "query": "v2:ethiodized poppyseed oil"
 },
+"x-experimental-magnesium-oxide": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:experimental magnesium oxide"
+},
 "x-fairhaven-pro-for-men": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
@@ -2103,10 +2699,30 @@
 },
 "query": "v2:ferric carboxymaltose"
 },
+"x-fertilo": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:fertilo"
+},
+"x-fertitonex": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:fertitonex"
+},
 "x-fetal-reduction": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:fetal reduction"
+},
+"x-filgotinib": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:filgotinib"
+},
+"x-fludrocortisone-milligrams": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:fludrocortisone milligrams"
 },
 "x-folitime": {
 "fetched_at": "2026-12-07T11:44:53.133364+00:00",
@@ -2132,6 +2748,11 @@
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:fpt"
+},
+"x-fuke-qianjin": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:fuke qianjin"
 },
 "x-furosemide": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -2191,6 +2812,16 @@
 },
 "query": "v2:gabapentin"
 },
+"x-gas-medical-ozone": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:gas medical ozone"
+},
+"x-gdc": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:gdc"
+},
 "x-gensci094": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
@@ -2200,6 +2831,11 @@
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:gestodene ethinylestradiol"
+},
+"x-gm-csf": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:gm csf"
 },
 "x-gonadorelin": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -2225,6 +2861,16 @@
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:green tea extract"
+},
+"x-growth-factor-platelet-derived": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:growth factor platelet derived"
+},
+"x-growth-factors": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:growth factors"
 },
 "x-guaifenesin": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -2258,6 +2904,21 @@
 "label": null,
 "query": "v2:guilingji"
 },
+"x-guilu-erxian-liquid": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:guilu erxian liquid"
+},
+"x-guishen-yijing": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:guishen yijing"
+},
+"x-guishen-yijing-formula": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:guishen yijing formula"
+},
 "x-gushen-antai-pill": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
@@ -2278,10 +2939,20 @@
 "label": null,
 "query": "v2:hair sampling"
 },
+"x-hhmg": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:hhmg"
+},
 "x-hrt": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:hrt"
+},
+"x-huc-mscs-transplantation": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:huc mscs transplantation"
 },
 "x-human-albumin": {
 "fetched_at": "2026-12-07T12:21:41.022633+00:00",
@@ -2310,6 +2981,11 @@
 },
 "query": "v2:human albumin"
 },
+"x-human-immunoglobulins-cls-behring": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:human immunoglobulins cls behring"
+},
 "x-human-normal-immunoglobulin": {
 "fetched_at": "2026-12-07T12:21:41.022633+00:00",
 "label": null,
@@ -2319,6 +2995,33 @@
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:hyaluronan binding system"
+},
+"x-hyaluronic-acid": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [
+"ClearSoothingCream",
+"EyeOne eyelid cleansing tools",
+"Intimate CareGel"
+],
+"exact_match": true,
+"generic_name": "HYALURONIC ACID",
+"indications": "Take an appropriate amount of theproduct and gently dab it onto the forehead.cheeks, nose, and chin using your fingertips.Gently spread the moisturizer evenly overyour entire face with your fingertips",
+"manufacturers": [
+"Shengnan (Guangzhou) Cosmetics Co., LTD"
+],
+"mechanism": "",
+"pharm_class_epc": [],
+"pharm_class_moa": [],
+"route": [
+"Cutaneous"
+],
+"rxcui": null,
+"set_id": "2ac88f9a-a41b-1978-e063-6394a90a2421",
+"unii": "S270N0TRQY"
+},
+"query": "v2:hyaluronic acid"
 },
 "x-hydration": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -2394,6 +3097,29 @@
 "fetched_at": "2026-12-07T11:44:53.133364+00:00",
 "label": null,
 "query": "v2:hydroquinidine hydrochloride"
+},
+"x-hydroxyprogesterone-caproate": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [],
+"exact_match": true,
+"generic_name": "HYDROXYPROGESTERONE CAPROATE",
+"indications": "INDICATIONS AND USAGE Hydroxyprogesterone Caproate Injection, USP is indicated in non-pregnant women: for the treatment of advanced adenocarcinoma of the uterine corpus (Stage III or IV); in the management of amenorrhea (primary and secondary) and abnormal uterine bleeding due to hormonal imbalance in the absence of organic pathology, such as submucous fibroids or uterine cancer; as a test for endogenous estrogen production and for the production of secretory endometrium and desquamation.",
+"manufacturers": [
+"Eugia US LLC"
+],
+"mechanism": "",
+"pharm_class_epc": [],
+"pharm_class_moa": [],
+"route": [
+"Intramuscular"
+],
+"rxcui": "1087964",
+"set_id": "687bcf42-f437-42c7-8909-a91f621f55df",
+"unii": "276F2O42F5"
+},
+"query": "v2:hydroxyprogesterone caproate"
 },
 "x-ibuprofen": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -2485,10 +3211,25 @@
 "label": null,
 "query": "v2:induction with aromataze inhibitor"
 },
+"x-infliximab-azathioprine": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:infliximab azathioprine"
+},
 "x-influenza-vaccine": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:influenza vaccine"
+},
+"x-injectable-platelet-rich-fibrin": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:injectable platelet rich fibrin"
+},
+"x-insertion-of-dydrogeserone": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:insertion of dydrogeserone"
 },
 "x-insulin": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -2579,6 +3320,33 @@
 "label": null,
 "query": "v2:ionomycin sigma"
 },
+"x-iron": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [
+"Ferrum Metallicum 6X",
+"Ferrum metallicum",
+"Real Summer"
+],
+"exact_match": true,
+"generic_name": "IRON",
+"indications": "Use: For temporary relief of exhaustion, muscle weakness, pallor. May also be used for standard homeopathic indications or as directed by your physician.",
+"manufacturers": [
+"True Botanica, LLC"
+],
+"mechanism": "",
+"pharm_class_epc": [],
+"pharm_class_moa": [],
+"route": [
+"Oral"
+],
+"rxcui": null,
+"set_id": "2392929c-996b-01e0-e063-6394a90aa2b9",
+"unii": "E1UOL152H7"
+},
+"query": "v2:iron"
+},
 "x-isifera": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
@@ -2656,6 +3424,35 @@
 },
 "query": "v2:isotretinoin"
 },
+"x-ivermectin": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [
+"Soolantra",
+"Stromectol"
+],
+"exact_match": true,
+"generic_name": "IVERMECTIN",
+"indications": "INDICATIONS AND USAGE Ivermectin is indicated for the treatment of the following infections: Strongyloidiasis of the intestinal tract Ivermectin is indicated for the treatment of intestinal (i.e., nondisseminated) strongyloidiasis due to the nematode parasite Strongyloides stercoralis . This indication is based on clinical studies of both comparative and open-label designs, in which 64-100% of infected patients were cured following a single 200-mcg/kg dose of ivermectin (See CLINICAL PHARMACOLOGY, Clinical Studies ). Onchocerciasis Ivermectin is indicated for the treatment of onchocerciasis due to the nematode parasite Onchocerca volvulus . This indication is based on randomized, double-blind, placebo-controlled and comparative studies conducted in 1427 patients in onchocerciasis-endemic areas of West Africa. The comparative studies used diethylcarbamazine citrate (DEC-C). NOTE: Ivermectin has no activity against adult Onchocerca volvulus parasites. The adult parasites reside in subcutaneous nodules which are infrequently palpable. Surgical excision of these nodules (nodulectomy) may be considered in the management of patients with onchocerciasis, since this procedure will…",
+"manufacturers": [
+"Asclemed USA, Inc."
+],
+"mechanism": "",
+"pharm_class_epc": [
+"Antiparasitic",
+"Pediculicide"
+],
+"pharm_class_moa": [],
+"route": [
+"Oral"
+],
+"rxcui": "311207",
+"set_id": "014e33e7-c07d-4feb-a2cf-7cd160b1facd",
+"unii": "8883YP2R6D"
+},
+"query": "v2:ivermectin"
+},
 "x-ivf-icsi": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
@@ -2665,6 +3462,16 @@
 "fetched_at": "2026-12-07T11:44:53.133364+00:00",
 "label": null,
 "query": "v2:ivf m hp inj"
+},
+"x-ivig": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:ivig"
+},
+"x-jiajian-guishen": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:jiajian guishen"
 },
 "x-ketoprofen": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -2770,6 +3577,11 @@
 "label": null,
 "query": "v2:lactobacillus crispatus"
 },
+"x-lactobacillus-rhamnosus": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:lactobacillus rhamnosus"
+},
 "x-lactobacillus-salivarius-cect5713": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
@@ -2845,6 +3657,11 @@
 "unii": "5W7SIA7YZW"
 },
 "query": "v2:levonorgestrel"
+},
+"x-levonorgestrel-implant": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:levonorgestrel implant"
 },
 "x-levothyroxine": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -2933,6 +3750,11 @@
 "unii": "98PI200987"
 },
 "query": "v2:lidocaine"
+},
+"x-lidocaine-ampoule": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:lidocaine % ampoule"
 },
 "x-lidocaine-hydrochloride-monohydrate": {
 "fetched_at": "2026-12-07T11:44:53.133364+00:00",
@@ -3163,6 +3985,11 @@
 },
 "query": "v2:magnesium sulfate"
 },
+"x-marvelon": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:marvelon"
+},
 "x-medical-prescription-after-ovulation": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
@@ -3173,10 +4000,49 @@
 "label": null,
 "query": "v2:medical prescription before ovulation"
 },
+"x-medroxiprogesterona": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:medroxiprogesterona"
+},
+"x-megace": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:megace"
+},
 "x-melats-p": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:melats p"
+},
+"x-mepolizumab": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [
+"Nucala"
+],
+"exact_match": true,
+"generic_name": "MEPOLIZUMAB",
+"indications": "NUCALA is an interleukin-5 (IL-5) antagonist monoclonal antibody (IgG1 kappa) indicated for: • Add-on maintenance treatment of adult and pediatric patients aged 6 years and older with severe asthma and with an eosinophilic phenotype. ( 1.1 ) • Add-on maintenance treatment of adult patients aged 18 years and older with chronic rhinosinusitis with nasal polyps (CRSwNP). ( 1.2 ) • Add-on maintenance treatment of adult patients with inadequately controlled chronic obstructive pulmonary disease (COPD) and an eosinophilic phenotype. ( 1.3 ) • The treatment of adult patients with eosinophilic granulomatosis with polyangiitis (EGPA). ( 1.4 ) • The treatment of adult and pediatric patients aged 12 years and older with hypereosinophilic syndrome (HES) for greater than or equal to 6 months without an identifiable non-hematologic secondary cause. ( 1.5 ) Limitations of use: Not for relief of acute bronchospasm or status asthmaticus. ( 1.1 , 1.3 ) 1.1 Maintenance Treatment of Severe Asthma NUCALA is indicated for the add-on maintenance treatment of adult and pediatric patients aged 6 years and older with severe asthma and with an eosinophilic phenotype [see Use in Specific Populations ( 8.4 ),…",
+"manufacturers": [
+"GlaxoSmithKline LLC"
+],
+"mechanism": "Mepolizumab is an IL-5 antagonist (IgG1 kappa). IL-5 is the major cytokine responsible for the growth and differentiation, recruitment, activation, and survival of eosinophils. Mepolizumab binds to IL-5 with a dissociation constant of 100 pM, inhibiting the bioactivity of IL-5 by blocking its binding to the alpha chain of the IL-5 receptor complex expressed on the eosinophil cell surface. Inflammation is an important component in the pathogenesis of asthma, CRSwNP, COPD, EGPA, and HES. Multiple cell types (e.g., mast cells, eosinophils, neutrophils, macrophages, lymphocytes) and mediators (e.g., histamine, eicosanoids, leukotrienes, cytokines) are involved in inflammation. Mepolizumab, by inhibiting IL-5 signaling, reduces the production and survival of eosinophils; however, the mechanism of mepolizumab action in asthma, CRSwNP, COPD, EGPA, and HES has not been definitively established.",
+"pharm_class_epc": [
+"Interleukin-5 Antagonist"
+],
+"pharm_class_moa": [
+"Interleukin-5 Antagonists"
+],
+"route": [
+"Subcutaneous"
+],
+"rxcui": "1720601",
+"set_id": "fefb887c-e4ac-431e-8893-e9d1a5a63fea",
+"unii": "90Z2UF0E52"
+},
+"query": "v2:mepolizumab"
 },
 "x-met": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -3324,6 +4190,11 @@
 "label": null,
 "query": "v2:metronidazole suppositories"
 },
+"x-mibavademab": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:mibavademab"
+},
 "x-microgynon": {
 "fetched_at": "2026-12-07T12:21:41.022633+00:00",
 "label": null,
@@ -3355,6 +4226,16 @@
 "unii": "R60L0SM5BC"
 },
 "query": "v2:midazolam"
+},
+"x-mirena": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:mirena"
+},
+"x-miridesap": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:miridesap"
 },
 "x-misoprostol": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -3435,10 +4316,66 @@
 "label": null,
 "query": "natesto nasal"
 },
+"x-natestotm": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:natestotm"
+},
 "x-natriumklorid-ml": {
 "fetched_at": "2026-12-07T11:44:53.133364+00:00",
 "label": null,
 "query": "v2:natriumklorid ml"
+},
+"x-natrum-muriaticum": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [
+"BMNP Nat Mur",
+"Nat Mur"
+],
+"exact_match": true,
+"generic_name": "NATRUM MURIATICUM",
+"indications": "Uses Temporarily relieves symptoms associated with Excessive moisture Nasal discharge Watery eyes Dryness of the lips, skin, or eyes",
+"manufacturers": [
+"Martin & Pleasance Pty Ltd"
+],
+"mechanism": "",
+"pharm_class_epc": [],
+"pharm_class_moa": [],
+"route": [
+"Oral"
+],
+"rxcui": null,
+"set_id": "08da6353-9625-4e8f-8575-a2b49f5d2ac6",
+"unii": "451W47IQ8X"
+},
+"query": "v2:natrum muriaticum"
+},
+"x-nintedanib": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [
+"Ofev"
+],
+"exact_match": true,
+"generic_name": "NINTEDANIB",
+"indications": "Nintedanib capsules are a kinase inhibitor indicated in adults for: Treatment of idiopathic pulmonary fibrosis (IPF). ( 1.1 ) Treatment of chronic fibrosing interstitial lung diseases (ILDs) with a progressive phenotype ( 1.2 ) 1.1 Idiopathic Pulmonary Fibrosis Nintedanib capsules are indicated for the treatment of adults with idiopathic pulmonary fibrosis (IPF). 1.2 Chronic Fibrosing Interstitial Lung Diseases with a Progressive Phenotype Nintedanib capsules are indicated for the treatment of adults with chronic fibrosing interstitial lung diseases (ILDs) with a progressive phenotype [see Clinical Studies (14.2) ].",
+"manufacturers": [
+"EPIC PHARMA LLC"
+],
+"mechanism": "Nintedanib is a small molecule that inhibits multiple receptor tyrosine kinases (RTKs) and non-receptor tyrosine kinases (nRTKs). Nintedanib inhibits the following RTKs: platelet-derived growth factor receptor (PDGFR) α and β, fibroblast growth factor receptor (FGFR) 1-3, vascular endothelial growth factor receptor (VEGFR) 1-3, colony stimulating factor 1 receptor (CSF1R), and Fms-like tyrosine kinase-3 (FLT-3). These kinases except for FLT-3 have been implicated in pathogenesis of interstitial lung diseases (ILD). Nintedanib binds competitively to the adenosine triphosphate (ATP) binding pocket of these kinases and blocks the intracellular signaling cascades, which have been demonstrated to be involved in the pathogenesis of fibrotic tissue remodeling in ILD. Nintedanib also inhibits the following nRTKs: Lck, Lyn and Src kinases. The contribution of FLT-3 and nRTK inhibition to…",
+"pharm_class_epc": [],
+"pharm_class_moa": [],
+"route": [
+"Oral"
+],
+"rxcui": "1592742",
+"set_id": "0e12f080-fcb4-465f-b988-4fa2c79f49aa",
+"unii": "42F62RTZ4G"
+},
+"query": "v2:nintedanib"
 },
 "x-nitroglycerin": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -3496,6 +4433,11 @@
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:nss"
+},
+"x-ociperlimab": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:ociperlimab"
 },
 "x-of-uhcg": {
 "fetched_at": "2026-12-08T20:16:47.539956+00:00",
@@ -3683,6 +4625,35 @@
 "label": null,
 "query": "v2:pbmc immunomodulated with ifnt"
 },
+"x-pembrolizumab": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [
+"Keytruda"
+],
+"exact_match": true,
+"generic_name": "PEMBROLIZUMAB",
+"indications": "KEYTRUDA is a programmed death receptor-1 (PD-1)-blocking antibody indicated: Melanoma for the treatment of patients with unresectable or metastatic melanoma. ( 1.1 ) for the adjuvant treatment of adult and pediatric (12 years and older) patients with Stage IIB, IIC, or III melanoma following complete resection. ( 1.1 ) Non-Small Cell Lung Cancer (NSCLC) in combination with pemetrexed and platinum chemotherapy, as first-line treatment of patients with metastatic nonsquamous NSCLC, with no EGFR or ALK genomic tumor aberrations. ( 1.2 ) in combination with carboplatin and either paclitaxel or paclitaxel protein-bound, as first-line treatment of patients with metastatic squamous NSCLC. ( 1.2 ) as a single agent for the first-line treatment of patients with NSCLC expressing PD-L1 [Tumor Proportion Score (TPS) ≥1%] as determined by an FDA-authorized test, with no EGFR or ALK genomic tumor aberrations, and is: Stage III where patients are not candidates for surgical resection or definitive chemoradiation, or metastatic. ( 1.2 , 2.1 ) as a single agent for the treatment of patients with metastatic NSCLC whose tumors express PD-L1 (TPS ≥1%) as determined by an FDA-authorized test, with…",
+"manufacturers": [
+"Merck Sharp & Dohme LLC"
+],
+"mechanism": "Binding of the PD-1 ligands, PD-L1 and PD-L2, to the PD-1 receptor found on T cells, inhibits T cell proliferation and cytokine production. Upregulation of PD-1 ligands occurs in some tumors and signaling through this pathway can contribute to inhibition of active T-cell immune surveillance of tumors. Pembrolizumab is a monoclonal antibody that binds to the PD-1 receptor and blocks its interaction with PD-L1 and PD-L2, releasing PD-1 pathway-mediated inhibition of the immune response, including the anti-tumor immune response. In syngeneic mouse tumor models, blocking PD-1 activity resulted in decreased tumor growth. In syngeneic mouse tumor models, combination treatment of a PD-1 blocking antibody and kinase inhibitor lenvatinib decreased tumor-associated macrophages, increased activated cytotoxic T cells, and reduced tumor growth compared to either treatment alone.",
+"pharm_class_epc": [
+"Programmed Death Receptor-1 Blocking Antibody"
+],
+"pharm_class_moa": [
+"Programmed Death Receptor-1-directed Antibody Interactions"
+],
+"route": [
+"Intravenous"
+],
+"rxcui": "1657746",
+"set_id": "9333c79b-d487-4538-a9f0-71b91a02b287",
+"unii": "DPT0O3T46P"
+},
+"query": "v2:pembrolizumab"
+},
 "x-pep2dia": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
@@ -3708,15 +4679,57 @@
 "label": null,
 "query": "v2:placebos"
 },
+"x-placental-biopsy": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:placental biopsy"
+},
+"x-plasma-autologo": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:plasma autologo"
+},
 "x-platelet-concentrate": {
 "fetched_at": "2026-12-07T11:44:53.133364+00:00",
 "label": null,
 "query": "v2:platelet concentrate"
 },
+"x-plerixafor": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [
+"Mozobil"
+],
+"exact_match": true,
+"generic_name": "PLERIXAFOR",
+"indications": "Mozobil is indicated in combination with filgrastim to mobilize hematopoietic stem cells (HSCs) to the peripheral blood for collection and subsequent autologous transplantation in patients with non-Hodgkin's lymphoma (NHL) or multiple myeloma (MM). Mozobil, a hematopoietic stem cell mobilizer, is indicated in combination with filgrastim to mobilize hematopoietic stem cells (HSCs) to the peripheral blood for collection and subsequent autologous transplantation in patients with non-Hodgkin's lymphoma or multiple myeloma. ( 1 )",
+"manufacturers": [
+"Sanofi-Aventis U.S. LLC"
+],
+"mechanism": "Plerixafor is an inhibitor of the CXCR4 chemokine receptor and blocks binding of its cognate ligand, stromal cell-derived factor-1α (SDF-1α). SDF-1α and CXCR4 are recognized to play a role in the trafficking and homing of human hematopoietic stem cells (HSCs) to the marrow compartment. Once in the marrow, stem cell CXCR4 can act to help anchor these cells to the marrow matrix, either directly via SDF-1α or through the induction of other adhesion molecules. Treatment with plerixafor resulted in leukocytosis and elevations in circulating hematopoietic progenitor cells in mice, dogs and humans. CD34+ cells mobilized by plerixafor were capable of engraftment with long-term repopulating capacity up to one year in canine transplantation models.",
+"pharm_class_epc": [
+"Hematopoietic Stem Cell Mobilizer"
+],
+"pharm_class_moa": [],
+"route": [
+"Subcutaneous"
+],
+"rxcui": "828700",
+"set_id": "0ed08d2b-5051-46b2-aa37-1d6275bf9003",
+"unii": "S915P5499N"
+},
+"query": "v2:plerixafor"
+},
 "x-po-acetaminophen": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:po acetaminophen"
+},
+"x-polygeline": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:polygeline"
 },
 "x-post-ovulation-decoction": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -3742,6 +4755,11 @@
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:procedure"
+},
+"x-progestagen": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:progestagen"
 },
 "x-progesteron-tid": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -3833,6 +4851,21 @@
 },
 "query": "v2:propranolol hydrochloride"
 },
+"x-proxeed": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:proxeed"
+},
+"x-recombinant-follicular-stimulating-hormone": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:recombinant follicular stimulating hormone"
+},
+"x-regular-serum-screening": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:regular serum screening"
+},
 "x-rehydration": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": {
@@ -3921,6 +4954,35 @@
 },
 "query": "v2:rifapentine"
 },
+"x-rituximab": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": {
+"boxed_warning": "WARNING: FATAL INFUSION-RELATED REACTIONS, SEVERE MUCOCUTANEOUS REACTIONS, HEPATITIS B VIRUS REACTIVATION and PROGRESSIVE MULTIFOCAL LEUKOENCEPHALOPATHY WARNING: FATAL INFUSION-RELATED REACTIONS, SEVERE MUCOCUTANEOUS REACTIONS, HEPATITIS B VIRUS REACTIVATION and PROGRESSIVE MULTIFOCAL LEUKOENCEPHALOPATHY See full prescribing information for complete boxed warning. Fatal infusion-related reactions within 24 hours of RITUXAN infusion; approximately 80% of fatal reactions occurred with first infusion. Monitor patients and discontinue RITUXAN infusion for severe reactions ( 5.1 ). Severe…",
+"brand_names": [
+"Rituxan"
+],
+"exact_match": true,
+"generic_name": "RITUXIMAB",
+"indications": "RITUXAN is a CD20-directed cytolytic antibody indicated for the treatment of: Adult patients with Non-Hodgkin's Lymphoma (NHL) ( 1.1 ). Relapsed or refractory, low grade or follicular, CD20-positive B-cell NHL as a single agent. Previously untreated follicular, CD20-positive, B-cell NHL in combination with first line chemotherapy and, in patients achieving a complete or partial response to a rituximab product in combination with chemotherapy, as single-agent maintenance therapy. Non-progressing (including stable disease), low-grade, CD20-positive, B-cell NHL as a single agent after first-line cyclophosphamide, vincristine, and prednisone (CVP) chemotherapy. Previously untreated diffuse large B-cell, CD20-positive NHL in combination with (cyclophosphamide, doxorubicin, vincristine, and prednisone) (CHOP) or other anthracycline-based chemotherapy regimens. Pediatric patients aged 6 months and older with mature B-cell NHL and mature B-cell acute leukemia (B-AL) ( 1.1 ) Previously untreated, advanced stage, CD20-positive, diffuse large B-cell lymphoma (DLBCL), Burkitt lymphoma (BL), Burkitt-like lymphoma (BLL) or mature B-cell acute leukemia (B-AL) in combination with chemotherapy.…",
+"manufacturers": [
+"Genentech, Inc."
+],
+"mechanism": "Rituximab is a monoclonal antibody that targets the CD20 antigen expressed on the surface of pre-B and mature B-lymphocytes. Upon binding to CD20, rituximab mediates B-cell lysis. Possible mechanisms of cell lysis include complement dependent cytotoxicity (CDC) and antibody dependent cell mediated cytotoxicity (ADCC). B cells are believed to play a role in the pathogenesis of rheumatoid arthritis (RA) and associated chronic synovitis. In this setting, B cells may be acting at multiple sites in the autoimmune/inflammatory process, including through production of rheumatoid factor (RF) and other autoantibodies, antigen presentation, T-cell activation, and/or proinflammatory cytokine production.",
+"pharm_class_epc": [
+"CD20-directed Cytolytic Antibody"
+],
+"pharm_class_moa": [
+"CD20-directed Antibody Interactions"
+],
+"route": [
+"Intravenous"
+],
+"rxcui": "1657862",
+"set_id": "b172773b-3905-4a1c-ad95-bab4b6126563",
+"unii": "4F4X42SYQ6"
+},
+"query": "v2:rituximab"
+},
 "x-rosafem": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
@@ -3970,6 +5032,67 @@
 "label": null,
 "query": "v2:salidroside"
 },
+"x-salsalate": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": {
+"boxed_warning": "Cardiovascular Risk NSAIDs may cause an increased risk of serious cardiovascular thrombotic events, myocardial infarction, and stroke, which can be fatal. This risk may increase with duration of use. Patients with cardiovascular disease or risk factors for cardiovascular disease may be at greater risk (see WARNINGS and CLINICAL TRIALS ). Salsalate tablets are contraindicated for the treatment of perioperative pain in the setting of coronary artery bypass graft (CABG) surgery (see WARNINGS ). Gastrointestinal Risk NSAIDs cause an increased risk of serious gastrointestinal adverse events…",
+"brand_names": [],
+"exact_match": true,
+"generic_name": "SALSALATE",
+"indications": "INDICATIONS AND USAGE Carefully consider the potential benefits and risks of Salsalate tablets and other treatment options before deciding to use Salsalate tablets. Use the lowest effective dose for the shortest duration consistent with individual patient treatment goals (see WARNINGS ). Salsalate is indicated for relief of the signs and symptoms of rheumatoid arthritis, osteoarthritis and related rheumatic disorder.",
+"manufacturers": [
+"Amneal Pharmaceuticals LLC"
+],
+"mechanism": "",
+"pharm_class_epc": [],
+"pharm_class_moa": [],
+"route": [
+"Oral"
+],
+"rxcui": "312899",
+"set_id": "213f0930-4a4a-4894-90b9-70c12daaa093",
+"unii": "V9MO595C9I"
+},
+"query": "v2:salsalate"
+},
+"x-sargramostim": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [
+"Leukine"
+],
+"exact_match": true,
+"generic_name": "SARGRAMOSTIM",
+"indications": "LEUKINE is a leukocyte growth factor indicated: To shorten time to neutrophil recovery and to reduce the incidence of severe and life-threatening infections and infections resulting in death following induction chemotherapy in adult patients 55 years and older with acute myeloid leukemia (AML). ( 1.1 ) For the mobilization of hematopoietic progenitor cells into peripheral blood for collection by leukapheresis and autologous transplantation in adult patients. ( 1.2 ) For the acceleration of myeloid reconstitution following autologous bone marrow or peripheral blood progenitor cell transplantation in adult and pediatric patients 2 years of age and older. ( 1.3 ) For the acceleration of myeloid reconstitution following allogeneic bone marrow transplantation in adult and pediatric patients 2 years of age and older. ( 1.4 ) For treatment of delayed neutrophil recovery or graft failure after autologous or allogeneic bone marrow transplantation in adult and pediatric patients 2 years of age and older. ( 1.5 ) To increase survival in adult and pediatric patients from birth to 17 years of age acutely exposed to myelosuppressive doses of radiation (Hematopoietic Syndrome of Acute Radiation…",
+"manufacturers": [
+"Partner Therapeutics, Inc."
+],
+"mechanism": "Sargramostim (GM-CSF) belongs to a group of growth factors termed colony-stimulating factors which support survival, clonal expansion, and differentiation of hematopoietic progenitor cells. GM-CSF induces partially committed progenitor cells to divide and differentiate in the granulocyte-macrophage pathways which include neutrophils, monocytes/macrophages and myeloid-derived dendritic cells. GM-CSF is also capable of activating mature granulocytes and macrophages. GM-CSF is a multilineage factor and, in addition to dose-dependent effects on the myelomonocytic lineage, can promote the proliferation of megakaryocytic and erythroid progenitors. However, other factors are required to induce complete maturation in these two lineages. The various cellular responses (i.e., division, maturation, activation) are induced through GM-CSF binding to specific receptors expressed on the cell surface…",
+"pharm_class_epc": [
+"Leukocyte Growth Factor"
+],
+"pharm_class_moa": [],
+"route": [
+"Intravenous",
+"Subcutaneous"
+],
+"rxcui": "208083",
+"set_id": "bb9a3820-f31a-4dd9-bef4-97094c01a398",
+"unii": "5TAA004E22"
+},
+"query": "v2:sargramostim"
+},
+"x-sars-cov-infection": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:sars cov infection"
+},
+"x-sars-cov-vaccination": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:sars cov vaccination"
+},
 "x-secretomes": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
@@ -3990,6 +5113,21 @@
 "label": null,
 "query": "v2:sequential ivm system"
 },
+"x-shen-hai-long": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:shen hai long"
+},
+"x-sheng-jing": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:sheng jing"
+},
+"x-shoutai-pill": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:shoutai pill"
+},
 "x-shr7280": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
@@ -3999,6 +5137,11 @@
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:simeprevir"
+},
+"x-sirukumab": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:sirukumab"
 },
 "x-sitagliptin": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -4025,6 +5168,33 @@
 "unii": "494P4635I6"
 },
 "query": "v2:sitagliptin"
+},
+"x-sodium-hyaluronate": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [
+"SHINE pH CLEANSING",
+"SHINE pH ESSENCE",
+"SHINE pH MOISTURE"
+],
+"exact_match": true,
+"generic_name": "SODIUM HYALURONATE",
+"indications": "Step 1 Wash your hands thoroughly before opening the product packaging. Step 2 Hold the handle and partially remove the product. Then pull on the cap portion of the packaging to remove it along with the packaging. Step 3 Holding the handle, press the plunger all the way down to apply the entire contents to the vulva. Step 4 After use, gently rinse with water. Dispose of the used product along with its packaging.",
+"manufacturers": [
+"CH BIO CO., LTD."
+],
+"mechanism": "",
+"pharm_class_epc": [],
+"pharm_class_moa": [],
+"route": [
+"Vaginal"
+],
+"rxcui": null,
+"set_id": "2edc4479-fb5a-d8a9-e063-6394a90a0db3",
+"unii": "YSE9PPT4TH"
+},
+"query": "v2:sodium hyaluronate"
 },
 "x-sodium-tungstate": {
 "fetched_at": "2026-12-07T12:21:41.022633+00:00",
@@ -4065,6 +5235,33 @@
 "label": null,
 "query": "v2:sperm collection"
 },
+"x-spironolactone": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [],
+"exact_match": true,
+"generic_name": "SPIRONOLACTONE",
+"indications": "Spironolactone is an aldosterone antagonist indicated for: The treatment of NYHA Class III-IV heart failure and reduced ejection fraction to increase survival, manage edema, and to reduce the need for hospitalization for heart failure ( 1.1 ). Use as an add-on therapy for the treatment of hypertension, to lower blood pressure. Lowering blood pressure reduces the risk of fatal and nonfatal cardiovascular events, primarily strokes and myocardial infarctions ( 1.2 ). The management of edema in adult patients who are cirrhotic when edema is not responsive to fluid and sodium restrictions and in the setting of nephrotic syndrome when treatment of the underlying disease, restriction of fluid and sodium intake, and the use of other diuretics produce an inadequate response ( 1.3 ). Treatment of primary hyperaldosteronism for: ( 1.4 ) Short-term preoperative treatment Long-term maintenance for patients with discrete aldosterone-producing adrenal adenomas who are not candidates for surgery and patients with bilateral micro or macronodular adrenal hyperplasia 1.1 Heart Failure Spironolactone is indicated for treatment of NYHA Class III-IV heart failure and reduced ejection fraction to…",
+"manufacturers": [
+"A-S Medication Solutions"
+],
+"mechanism": "Spironolactone and its active metabolites are specific pharmacologic antagonists of aldosterone, acting primarily through competitive binding of receptors at the aldosterone-dependent sodium-potassium exchange site in the distal convoluted renal tubule. Spironolactone causes increased amounts of sodium and water to be excreted, while potassium is retained. Spironolactone acts both as a diuretic and as an antihypertensive drug by this mechanism. It may be given alone or with other diuretic agents that act more proximally in the renal tubule.",
+"pharm_class_epc": [
+"Aldosterone Antagonist"
+],
+"pharm_class_moa": [
+"Aldosterone Antagonists"
+],
+"route": [
+"Oral"
+],
+"rxcui": "198222",
+"set_id": "08738ad4-1607-4d55-af71-6790477353bd",
+"unii": "27O7W4T232"
+},
+"query": "v2:spironolactone"
+},
 "x-ssm": {
 "fetched_at": "2026-12-07T11:44:53.133364+00:00",
 "label": null,
@@ -4074,6 +5271,16 @@
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:strogen"
+},
+"x-strontium-chloride": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:strontium chloride"
+},
+"x-stsp": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:stsp"
 },
 "x-sufentanil": {
 "fetched_at": "2026-12-07T11:44:53.133364+00:00",
@@ -4098,6 +5305,16 @@
 "unii": "S9ZFX8403R"
 },
 "query": "v2:sufentanil"
+},
+"x-sugar-pill": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:sugar pill"
+},
+"x-tabletrozole-for-days": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:tabletrozole for days"
 },
 "x-tacrolimus": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -4125,15 +5342,84 @@
 },
 "query": "v2:tacrolimus"
 },
+"x-teverelix-dp": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:teverelix dp"
+},
+"x-thalidomide": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": {
+"boxed_warning": "WARNING: EMBRYO-FETAL TOXICITY AND VENOUS THROMBOEMBOLISM WARNING: EMBRYO-FETAL TOXICITY AND VENOUS THROMBOEMBOLISM See full prescribing information for complete boxed warning. EMBRYO-FETAL TOXICITY • If THALOMID is taken during pregnancy, it can cause severe birth defects or embryo-fetal death. THALOMID should never be used by females who are pregnant or who could be pregnant while taking the drug. Even a single dose [1 capsule (regardless of strength)] taken by a pregnant woman during her pregnancy can cause severe birth defects. • Pregnancy must be excluded before start of treatment.…",
+"brand_names": [
+"Thalomid"
+],
+"exact_match": true,
+"generic_name": "THALIDOMIDE",
+"indications": "• THALOMID in combination with dexamethasone is indicated for the treatment of patients with newly diagnosed multiple myeloma (MM). ( 1.1 ) • THALOMID is indicated for the acute treatment of the cutaneous manifestations of moderate to severe erythema nodosum leprosum (ENL). THALOMID is not indicated as monotherapy for such ENL treatment in the presence of moderate to severe neuritis. THALOMID is also indicated as maintenance therapy for prevention and suppression of the cutaneous manifestations of ENL recurrence. ( 1.2 ) 1.1 Multiple Myeloma THALOMID in combination with dexamethasone is indicated for the treatment of patients with newly diagnosed multiple myeloma (MM) [see Clinical Studies (14.1) ] . 1.2 Erythema Nodosum Leprosum THALOMID is indicated for the acute treatment of the cutaneous manifestations of moderate to severe erythema nodosum leprosum (ENL). THALOMID is not indicated as monotherapy for such ENL treatment in the presence of moderate to severe neuritis. THALOMID is also indicated as maintenance therapy for prevention and suppression of the cutaneous manifestations of ENL recurrence [see Clinical Studies (14.2) ].",
+"manufacturers": [
+"Celgene Corporation"
+],
+"mechanism": "The mechanism of action of THALOMID is not fully understood. Cellular activities of thalidomide are mediated through its target cereblon, a component of a cullin ring E3 ubiquitin ligase enzyme complex. THALOMID possesses immunomodulatory, anti-inflammatory and antiangiogenic properties. Available data from in vitro studies and clinical trials suggest that the immunologic effects of this compound can vary substantially under different conditions, but may be related to suppression of excessive tumor necrosis factor-alpha (TNF-α) production and down-modulation of selected cell surface adhesion molecules involved in leukocyte migration. For example, administration of thalidomide has been reported to decrease circulating levels of TNF-α in patients with erythema nodosum leprosum (ENL); however, it has also been shown to increase plasma TNF-α levels in HIV-seropositive patients. Other…",
+"pharm_class_epc": [],
+"pharm_class_moa": [],
+"route": [
+"Oral"
+],
+"rxcui": "200390",
+"set_id": "2eda833b-1357-4ed4-a093-194524fcb061",
+"unii": "4Z8R6ORS6L"
+},
+"query": "v2:thalidomide"
+},
 "x-thiopental": {
 "fetched_at": "2026-12-07T11:44:53.133364+00:00",
 "label": null,
 "query": "v2:thiopental"
 },
+"x-thymosin-alpha1": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:thymosin alpha1"
+},
 "x-thyroxine": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:thyroxine"
+},
+"x-tislelizumab": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": {
+"boxed_warning": "",
+"brand_names": [
+"Tevimbra"
+],
+"exact_match": false,
+"generic_name": "TISLELIZUMAB-JSGR",
+"indications": "TEVIMBRA is a programmed death receptor-1 (PD-1)-blocking antibody indicated for: Esophageal Cancer in combination with platinum-containing chemotherapy for the first-line treatment of adults with unresectable or metastatic esophageal squamous cell carcinoma (ESCC) whose tumors express PD-L1 (≥1). ( 1.1 ) as a single agent in adults with unresectable or metastatic esophageal squamous cell carcinoma (ESCC) after prior systemic chemotherapy that did not include a PD-(L)1 inhibitor. ( 1.1 ) Gastric Cancer in combination with platinum and fluoropyrimidine-based chemotherapy in adults for the first line treatment of unresectable or metastatic HER2-negative gastric or gastroesophageal junction adenocarcinoma whose tumors express PD-L1 (≥1). ( 1.2 ) Gastric, Gastroesophageal Junction, or Esophageal Adenocarcinoma in combination with zanidatamab-hrii and fluoropyrimidine- and platinum-containing chemotherapy in adults for the first line treatment of HER2-positive (IHC 3+ or IHC 2+/ISH+) unresectable locally advanced or metastatic gastric, gastroesophageal junction, or esophageal adenocarcinoma. ( 1.3 ) 1.1 Esophageal Cancer First-Line Treatment of Esophageal Squamous Cell Carcinoma…",
+"manufacturers": [
+"BeOne Medicines USA, Inc."
+],
+"mechanism": "Binding of the PD-1 ligands PD-L1 and PD-L2, to the PD-1 receptor found on T cells, inhibits T-cell proliferation and cytokine production. Upregulation of PD-1 ligands occurs in some tumors and signaling through this pathway can contribute to inhibition of active T-cell immune surveillance of tumors. Tislelizumab-jsgr binds to PD-1 and blocks its interaction with PD-L1 and PD-L2, releasing PD-1 pathway-mediated inhibition of the immune response, including the anti-tumor immune response. Tislelizumab-jsgr decreased tumor growth in xenograft models and a human PD-1 transgenic mouse model.",
+"pharm_class_epc": [
+"Programmed Death Receptor-1 Blocking Antibody"
+],
+"pharm_class_moa": [
+"Programmed Death Receptor-1-directed Antibody Interactions"
+],
+"route": [
+"Intravenous"
+],
+"rxcui": "2677432",
+"set_id": "08ef1e3e-496f-4b0b-94ee-fbba3cc1985a",
+"unii": "0KVO411B3N"
+},
+"query": "v2:tislelizumab"
+},
+"x-tnf-alfa-antagonist": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:tnf alfa antagonist"
 },
 "x-tnf-alfa-inhibitor": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -4169,10 +5455,20 @@
 },
 "query": "v2:tribulus terrestris"
 },
+"x-troprilin": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:troprilin"
+},
 "x-truvada": {
 "fetched_at": "2026-12-07T11:44:53.133364+00:00",
 "label": null,
 "query": "v2:truvada"
+},
+"x-two-different-menstrual-cycles": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:two different menstrual cycles"
 },
 "x-twp": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -4199,6 +5495,11 @@
 "label": null,
 "query": "v2:urofollitropina"
 },
+"x-v-endo": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:v endo"
+},
 "x-verapamil": {
 "fetched_at": "2026-12-07T11:44:53.133364+00:00",
 "label": {
@@ -4222,10 +5523,25 @@
 },
 "query": "v2:verapamil"
 },
+"x-visipaque": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:visipaque"
+},
+"x-vit-d": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:vit d"
+},
 "x-vit-e": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:vit e"
+},
+"x-vitamin-c-and-femoston": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:vitamin c and femoston"
 },
 "x-vitamin-e": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
@@ -4274,6 +5590,11 @@
 "label": null,
 "query": "v2:with applicator"
 },
+"x-wuzi-yanzong-liquid": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:wuzi yanzong liquid"
+},
 "x-wzyz": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
@@ -4283,6 +5604,11 @@
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
 "query": "v2:wzyz mimetic"
+},
+"x-yulinzhu": {
+"fetched_at": "2026-12-09T18:18:18.373124+00:00",
+"label": null,
+"query": "v2:yulinzhu"
 },
 "x-zinc": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",

@@ -2806,6 +2806,36 @@
 "fetched_at": "2026-12-09T04:11:44.959834+00:00",
 "query": "v2::amlodipine"
 },
+"x-amnion-endometrium-cells": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::amnion endometrium cells"
+},
+"x-amnion-ensc-aesc": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::amnion ensc aesc"
+},
+"x-anti-interleukin": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::anti interleukin"
+},
+"x-anti-mullerian-hormone-level": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::anti mullerian hormone level"
+},
+"x-antibiotic-administration": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::antibiotic administration"
+},
 "x-antibiotics-and-probiotics": {
 "chembl": {},
 "drugsfda": {},
@@ -2817,6 +2847,45 @@
 "drugsfda": {},
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::aromatase inhibitor"
+},
+"x-ataluren": {
+"chembl": {
+"approved_indications": [
+"Becker muscular dystrophy",
+"Duchenne muscular dystrophy"
+],
+"atc": [
+"M09AX03"
+],
+"black_box_warning": false,
+"chembl_id": "CHEMBL256997",
+"first_approval": 2014,
+"max_phase": 4.0,
+"mechanisms": [
+"80S Ribosome modulator"
+],
+"modality": "Small molecule",
+"pref_name": "ATALUREN",
+"research_codes": [
+"PTC-124",
+"PTC124"
+],
+"routes": [],
+"studied_indications": [
+"aniridia",
+"cystic fibrosis",
+"epilepsy",
+"hemophilia A",
+"hemophilia B"
+],
+"trade_names": [
+"Translarna"
+],
+"usan_stem": "inducers of ribosomal readthrough on nonsense mutation mRNA stop codons"
+},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::ataluren"
 },
 "x-autologous-pfp-intra-ovarian": {
 "chembl": {},
@@ -2847,6 +2916,35 @@
 "drugsfda": {},
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::behavioral patterns"
+},
+"x-bemiparin-sodium": {
+"chembl": {
+"approved_indications": [],
+"atc": [],
+"black_box_warning": false,
+"chembl_id": "CHEMBL2108806",
+"first_approval": null,
+"max_phase": 3.0,
+"mechanisms": [
+"Antithrombin-III activator"
+],
+"modality": "Oligosaccharide",
+"pref_name": "BEMIPARIN SODIUM",
+"research_codes": [],
+"routes": [],
+"studied_indications": [
+"COVID-19",
+"deep vein thrombosis"
+],
+"trade_names": [
+"Ivor",
+"Zibor"
+],
+"usan_stem": "heparin derivatives and low molecular weight (or depolymerized) heparins"
+},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::bemiparin sodium"
 },
 "x-beta-carotene": {
 "chembl": {
@@ -2918,6 +3016,12 @@
 "drugsfda": {},
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::bushen tongzhi formula"
+},
+"x-ca-ionophore": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::ca ionophore"
 },
 "x-ca-ionophore-a23187": {
 "chembl": {},
@@ -3186,6 +3290,12 @@
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::combined contaraceptive pills"
 },
+"x-compound": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::compound"
+},
 "x-containing": {
 "chembl": {},
 "drugsfda": {},
@@ -3322,6 +3432,12 @@
 "drugsfda": {},
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::danazol"
+},
+"x-dapagliflozin-farxiga": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::dapagliflozin farxiga"
 },
 "x-degarelix": {
 "chembl": {
@@ -4122,6 +4238,41 @@
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::emla"
 },
+"x-enantone": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::enantone"
+},
+"x-epelsiban": {
+"chembl": {
+"approved_indications": [],
+"atc": [],
+"black_box_warning": false,
+"chembl_id": "CHEMBL2037511",
+"first_approval": null,
+"max_phase": 2.0,
+"mechanisms": [
+"Oxytocin receptor antagonist"
+],
+"modality": "Small molecule",
+"pref_name": "EPELSIBAN",
+"research_codes": [
+"GSK-557296",
+"GSK557296",
+"GSK557296B"
+],
+"routes": [],
+"studied_indications": [
+"Adenomyosis"
+],
+"trade_names": [],
+"usan_stem": "oxytocin antagonists"
+},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::epelsiban"
+},
 "x-erzhi-tiangui-granule": {
 "chembl": {},
 "drugsfda": {},
@@ -4346,11 +4497,23 @@
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::ferric carboxymaltose"
 },
+"x-fertilo": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::fertilo"
+},
 "x-fetal-reduction": {
 "chembl": {},
 "drugsfda": {},
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::fetal reduction"
+},
+"x-fludrocortisone-milligrams": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::fludrocortisone milligrams"
 },
 "x-follicle-activation": {
 "chembl": {},
@@ -4369,6 +4532,12 @@
 "drugsfda": {},
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::fpt"
+},
+"x-fuke-qianjin": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::fuke qianjin"
 },
 "x-furosemide": {
 "chembl": {
@@ -4530,6 +4699,18 @@
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::gabapentin"
 },
+"x-gas-medical-ozone": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::gas medical ozone"
+},
+"x-gdc": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::gdc"
+},
 "x-gensci094": {
 "chembl": {},
 "drugsfda": {},
@@ -4541,6 +4722,12 @@
 "drugsfda": {},
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::gestodene ethinylestradiol"
+},
+"x-gm-csf": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::gm csf"
 },
 "x-gonadorelin": {
 "chembl": {
@@ -4725,6 +4912,12 @@
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::hrt"
 },
+"x-huc-mscs-transplantation": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::huc mscs transplantation"
+},
 "x-human-albumin": {
 "chembl": {},
 "drugsfda": {
@@ -4737,6 +4930,12 @@
 },
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::human albumin"
+},
+"x-human-immunoglobulins-cls-behring": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::human immunoglobulins cls behring"
 },
 "x-human-normal-immunoglobulin": {
 "chembl": {},
@@ -5088,11 +5287,29 @@
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::indomethacin"
 },
+"x-infliximab-azathioprine": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::infliximab azathioprine"
+},
 "x-influenza-vaccine": {
 "chembl": {},
 "drugsfda": {},
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::influenza vaccine"
+},
+"x-injectable-platelet-rich-fibrin": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::injectable platelet rich fibrin"
+},
+"x-insertion-of-dydrogeserone": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::insertion of dydrogeserone"
 },
 "x-insulin": {
 "chembl": {},
@@ -5192,6 +5409,20 @@
 "drugsfda": {},
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::ionomycin sigma"
+},
+"x-iron": {
+"chembl": {},
+"drugsfda": {
+"application": "NDA017441",
+"brands": [
+"Infed",
+"Venofer"
+],
+"first_approval_date": "1974-04-29",
+"originator": "Allergan"
+},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::iron"
 },
 "x-isifera": {
 "chembl": {},
@@ -5363,6 +5594,12 @@
 "fetched_at": "2026-12-09T04:11:44.959834+00:00",
 "query": "v2::ivf m hp inj"
 },
+"x-ivig": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::ivig"
+},
 "x-ketoprofen": {
 "chembl": {
 "approved_indications": [
@@ -5525,6 +5762,12 @@
 "drugsfda": {},
 "fetched_at": "2026-12-09T04:11:44.959834+00:00",
 "query": "v2::lactobacillus crispatus"
+},
+"x-lactobacillus-rhamnosus": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::lactobacillus rhamnosus"
 },
 "x-lactobacillus-salivarius-cect5713": {
 "chembl": {},
@@ -5875,6 +6118,12 @@
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::lidocaine"
 },
+"x-lidocaine-ampoule": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::lidocaine % ampoule"
+},
 "x-lidocaine-hydrochloride-monohydrate": {
 "chembl": {},
 "drugsfda": {},
@@ -6165,6 +6414,29 @@
 "drugsfda": {},
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::magnesium sulfate"
+},
+"x-marvelon": {
+"chembl": {
+"approved_indications": [],
+"atc": [],
+"black_box_warning": false,
+"chembl_id": "CHEMBL1697756",
+"first_approval": null,
+"max_phase": 3.0,
+"mechanisms": [],
+"modality": "Small molecule",
+"pref_name": "MARVELON",
+"research_codes": [],
+"routes": [],
+"studied_indications": [
+"premenstrual tension"
+],
+"trade_names": [],
+"usan_stem": null
+},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::marvelon"
 },
 "x-medical-prescription-after-ovulation": {
 "chembl": {},
@@ -6619,6 +6891,12 @@
 "drugsfda": {},
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::natriumklorid ml"
+},
+"x-natrum-muriaticum": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::natrum muriaticum"
 },
 "x-nitroglycerin": {
 "chembl": {
@@ -7097,6 +7375,18 @@
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::placebos"
 },
+"x-placental-biopsy": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::placental biopsy"
+},
+"x-plasma-autologo": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::plasma autologo"
+},
 "x-platelet-concentrate": {
 "chembl": {
 "approved_indications": [],
@@ -7151,6 +7441,12 @@
 "drugsfda": {},
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::procedure"
+},
+"x-progestagen": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::progestagen"
 },
 "x-progesteron-tid": {
 "chembl": {},
@@ -7254,6 +7550,24 @@
 "drugsfda": {},
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::propofol bolus"
+},
+"x-proxeed": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::proxeed"
+},
+"x-recombinant-follicular-stimulating-hormone": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::recombinant follicular stimulating hormone"
+},
+"x-regular-serum-screening": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::regular serum screening"
 },
 "x-rehydration": {
 "chembl": {},
@@ -7483,6 +7797,18 @@
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::salidroside"
 },
+"x-sars-cov-infection": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::sars cov infection"
+},
+"x-sars-cov-vaccination": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::sars cov vaccination"
+},
 "x-secretomes": {
 "chembl": {},
 "drugsfda": {},
@@ -7506,6 +7832,12 @@
 "drugsfda": {},
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::sequential ivm system"
+},
+"x-sheng-jing": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::sheng jing"
 },
 "x-shr7280": {
 "chembl": {},
@@ -7611,6 +7943,12 @@
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::sitagliptin"
 },
+"x-sodium-hyaluronate": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::sodium hyaluronate"
+},
 "x-sodium-tungstate": {
 "chembl": {
 "approved_indications": [],
@@ -7700,6 +8038,12 @@
 "fetched_at": "2026-12-09T04:11:44.959834+00:00",
 "query": "v2::ssm"
 },
+"x-stsp": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::stsp"
+},
 "x-sufentanil": {
 "chembl": {
 "approved_indications": [],
@@ -7737,6 +8081,12 @@
 "drugsfda": {},
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::sufentanil"
+},
+"x-tabletrozole-for-days": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::tabletrozole for days"
 },
 "x-tacrolimus": {
 "chembl": {
@@ -7816,6 +8166,12 @@
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::tacrolimus"
 },
+"x-teverelix-dp": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::teverelix dp"
+},
 "x-thiopental": {
 "chembl": {
 "approved_indications": [],
@@ -7868,6 +8224,12 @@
 "fetched_at": "2026-12-08T19:58:07.914582+00:00",
 "query": "v2::thyroxine"
 },
+"x-tnf-alfa-antagonist": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::tnf alfa antagonist"
+},
 "x-tnf-alfa-inhibitor": {
 "chembl": {},
 "drugsfda": {},
@@ -7909,6 +8271,18 @@
 "drugsfda": {},
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::uhcg"
+},
+"x-v-endo": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::v endo"
+},
+"x-visipaque": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::visipaque"
 },
 "x-vit-e": {
 "chembl": {},
@@ -8019,6 +8393,12 @@
 "drugsfda": {},
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::wzyz mimetic"
+},
+"x-yulinzhu": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-09T18:22:00.636368+00:00",
+"query": "v2::yulinzhu"
 },
 "x-zinc": {
 "chembl": {},
