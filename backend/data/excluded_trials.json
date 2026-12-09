@@ -1,0 +1,15 @@
+{
+ "_about": "Trials removed by hand from the tracker, with the reason. Add a registry ID (NCT, CTIS or EudraCT number) here to remove a trial; list every registration of a trial registered in several registries. The nightly run applies this file.",
+ "2024-513078-23-00": "CHACRY-1501: fertility-preservation procedure study (oocyte/embryo freezing before chemotherapy); follitropins are only the standard stimulation, not the subject of the study. Same trial as NCT02871167.",
+ "2016-000808-28": "CHACRY-1501 (EudraCT registration of 2024-513078-23-00 / NCT02871167): fertility-preservation procedure study.",
+ "NCT02871167": "CHACRY-1501: fertility-preservation procedure study (oocyte/embryo freezing before chemotherapy).",
+ "NCT05919186": "Lab study: antioxidant added to embryo culture media; no drug given to patients.",
+ "NCT06492785": "Lab study: hyaluronic acid concentration in the embryo transfer medium; no drug given to patients.",
+ "NCT02586324": "Lab study: comparison of embryo culture media.",
+ "NCT02516020": "Lab study: comparison of embryo culture media.",
+ "NCT06130072": "Procedure study: hysteroscopic tubal occlusion with tissue glue.",
+ "NCT02977234": "Procedure study: hysteroscopic tubal occlusion with tissue glue.",
+ "NCT05608590": "Procedure study: timing of hysterosalpingography (HSG); contrast agent is a diagnostic, not a fertility drug.",
+ "NCT03604549": "Procedure study: oil- vs water-based contrast for sonographic HSG.",
+ "NCT03370575": "Procedure study: contrast agents for HSG."
+}

@@ -11,7 +11,7 @@ from app.agents import AGENTS
 from app.agents.base import FERTILITY_TERMS
 from app.drugs import build_drug_data
 from app.linking import build_trial_groups
-from app.agents.base import matches_fertility_terms
+from app.agents.base import matches_fertility_terms, scope_problem
 from app.agents.probe import probe_all
 from app.health import build_health
 
@@ -155,11 +155,12 @@ def export_static_data(fetch_drug_info: bool = True, run: dict | list[dict] | No
     history = _all_history()
     # Re-apply the scope rule to every stored record, so a record collected under an older,
     # looser rule (e.g. "IVF" = idiopathic ventricular fibrillation) leaves the dataset.
-    out_of_scope = {(t["registry"], t["registry_id"]) for t in trials
-                    if not matches_fertility_terms(" ".join([t.get("title", ""), *t.get("conditions", [])]))}
+    problems = {(t["registry"], t["registry_id"]): scope_problem(t) for t in trials}
+    out_of_scope = {key for key, why in problems.items() if why}
     if out_of_scope:
-        print(f"Removing {len(out_of_scope)} records outside the fertility scope: "
-              + ", ".join(rid for _, rid in sorted(out_of_scope)))
+        print(f"Removing {len(out_of_scope)} records outside the scope:")
+        for key in sorted(out_of_scope):
+            print(f"  {key[1]}: {problems[key]}")
         trials = [t for t in trials if (t["registry"], t["registry_id"]) not in out_of_scope]
         history = [h for h in history if (h.get("registry"), h.get("registry_id")) not in out_of_scope]
         with database.db_session() as conn:

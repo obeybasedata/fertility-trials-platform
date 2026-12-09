@@ -24,3 +24,23 @@ class ScopeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_procedure_and_no_intervention_studies_are_not_drug_trials():
+    from app.agents.base import has_real_drug
+    drug = lambda name: [{"type": "DRUG", "name": name}]
+    assert not has_real_drug(drug("No Intervention"))                                    # NCT02889380
+    assert not has_real_drug(drug("Conventional controlled ovarian stimulation proctol"))  # NCT02801565
+    assert not has_real_drug(drug("EmbryoGlue Medium"))
+    assert not has_real_drug(drug("Laparoscopy"))
+    assert has_real_drug(drug("Clomiphene Citrate protocol"))   # a named drug wins over "protocol"
+    assert has_real_drug(drug("Doxycycline before ICSI"))
+    assert has_real_drug(drug("HS-10518"))                       # unknown code names still count
+    assert has_real_drug([{"type": "DRUG", "name": "Placebo"}, {"type": "DRUG", "name": "LY01021"}])
+
+
+def test_hand_exclusions_are_applied():
+    from app.agents.base import scope_problem
+    t = {"registry_id": "2024-513078-23-00", "title": "Risk of infertility ... oocyte cryopreservation", "conditions": ["Infertility"],
+         "interventions": [{"type": "DRUG", "name": "Follitropin Beta"}]}
+    assert scope_problem(t).startswith("excluded by hand")

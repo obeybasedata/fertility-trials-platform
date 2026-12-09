@@ -10,7 +10,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from app.agents.base import DRUG_TYPES, FERTILITY_TERMS, matches_fertility_terms
+from app.agents.base import DRUG_TYPES, FERTILITY_TERMS, has_real_drug, matches_fertility_terms
 
 ACTIVE = {"RECRUITING", "NOT_YET_RECRUITING", "ENROLLING_BY_INVITATION", "ACTIVE_NOT_RECRUITING", "ONGOING"}
 GITHUB_FILE_LIMIT_MB = 100
@@ -135,6 +135,10 @@ def build_health(trials: list[dict], history: list[dict], drugs: list[dict], run
                  if not matches_fertility_terms(" ".join([t.get("title", ""), *t.get("conditions", [])]))]
     checks.append(_check("keyword_scope", "Scope", "Every trial matches a fertility keyword", _count_status(len(off_topic)),
                          len(off_topic), "The title or a condition must contain one of the Stage 1 keywords.", off_topic))
+
+    no_drug = [t["registry_id"] for t in trials if not has_real_drug(t.get("interventions") or [])]
+    checks.append(_check("real_drug", "Scope", "Every trial gives an actual drug", _count_status(len(no_drug)), len(no_drug),
+                         "Procedure, lab-method and no-intervention studies typed as 'drug' are removed at export.", no_drug))
 
     industry = sum(1 for t in trials if str(t.get("sponsor_type", "")).upper() == "INDUSTRY")
     checks.append(_check("industry_share", "Scope", "Industry-sponsored trials", "info",

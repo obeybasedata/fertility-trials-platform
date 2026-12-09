@@ -1,4 +1,6 @@
+import json
 import re
+from pathlib import Path
 from abc import ABC, abstractmethod
 from app.models import TrialRecord
 
@@ -44,6 +46,62 @@ def matches_fertility_terms(text: str) -> bool:
     return False
 
 
+# ---------------------------------------------------------------------------
+# "Is there really a drug?" Registries often type a procedure, a lab method or "No Intervention"
+# as a DRUG. Those trials (IVF protocol comparisons, culture media, HSG, observational record
+# reviews …) are not drug trials and are left out.
+# ---------------------------------------------------------------------------
+NON_DRUG_NAME = re.compile(
+    r"no\s+(intervention|treatment|drug|medication)|^\W*(none|nil|n/?a|not applicable)\W*$|observational|\bobservation\b|retrospective|"
+    r"data collection|protocol|proctol|stimulation|stimuation|hormone replacement|\bhrt\b|artificial cycle|exposure|analysis|sampling|"
+    r"\bsample|collection|assay|\btest\b|laparoscop|hysteroscop|hysterosalping|\bhsg\b|surgery|surgical|aspiration|biopsy|"
+    r"endometrial (injury|scratch)|timing of|freeze-all|embryo transfer|in vitro fertili[sz]ation|\bivf\b|\bicsi\b|intracytoplasmic|"
+    r"in vitro maturation|\bivm\b|culture medi|\bmedium\b|\bmedia\b|embryoglue|ionophore|a23187|ionomycin|oocyte activation|"
+    r"sperm (selection|collection|preparation)|hyaluronan binding|follicle activation|fetal reduction|treatment of infertility with art|"
+    r"lh suppression|contamination|microbiota|acupuncture|auricular|environmental", re.I)
+VEHICLE_NAME = re.compile(r"placebo|\bsham\b|vehicle|dummy|\bcontrol\b|standard (therapy|care|treatment)|conventional|usual care|"
+                          r"saline|sodium chloride|\bnacl\b|ringer|\bbuffer\b", re.I)
+# Words that show a real product is meant even when a procedure word is present ("Doxycycline before ICSI", "MSC and HRT").
+REAL_PRODUCT = re.compile(r"\bdrug\b|tablet|capsule|injection|\bmg\b|µg|\bmcg\b|\biu\b|pill|granule|\b(before|after|prior to)\b|"
+                          r"\bmsc|stem cell|\bcells?\b|platelet|plasma", re.I)
+EXCLUDED_FILE = Path(__file__).resolve().parents[2] / "data" / "excluded_trials.json"
+
+
+def is_real_drug(item: dict) -> bool:
+    from app.drugs import match_drugs  # local import: app.drugs imports this module's neighbours
+    name = str(item.get("name", ""))
+    others = [str(o) for o in item.get("other_names") or []]
+    if any(not e.get("uncatalogued") for text in [name, *others] for e in match_drugs(text)):
+        return True
+    if REAL_PRODUCT.search(name):
+        return True
+    return not (VEHICLE_NAME.search(name) or NON_DRUG_NAME.search(name))
+
+
+def has_real_drug(interventions: list[dict]) -> bool:
+    return any(is_real_drug(i) for i in interventions if str(i.get("type", "")).upper() in DRUG_TYPES)
+
+
+def excluded_trials() -> dict[str, str]:
+    """Trials removed by hand: {registry ID: reason}, from backend/data/excluded_trials.json."""
+    try:
+        return {k: v for k, v in json.loads(EXCLUDED_FILE.read_text(encoding="utf-8")).items() if not k.startswith("_")}
+    except (OSError, ValueError):
+        return {}
+
+
+def scope_problem(trial: dict) -> str | None:
+    """Why a stored trial is outside the Stage 1 scope, or None when it belongs."""
+    if not matches_fertility_terms(" ".join([trial.get("title", ""), *trial.get("conditions", [])])):
+        return "no fertility keyword"
+    reason = excluded_trials().get(trial.get("registry_id", ""))
+    if reason:
+        return f"excluded by hand: {reason}"
+    if not has_real_drug(trial.get("interventions") or []):
+        return "no actual drug (procedure, lab method or no intervention)"
+    return None
+
+
 def is_fertility_drug_trial(trial: TrialRecord) -> bool:
     text = " ".join([trial.title, *trial.conditions])
     if not matches_fertility_terms(text):
@@ -51,10 +109,9 @@ def is_fertility_drug_trial(trial: TrialRecord) -> bool:
     if not trial.interventions:
         return False
     types = {str(item.get("type", "")).upper() for item in trial.interventions}
-    names = " ".join(str(item.get("name", "")) for item in trial.interventions).lower()
     # Require at least one explicit drug/biological intervention; do not accept device-only or non-drug records.
     if not (types & DRUG_TYPES):
         return False
-    if any(term in names for term in EXCLUDED_INTERVENTION_TERMS) and not (types & DRUG_TYPES):
+    if trial.registry_id in excluded_trials():
         return False
-    return True
+    return has_real_drug(trial.interventions)
