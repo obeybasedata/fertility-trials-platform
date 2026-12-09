@@ -1,27 +1,27 @@
 {
- "generated_at": "2026-12-09T04:13:43.306517+00:00",
+ "generated_at": "2026-12-09T14:40:13.623081+00:00",
  "overall": "warn",
  "summary": {
   "fail": 0,
-  "warn": 2,
-  "ok": 17,
+  "warn": 4,
+  "ok": 16,
   "info": 7
  },
  "counts": {
-  "trials": 918,
-  "unique_trials": 862,
-  "history": 2563,
-  "drugs": 146,
-  "updates": 1645
+  "trials": 863,
+  "unique_trials": 808,
+  "history": 3126,
+  "drugs": 145,
+  "updates": 2263
  },
  "file_sizes_mb": {
   "drug_enrichment.json": 0.21,
   "drug_info.json": 0.15,
   "drugs.json": 0.37,
-  "health.json": 0.02,
-  "history.json": 60.13,
+  "health.json": 0.03,
+  "history.json": 77.2,
   "metadata.json": 0.0,
-  "trials.json": 14.52
+  "trials.json": 13.87
  },
  "checks": [
   {
@@ -30,16 +30,16 @@
    "label": "Last EudraCT sync finished without errors",
    "status": "ok",
    "value": "OK",
-   "detail": "Fetched 86 qualifying trials.",
+   "detail": "Fetched 84 qualifying trials.",
    "examples": []
   },
   {
    "id": "count_change_EudraCT",
    "group": "Sync",
    "label": "EudraCT trial count stable since previous sync",
-   "status": "ok",
-   "value": "+0.0%",
-   "detail": "86 → 86 trials. A sudden drop usually means the registry changed its website/API or failed part-way.",
+   "status": "warn",
+   "value": "-2.3%",
+   "detail": "86 → 84 trials. A sudden drop usually means the registry changed its website/API or failed part-way.",
    "examples": []
   },
   {
@@ -48,7 +48,7 @@
    "label": "Last CTIS sync finished without errors",
    "status": "ok",
    "value": "OK",
-   "detail": "Fetched 53 qualifying trials.",
+   "detail": "Fetched 52 qualifying trials.",
    "examples": []
   },
   {
@@ -56,8 +56,8 @@
    "group": "Sync",
    "label": "CTIS trial count stable since previous sync",
    "status": "ok",
-   "value": "+0.0%",
-   "detail": "53 → 53 trials. A sudden drop usually means the registry changed its website/API or failed part-way.",
+   "value": "-1.9%",
+   "detail": "53 → 52 trials. A sudden drop usually means the registry changed its website/API or failed part-way.",
    "examples": []
   },
   {
@@ -66,16 +66,16 @@
    "label": "Last ClinicalTrials.gov sync finished without errors",
    "status": "ok",
    "value": "OK",
-   "detail": "Fetched 779 qualifying trials.",
+   "detail": "Fetched 727 qualifying trials.",
    "examples": []
   },
   {
    "id": "count_change_ClinicalTrials.gov",
    "group": "Sync",
    "label": "ClinicalTrials.gov trial count stable since previous sync",
-   "status": "ok",
-   "value": "+0.0%",
-   "detail": "779 → 779 trials. A sudden drop usually means the registry changed its website/API or failed part-way.",
+   "status": "warn",
+   "value": "-6.7%",
+   "detail": "779 → 727 trials. A sudden drop usually means the registry changed its website/API or failed part-way.",
    "examples": []
   },
   {
@@ -83,7 +83,7 @@
    "group": "Sync",
    "label": "Trials per registry",
    "status": "info",
-   "value": "CTIS 53 · ClinicalTrials.gov 779 · EudraCT 86",
+   "value": "CTIS 52 · ClinicalTrials.gov 727 · EudraCT 84",
    "detail": "Records stored from each source registry.",
    "examples": []
   },
@@ -128,8 +128,8 @@
    "group": "Integrity",
    "label": "Same trial in several registries combined",
    "status": "info",
-   "value": "918 records → 862 unique trials",
-   "detail": "53 trials are registered in more than one registry and are shown once, with all their IDs. Links: 57 by registry numbers listed in a record, 2 by CTIS resubmission number, 2 by identical title only (worth a manual look).",
+   "value": "863 records → 808 unique trials",
+   "detail": "52 trials are registered in more than one registry and are shown once, with all their IDs. Links: 56 by registry numbers listed in a record, 2 by CTIS resubmission number, 2 by identical title only (worth a manual look).",
    "examples": [
     "2024-511890-30-03 = 2018-001014-15",
     "NCT07691073 = 2025-524761-25-00",
@@ -193,12 +193,11 @@
    "group": "Scope",
    "label": "Trials that also have a device, procedure or behavioural arm",
    "status": "info",
-   "value": 73,
+   "value": 60,
    "detail": "Kept because they include a drug. Review if these should be excluded.",
    "examples": [
-    "NCT07641387",
+    "NCT07982390",
     "NCT07509411",
-    "NCT07455773",
     "NCT07179120",
     "NCT06775093",
     "NCT06666933",
@@ -207,20 +206,21 @@
     "NCT06481696",
     "NCT06178523",
     "NCT06133803",
-    "NCT06103383",
-    "NCT06100523",
     "NCT06049186",
     "NCT05980091",
     "NCT05969795",
-    "NCT05919186",
     "NCT05646992",
     "NCT05495711",
     "NCT05232344",
     "NCT05112692",
     "NCT05050747",
     "NCT04987632",
-    "NCT04356105",
-    "NCT04240860"
+    "NCT04240860",
+    "NCT04159649",
+    "NCT04045821",
+    "NCT04008966",
+    "NCT03904355",
+    "NCT03904368"
    ]
   },
   {
@@ -233,11 +233,20 @@
    "examples": []
   },
   {
+   "id": "real_drug",
+   "group": "Scope",
+   "label": "Every trial gives an actual drug",
+   "status": "ok",
+   "value": 0,
+   "detail": "Procedure, lab-method and no-intervention studies typed as 'drug' are removed at export.",
+   "examples": []
+  },
+  {
    "id": "industry_share",
    "group": "Scope",
    "label": "Industry-sponsored trials",
    "status": "info",
-   "value": "106 (12%)",
+   "value": "101 (12%)",
    "detail": "Stage 1 focuses on industry trials; academic trials are kept and can be filtered out.",
    "examples": []
   },
@@ -246,15 +255,11 @@
    "group": "Quality",
    "label": "Trials linked to a drug profile",
    "status": "ok",
-   "value": "777 of 918",
-   "detail": "141 trials list a drug the catalog does not recognise yet. Add their names to drug_catalog.py.",
+   "value": "776 of 863",
+   "detail": "87 trials list a drug the catalog does not recognise yet. Add their names to drug_catalog.py.",
    "examples": [
-    "NCT07641387",
     "NCT07509411",
     "NCT07477340",
-    "NCT07471373",
-    "NCT07455773",
-    "NCT07409792",
     "NCT07347340",
     "NCT07335536",
     "NCT07296614",
@@ -262,18 +267,22 @@
     "NCT07236476",
     "NCT07230574",
     "NCT07230600",
-    "NCT07226310",
     "NCT07152730",
     "2024-514350-78-00",
     "2024-517726-26-00",
-    "NCT07003373",
     "NCT06990685",
     "NCT06869863",
     "NCT06821685",
     "NCT06769204",
-    "NCT06639152",
     "NCT06599528",
-    "NCT06601452"
+    "NCT06601452",
+    "NCT06393426",
+    "NCT06304220",
+    "NCT05903859",
+    "NCT05792813",
+    "NCT05775198",
+    "NCT05775211",
+    "NCT05698550"
    ]
   },
   {
@@ -281,11 +290,10 @@
    "group": "Quality",
    "label": "Trials with unknown status",
    "status": "info",
-   "value": 241,
+   "value": 224,
    "detail": "ClinicalTrials.gov marks a trial 'Unknown' when the sponsor has not confirmed its status for 2+ years.",
    "examples": [
     "NCT06666933",
-    "NCT06583265",
     "NCT06577181",
     "NCT06577974",
     "NCT06481696",
@@ -298,9 +306,6 @@
     "NCT06174298",
     "NCT06146413",
     "NCT06133803",
-    "NCT06130072",
-    "NCT06106412",
-    "NCT06103383",
     "NCT06049186",
     "NCT06048666",
     "NCT06026553",
@@ -308,7 +313,11 @@
     "NCT05971667",
     "NCT05972902",
     "NCT05951413",
-    "NCT05952882"
+    "NCT05952882",
+    "NCT05866068",
+    "NCT05847660",
+    "NCT05792813",
+    "NCT05751681"
    ]
   },
   {
@@ -334,14 +343,14 @@
    "group": "Quality",
    "label": "Named drugs with a US FDA label",
    "status": "info",
-   "value": "108 of 140",
+   "value": "107 of 139",
    "detail": "Drugs without a label may be approved only outside the US, supplements or investigational.",
    "examples": [
     "Corifollitropin alfa",
     "Follitropin delta",
     "Dydrogesterone",
-    "Follitropin beta",
     "Platelet-rich plasma (PRP)",
+    "Follitropin beta",
     "Lutropin alfa (recombinant LH)",
     "DHEA (dehydroepiandrosterone)",
     "Heparin / LMWH",
@@ -369,7 +378,7 @@
    "group": "Storage",
    "label": "Data files within GitHub's 100 MB file limit",
    "status": "warn",
-   "value": "60.13 MB",
+   "value": "77.2 MB",
    "detail": "Largest file: history.json. Split files by registry before any file reaches 100 MB.",
    "examples": []
   },
@@ -410,51 +419,51 @@
    "status": "ok",
    "headline": "Working",
    "notes": [],
-   "records": 779,
+   "records": 727,
    "probe": {
     "agent": "clinicaltrials.gov",
     "registry": "ClinicalTrials.gov",
     "status": "ok",
     "summary": "Reachable and parsing correctly",
-    "checked_at": "2026-12-09T03:52:31.359227+00:00",
-    "duration_ms": 170,
+    "checked_at": "2026-12-09T14:30:35.575520+00:00",
+    "duration_ms": 146,
     "steps": [
      {
       "name": "Reach ClinicalTrials.gov API",
       "kind": "reach",
       "ok": true,
-      "detail": "HTTP 200, 11327 matching studies",
-      "ms": 170
+      "detail": "HTTP 200, 11336 matching studies",
+      "ms": 146
      },
      {
       "name": "Response format",
       "kind": "parse",
       "ok": true,
-      "detail": "API v2 format OK (sample NCT00211484)",
+      "detail": "API v2 format OK (sample NCT04935177)",
       "ms": 0
      },
      {
       "name": "Parse a sample trial",
       "kind": "parse",
       "ok": true,
-      "detail": "Parsed 'Treatment of Conditions With Open Label-Anecortave Acetate S'",
+      "detail": "Parsed 'Renal Function in Highly Sensitized Patients 1 Year After De'",
       "ms": 0
      }
     ]
    },
    "last_run": {
     "registry": "ClinicalTrials.gov",
-    "trigger_type": "schedule",
-    "started_at": "2026-12-09T03:52:44.136947+00:00",
-    "completed_at": "2026-12-09T03:53:12.915190+00:00",
-    "found": 779,
-    "saved": 779,
-    "new": 0,
-    "updated": 0,
-    "duration_s": 28.8,
+    "trigger_type": "push",
+    "started_at": "2026-12-09T14:30:40.343307+00:00",
+    "completed_at": "2026-12-09T14:31:05.305765+00:00",
+    "found": 727,
+    "saved": 727,
+    "new": 1,
+    "updated": 726,
+    "duration_s": 25.0,
     "error": null,
     "warnings": [],
-    "batch": "2026-12-09T03:52:31.163688+00:00"
+    "batch": "2026-12-09T14:30:35.410977+00:00"
    },
    "previous_found": 779,
    "completeness": [
@@ -482,7 +491,7 @@
     {
      "key": "phase",
      "label": "Phase",
-     "pct": 92,
+     "pct": 93,
      "expected": 60,
      "ok": true
     },
@@ -503,7 +512,7 @@
     {
      "key": "drug_profile",
      "label": "Linked drug profile",
-     "pct": 83,
+     "pct": 89,
      "expected": 50,
      "ok": true
     },
@@ -524,21 +533,21 @@
    "status": "ok",
    "headline": "Working",
    "notes": [],
-   "records": 53,
+   "records": 52,
    "probe": {
     "agent": "ctis",
     "registry": "CTIS",
     "status": "ok",
     "summary": "Reachable and parsing correctly",
-    "checked_at": "2026-12-09T03:52:32.384397+00:00",
-    "duration_ms": 1178,
+    "checked_at": "2026-12-09T14:30:36.964118+00:00",
+    "duration_ms": 1521,
     "steps": [
      {
       "name": "Reach CTIS search API",
       "kind": "reach",
       "ok": true,
       "detail": "HTTP 200, 51 matching trials",
-      "ms": 882
+      "ms": 1014
      },
      {
       "name": "Search response format",
@@ -552,30 +561,30 @@
       "kind": "parse",
       "ok": true,
       "detail": "Trial record retrieved (41 KB)",
-      "ms": 262
+      "ms": 469
      },
      {
       "name": "Parse a sample trial",
       "kind": "parse",
       "ok": true,
       "detail": "Parsed 'A feasibility randomised controlled trial of a wei' — Tirzepatide, Authorised",
-      "ms": 34
+      "ms": 38
      }
     ]
    },
    "last_run": {
     "registry": "CTIS",
-    "trigger_type": "schedule",
-    "started_at": "2026-12-09T03:53:12.915215+00:00",
-    "completed_at": "2026-12-09T03:53:23.102142+00:00",
-    "found": 53,
-    "saved": 53,
+    "trigger_type": "push",
+    "started_at": "2026-12-09T14:31:05.305794+00:00",
+    "completed_at": "2026-12-09T14:31:18.028736+00:00",
+    "found": 52,
+    "saved": 52,
     "new": 0,
-    "updated": 1,
-    "duration_s": 10.2,
+    "updated": 0,
+    "duration_s": 12.7,
     "error": null,
     "warnings": [],
-    "batch": "2026-12-09T03:52:31.163688+00:00"
+    "batch": "2026-12-09T14:30:35.410977+00:00"
    },
    "previous_found": 53,
    "completeness": [
@@ -645,58 +654,58 @@
    "status": "ok",
    "headline": "Working",
    "notes": [],
-   "records": 86,
+   "records": 84,
    "probe": {
     "agent": "eudract",
     "registry": "EudraCT",
     "status": "ok",
     "summary": "Reachable and parsing correctly",
-    "checked_at": "2026-12-09T03:52:44.133463+00:00",
-    "duration_ms": 12927,
+    "checked_at": "2026-12-09T14:30:40.342198+00:00",
+    "duration_ms": 4899,
     "steps": [
      {
       "name": "Reach EU Clinical Trials Register",
       "kind": "reach",
       "ok": true,
       "detail": "HTTP 200",
-      "ms": 10823
+      "ms": 3590
      },
      {
       "name": "Search page format",
       "kind": "parse",
       "ok": true,
       "detail": "Search page OK (20 trials on page 1)",
-      "ms": 28
+      "ms": 10
      },
      {
       "name": "Open a protocol page",
       "kind": "parse",
       "ok": true,
       "detail": "Protocol page retrieved (2015-000655-24/DK)",
-      "ms": 2052
+      "ms": 1290
      },
      {
       "name": "Parse a sample trial",
       "kind": "parse",
       "ok": true,
       "detail": "Parsed 'Denosumab and male infertility: a prospective inte' — rigshospitalet, PHASE1, PHASE2",
-      "ms": 24
+      "ms": 9
      }
     ]
    },
    "last_run": {
     "registry": "EudraCT",
-    "trigger_type": "schedule",
-    "started_at": "2026-12-09T03:53:23.102263+00:00",
-    "completed_at": "2026-12-09T04:11:43.485733+00:00",
-    "found": 86,
-    "saved": 86,
+    "trigger_type": "push",
+    "started_at": "2026-12-09T14:31:18.028783+00:00",
+    "completed_at": "2026-12-09T14:40:11.049256+00:00",
+    "found": 84,
+    "saved": 84,
     "new": 0,
     "updated": 0,
-    "duration_s": 1100.4,
+    "duration_s": 533.0,
     "error": null,
     "warnings": [],
-    "batch": "2026-12-09T03:52:31.163688+00:00"
+    "batch": "2026-12-09T14:30:35.410977+00:00"
    },
    "previous_found": 86,
    "completeness": [
@@ -745,7 +754,7 @@
     {
      "key": "drug_profile",
      "label": "Linked drug profile",
-     "pct": 90,
+     "pct": 92,
      "expected": 50,
      "ok": true
     },
@@ -760,6 +769,48 @@
   }
  ],
  "runs": [
+  {
+   "registry": "EudraCT",
+   "trigger_type": "push",
+   "started_at": "2026-12-09T14:31:18.028783+00:00",
+   "completed_at": "2026-12-09T14:40:11.049256+00:00",
+   "found": 84,
+   "saved": 84,
+   "new": 0,
+   "updated": 0,
+   "duration_s": 533.0,
+   "error": null,
+   "warnings": [],
+   "batch": "2026-12-09T14:30:35.410977+00:00"
+  },
+  {
+   "registry": "CTIS",
+   "trigger_type": "push",
+   "started_at": "2026-12-09T14:31:05.305794+00:00",
+   "completed_at": "2026-12-09T14:31:18.028736+00:00",
+   "found": 52,
+   "saved": 52,
+   "new": 0,
+   "updated": 0,
+   "duration_s": 12.7,
+   "error": null,
+   "warnings": [],
+   "batch": "2026-12-09T14:30:35.410977+00:00"
+  },
+  {
+   "registry": "ClinicalTrials.gov",
+   "trigger_type": "push",
+   "started_at": "2026-12-09T14:30:40.343307+00:00",
+   "completed_at": "2026-12-09T14:31:05.305765+00:00",
+   "found": 727,
+   "saved": 727,
+   "new": 1,
+   "updated": 726,
+   "duration_s": 25.0,
+   "error": null,
+   "warnings": [],
+   "batch": "2026-12-09T14:30:35.410977+00:00"
+  },
   {
    "registry": "EudraCT",
    "trigger_type": "schedule",
