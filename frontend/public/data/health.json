@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-09T18:51:32.970307+00:00",
+ "generated_at": "2026-12-10T08:34:02.564326+00:00",
  "overall": "warn",
  "summary": {
   "fail": 0,
@@ -10,14 +10,14 @@
  "counts": {
   "trials": 1244,
   "unique_trials": 1164,
-  "history": 1248,
+  "history": 1250,
   "drugs": 192,
-  "updates": 4
+  "updates": 6
  },
  "file_sizes_mb": {
   "drug_enrichment.json": 0.28,
-  "drug_info.json": 0.15,
-  "drugs.json": 0.45,
+  "drug_info.json": 0.19,
+  "drugs.json": 0.47,
   "health.json": 0.03,
   "history.json": 0.68,
   "metadata.json": 0.0,
@@ -38,8 +38,8 @@
    "group": "Sync",
    "label": "EudraCT trial count stable since previous sync",
    "status": "ok",
-   "value": "+54.8%",
-   "detail": "84 → 130 trials. A sudden drop usually means the registry changed its website/API or failed part-way.",
+   "value": "+0.0%",
+   "detail": "130 → 130 trials. A sudden drop usually means the registry changed its website/API or failed part-way.",
    "examples": []
   },
   {
@@ -56,8 +56,8 @@
    "group": "Sync",
    "label": "CTIS trial count stable since previous sync",
    "status": "ok",
-   "value": "+15.4%",
-   "detail": "52 → 60 trials. A sudden drop usually means the registry changed its website/API or failed part-way.",
+   "value": "+0.0%",
+   "detail": "60 → 60 trials. A sudden drop usually means the registry changed its website/API or failed part-way.",
    "examples": []
   },
   {
@@ -74,8 +74,8 @@
    "group": "Sync",
    "label": "ClinicalTrials.gov trial count stable since previous sync",
    "status": "ok",
-   "value": "+45.0%",
-   "detail": "727 → 1054 trials. A sudden drop usually means the registry changed its website/API or failed part-way.",
+   "value": "+0.0%",
+   "detail": "1054 → 1054 trials. A sudden drop usually means the registry changed its website/API or failed part-way.",
    "examples": []
   },
   {
@@ -131,6 +131,7 @@
    "value": "1244 records → 1164 unique trials",
    "detail": "73 trials are registered in more than one registry and are shown once, with all their IDs. Links: 85 by registry numbers listed in a record, 2 by CTIS resubmission number, 2 by identical title only (worth a manual look).",
    "examples": [
+    "2024-515590-10-00 = 2020-001069-35",
     "2024-511890-30-03 = 2018-001014-15",
     "NCT07691073 = 2025-524761-25-00",
     "2023-504616-15-02 = 2023-504616-15-00",
@@ -154,8 +155,7 @@
     "2023-509094-23-00 = 2021-001835-22",
     "NCT06975683 = 2024-514444-87-00",
     "NCT04725864 = 2024-512844-40-00 = 2020-005552-38",
-    "NCT04719000 = 2024-514035-19-00",
-    "NCT06706414 = 2024-512996-11-00"
+    "NCT04719000 = 2024-514035-19-00"
    ]
   },
   {
@@ -333,13 +333,13 @@
    "value": 10,
    "detail": "The sponsor says these are active, but has not updated the record in over two years.",
    "examples": [
+    "2024-515590-10-00",
     "2023-504616-15-02",
     "2024-517312-30-00",
     "2024-516282-37-00",
     "2024-512844-40-00",
     "2024-514035-19-00",
     "2022-500308-23-00",
-    "2024-515590-10-00",
     "2024-513600-33-00",
     "2023-507028-22-00",
     "2023-504188-18-00"
@@ -432,15 +432,15 @@
     "registry": "ClinicalTrials.gov",
     "status": "ok",
     "summary": "Reachable and parsing correctly",
-    "checked_at": "2026-12-09T18:00:39.816889+00:00",
-    "duration_ms": 205,
+    "checked_at": "2026-12-10T07:48:36.938841+00:00",
+    "duration_ms": 190,
     "steps": [
      {
       "name": "Reach ClinicalTrials.gov API",
       "kind": "reach",
       "ok": true,
       "detail": "HTTP 200, 11336 matching studies",
-      "ms": 205
+      "ms": 190
      },
      {
       "name": "Response format",
@@ -460,19 +460,19 @@
    },
    "last_run": {
     "registry": "ClinicalTrials.gov",
-    "trigger_type": "push",
-    "started_at": "2026-12-09T18:00:44.784862+00:00",
-    "completed_at": "2026-12-09T18:01:57.935615+00:00",
+    "trigger_type": "schedule",
+    "started_at": "2026-12-10T07:48:42.340626+00:00",
+    "completed_at": "2026-12-10T07:50:02.507638+00:00",
     "found": 1054,
     "saved": 1054,
-    "new": 327,
+    "new": 0,
     "updated": 0,
-    "duration_s": 73.2,
+    "duration_s": 80.2,
     "error": null,
     "warnings": [],
-    "batch": "2026-12-09T18:00:39.591436+00:00"
+    "batch": "2026-12-10T07:48:36.726250+00:00"
    },
-   "previous_found": 727,
+   "previous_found": 1054,
    "completeness": [
     {
      "key": "title",
@@ -546,15 +546,15 @@
     "registry": "CTIS",
     "status": "ok",
     "summary": "Reachable and parsing correctly",
-    "checked_at": "2026-12-09T18:00:41.540587+00:00",
-    "duration_ms": 1913,
+    "checked_at": "2026-12-10T07:48:38.478614+00:00",
+    "duration_ms": 1712,
     "steps": [
      {
       "name": "Reach CTIS search API",
       "kind": "reach",
       "ok": true,
       "detail": "HTTP 200, 51 matching trials",
-      "ms": 1548
+      "ms": 1361
      },
      {
       "name": "Search response format",
@@ -568,32 +568,32 @@
       "kind": "parse",
       "ok": true,
       "detail": "Trial record retrieved (41 KB)",
-      "ms": 350
+      "ms": 318
      },
      {
       "name": "Parse a sample trial",
       "kind": "parse",
       "ok": true,
       "detail": "Parsed 'A feasibility randomised controlled trial of a wei' — Tirzepatide, Authorised",
-      "ms": 15
+      "ms": 33
      }
     ]
    },
    "last_run": {
     "registry": "CTIS",
-    "trigger_type": "push",
-    "started_at": "2026-12-09T18:01:57.935636+00:00",
-    "completed_at": "2026-12-09T18:02:19.156954+00:00",
+    "trigger_type": "schedule",
+    "started_at": "2026-12-10T07:50:02.507659+00:00",
+    "completed_at": "2026-12-10T07:50:21.751859+00:00",
     "found": 60,
     "saved": 60,
-    "new": 8,
-    "updated": 0,
-    "duration_s": 21.2,
+    "new": 0,
+    "updated": 1,
+    "duration_s": 19.2,
     "error": null,
     "warnings": [],
-    "batch": "2026-12-09T18:00:39.591436+00:00"
+    "batch": "2026-12-10T07:48:36.726250+00:00"
    },
-   "previous_found": 52,
+   "previous_found": 60,
    "completeness": [
     {
      "key": "title",
@@ -667,54 +667,54 @@
     "registry": "EudraCT",
     "status": "ok",
     "summary": "Reachable and parsing correctly",
-    "checked_at": "2026-12-09T18:00:44.783722+00:00",
-    "duration_ms": 5156,
+    "checked_at": "2026-12-10T07:48:42.339645+00:00",
+    "duration_ms": 5573,
     "steps": [
      {
       "name": "Reach EU Clinical Trials Register",
       "kind": "reach",
       "ok": true,
       "detail": "HTTP 200",
-      "ms": 3877
+      "ms": 4257
      },
      {
       "name": "Search page format",
       "kind": "parse",
       "ok": true,
       "detail": "Search page OK (20 trials on page 1)",
-      "ms": 12
+      "ms": 17
      },
      {
       "name": "Open a protocol page",
       "kind": "parse",
       "ok": true,
       "detail": "Protocol page retrieved (2015-000655-24/DK)",
-      "ms": 1256
+      "ms": 1284
      },
      {
       "name": "Parse a sample trial",
       "kind": "parse",
       "ok": true,
       "detail": "Parsed 'Denosumab and male infertility: a prospective inte' — rigshospitalet, PHASE1, PHASE2",
-      "ms": 11
+      "ms": 15
      }
     ]
    },
    "last_run": {
     "registry": "EudraCT",
-    "trigger_type": "push",
-    "started_at": "2026-12-09T18:02:19.156973+00:00",
-    "completed_at": "2026-12-09T18:18:16.839856+00:00",
+    "trigger_type": "schedule",
+    "started_at": "2026-12-10T07:50:21.751880+00:00",
+    "completed_at": "2026-12-10T08:06:42.925976+00:00",
     "found": 130,
     "saved": 130,
-    "new": 46,
+    "new": 0,
     "updated": 1,
-    "duration_s": 957.7,
+    "duration_s": 981.2,
     "error": null,
     "warnings": [],
-    "batch": "2026-12-09T18:00:39.591436+00:00"
+    "batch": "2026-12-10T07:48:36.726250+00:00"
    },
-   "previous_found": 84,
+   "previous_found": 130,
    "completeness": [
     {
      "key": "title",
@@ -776,6 +776,48 @@
   }
  ],
  "runs": [
+  {
+   "registry": "EudraCT",
+   "trigger_type": "schedule",
+   "started_at": "2026-12-10T07:50:21.751880+00:00",
+   "completed_at": "2026-12-10T08:06:42.925976+00:00",
+   "found": 130,
+   "saved": 130,
+   "new": 0,
+   "updated": 1,
+   "duration_s": 981.2,
+   "error": null,
+   "warnings": [],
+   "batch": "2026-12-10T07:48:36.726250+00:00"
+  },
+  {
+   "registry": "CTIS",
+   "trigger_type": "schedule",
+   "started_at": "2026-12-10T07:50:02.507659+00:00",
+   "completed_at": "2026-12-10T07:50:21.751859+00:00",
+   "found": 60,
+   "saved": 60,
+   "new": 0,
+   "updated": 1,
+   "duration_s": 19.2,
+   "error": null,
+   "warnings": [],
+   "batch": "2026-12-10T07:48:36.726250+00:00"
+  },
+  {
+   "registry": "ClinicalTrials.gov",
+   "trigger_type": "schedule",
+   "started_at": "2026-12-10T07:48:42.340626+00:00",
+   "completed_at": "2026-12-10T07:50:02.507638+00:00",
+   "found": 1054,
+   "saved": 1054,
+   "new": 0,
+   "updated": 0,
+   "duration_s": 80.2,
+   "error": null,
+   "warnings": [],
+   "batch": "2026-12-10T07:48:36.726250+00:00"
+  },
   {
    "registry": "EudraCT",
    "trigger_type": "push",
@@ -1153,48 +1195,6 @@
    "error": null,
    "warnings": [],
    "batch": "2026-12-08T06:12:20.584314+00:00"
-  },
-  {
-   "registry": "EudraCT",
-   "trigger_type": "push",
-   "started_at": "2026-12-07T12:13:15.623691+00:00",
-   "completed_at": "2026-12-07T12:21:40.712508+00:00",
-   "found": 87,
-   "saved": 87,
-   "new": 0,
-   "updated": 87,
-   "duration_s": 505.1,
-   "error": null,
-   "warnings": [],
-   "batch": "2026-12-07T12:12:34.554671+00:00"
-  },
-  {
-   "registry": "CTIS",
-   "trigger_type": "push",
-   "started_at": "2026-12-07T12:13:04.708371+00:00",
-   "completed_at": "2026-12-07T12:13:15.623671+00:00",
-   "found": 55,
-   "saved": 55,
-   "new": 0,
-   "updated": 0,
-   "duration_s": 10.9,
-   "error": null,
-   "warnings": [],
-   "batch": "2026-12-07T12:12:34.554671+00:00"
-  },
-  {
-   "registry": "ClinicalTrials.gov",
-   "trigger_type": "push",
-   "started_at": "2026-12-07T12:12:40.143722+00:00",
-   "completed_at": "2026-12-07T12:13:04.708351+00:00",
-   "found": 779,
-   "saved": 779,
-   "new": 0,
-   "updated": 0,
-   "duration_s": 24.6,
-   "error": null,
-   "warnings": [],
-   "batch": "2026-12-07T12:12:34.554671+00:00"
   }
  ]
 }

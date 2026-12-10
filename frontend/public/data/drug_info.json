@@ -1,4 +1,76 @@
 {
+"anastrozole": {
+"chembl": {
+"approved_indications": [
+"breast cancer",
+"breast carcinoma",
+"breast neoplasm",
+"cancer",
+"neoplasm"
+],
+"atc": [
+"L02BG03"
+],
+"black_box_warning": false,
+"chembl_id": "CHEMBL1399",
+"first_approval": 1995,
+"max_phase": 4.0,
+"mechanisms": [
+"Cytochrome P450 19A1 inhibitor"
+],
+"modality": "Small molecule",
+"pref_name": "ANASTROZOLE",
+"research_codes": [
+"ICI D1033",
+"ICI-D1033",
+"NSC-719344",
+"NSC-759855",
+"ZD-1033",
+"ZD1033"
+],
+"routes": [
+"Oral"
+],
+"studied_indications": [
+"Gynecomastia",
+"Kallmann syndrome",
+"Klinefelter's syndrome",
+"McCune-Albright syndrome",
+"aging",
+"anovulation",
+"breast disease",
+"breast ductal carcinoma in situ",
+"carcinoma",
+"endometrial cancer",
+"endometrial carcinoma",
+"endometriosis",
+"hypertension",
+"hypogonadism",
+"hypogonadotropic hypogonadism",
+"hypopituitarism",
+"invasive lobular carcinoma",
+"male breast carcinoma",
+"metabolic syndrome",
+"ovarian cancer"
+],
+"trade_names": [
+"Anastrozole",
+"Arimidex",
+"Nastrosa"
+],
+"usan_stem": "aromatase inhibitors (imidazole/triazole derivatives)"
+},
+"drugsfda": {
+"application": "NDA020541",
+"brands": [
+"Arimidex"
+],
+"first_approval_date": "1995-12-27",
+"originator": "Ani Pharms"
+},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::anastrozole"
+},
 "aspirin": {
 "chembl": {
 "approved_indications": [
@@ -90,6 +162,54 @@
 },
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::aspirin"
+},
+"bromocriptine": {
+"chembl": {
+"approved_indications": [
+"Parkinson disease",
+"acromegaly",
+"adenoma",
+"hyperprolactinemia",
+"hypogonadism",
+"infertility",
+"type 2 diabetes mellitus"
+],
+"atc": [],
+"black_box_warning": false,
+"chembl_id": "CHEMBL1200503",
+"first_approval": 1978,
+"max_phase": 4.0,
+"mechanisms": [
+"D2-like dopamine receptor agonist"
+],
+"modality": "Small molecule",
+"pref_name": "BROMOCRIPTINE MESYLATE",
+"research_codes": [
+"CB-154 MESYLATE",
+"NSC-755915"
+],
+"routes": [
+"Oral"
+],
+"studied_indications": [],
+"trade_names": [
+"Bromocriptine mesylate",
+"Cycloset",
+"Parlodel"
+],
+"usan_stem": null
+},
+"drugsfda": {
+"application": "NDA017962",
+"brands": [
+"Cycloset",
+"Parlodel"
+],
+"first_approval_date": "1978-06-28",
+"originator": "Esjay Pharma"
+},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::bromocriptine mesylate"
 },
 "cabergoline": {
 "chembl": {
@@ -2530,6 +2650,12 @@
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::urofollitropin"
 },
+"x-14c-shr7280": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::14c shr7280"
+},
 "x-acetaminophen": {
 "chembl": {
 "approved_indications": [
@@ -2643,6 +2769,72 @@
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::ad svf"
 },
+"x-adenosylcobalamin": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::adenosylcobalamin"
+},
+"x-albendazole": {
+"chembl": {
+"approved_indications": [
+"Helminthiasis",
+"cysticercosis",
+"infection"
+],
+"atc": [
+"P02CA03"
+],
+"black_box_warning": false,
+"chembl_id": "CHEMBL1483",
+"first_approval": 1996,
+"max_phase": 4.0,
+"mechanisms": [
+"Tubulin inhibitor"
+],
+"modality": "Small molecule",
+"pref_name": "ALBENDAZOLE",
+"research_codes": [
+"NSC-220008",
+"SK&F 62979",
+"SK&F-62979"
+],
+"routes": [
+"Oral"
+],
+"studied_indications": [
+"COVID-19",
+"HIV infection",
+"filarial elephantiasis",
+"filariasis",
+"hookworm infectious disease",
+"intestinal disease",
+"malaria",
+"malnutrition",
+"ocular onchocerciasis",
+"onchocerciasis",
+"parasitic infection",
+"strongyloidiasis",
+"toxocariasis",
+"trichuriasis"
+],
+"trade_names": [
+"Albenza",
+"Eskazole",
+"Valbazen",
+"Zentel"
+],
+"usan_stem": "anthelmintics (thiabendazole type)"
+},
+"drugsfda": {
+"application": "NDA020666",
+"brands": [],
+"first_approval_date": "1996-06-11",
+"originator": "Impax Labs Inc"
+},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::albendazole"
+},
 "x-albumin": {
 "chembl": {},
 "drugsfda": {
@@ -2658,6 +2850,12 @@
 },
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::albumin %"
+},
+"x-alfa-lactalbumin": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::alfa lactalbumin"
 },
 "x-alfa-lipoic-acid": {
 "chembl": {},
@@ -2806,6 +3004,12 @@
 "fetched_at": "2026-12-09T04:11:44.959834+00:00",
 "query": "v2::amlodipine"
 },
+"x-amnion-amnion-epithelial-cells": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::amnion amnion epithelial cells"
+},
 "x-amnion-endometrium-cells": {
 "chembl": {},
 "drugsfda": {},
@@ -2817,6 +3021,12 @@
 "drugsfda": {},
 "fetched_at": "2026-12-09T18:22:00.636368+00:00",
 "query": "v2::amnion ensc aesc"
+},
+"x-amnion-only": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::amnion only"
 },
 "x-anti-interleukin": {
 "chembl": {},
@@ -2830,6 +3040,12 @@
 "fetched_at": "2026-12-09T18:22:00.636368+00:00",
 "query": "v2::anti mullerian hormone level"
 },
+"x-antibiotic": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::antibiotic"
+},
 "x-antibiotic-administration": {
 "chembl": {},
 "drugsfda": {},
@@ -2842,11 +3058,29 @@
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::antibiotics and probiotics"
 },
+"x-antimullerian-hormone": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::antimullerian hormone"
+},
+"x-arbaclofen-er": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::arbaclofen er"
+},
 "x-aromatase-inhibitor": {
 "chembl": {},
 "drugsfda": {},
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::aromatase inhibitor"
+},
+"x-ascot": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::ascot"
 },
 "x-ataluren": {
 "chembl": {
@@ -2887,6 +3121,40 @@
 "fetched_at": "2026-12-09T18:22:00.636368+00:00",
 "query": "v2::ataluren"
 },
+"x-atrasentan": {
+"chembl": {
+"approved_indications": [],
+"atc": [],
+"black_box_warning": false,
+"chembl_id": "CHEMBL9194",
+"first_approval": null,
+"max_phase": 3.0,
+"mechanisms": [],
+"modality": "Small molecule",
+"pref_name": "ATRASENTAN",
+"research_codes": [],
+"routes": [],
+"studied_indications": [
+"IGA glomerulonephritis",
+"chronic kidney disease",
+"diabetic nephropathy",
+"prostate adenocarcinoma",
+"prostate cancer"
+],
+"trade_names": [],
+"usan_stem": "endothelin receptor antagonists"
+},
+"drugsfda": {
+"application": "NDA219208",
+"brands": [
+"Vanrafia"
+],
+"first_approval_date": "2025-04-02",
+"originator": "Novartis"
+},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::atrasentan"
+},
 "x-autologous-pfp-intra-ovarian": {
 "chembl": {},
 "drugsfda": {},
@@ -2916,6 +3184,12 @@
 "drugsfda": {},
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::behavioral patterns"
+},
+"x-beidougen": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::beidougen"
 },
 "x-bemiparin-sodium": {
 "chembl": {
@@ -2993,11 +3267,176 @@
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::beta carotene"
 },
+"x-biological-vaccine": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::biological vaccine"
+},
+"x-bortezomib": {
+"chembl": {
+"approved_indications": [
+"cancer",
+"neoplasm"
+],
+"atc": [
+"L01XG01"
+],
+"black_box_warning": false,
+"chembl_id": "CHEMBL325041",
+"first_approval": null,
+"max_phase": 4.0,
+"mechanisms": [
+"26S proteasome inhibitor"
+],
+"modality": "Small molecule",
+"pref_name": "BORTEZOMIB",
+"research_codes": [
+"LDP-341",
+"NSC-681239",
+"PS-341"
+],
+"routes": [],
+"studied_indications": [
+"AL amyloidosis",
+"B-cell acute lymphoblastic leukemia",
+"Burkitts lymphoma",
+"Castleman disease",
+"Central Nervous System Neoplasm",
+"Hodgkins lymphoma",
+"Lymphoma, AIDS-Related",
+"MALT lymphoma",
+"Mantle cell lymphoma",
+"Paraganglioma",
+"Sezary's disease",
+"T-cell acute lymphoblastic leukemia",
+"T-lymphoblastic lymphoma",
+"Waldenstrom macroglobulinemia",
+"acute graft vs. host disease",
+"acute leukemia of ambiguous lineage",
+"acute lymphoblastic leukemia",
+"acute myeloid leukemia",
+"acute promyelocytic leukemia",
+"adenoid cystic carcinoma"
+],
+"trade_names": [],
+"usan_stem": "proteozome inhibitors"
+},
+"drugsfda": {
+"application": "NDA021602",
+"brands": [
+"Bortezomib",
+"Velcade"
+],
+"first_approval_date": "2003-05-13",
+"originator": "Takeda Pharms Usa"
+},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::bortezomib"
+},
 "x-bsyj-pill": {
 "chembl": {},
 "drugsfda": {},
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::bsyj pill"
+},
+"x-budesonide": {
+"chembl": {
+"approved_indications": [
+"Airway obstruction",
+"Crohn's disease",
+"IGA glomerulonephritis",
+"Nasal congestion",
+"Rhinitis, Allergic, Perennial",
+"allergic rhinitis",
+"asthma",
+"chronic bronchitis",
+"chronic obstructive pulmonary disease",
+"emphysema",
+"esophageal disease",
+"seasonal allergic rhinitis"
+],
+"atc": [
+"A07EA06",
+"R03BA02",
+"D07AC09",
+"R01AD05"
+],
+"black_box_warning": true,
+"chembl_id": "CHEMBL1370",
+"first_approval": 1994,
+"max_phase": 4.0,
+"mechanisms": [
+"Glucocorticoid receptor agonist"
+],
+"modality": "Small molecule",
+"pref_name": "BUDESONIDE",
+"research_codes": [
+"MAP-0010",
+"MAP0010",
+"NSC-757788",
+"R01AD05",
+"S-1320"
+],
+"routes": [
+"Oral",
+"Topical"
+],
+"studied_indications": [
+"Anosmia",
+"Autoimmune Hepatitis",
+"COVID-19",
+"Diarrhea",
+"Esophageal stricture",
+"Nasal Cavity Polyp",
+"Snoring",
+"Status Asthmaticus",
+"acute respiratory distress syndrome",
+"allergic bronchopulmonary aspergillosis",
+"allergic disease",
+"altitude sickness",
+"breast cancer",
+"bronchiolitis obliterans",
+"bronchopulmonary dysplasia",
+"chronic graft versus host disease",
+"collagenous colitis",
+"eosinophilic esophagitis",
+"graft versus host disease",
+"inflammatory bowel disease"
+],
+"trade_names": [
+"Aircort",
+"Budeflam aquanase",
+"Budelin novolizer",
+"Budenofalk",
+"Budesonide",
+"Budesonide component of airsupra",
+"Budesonide component of breztri",
+"Budesonide component of symbicort",
+"Budesonide component of uceris",
+"Cortiment",
+"Duoresp spiromax",
+"Entocort",
+"Entocort cr",
+"Entocort ec",
+"Eohilia"
+],
+"usan_stem": "topical steroids (acetal derivatives)"
+},
+"drugsfda": {
+"application": "NDA020929",
+"brands": [
+"Eohilia",
+"Pulmicort Flexhaler",
+"Pulmicort Respules",
+"Tarpeyo",
+"Uceris"
+],
+"first_approval_date": "2000-08-08",
+"originator": "Astrazeneca"
+},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::budesonide"
 },
 "x-buffer": {
 "chembl": {},
@@ -3029,17 +3468,212 @@
 "fetched_at": "2026-12-09T04:11:44.959834+00:00",
 "query": "v2::ca ionophore a23187"
 },
+"x-cabozantinib": {
+"chembl": {
+"approved_indications": [
+"cancer",
+"neoplasm"
+],
+"atc": [
+"L01EX07"
+],
+"black_box_warning": true,
+"chembl_id": "CHEMBL2105717",
+"first_approval": 2012,
+"max_phase": 4.0,
+"mechanisms": [],
+"modality": "Small molecule",
+"pref_name": "CABOZANTINIB",
+"research_codes": [
+"BMS-907351 FREE BASE",
+"XL-184 FREE BASE"
+],
+"routes": [
+"Oral"
+],
+"studied_indications": [
+"Malignant Pancreatic Neoplasm",
+"Uterine Carcinosarcoma",
+"acute myeloid leukemia",
+"adrenal cortex carcinoma",
+"anaplastic astrocytoma",
+"bile duct carcinoma",
+"breast cancer",
+"carcinoid tumor",
+"carcinoma",
+"cervical cancer",
+"chromophobe renal cell carcinoma",
+"clear cell renal carcinoma",
+"collecting duct carcinoma",
+"colon adenocarcinoma",
+"colorectal adenocarcinoma",
+"colorectal cancer",
+"cutaneous melanoma",
+"follicular thyroid carcinoma",
+"gastrointestinal stromal tumor",
+"glioblastoma multiforme"
+],
+"trade_names": [],
+"usan_stem": "tyrosine kinase inhibitors"
+},
+"drugsfda": {
+"application": "NDA203756",
+"brands": [
+"Cabometyx",
+"Cometriq"
+],
+"first_approval_date": "2012-11-29",
+"originator": "Exelixis"
+},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::cabozantinib"
+},
+"x-calcium-gluconate": {
+"chembl": {
+"approved_indications": [
+"Hypocalcemia"
+],
+"atc": [
+"B05XA19",
+"A12AA03",
+"D11AX03"
+],
+"black_box_warning": false,
+"chembl_id": "CHEMBL2106119",
+"first_approval": 2017,
+"max_phase": 4.0,
+"mechanisms": [
+"Mineral supplement"
+],
+"modality": "Small molecule",
+"pref_name": "CALCIUM GLUCONATE",
+"research_codes": [
+"E-578",
+"INS NO.578",
+"INS-578",
+"NSC-744619"
+],
+"routes": [
+"Parenteral"
+],
+"studied_indications": [
+"esophageal cancer",
+"neuropathy",
+"osteoporosis",
+"ovarian hyperstimulation syndrome"
+],
+"trade_names": [
+"Calcium gluconate in sodium chloride",
+"Calglucon",
+"H-f antidote"
+],
+"usan_stem": null
+},
+"drugsfda": {
+"application": "NDA208418",
+"brands": [
+"Calcium Gluconate",
+"Calcium Gluconate In Sodium Chloride"
+],
+"first_approval_date": "2017-06-15",
+"originator": "Fresenius Kabi Usa"
+},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::calcium gluconate"
+},
+"x-calcium-infsuion": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::calcium infsuion"
+},
 "x-calcium-ionophore-a23187": {
 "chembl": {},
 "drugsfda": {},
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::calcium ionophore a23187"
 },
+"x-cannabis": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::cannabis"
+},
+"x-cannabis-plant": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::cannabis plant"
+},
 "x-capa-ivm": {
 "chembl": {},
 "drugsfda": {},
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::capa ivm"
+},
+"x-carfilzomib": {
+"chembl": {
+"approved_indications": [
+"cancer",
+"multiple myeloma",
+"neoplasm"
+],
+"atc": [
+"L01XG02"
+],
+"black_box_warning": false,
+"chembl_id": "CHEMBL451887",
+"first_approval": 2009,
+"max_phase": 4.0,
+"mechanisms": [
+"26S proteasome inhibitor"
+],
+"modality": "Protein",
+"pref_name": "CARFILZOMIB",
+"research_codes": [
+"NSC-758252",
+"PR-171"
+],
+"routes": [
+"Parenteral"
+],
+"studied_indications": [
+"Cutaneous T-cell lymphoma",
+"Hodgkins lymphoma",
+"Mantle cell lymphoma",
+"Sezary's disease",
+"Waldenstrom macroglobulinemia",
+"acute lymphoblastic leukemia",
+"acute myeloid leukemia",
+"amyloidosis",
+"asymptomatic myeloma",
+"chronic graft versus host disease",
+"chronic lymphocytic leukemia",
+"diffuse large B-cell lymphoma",
+"follicular lymphoma",
+"kidney cancer",
+"leukemia",
+"lymphoma",
+"mycosis fungoides",
+"neoplasm of mature B-cells",
+"neuroendocrine carcinoma",
+"non-Hodgkins lymphoma"
+],
+"trade_names": [
+"Kyprolis"
+],
+"usan_stem": "proteozome inhibitors"
+},
+"drugsfda": {
+"application": "NDA202714",
+"brands": [
+"Kyprolis"
+],
+"first_approval_date": "2012-07-20",
+"originator": "Onyx Pharms Amgen"
+},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::carfilzomib"
 },
 "x-cbd-bfgf": {
 "chembl": {},
@@ -3052,6 +3686,72 @@
 "drugsfda": {},
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::cerazet"
+},
+"x-cerazette": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::cerazette"
+},
+"x-certolizumab-cimzia": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::certolizumab cimzia"
+},
+"x-certolizumab-pegol": {
+"chembl": {
+"approved_indications": [
+"Crohn's disease",
+"ankylosing spondylitis",
+"immune system disease",
+"inflammation",
+"psoriatic arthritis",
+"rheumatoid arthritis"
+],
+"atc": [
+"L04AB05"
+],
+"black_box_warning": true,
+"chembl_id": "CHEMBL1201831",
+"first_approval": 2008,
+"max_phase": 4.0,
+"mechanisms": [
+"TNF-alpha inhibitor"
+],
+"modality": "Antibody",
+"pref_name": "CERTOLIZUMAB PEGOL",
+"research_codes": [
+"CDP 870",
+"CDP-870",
+"CDP870",
+"PHA-738144"
+],
+"routes": [
+"Parenteral"
+],
+"studied_indications": [
+"chronic interstitial cystitis",
+"juvenile idiopathic arthritis",
+"psoriasis",
+"psoriasis vulgaris",
+"ulcerative colitis"
+],
+"trade_names": [
+"Cimzia"
+],
+"usan_stem": "monoclonal antibodies: fully human; monoclonal antibodies: humanized; PEGylated compounds, covalent attachment of macrogol (polyethylene glycol) polymer"
+},
+"drugsfda": {
+"application": "BLA125160",
+"brands": [
+"Cimzia"
+],
+"first_approval_date": "2008-04-22",
+"originator": "Ucb Inc"
+},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::certolizumab pegol"
 },
 "x-chinese-herb": {
 "chembl": {},
@@ -3344,6 +4044,85 @@
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::cyclic peptide fertiline"
 },
+"x-cyclophosphamide": {
+"chembl": {
+"approved_indications": [
+"Hodgkins lymphoma",
+"breast cancer",
+"breast carcinoma",
+"breast neoplasm",
+"classic Hodgkin lymphoma",
+"lymphoma",
+"multiple myeloma",
+"neoplasm",
+"nephrotic syndrome"
+],
+"atc": [
+"L01AA01"
+],
+"black_box_warning": false,
+"chembl_id": "CHEMBL1200796",
+"first_approval": 1959,
+"max_phase": 4.0,
+"mechanisms": [
+"DNA inhibitor"
+],
+"modality": "Small molecule",
+"pref_name": "CYCLOPHOSPHAMIDE",
+"research_codes": [
+"B-518",
+"NSC-26271",
+"NSC-756711"
+],
+"routes": [
+"Oral",
+"Parenteral"
+],
+"studied_indications": [
+"AIDS",
+"Abnormality of blood and blood-forming tissues",
+"Aplastic anemia",
+"B-cell acute lymphoblastic leukemia",
+"Behcet's syndrome",
+"Blast Phase Chronic Myelogenous Leukemia, BCR-ABL1 Positive",
+"Burkitts lymphoma",
+"Castleman disease",
+"Central Nervous System Neoplasm",
+"Chemotherapy-induced nausea and vomiting",
+"Crohn's disease",
+"Ewing sarcoma",
+"Fallopian Tube Carcinoma",
+"Granulomatosis with Polyangiitis",
+"HIV infection",
+"Henoch-Schoenlein purpura",
+"Hepatoblastoma",
+"Hereditary breast and ovarian cancer syndrome",
+"IGA glomerulonephritis",
+"Immunodeficiency"
+],
+"trade_names": [
+"Cyclophosphamide",
+"Cytoxan",
+"Cytoxan (lyophilized)",
+"Endoxana",
+"Lyophilized cytoxan",
+"Neosar"
+],
+"usan_stem": null
+},
+"drugsfda": {
+"application": "NDA012141",
+"brands": [
+"Cyclophosphamide",
+"Cytoxan",
+"Frindovyx"
+],
+"first_approval_date": "1959-11-16",
+"originator": "Baxter Hlthcare"
+},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::cyclophosphamide"
+},
 "x-daclatasvir": {
 "chembl": {
 "approved_indications": [
@@ -3433,11 +4212,93 @@
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::danazol"
 },
+"x-dapagliflozin": {
+"chembl": {
+"approved_indications": [
+"chronic kidney disease",
+"diabetes mellitus",
+"heart failure",
+"type 2 diabetes mellitus"
+],
+"atc": [
+"A10BK01"
+],
+"black_box_warning": false,
+"chembl_id": "CHEMBL429910",
+"first_approval": 2012,
+"max_phase": 4.0,
+"mechanisms": [
+"Sodium/glucose cotransporter 2 inhibitor"
+],
+"modality": "Small molecule",
+"pref_name": "DAPAGLIFLOZIN",
+"research_codes": [
+"BMS-512148",
+"LYN-045"
+],
+"routes": [
+"Oral"
+],
+"studied_indications": [
+"AL amyloidosis",
+"Acute kidney injury",
+"Alzheimer disease",
+"COVID-19",
+"Fabry disease",
+"Hepatic steatosis",
+"IGA glomerulonephritis",
+"Myocardial Ischemia",
+"ST Elevation Myocardial Infarction",
+"Weight loss",
+"aging",
+"albuminuria",
+"atrial fibrillation",
+"brain neoplasm",
+"breast cancer",
+"chronic renal failure syndrome",
+"cirrhosis of liver",
+"coronary artery disease",
+"cystinuria",
+"depressive disorder"
+],
+"trade_names": [
+"Dapagliflozin component of br1019",
+"Dapagliflozin component of qtern",
+"Dapagliflozin component of qternmet",
+"Dapagliflozin component of qternmet  dapaglifozin",
+"Dapagliflozin component of qternmet xr",
+"Dapagliflozin viatris"
+],
+"usan_stem": "phlorizin derivatives, phenolic glycosides"
+},
+"drugsfda": {
+"application": "NDA202293",
+"brands": [
+"Farxiga"
+],
+"first_approval_date": "2014-01-08",
+"originator": "Astrazeneca Ab"
+},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::dapagliflozin"
+},
 "x-dapagliflozin-farxiga": {
 "chembl": {},
 "drugsfda": {},
 "fetched_at": "2026-12-09T18:22:00.636368+00:00",
 "query": "v2::dapagliflozin farxiga"
+},
+"x-darqeen": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::darqeen"
+},
+"x-dead-sea-peloid": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::dead sea peloid"
 },
 "x-degarelix": {
 "chembl": {
@@ -3647,6 +4508,36 @@
 },
 "fetched_at": "2026-12-09T04:11:44.959834+00:00",
 "query": "v2::dextrose"
+},
+"x-dezamizumab": {
+"chembl": {
+"approved_indications": [],
+"atc": [],
+"black_box_warning": false,
+"chembl_id": "CHEMBL4297966",
+"first_approval": null,
+"max_phase": 2.0,
+"mechanisms": [
+"Serum amyloid P-component inhibitor"
+],
+"modality": "Antibody",
+"pref_name": "DEZAMIZUMAB",
+"research_codes": [
+"GSK-2398852",
+"GSK2398852",
+"anti-SAP mAb"
+],
+"routes": [],
+"studied_indications": [
+"amyloidosis",
+"primary systemic amyloidosis"
+],
+"trade_names": [],
+"usan_stem": "monoclonal antibodies: fully human; monoclonal antibodies: humanized"
+},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::dezamizumab"
 },
 "x-diazepam": {
 "chembl": {
@@ -4202,6 +5093,12 @@
 "fetched_at": "2026-12-09T04:11:44.959834+00:00",
 "query": "v2::duloxetine"
 },
+"x-duostim": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::duostim"
+},
 "x-eisen-carboxymaltose": {
 "chembl": {},
 "drugsfda": {},
@@ -4361,6 +5258,12 @@
 "fetched_at": "2026-12-09T04:11:44.959834+00:00",
 "query": "v2::ethiodized poppyseed oil"
 },
+"x-experimental-magnesium-oxide": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::experimental magnesium oxide"
+},
 "x-fentanyl": {
 "chembl": {
 "approved_indications": [
@@ -4503,11 +5406,64 @@
 "fetched_at": "2026-12-09T18:22:00.636368+00:00",
 "query": "v2::fertilo"
 },
+"x-fertitonex": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::fertitonex"
+},
 "x-fetal-reduction": {
 "chembl": {},
 "drugsfda": {},
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::fetal reduction"
+},
+"x-filgotinib": {
+"chembl": {
+"approved_indications": [],
+"atc": [
+"L04AF04"
+],
+"black_box_warning": false,
+"chembl_id": "CHEMBL3301607",
+"first_approval": 2020,
+"max_phase": 4.0,
+"mechanisms": [
+"Tyrosine-protein kinase JAK1 inhibitor",
+"Tyrosine-protein kinase JAK2 inhibitor",
+"Tyrosine-protein kinase JAK3 inhibitor",
+"Tyrosine-protein kinase TYK2 inhibitor"
+],
+"modality": "Small molecule",
+"pref_name": "FILGOTINIB",
+"research_codes": [
+"G-146034",
+"G146034",
+"GLPG0634",
+"GS-6034 FREE BASE"
+],
+"routes": [],
+"studied_indications": [
+"Crohn's disease",
+"Sjogren syndrome",
+"ankylosing spondylitis",
+"cutaneous lupus erythematosus",
+"inflammatory bowel disease",
+"juvenile idiopathic arthritis",
+"kidney disease",
+"psoriatic arthritis",
+"rheumatoid arthritis",
+"spondyloarthropathy",
+"systemic lupus erythematosus",
+"ulcerative colitis",
+"uveitis"
+],
+"trade_names": [],
+"usan_stem": "tyrosine kinase inhibitors"
+},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::filgotinib"
 },
 "x-fludrocortisone-milligrams": {
 "chembl": {},
@@ -4814,6 +5770,12 @@
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::green tea extract"
 },
+"x-growth-factor-platelet-derived": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::growth factor platelet derived"
+},
 "x-guaifenesin": {
 "chembl": {
 "approved_indications": [
@@ -4882,6 +5844,24 @@
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::guilingji"
 },
+"x-guilu-erxian-liquid": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::guilu erxian liquid"
+},
+"x-guishen-yijing": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::guishen yijing"
+},
+"x-guishen-yijing-formula": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::guishen yijing formula"
+},
 "x-gushen-antai-pill": {
 "chembl": {},
 "drugsfda": {},
@@ -4905,6 +5885,12 @@
 "drugsfda": {},
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::hair sampling"
+},
+"x-hhmg": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::hhmg"
 },
 "x-hrt": {
 "chembl": {},
@@ -4948,6 +5934,45 @@
 "drugsfda": {},
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::hyaluronan binding system"
+},
+"x-hyaluronic-acid": {
+"chembl": {
+"approved_indications": [],
+"atc": [
+"S01KA51"
+],
+"black_box_warning": false,
+"chembl_id": "CHEMBL5314376",
+"first_approval": null,
+"max_phase": 4.0,
+"mechanisms": [],
+"modality": "Unknown",
+"pref_name": "HYALURONIC ACID",
+"research_codes": [],
+"routes": [],
+"studied_indications": [
+"Abnormality of the skin",
+"freckles",
+"injury",
+"oral submucous fibrosis",
+"osteoarthritis",
+"osteoarthritis, knee",
+"periodontitis",
+"premature ejaculation",
+"presbyopia",
+"prostate cancer",
+"rotator cuff tear",
+"sprain",
+"stenosing tenosynovitis",
+"tendinitis",
+"urinary bladder carcinoma"
+],
+"trade_names": [],
+"usan_stem": null
+},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::hyaluronic acid"
 },
 "x-hydration": {
 "chembl": {},
@@ -5582,6 +6607,82 @@
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::isotretinoin"
 },
+"x-ivermectin": {
+"chembl": {
+"approved_indications": [
+"Helminthiasis",
+"lice infestation",
+"onchocerciasis",
+"rosacea",
+"strongyloidiasis"
+],
+"atc": [
+"D11AX22",
+"P02CF01"
+],
+"black_box_warning": false,
+"chembl_id": "CHEMBL6067487",
+"first_approval": 1996,
+"max_phase": 4.0,
+"mechanisms": [
+"Glutamate-gated chloride channel modulator"
+],
+"modality": "Unknown",
+"pref_name": "IVERMECTIN",
+"research_codes": [
+"CD-5024",
+"CD5024",
+"L 640471",
+"L-640471",
+"MK 933",
+"MK-933",
+"NSC-755843"
+],
+"routes": [
+"Oral",
+"Topical"
+],
+"studied_indications": [
+"Anosmia",
+"COVID-19",
+"Dengue Hemorrhagic Fever",
+"Leishmaniasis",
+"acne",
+"alcohol dependence",
+"atopic eczema",
+"blepharitis",
+"dengue disease",
+"filarial elephantiasis",
+"infection",
+"influenza",
+"malaria",
+"ocular onchocerciasis",
+"pneumonia",
+"severe acute respiratory syndrome",
+"trichuriasis",
+"triple-negative breast cancer"
+],
+"trade_names": [
+"Heartguard",
+"Ivermectin",
+"Sklice",
+"Soolantra",
+"Stromectol"
+],
+"usan_stem": "antiparasitics (ivermectin type)"
+},
+"drugsfda": {
+"application": "NDA050742",
+"brands": [
+"Sklice",
+"Soolantra"
+],
+"first_approval_date": "1996-11-22",
+"originator": "Merck Sharp Dohme"
+},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::ivermectin"
+},
 "x-ivf-icsi": {
 "chembl": {},
 "drugsfda": {},
@@ -5599,6 +6700,12 @@
 "drugsfda": {},
 "fetched_at": "2026-12-09T18:22:00.636368+00:00",
 "query": "v2::ivig"
+},
+"x-jiajian-guishen": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::jiajian guishen"
 },
 "x-ketoprofen": {
 "chembl": {
@@ -5951,6 +7058,12 @@
 },
 "fetched_at": "2026-12-09T04:11:44.959834+00:00",
 "query": "v2::levonorgestrel"
+},
+"x-levonorgestrel-implant": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::levonorgestrel implant"
 },
 "x-levothyroxine": {
 "chembl": {
@@ -6450,11 +7563,76 @@
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::medical prescription before ovulation"
 },
+"x-medroxiprogesterona": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::medroxiprogesterona"
+},
+"x-megace": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::megace"
+},
 "x-melats-p": {
 "chembl": {},
 "drugsfda": {},
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::melats p"
+},
+"x-mepolizumab": {
+"chembl": {
+"approved_indications": [
+"Airway obstruction",
+"Hypereosinophilic syndrome",
+"asthma",
+"chronic rhinosinusitis",
+"vasculitis"
+],
+"atc": [
+"R03DX09"
+],
+"black_box_warning": false,
+"chembl_id": "CHEMBL2108429",
+"first_approval": 2015,
+"max_phase": 4.0,
+"mechanisms": [
+"Interleukin-5 inhibitor"
+],
+"modality": "Antibody",
+"pref_name": "MEPOLIZUMAB",
+"research_codes": [
+"SB-240563"
+],
+"routes": [
+"Parenteral"
+],
+"studied_indications": [
+"Churg-Strauss syndrome",
+"Eosinophilia",
+"Granulomatosis with Polyangiitis",
+"Nasal Cavity Polyp",
+"chronic idiopathic urticaria",
+"chronic obstructive pulmonary disease",
+"eosinophilic esophagitis"
+],
+"trade_names": [
+"Bosatria",
+"Nucala"
+],
+"usan_stem": "monoclonal antibodies: fully human; monoclonal antibodies: humanized"
+},
+"drugsfda": {
+"application": "BLA125526",
+"brands": [
+"Nucala"
+],
+"first_approval_date": "2015-11-04",
+"originator": "Glaxosmithkline Llc"
+},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::mepolizumab"
 },
 "x-methotrexate": {
 "chembl": {
@@ -6717,6 +7895,34 @@
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::metronidazole suppositories"
 },
+"x-mibavademab": {
+"chembl": {
+"approved_indications": [],
+"atc": [],
+"black_box_warning": false,
+"chembl_id": "CHEMBL4650509",
+"first_approval": null,
+"max_phase": 2.0,
+"mechanisms": [
+"Leptin receptor agonist"
+],
+"modality": "Antibody",
+"pref_name": "MIBAVADEMAB",
+"research_codes": [
+"REGN-4461",
+"REGN4461"
+],
+"routes": [],
+"studied_indications": [
+"generalized lipodystrophy"
+],
+"trade_names": [],
+"usan_stem": "monoclonal antibodies"
+},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::mibavademab"
+},
 "x-microgynon": {
 "chembl": {},
 "drugsfda": {},
@@ -6790,6 +7996,12 @@
 },
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::midazolam"
+},
+"x-mirena": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::mirena"
 },
 "x-misoprostol": {
 "chembl": {
@@ -6886,6 +8098,12 @@
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::natesto"
 },
+"x-natestotm": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::natestotm"
+},
 "x-natriumklorid-ml": {
 "chembl": {},
 "drugsfda": {},
@@ -6897,6 +8115,67 @@
 "drugsfda": {},
 "fetched_at": "2026-12-09T18:22:00.636368+00:00",
 "query": "v2::natrum muriaticum"
+},
+"x-nintedanib": {
+"chembl": {
+"approved_indications": [],
+"atc": [
+"L01EX09"
+],
+"black_box_warning": false,
+"chembl_id": "CHEMBL502835",
+"first_approval": 2014,
+"max_phase": 4.0,
+"mechanisms": [],
+"modality": "Small molecule",
+"pref_name": "NINTEDANIB",
+"research_codes": [
+"BIBF 1120",
+"BIBF-1120",
+"BIBF1120"
+],
+"routes": [
+"Oral"
+],
+"studied_indications": [
+"COVID-19",
+"Genital neoplasm, female",
+"acute myeloid leukemia",
+"anaplastic astrocytoma",
+"anaplastic oligodendroglioma",
+"appendix cancer",
+"breast cancer",
+"bronchiolitis obliterans",
+"carcinoid tumor",
+"cervical adenocarcinoma",
+"colon adenocarcinoma",
+"colorectal adenocarcinoma",
+"colorectal cancer",
+"colorectal neoplasm",
+"cutaneous melanoma",
+"endometrial cancer",
+"fallopian tube cancer",
+"gastric adenocarcinoma",
+"glioblastoma multiforme",
+"gliosarcoma"
+],
+"trade_names": [
+"Nintedanib component of ofev",
+"Ofev",
+"Vargatef"
+],
+"usan_stem": "angiogenesis inhibitors"
+},
+"drugsfda": {
+"application": "NDA205832",
+"brands": [
+"Ofev"
+],
+"first_approval_date": "2014-10-15",
+"originator": "Boehringer Ingelheim"
+},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::nintedanib"
 },
 "x-nitroglycerin": {
 "chembl": {
@@ -7045,6 +8324,43 @@
 "drugsfda": {},
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::nss"
+},
+"x-ociperlimab": {
+"chembl": {
+"approved_indications": [],
+"atc": [],
+"black_box_warning": false,
+"chembl_id": "CHEMBL4650411",
+"first_approval": null,
+"max_phase": 3.0,
+"mechanisms": [
+"T-cell immunoreceptor with Ig and ITIM domains inhibitor"
+],
+"modality": "Antibody",
+"pref_name": "OCIPERLIMAB",
+"research_codes": [
+"BGB-A1217",
+"BGBA-1217",
+"BGBA1217"
+],
+"routes": [],
+"studied_indications": [
+"breast cancer",
+"cancer",
+"cervical cancer",
+"diffuse large B-cell lymphoma",
+"esophageal squamous cell carcinoma",
+"hepatocellular carcinoma",
+"neoplasm",
+"non-small cell lung carcinoma",
+"small cell lung carcinoma"
+],
+"trade_names": [],
+"usan_stem": "monoclonal antibodies"
+},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::ociperlimab"
 },
 "x-of-uhcg": {
 "chembl": {},
@@ -7345,6 +8661,82 @@
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::pbmc immunomodulated with ifnt"
 },
+"x-pembrolizumab": {
+"chembl": {
+"approved_indications": [
+"Hodgkins lymphoma",
+"Transitional Cell Carcinoma",
+"cancer",
+"classic Hodgkin lymphoma",
+"clear cell renal carcinoma",
+"collecting duct carcinoma",
+"cutaneous melanoma",
+"endometrial cancer",
+"endometrial carcinoma",
+"endometrial neoplasm",
+"endometrium neoplasm",
+"head and neck squamous cell carcinoma"
+],
+"atc": [
+"L01FF02"
+],
+"black_box_warning": false,
+"chembl_id": "CHEMBL3137343",
+"first_approval": 2014,
+"max_phase": 4.0,
+"mechanisms": [
+"Programmed cell death protein 1 inhibitor"
+],
+"modality": "Antibody",
+"pref_name": "PEMBROLIZUMAB",
+"research_codes": [
+"MK-3475",
+"PEMBROLIZUMAB COMPONENT OF KEYLYNK-010",
+"SCH-900475"
+],
+"routes": [
+"Parenteral"
+],
+"studied_indications": [
+"B-cell acute lymphoblastic leukemia",
+"COVID-19",
+"Cutaneous T-cell lymphoma",
+"Ewing sarcoma",
+"Fallopian Tube Carcinoma",
+"HIV infection",
+"Hereditary breast and ovarian cancer syndrome",
+"Kaposi's sarcoma",
+"Malignant Pancreatic Neoplasm",
+"Mantle cell lymphoma",
+"Merkel cell skin cancer",
+"Oral leukoplakia",
+"Paraganglioma",
+"Penile Carcinoma",
+"Sezary's disease",
+"Thymic Carcinoma",
+"Thymoma",
+"Thyroid Gland Undifferentiated (Anaplastic) Carcinoma",
+"Uterine Carcinosarcoma",
+"Uveal Melanoma"
+],
+"trade_names": [
+"Keytruda",
+"Pembrolizumab component of mk 7684a",
+"Pembrolizumab component of mk-1308a"
+],
+"usan_stem": "monoclonal antibodies: fully human; monoclonal antibodies: humanized"
+},
+"drugsfda": {
+"application": "BLA125514",
+"brands": [
+"Keytruda"
+],
+"first_approval_date": "2014-09-04",
+"originator": "Merck Sharp Dohme"
+},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::pembrolizumab"
+},
 "x-pep2dia": {
 "chembl": {},
 "drugsfda": {},
@@ -7411,6 +8803,76 @@
 "drugsfda": {},
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::platelet concentrate"
+},
+"x-plerixafor": {
+"chembl": {
+"approved_indications": [
+"acute lymphoblastic leukemia",
+"childhood cancer",
+"lymphoma",
+"multiple myeloma",
+"neoplasm",
+"non-Hodgkins lymphoma"
+],
+"atc": [
+"L03AX16"
+],
+"black_box_warning": false,
+"chembl_id": "CHEMBL18442",
+"first_approval": 2008,
+"max_phase": 4.0,
+"mechanisms": [
+"C-X-C chemokine receptor type 4 partial agonist"
+],
+"modality": "Small molecule",
+"pref_name": "PLERIXAFOR",
+"research_codes": [
+"AMD 3100",
+"AMD3100",
+"JM 3100",
+"SID 791"
+],
+"routes": [
+"Parenteral"
+],
+"studied_indications": [
+"Beta-thalassemia",
+"Fanconi anemia",
+"Hodgkins lymphoma",
+"Mantle cell lymphoma",
+"T-cell non-Hodgkin lymphoma",
+"Thalassemia",
+"acute graft vs. host disease",
+"acute leukemia of ambiguous lineage",
+"acute lymphoblastic leukemia",
+"acute myeloid leukemia",
+"blood platelet disease",
+"childhood acute lymphoblastic leukemia",
+"chronic granulomatous disease",
+"chronic liver failure",
+"chronic lymphocytic leukemia",
+"diabetic foot",
+"diffuse large B-cell lymphoma",
+"follicular lymphoma",
+"glioblastoma multiforme",
+"gliosarcoma"
+],
+"trade_names": [
+"Mozobil",
+"Plerixafor accord"
+],
+"usan_stem": "CXCR receptor antagonists"
+},
+"drugsfda": {
+"application": "NDA022311",
+"brands": [
+"Mozobil"
+],
+"first_approval_date": "2008-12-15",
+"originator": "Genzyme"
+},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::plerixafor"
 },
 "x-po-acetaminophen": {
 "chembl": {},
@@ -7758,6 +9220,102 @@
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::rifapentine"
 },
+"x-rituximab": {
+"chembl": {
+"approved_indications": [
+"Granulomatosis with Polyangiitis",
+"acute lymphoblastic leukemia",
+"cancer",
+"childhood acute lymphoblastic leukemia",
+"chronic lymphocytic leukemia",
+"lymphoblastic lymphoma",
+"microscopic polyangiitis",
+"neoplasm",
+"non-Hodgkins lymphoma",
+"pemphigus",
+"pemphigus vulgaris",
+"rheumatoid arthritis"
+],
+"atc": [
+"L01FA01"
+],
+"black_box_warning": true,
+"chembl_id": "CHEMBL1201576",
+"first_approval": 1997,
+"max_phase": 4.0,
+"mechanisms": [
+"B-lymphocyte antigen CD20 binding agent"
+],
+"modality": "Antibody",
+"pref_name": "RITUXIMAB",
+"research_codes": [
+"ABP-798",
+"ABP798",
+"BI695500",
+"CT-P10",
+"GP-2013",
+"HS-006",
+"HS-006 (RITUXIMAB BIOSIMILAR)",
+"HS006",
+"IDEC-102",
+"IDEC-C 2B8",
+"IDEC-C2B8",
+"IDEC102",
+"R-105 IDEC-102",
+"RG-105",
+"RHCACD20MA"
+],
+"routes": [
+"Parenteral"
+],
+"studied_indications": [
+"AIDS",
+"Abnormality of blood and blood-forming tissues",
+"Anemia, Hemolytic, Autoimmune",
+"Aplastic anemia",
+"B-cell acute lymphoblastic leukemia",
+"B-cell non-Hodgkins lymphoma",
+"Behcet's syndrome",
+"Blast Phase Chronic Myelogenous Leukemia, BCR-ABL1 Positive",
+"Burkitts lymphoma",
+"Castleman disease",
+"Churg-Strauss syndrome",
+"Crohn's disease",
+"Cutaneous T-cell lymphoma",
+"Fanconi anemia",
+"Glycogen storage disease due to acid maltase deficiency",
+"Graves disease",
+"Graves ophthalmopathy",
+"Henoch-Schoenlein purpura",
+"Hodgkins lymphoma",
+"Human T-lymphotropic virus 1 infectious disease"
+],
+"trade_names": [
+"Blitzima",
+"Mabthera",
+"Mabthera rituxan",
+"Ritemvia",
+"Rituxan",
+"Rituximab component of rituxan hycela",
+"Rituzena (previously tuxella)",
+"Rixathon",
+"Riximyo",
+"Ruxience",
+"Truxima"
+],
+"usan_stem": "monoclonal antibodies: chimeric"
+},
+"drugsfda": {
+"application": "BLA103705",
+"brands": [
+"Rituxan"
+],
+"first_approval_date": "1997-11-26",
+"originator": "Genentech"
+},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::rituximab"
+},
 "x-rosafem": {
 "chembl": {},
 "drugsfda": {},
@@ -7797,6 +9355,116 @@
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::salidroside"
 },
+"x-salsalate": {
+"chembl": {
+"approved_indications": [
+"Fever",
+"pain"
+],
+"atc": [
+"N02BA06"
+],
+"black_box_warning": false,
+"chembl_id": "CHEMBL154111",
+"first_approval": null,
+"max_phase": 2.0,
+"mechanisms": [],
+"modality": "Small molecule",
+"pref_name": "SALSALATE",
+"research_codes": [
+"NSC-49171"
+],
+"routes": [],
+"studied_indications": [
+"Alzheimer disease",
+"anemia (phenotype)",
+"atherosclerosis",
+"diabetes mellitus",
+"diabetic neuropathy",
+"endometriosis",
+"insulin resistance",
+"metabolic syndrome",
+"obesity",
+"polycystic ovary syndrome",
+"preeclampsia",
+"progressive supranuclear palsy",
+"type 2 diabetes mellitus"
+],
+"trade_names": [
+"Disalcid"
+],
+"usan_stem": "anti-inflammatory agents (salicylic acid derivatives); anti-inflammatory agents (salicylic acid derivatives)"
+},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::salsalate"
+},
+"x-sargramostim": {
+"chembl": {
+"approved_indications": [
+"acute myeloid leukemia",
+"acute myeloid leukemia by FAB classification",
+"neoplasm"
+],
+"atc": [
+"L03AA09"
+],
+"black_box_warning": false,
+"chembl_id": "CHEMBL1201670",
+"first_approval": 1991,
+"max_phase": 4.0,
+"mechanisms": [
+"Granulocyte-macrophage colony-stimulating factor receptor agonist"
+],
+"modality": "Protein",
+"pref_name": "SARGRAMOSTIM",
+"research_codes": [
+"B1 61.012",
+"B1-61012",
+"RHU GM-CSF",
+"RHU-GM-CSF"
+],
+"routes": [
+"Parenteral"
+],
+"studied_indications": [
+"Alzheimer disease",
+"COVID-19",
+"Central Nervous System Neoplasm",
+"Congenital pulmonary alveolar proteinosis",
+"Crohn's disease",
+"Cytomegalovirus Retinitis",
+"Down syndrome",
+"Fallopian Tube Carcinoma",
+"HIV infection",
+"HIV-1 infection",
+"Hodgkins lymphoma",
+"Ocular Melanoma",
+"Parkinson disease",
+"Sepsis",
+"acute lymphoblastic leukemia",
+"adenocarcinoma",
+"autoimmune pulmonary alveolar proteinosis",
+"biliary tract neoplasm",
+"brain neoplasm",
+"breast cancer"
+],
+"trade_names": [
+"Leukine"
+],
+"usan_stem": "colony-stimulating factors: granulocyte macrophage colony-stimulating factors (GM-CSF); colony-stimulating factors: macrophage colony-stimulating factors (M-CSF)"
+},
+"drugsfda": {
+"application": "BLA103362",
+"brands": [
+"Leukine"
+],
+"first_approval_date": "1991-03-05",
+"originator": "Berlex Labs"
+},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::sargramostim"
+},
 "x-sars-cov-infection": {
 "chembl": {},
 "drugsfda": {},
@@ -7833,11 +9501,23 @@
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::sequential ivm system"
 },
+"x-shen-hai-long": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::shen hai long"
+},
 "x-sheng-jing": {
 "chembl": {},
 "drugsfda": {},
 "fetched_at": "2026-12-09T18:22:00.636368+00:00",
 "query": "v2::sheng jing"
+},
+"x-shoutai-pill": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::shoutai pill"
 },
 "x-shr7280": {
 "chembl": {},
@@ -8032,6 +9712,93 @@
 "fetched_at": "2026-12-09T04:11:44.959834+00:00",
 "query": "v2::sperm collection"
 },
+"x-spironolactone": {
+"chembl": {
+"approved_indications": [
+"Ascites",
+"Hepatic fibrosis",
+"Primary hyperaldosteronism",
+"cardiovascular disease",
+"cirrhosis of liver",
+"congestive heart failure",
+"edema",
+"essential hypertension",
+"heart failure",
+"hypertension",
+"myocardial infarction",
+"nephrotic syndrome"
+],
+"atc": [
+"C03DA01"
+],
+"black_box_warning": true,
+"chembl_id": "CHEMBL1393",
+"first_approval": 1960,
+"max_phase": 4.0,
+"mechanisms": [
+"Mineralocorticoid receptor antagonist"
+],
+"modality": "Small molecule",
+"pref_name": "SPIRONOLACTONE",
+"research_codes": [
+"NSC-150399",
+"SC-9420"
+],
+"routes": [
+"Oral"
+],
+"studied_indications": [
+"Acute kidney injury",
+"Arrhythmogenic right ventricular dysplasia",
+"Autosomal dominant polycystic kidney disease",
+"COVID-19",
+"Chorioretinitis",
+"Duchenne muscular dystrophy",
+"Hepatic steatosis",
+"Non-ST Elevation Myocardial Infarction",
+"ST Elevation Myocardial Infarction",
+"acne",
+"acute myeloid leukemia",
+"age-related macular degeneration",
+"alcohol dependence",
+"aortic stenosis",
+"atrial fibrillation",
+"cancer",
+"cardiomyopathy",
+"chronic kidney disease",
+"diabetes mellitus",
+"diabetic nephropathy"
+],
+"trade_names": [
+"Abbolactone",
+"Aldactone",
+"Carospir",
+"Diatensec",
+"Gx spironol",
+"Laractone",
+"Qaialdo",
+"Spiretic",
+"Spiroctan 100",
+"Spiroctan 25",
+"Spiroctan 50",
+"Spironolactone",
+"Spironolactone ceva",
+"Spironolactone component of aldactazide",
+"Spironolactone component of cardalis"
+],
+"usan_stem": null
+},
+"drugsfda": {
+"application": "NDA209478",
+"brands": [
+"Carospir"
+],
+"first_approval_date": "2017-08-04",
+"originator": "Cmp Dev Llc"
+},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::spironolactone"
+},
 "x-ssm": {
 "chembl": {},
 "drugsfda": {},
@@ -8081,6 +9848,12 @@
 "drugsfda": {},
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::sufentanil"
+},
+"x-sugar-pill": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::sugar pill"
 },
 "x-tabletrozole-for-days": {
 "chembl": {},
@@ -8172,6 +9945,74 @@
 "fetched_at": "2026-12-09T18:22:00.636368+00:00",
 "query": "v2::teverelix dp"
 },
+"x-thalidomide": {
+"chembl": {
+"approved_indications": [
+"immune system disease",
+"multiple myeloma"
+],
+"atc": [
+"L04AX02"
+],
+"black_box_warning": true,
+"chembl_id": "CHEMBL468",
+"first_approval": 1956,
+"max_phase": 4.0,
+"mechanisms": [
+"CRL4(CRBN) E3 ubiquitin ligase inhibitor"
+],
+"modality": "Small molecule",
+"pref_name": "THALIDOMIDE",
+"research_codes": [
+"K-17",
+"NSC-527179",
+"NSC-66847"
+],
+"routes": [
+"Oral"
+],
+"studied_indications": [
+"AIDS",
+"AL amyloidosis",
+"Alzheimer disease",
+"Beta-thalassemia",
+"COVID-19",
+"Castleman disease",
+"Central Nervous System Neoplasm",
+"Cough",
+"Crohn's disease",
+"HIV infection",
+"HIV wasting syndrome",
+"Hodgkins lymphoma",
+"Hypoalbuminemia",
+"Langerhans Cell Histiocytosis",
+"MALT lymphoma",
+"Mantle cell lymphoma",
+"Ocular Melanoma",
+"Paraganglioma",
+"Thalassemia",
+"Uterine Carcinosarcoma"
+],
+"trade_names": [
+"Kevadon",
+"Talidex",
+"Thalidomide bms (previously thalidomide celgene)",
+"Thalidomide lipomed",
+"Thalomid"
+],
+"usan_stem": "thalidomide derivatives"
+},
+"drugsfda": {
+"application": "NDA020785",
+"brands": [
+"Thalomid"
+],
+"first_approval_date": "1998-07-16",
+"originator": "Bristol-Myers"
+},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::thalidomide"
+},
 "x-thiopental": {
 "chembl": {
 "approved_indications": [],
@@ -8203,6 +10044,12 @@
 "fetched_at": "2026-12-08T19:58:07.914582+00:00",
 "query": "v2::thiopental"
 },
+"x-thymosin-alpha1": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::thymosin alpha1"
+},
 "x-thyroxine": {
 "chembl": {
 "approved_indications": [],
@@ -8224,6 +10071,81 @@
 "fetched_at": "2026-12-08T19:58:07.914582+00:00",
 "query": "v2::thyroxine"
 },
+"x-tislelizumab": {
+"chembl": {
+"approved_indications": [
+"adenocarcinoma",
+"cancer",
+"esophageal cancer",
+"esophageal squamous cell carcinoma",
+"gastric adenocarcinoma",
+"gastric cancer",
+"gastroesophageal junction adenocarcinoma",
+"neoplasm",
+"non-small cell lung carcinoma",
+"stomach neoplasm"
+],
+"atc": [
+"L01FF09"
+],
+"black_box_warning": false,
+"chembl_id": "CHEMBL4297840",
+"first_approval": 2023,
+"max_phase": 4.0,
+"mechanisms": [
+"Programmed cell death protein 1 inhibitor"
+],
+"modality": "Antibody",
+"pref_name": "TISLELIZUMAB",
+"research_codes": [
+"BGB-A317",
+"BGBA-317",
+"BGBA317",
+"BGN-1",
+"BGN1",
+"JHL-2108",
+"JHL2108"
+],
+"routes": [],
+"studied_indications": [
+"Ascites",
+"Hodgkins lymphoma",
+"T-cell non-Hodgkin lymphoma",
+"astrocytoma",
+"biliary tract cancer",
+"biliary tract neoplasm",
+"bladder tumor",
+"breast cancer",
+"carcinoma",
+"cervical adenocarcinoma",
+"cervical cancer",
+"cholangiocarcinoma",
+"classic Hodgkin lymphoma",
+"clear cell renal carcinoma",
+"colonic neoplasm",
+"colorectal adenocarcinoma",
+"colorectal cancer",
+"colorectal carcinoma",
+"colorectal neoplasm",
+"diffuse large B-cell lymphoma"
+],
+"trade_names": [
+"Tevimbra",
+"Tizveni"
+],
+"usan_stem": "monoclonal antibodies: fully human; monoclonal antibodies: humanized"
+},
+"drugsfda": {
+"application": "BLA761232",
+"brands": [
+"Tevimbra"
+],
+"first_approval_date": "2024-03-13",
+"originator": "Beigene"
+},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::tislelizumab"
+},
 "x-tnf-alfa-antagonist": {
 "chembl": {},
 "drugsfda": {},
@@ -8242,11 +10164,23 @@
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::tribulus terrestris"
 },
+"x-troprilin": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::troprilin"
+},
 "x-truvada": {
 "chembl": {},
 "drugsfda": {},
 "fetched_at": "2026-12-09T04:11:44.959834+00:00",
 "query": "v2::truvada"
+},
+"x-two-different-menstrual-cycles": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::two different menstrual cycles"
 },
 "x-twp": {
 "chembl": {},
@@ -8284,11 +10218,23 @@
 "fetched_at": "2026-12-09T18:22:00.636368+00:00",
 "query": "v2::visipaque"
 },
+"x-vit-d": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::vit d"
+},
 "x-vit-e": {
 "chembl": {},
 "drugsfda": {},
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::vit e"
+},
+"x-vitamin-c-and-femoston": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::vitamin c and femoston"
 },
 "x-vitamin-e": {
 "chembl": {
@@ -8381,6 +10327,12 @@
 "drugsfda": {},
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::with applicator"
+},
+"x-wuzi-yanzong-liquid": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-10T08:06:44.311456+00:00",
+"query": "v2::wuzi yanzong liquid"
 },
 "x-wzyz": {
 "chembl": {},
