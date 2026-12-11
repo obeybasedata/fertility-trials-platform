@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-11T17:02:11.548557+00:00",
+ "generated_at": "2026-12-11T17:11:34.693030+00:00",
  "overall": "warn",
  "summary": {
   "fail": 0,
@@ -18,7 +18,7 @@
   "drug_enrichment.json": 0.28,
   "drug_info.json": 0.2,
   "drugs.json": 0.47,
-  "health.json": 0.05,
+  "health.json": 0.03,
   "history.json": 0.69,
   "metadata.json": 0.0,
   "trials.json": 19.25
