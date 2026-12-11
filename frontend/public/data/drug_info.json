@@ -4288,6 +4288,73 @@
 "fetched_at": "2026-12-09T18:22:00.636368+00:00",
 "query": "v2::dapagliflozin farxiga"
 },
+"x-daratumumab": {
+"chembl": {
+"approved_indications": [
+"cancer",
+"multiple myeloma",
+"neoplasm"
+],
+"atc": [
+"L01FC01"
+],
+"black_box_warning": false,
+"chembl_id": "CHEMBL1743007",
+"first_approval": 2015,
+"max_phase": 4.0,
+"mechanisms": [
+"Lymphocyte differentiation antigen CD38 inhibitor"
+],
+"modality": "Antibody",
+"pref_name": "DARATUMUMAB",
+"research_codes": [
+"3003-005",
+"HUMAX-CD 38",
+"HUMAXCD38",
+"HuMax-CD38"
+],
+"routes": [
+"Parenteral"
+],
+"studied_indications": [
+"AL amyloidosis",
+"Alzheimer disease",
+"Aplastic anemia",
+"Cutaneous T-cell lymphoma",
+"Hodgkins lymphoma",
+"Mantle cell lymphoma",
+"POEMS syndrome",
+"T-cell acute lymphoblastic leukemia",
+"Waldenstrom macroglobulinemia",
+"acute graft vs. host disease",
+"acute lymphoblastic leukemia",
+"acute myeloid leukemia",
+"amyloidosis",
+"asymptomatic myeloma",
+"autoimmune thrombocytopenic purpura",
+"chronic lymphocytic leukemia",
+"clear cell renal carcinoma",
+"colorectal carcinoma",
+"diffuse large B-cell lymphoma",
+"follicular lymphoma"
+],
+"trade_names": [
+"Daratumumab component of darzalex faspro",
+"Darzalex"
+],
+"usan_stem": "monoclonal antibodies: fully human"
+},
+"drugsfda": {
+"application": "BLA761036",
+"brands": [
+"Darzalex"
+],
+"first_approval_date": "2015-11-16",
+"originator": "Janssen Biotech"
+},
+"fetched_at": "2026-12-11T09:37:23.276910+00:00",
+"query": "v2::daratumumab"
+},
 "x-darqeen": {
 "chembl": {},
 "drugsfda": {},
@@ -5776,6 +5843,12 @@
 "fetched_at": "2026-12-10T08:06:44.311456+00:00",
 "query": "v2::growth factor platelet derived"
 },
+"x-growth-factors": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-11T09:37:23.276910+00:00",
+"query": "v2::growth factors"
+},
 "x-guaifenesin": {
 "chembl": {
 "approved_indications": [
@@ -6080,6 +6153,48 @@
 },
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::hydrocortisone"
+},
+"x-hydroxyprogesterone-caproate": {
+"chembl": {
+"approved_indications": [
+"premature birth"
+],
+"atc": [
+"G03DA03"
+],
+"black_box_warning": false,
+"chembl_id": "CHEMBL1200848",
+"first_approval": 1975,
+"max_phase": 4.0,
+"mechanisms": [
+"Progesterone receptor agonist"
+],
+"modality": "Small molecule",
+"pref_name": "HYDROXYPROGESTERONE CAPROATE",
+"research_codes": [
+"NSC-15468",
+"NSC-17592",
+"U-3096"
+],
+"routes": [
+"Parenteral"
+],
+"studied_indications": [
+"pregnancy"
+],
+"trade_names": [
+"Delalutin",
+"Hydroxyprogesterone caproate",
+"Makena",
+"Makena (autoinjector)",
+"Makena preservative free",
+"Proluton depot"
+],
+"usan_stem": "progestins; steroids (androgens, anabolics); antiandrogens"
+},
+"drugsfda": {},
+"fetched_at": "2026-12-11T09:37:23.276910+00:00",
+"query": "v2::hydroxyprogesterone caproate"
 },
 "x-ibuprofen": {
 "chembl": {
@@ -8003,6 +8118,39 @@
 "fetched_at": "2026-12-10T08:06:44.311456+00:00",
 "query": "v2::mirena"
 },
+"x-miridesap": {
+"chembl": {
+"approved_indications": [],
+"atc": [],
+"black_box_warning": false,
+"chembl_id": "CHEMBL25263",
+"first_approval": null,
+"max_phase": 2.0,
+"mechanisms": [
+"Serum amyloid P-component cross-linking agent"
+],
+"modality": "Small molecule",
+"pref_name": "MIRIDESAP",
+"research_codes": [
+"CPHPC",
+"GSK-2315698",
+"GSK2315698",
+"RO-638695",
+"Ro 63-8695"
+],
+"routes": [],
+"studied_indications": [
+"HIV infection",
+"amyloidosis",
+"primary systemic amyloidosis"
+],
+"trade_names": [],
+"usan_stem": "serum amyloid P (SAP) inhibitors"
+},
+"drugsfda": {},
+"fetched_at": "2026-12-11T09:37:23.276910+00:00",
+"query": "v2::miridesap"
+},
 "x-misoprostol": {
 "chembl": {
 "approved_indications": [
@@ -8880,6 +9028,29 @@
 "fetched_at": "2026-12-08T19:58:07.914582+00:00",
 "query": "v2::po acetaminophen"
 },
+"x-polygeline": {
+"chembl": {
+"approved_indications": [],
+"atc": [],
+"black_box_warning": false,
+"chembl_id": "CHEMBL2108135",
+"first_approval": null,
+"max_phase": 3.0,
+"mechanisms": [],
+"modality": "Small molecule",
+"pref_name": "POLYGELINE",
+"research_codes": [],
+"routes": [],
+"studied_indications": [
+"ovarian hyperstimulation syndrome"
+],
+"trade_names": [],
+"usan_stem": null
+},
+"drugsfda": {},
+"fetched_at": "2026-12-11T09:37:23.276910+00:00",
+"query": "v2::polygeline"
+},
 "x-post-ovulation-decoction": {
 "chembl": {},
 "drugsfda": {},
@@ -9561,6 +9732,46 @@
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::simeprevir"
 },
+"x-sirukumab": {
+"chembl": {
+"approved_indications": [],
+"atc": [
+"L04AC15"
+],
+"black_box_warning": false,
+"chembl_id": "CHEMBL1743071",
+"first_approval": null,
+"max_phase": 3.0,
+"mechanisms": [
+"Interleukin-6 inhibitor"
+],
+"modality": "Antibody",
+"pref_name": "SIRUKUMAB",
+"research_codes": [
+"CNTO 136",
+"CNTO-136",
+"CNTO136"
+],
+"routes": [],
+"studied_indications": [
+"COVID-19",
+"asthma",
+"cutaneous lupus erythematosus",
+"immune system disease",
+"lupus nephritis",
+"major depressive disorder",
+"polymyalgia rheumatica",
+"rheumatoid arthritis",
+"systemic lupus erythematosus",
+"temporal arteritis"
+],
+"trade_names": [],
+"usan_stem": "monoclonal antibodies: fully human"
+},
+"drugsfda": {},
+"fetched_at": "2026-12-11T09:37:23.276910+00:00",
+"query": "v2::sirukumab"
+},
 "x-sitagliptin": {
 "chembl": {
 "approved_indications": [
@@ -9804,6 +10015,29 @@
 "drugsfda": {},
 "fetched_at": "2026-12-09T04:11:44.959834+00:00",
 "query": "v2::ssm"
+},
+"x-strontium-chloride": {
+"chembl": {
+"approved_indications": [],
+"atc": [],
+"black_box_warning": false,
+"chembl_id": "CHEMBL2219640",
+"first_approval": 1993,
+"max_phase": 4.0,
+"mechanisms": [],
+"modality": "Small molecule",
+"pref_name": "STRONTIUM CHLORIDE",
+"research_codes": [],
+"routes": [
+"Parenteral"
+],
+"studied_indications": [],
+"trade_names": [],
+"usan_stem": null
+},
+"drugsfda": {},
+"fetched_at": "2026-12-11T09:37:23.276910+00:00",
+"query": "v2::strontium chloride"
 },
 "x-stsp": {
 "chembl": {},
