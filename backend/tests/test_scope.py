@@ -62,3 +62,20 @@ def test_new_sections_from_a_parser_upgrade_are_not_changes():
     prev = {"raw": {"overview": {"status": "Ongoing"}}}
     cur = {"raw": {"overview": {"status": "Ongoing"}, "fields": [["A", "A.1", "x", ["y"]]]}}
     assert compute_diff(prev, cur) == []
+
+
+def test_screening_log_records_each_decision():
+    from app.agents.base import is_fertility_drug_trial, screening_summary, start_screening
+    from app.models import TrialRecord
+    log = start_screening()
+    keep = TrialRecord(registry="ClinicalTrials.gov", registry_id="NCT1", title="Letrozole for ovulation induction",
+                       conditions=["Infertility"], interventions=[{"type": "DRUG", "name": "Letrozole"}])
+    off = TrialRecord(registry="ClinicalTrials.gov", registry_id="NCT2", title="A new contraceptive pill",
+                      conditions=["Contraception"], interventions=[{"type": "DRUG", "name": "Levonorgestrel"}])
+    proc = TrialRecord(registry="ClinicalTrials.gov", registry_id="NCT3", title="IVF outcomes", conditions=["Infertility"],
+                       interventions=[{"type": "DRUG", "name": "No Intervention"}])
+    assert [is_fertility_drug_trial(t) for t in (keep, off, proc)] == [True, False, False]
+    s = screening_summary(log)
+    assert s["examined"] == 3 and s["kept"] == 1
+    assert s["rejected"] == {"not_fertility": 1, "no_real_drug": 1}
+    assert s["examples"]["not_fertility"][0][0] == "NCT2"

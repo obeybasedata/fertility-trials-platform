@@ -11,7 +11,7 @@ from app.agents import AGENTS
 from app.agents.base import FERTILITY_TERMS
 from app.drugs import build_drug_data
 from app.linking import build_trial_groups
-from app.agents.base import matches_fertility_terms, scope_problem
+from app.agents.base import matches_fertility_terms, scope_problem, screening_summary, start_screening
 from app.history_diff import compact_entry
 from app.agents.probe import probe_all
 from app.health import build_health
@@ -174,7 +174,15 @@ def export_static_data(fetch_drug_info: bool = True, run: dict | list[dict] | No
     print(f"Cross-registry linking: {linking['records']} records -> {linking['groups']} unique trials "
           f"({linking['linked_groups']} registered in more than one registry)")
     current_runs = run if isinstance(run, list) else ([run] if run else [])
-    runs = current_runs + _previous_runs()
+    removed_by_registry: dict[str, int] = {}
+    for reg, _ in out_of_scope:
+        removed_by_registry[reg] = removed_by_registry.get(reg, 0) + 1
+    for r in current_runs:
+        r["removed"] = removed_by_registry.get(r.get("registry", ""), 0)  # stored records dropped by the current rules
+    # Older runs keep their numbers but not their example lists (keeps health.json small).
+    older = [{**r, "screening": {k: v for k, v in (r.get("screening") or {}).items() if k != "examples"}} if r.get("screening") else r
+             for r in _previous_runs()]
+    runs = current_runs + older
     last_success = next((r for r in runs if r.get("completed_at") and not r.get("error")), None)
     _write_json(PUBLIC_DATA / "drugs.json", drugs)
     _write_json(PUBLIC_DATA / "trials.json", trials)
@@ -227,16 +235,20 @@ async def sync_and_export() -> None:
             "found": 0, "saved": 0, "new": 0, "updated": 0,
             "duration_s": 0, "error": None, "warnings": [], "batch": batch,
         }
+        screening = start_screening()
         try:
             records = await agent.sync(None, start_year=2015, limit=1000)  # each agent uses its own search words
+            fetched_at = datetime.now(timezone.utc)
+            run["search_s"] = round((fetched_at - started).total_seconds(), 1)
             saved = database.upsert_trials(records)
             with database.db_session() as conn:
                 counts = dict(conn.execute(
-                    "SELECT change_type, COUNT(*) FROM trial_history WHERE detected_at >= ? GROUP BY change_type",
-                    (started.isoformat(),)).fetchall())
+                    "SELECT change_type, COUNT(*) FROM trial_history WHERE detected_at >= ? AND registry = ? GROUP BY change_type",
+                    (fetched_at.isoformat(), agent_type.registry_name)).fetchall())
             run.update(found=len(records), saved=saved,
-                       new=counts.get("first_seen", 0) + counts.get("baseline", 0),
-                       updated=counts.get("updated", 0))
+                       new=counts.get("first_seen", 0),
+                       updated=counts.get("updated", 0))  # real changes only (see database.upsert_trials)
+            run["unchanged"] = max(0, len(records) - run["new"] - run["updated"])
             run["warnings"] = list(getattr(agent, "last_errors", []) or [])
             print(f"{agent_type.registry_name} sync completed: {len(records)} qualifying records, "
                   f"{run['new']} new, {run['updated']} updated.")
@@ -248,6 +260,7 @@ async def sync_and_export() -> None:
             marker = Path(os.getenv("SYNC_FAILED_MARKER", str(Path(tempfile.gettempdir()) / "fertility_trials_sync_failed")))
             marker.parent.mkdir(parents=True, exist_ok=True)
             marker.write_text(run["error"], encoding="utf-8")
+        run["screening"] = screening_summary(screening)
         finished = datetime.now(timezone.utc)
         run["completed_at"] = finished.isoformat()
         run["duration_s"] = round((finished - started).total_seconds(), 1)

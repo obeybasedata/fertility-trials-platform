@@ -1,0 +1,202 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import { Metric, TopBar } from '../components/ui';
+import { ACTIONS_URL, fmtIST, loadJson, useDataset, usePersistentState } from '../lib/data';
+
+type Screening = { examined: number; kept: number; rejected: Record<string, number>; examples?: Record<string, Array<[string, string, string]>> };
+type Run = {
+  registry: string; trigger_type: string; started_at: string; completed_at: string | null; batch?: string;
+  found: number; saved?: number; new: number | null; updated: number | null; unchanged?: number; removed?: number;
+  duration_s: number; search_s?: number; error: string | null; warnings?: string[]; screening?: Screening;
+};
+type ProbeStep = { name: string; kind: 'reach' | 'parse'; ok: boolean; detail: string; ms: number };
+type Agent = {
+  key: string; name: string; registry: string; source: string; status: 'ok' | 'warn' | 'fail' | 'info'; headline: string; notes: string[];
+  records: number; previous_found: number | null;
+  probe: { status: 'ok' | 'fail'; summary: string; checked_at: string; duration_ms: number; steps: ProbeStep[] } | null;
+  last_run: Run | null;
+  completeness: Array<{ key: string; label: string; pct: number | null; expected: number; ok: boolean }>;
+};
+type Health = { generated_at: string; runs: Run[]; agents?: Agent[] };
+
+const REASONS: Record<string, string> = {
+  not_fertility: 'Not about fertility',
+  no_drug_type: 'No drug or biological intervention',
+  no_real_drug: 'Drug entry is a procedure, lab method or "no intervention"',
+  excluded: 'Excluded by hand',
+};
+const REASON_SHADE: Record<string, string> = { not_fertility: 'r1', no_drug_type: 'r2', no_real_drug: 'r3', excluded: 'r4' };
+const URLS: Record<string, string> = {
+  'ClinicalTrials.gov': 'https://clinicaltrials.gov/study/{id}',
+  CTIS: 'https://euclinicaltrials.eu/ctis-public/view/{id}',
+  EudraCT: 'https://www.clinicaltrialsregister.eu/ctr-search/search?query={id}',
+};
+const STATUS_TEXT = { ok: 'Working', warn: 'Needs attention', fail: 'Not working', info: 'Not run yet' } as const;
+const secs = (s?: number | null) => (s == null ? '—' : s >= 90 ? `${Math.floor(s / 60)} min ${Math.round(s % 60)} s` : `${Math.round(s)} s`);
+const num = (n?: number | null) => (n == null ? '—' : n.toLocaleString('en-IN'));
+
+function nextRun(): Date {
+  // The workflow runs daily at 18:30 UTC (12:00 AM IST).
+  const now = new Date(); const n = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 18, 30));
+  if (n <= now) n.setUTCDate(n.getUTCDate() + 1);
+  return n;
+}
+
+export default function AgentsPage() {
+  const { metadata, loading, error } = useDataset();
+  const [health, setHealth] = useState<Health | null>(null);
+  const [failed, setFailed] = useState('');
+  const [agentFilter, setAgentFilter] = usePersistentState('agents.filter', '');
+  useEffect(() => { loadJson<Health>('health').then(setHealth).catch(e => setFailed(String(e))); }, []);
+  const agents = health?.agents || [];
+  const runs = useMemo(() => (health?.runs || []).filter(r => r.registry), [health]);
+  const lastBatch = runs[0]?.batch;
+  const batchRuns = runs.filter(r => r.batch && r.batch === lastBatch);
+  const totalTime = batchRuns.reduce((a, r) => a + (r.duration_s || 0), 0);
+  const working = agents.filter(a => a.status === 'ok').length;
+
+  return <>
+    <TopBar active="agents" lastSync={metadata?.last_sync?.completed_at} loading={loading} error={error} />
+    <main className="wrap">
+      <div className="page-head">
+        <h2>Agents</h2>
+        <p>Three agents collect trials every night, one per registry. This page shows what each one did on its last run, why it kept or left out each trial it looked at, and how it has performed night after night.</p>
+      </div>
+      {failed && <div className="card note">Agent data could not be loaded: {failed}</div>}
+
+      <section className="metrics">
+        <Metric label="Last run" value={runs[0] ? fmtIST(runs[0].completed_at || runs[0].started_at).split(',').slice(0, 1).join('') : '—'} sub={runs[0] ? `${fmtIST(runs[0].completed_at || runs[0].started_at).split(',').pop()?.trim()} IST · ${runs[0].trigger_type === 'schedule' ? 'scheduled' : runs[0].trigger_type}` : 'No run yet'} />
+        <Metric label="Run time" value={batchRuns.length ? secs(totalTime) : '—'} sub="All three agents, one after another" />
+        <Metric label="Agents working" value={agents.length ? `${working} of ${agents.length}` : '—'} sub={agents.length && working < agents.length ? 'See the cards below' : 'Live checks and last run passed'} />
+        <Metric label="Next run" value={fmtIST(nextRun().toISOString()).split(',')[0]} sub={`12:00 AM IST daily${ACTIONS_URL ? ' · or start one from GitHub Actions' : ''}`} />
+      </section>
+
+      <section className="card pad pipeline">
+        {[
+          ['Search', 'Queries the registry with the Stage 1 keywords plus fertility-treatment terms, trials from 2015 on.'],
+          ['Read', 'Reads each record in full: title, conditions, summary, inclusion criteria, arms, outcomes.'],
+          ['Screen', 'Keeps trials about fertility that give a real drug; leaves out procedures, lab methods and off-topic trials.'],
+          ['Compare', 'Compares each kept trial with last night’s version and logs real changes.'],
+          ['Publish', 'Combines registrations of the same trial, rebuilds drug profiles and updates this site.'],
+        ].map(([t, d], i) => <div key={t} className="pipe-step"><span className="pipe-n">{i + 1}</span><div><strong>{t}</strong><p>{d}</p></div></div>)}
+      </section>
+
+      {!health && !failed && <div className="card empty">Loading agent data…</div>}
+      {agents.map(a => <AgentPanel key={a.key} agent={a} runs={runs.filter(r => r.registry === a.registry)} />)}
+
+      {runs.length > 0 && <section className="card" style={{ marginTop: 16 }}>
+        <div className="toolbar">
+          <strong style={{ marginRight: 8 }}>Run log</strong>
+          <select className="field" value={agentFilter} onChange={e => setAgentFilter(e.target.value)} aria-label="Agent">
+            <option value="">All agents</option>{agents.map(a => <option key={a.key} value={a.registry}>{a.name}</option>)}
+          </select>
+          <span className="t-meta">Last {runs.length} runs kept</span>
+        </div>
+        <div style={{ overflowX: 'auto' }}>
+          <table className="table runlog">
+            <thead><tr><th>Finished (IST)</th><th>Agent</th><th>Result</th><th className="num">Run time</th><th className="num">Examined</th><th className="num">Kept</th><th className="num">New</th><th className="num">Changed</th><th className="num">Removed by rules</th></tr></thead>
+            <tbody>{runs.filter(r => !agentFilter || r.registry === agentFilter).map((r, i) => <tr key={i} className="static">
+              <td className="nowrap">{fmtIST(r.completed_at || r.started_at)}</td>
+              <td>{r.registry}</td>
+              <td>{r.error ? <span className="hbadge fail"><span className="hicon">✕</span>Failed</span> : r.warnings?.length ? <span className="hbadge warn"><span className="hicon">!</span>Partial</span> : <span className="hbadge ok"><span className="hicon">✓</span>OK</span>}
+                {r.error && <div className="t-meta" style={{ maxWidth: 360 }}>{r.error}</div>}</td>
+              <td className="num">{secs(r.duration_s)}</td>
+              <td className="num">{num(r.screening?.examined)}</td>
+              <td className="num"><strong>{num(r.found)}</strong></td>
+              <td className="num">{num(r.new)}</td>
+              <td className="num" title={r.screening ? '' : 'Older runs counted every refreshed record here, not only real changes'}>{r.screening ? num(r.updated) : '—'}</td>
+              <td className="num">{num(r.removed)}</td>
+            </tr>)}</tbody>
+          </table>
+        </div>
+      </section>}
+      <footer className="footer">Agents run in GitHub Actions. “Examined” counts every trial an agent read; runs from before this page existed show no screening or change numbers. “Changed” counts only real edits by the sponsor.</footer>
+    </main>
+  </>;
+}
+
+function AgentPanel({ agent, runs }: { agent: Agent; runs: Run[] }) {
+  const run = agent.last_run;
+  const sc = run?.screening;
+  const [showExamples, setShowExamples] = useState(false);
+  const rejected = sc ? Object.entries(sc.rejected) : [];
+  const total = sc ? Math.max(1, sc.examined) : 1;
+  const history = [...runs].reverse().slice(-40);
+  const maxKept = Math.max(1, ...history.map(r => r.found || 0));
+  return <section className={`card agent-panel ${agent.status}`}>
+    <header className="ap-head">
+      <div>
+        <div className="ap-name">{agent.name}</div>
+        <div className="t-meta">{agent.source}</div>
+      </div>
+      <span className={`hbadge ${agent.status}`}><span className="hicon">{agent.status === 'ok' ? '✓' : agent.status === 'fail' ? '✕' : '!'}</span>{STATUS_TEXT[agent.status]}</span>
+    </header>
+
+    <div className="ap-grid">
+      <div>
+        <div className="agent-sub" style={{ marginTop: 0 }}>Last run</div>
+        {run ? <dl className="dl ap-dl">
+          <div><dt>Finished</dt><dd>{fmtIST(run.completed_at || run.started_at)} IST</dd></div>
+          <div><dt>Run time</dt><dd>{secs(run.duration_s)}{run.search_s != null && <span className="t-meta"> · search &amp; read {secs(run.search_s)}</span>}</dd></div>
+          <div><dt>Trials kept</dt><dd>{num(run.found)} <span className="t-meta">({num(agent.records)} stored for this registry)</span></dd></div>
+          <div><dt>New · changed · unchanged</dt><dd>{num(run.new)} · {num(run.updated)} · {num(run.unchanged)}</dd></div>
+          <div><dt>Removed by the current rules</dt><dd>{num(run.removed)}</dd></div>
+          {run.error && <div><dt>Error</dt><dd className="danger-text">{run.error}</dd></div>}
+          {run.warnings && run.warnings.length > 0 && <div><dt>Source problems</dt><dd>{run.warnings.slice(0, 3).join(' · ')}</dd></div>}
+        </dl> : <div className="note">This agent has not run yet.</div>}
+      </div>
+
+      <div>
+        <div className="agent-sub" style={{ marginTop: 0 }}>What it looked at</div>
+        {sc ? <>
+          <div className="funnel-total"><strong>{num(sc.examined)}</strong> trials read · <strong>{num(sc.kept)}</strong> kept ({Math.round((sc.kept / total) * 100)}%)</div>
+          <div className="funnel-bar" role="img" aria-label={`Kept ${sc.kept}; ${rejected.map(([k, v]) => `${REASONS[k] || k} ${v}`).join('; ')}`}>
+            <span className="fb kept" style={{ flexGrow: sc.kept }} title={`Kept: ${sc.kept}`} />
+            {rejected.map(([k, v]) => <span key={k} className={`fb ${REASON_SHADE[k] || 'r4'}`} style={{ flexGrow: v }} title={`${REASONS[k] || k}: ${v}`} />)}
+          </div>
+          <ul className="funnel-legend">
+            <li><i className="fb kept" />Kept<b>{num(sc.kept)}</b></li>
+            {rejected.map(([k, v]) => <li key={k}><i className={`fb ${REASON_SHADE[k] || 'r4'}`} />{REASONS[k] || k}<b>{num(v)}</b></li>)}
+          </ul>
+          {sc.examples && Object.keys(sc.examples).length > 0 && <button className="linklike" onClick={() => setShowExamples(v => !v)}>{showExamples ? 'Hide examples' : 'Show examples of trials left out'}</button>}
+          {showExamples && sc.examples && <div className="examples">
+            {Object.entries(sc.examples).map(([k, list]) => <div key={k}>
+              <div className="ex-reason">{REASONS[k] || k}</div>
+              <ul>{list.map(([id, title, why]) => <li key={id}>
+                <a href={(URLS[agent.registry] || '').replace('{id}', id)} target="_blank" rel="noreferrer" className="mono">{id}</a> {title}
+                {why && <div className="t-meta">{why}</div>}
+              </li>)}</ul>
+            </div>)}
+          </div>}
+        </> : <div className="note">Screening numbers appear after the next nightly run.</div>}
+      </div>
+
+      <div>
+        <div className="agent-sub" style={{ marginTop: 0 }}>Live check before the run {agent.probe && <span className="t-meta">· {Math.round(agent.probe.duration_ms / 100) / 10}s</span>}</div>
+        {agent.probe ? <ul className="probe-steps">{agent.probe.steps.map((st, i) => <li key={i} className={st.ok ? 'ok' : 'fail'}>
+          <span className="hicon" aria-hidden="true">{st.ok ? '✓' : '✕'}</span>
+          <div><div className="step-name">{st.name} <span className="t-meta">{st.ms} ms</span></div><div className="step-detail">{st.detail}</div></div>
+        </li>)}</ul> : <div className="note">No live check yet.</div>}
+        <div className="agent-sub">Data quality</div>
+        <div className="quality">{agent.completeness.map(c => <div key={c.key} className={`q-row ${c.ok ? '' : 'low'}`} title={c.pct === null ? 'No trials yet' : `${c.pct}% (expected at least ${c.expected}%)`}>
+          <span className="q-label">{c.label}</span>
+          <span className="q-track"><span className="q-fill" style={{ width: `${c.pct ?? 0}%` }} /><span className="q-mark" style={{ left: `${c.expected}%` }} /></span>
+          <span className="q-pct">{c.pct === null ? '—' : `${c.pct}%`}</span>
+        </div>)}</div>
+      </div>
+    </div>
+
+    {agent.notes.length > 0 && <ul className="agent-notes">{agent.notes.map((n, i) => <li key={i}>{n}</li>)}</ul>}
+
+    {history.length > 1 && <div className="ap-history">
+      <div className="agent-sub">Trials kept per run <span className="t-meta">· last {history.length} runs, oldest on the left</span></div>
+      <div className="minibars">
+        {history.map((r, i) => <div key={i} className={`mb ${r.error ? 'failed' : ''}`} title={`${fmtIST(r.completed_at || r.started_at)} IST\n${r.error ? 'Failed: ' + r.error : `${r.found} kept · ${r.new ?? 0} new · ${r.updated ?? 0} changed · ${secs(r.duration_s)}`}`}>
+          <span style={{ height: r.error ? '100%' : `${Math.max(4, ((r.found || 0) / maxKept) * 100)}%` }}>{r.error ? '✕' : ''}</span>
+        </div>)}
+      </div>
+      <div className="mb-axis"><span>{history[0] && fmtIST(history[0].started_at).split(',')[0]}</span><span>max {num(maxKept)}</span><span>{fmtIST(history[history.length - 1].started_at).split(',')[0]}</span></div>
+    </div>}
+  </section>;
+}

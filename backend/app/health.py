@@ -193,7 +193,7 @@ def build_health(trials: list[dict], history: list[dict], drugs: list[dict], run
         "file_sizes_mb": sizes,
         "checks": checks,
         "agents": agents,
-        "runs": runs[:30],
+        "runs": runs[:120],  # about 40 nights of three agents: the Agents page charts them
     }
 
 

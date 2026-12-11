@@ -1,3 +1,4 @@
+import contextvars
 import json
 import re
 from pathlib import Path
@@ -116,16 +117,58 @@ def scope_problem(trial: dict) -> str | None:
     return None
 
 
-def is_fertility_drug_trial(trial: TrialRecord) -> bool:
-    from app.relevance import fertility_relevance
-    if not fertility_relevance(trial.model_dump())[0]:  # reads the whole record, not only the title
-        return False
-    if not trial.interventions:
-        return False
+# ---------------------------------------------------------------------------
+# Screening log: while an agent runs, every decision is noted (one per trial ID; the last wins, since
+# CTIS screens an overview first and the full record after), so the Agents page can show what each
+# agent examined, what it kept and why it left the rest out.
+# ---------------------------------------------------------------------------
+_SCREENING: contextvars.ContextVar[dict | None] = contextvars.ContextVar("screening", default=None)
+REJECT_LABELS = {
+    "not_fertility": "Not about fertility",
+    "no_drug_type": "No drug or biological intervention",
+    "no_real_drug": "Drug entry is a procedure / lab method / no intervention",
+    "excluded": "Excluded by hand",
+}
+
+
+def start_screening() -> dict:
+    log: dict = {"decisions": {}}
+    _SCREENING.set(log)
+    return log
+
+
+def screening_summary(log: dict, examples: int = 6) -> dict:
+    decisions = log.get("decisions", {})
+    counts: dict[str, int] = {}
+    samples: dict[str, list] = {}
+    for rid, (reason, title, why) in decisions.items():
+        counts[reason] = counts.get(reason, 0) + 1
+        if reason != "kept" and len(samples.setdefault(reason, [])) < examples:
+            samples[reason].append([rid, title, why])
+    return {"examined": len(decisions), "kept": counts.pop("kept", 0),
+            "rejected": dict(sorted(counts.items(), key=lambda kv: -kv[1])), "examples": samples}
+
+
+def screen_trial(trial: TrialRecord) -> tuple[str, str]:
+    """('kept' or a rejection reason, a short explanation)."""
+    from app.relevance import fertility_relevance  # local import: relevance.py imports this module
+    relevant, why = fertility_relevance(trial.model_dump())  # reads the whole record, not only the title
+    if not relevant:
+        return "not_fertility", why
     types = {str(item.get("type", "")).upper() for item in trial.interventions}
     # Require at least one explicit drug/biological intervention; do not accept device-only or non-drug records.
-    if not (types & DRUG_TYPES):
-        return False
+    if not trial.interventions or not (types & DRUG_TYPES):
+        return "no_drug_type", ", ".join(sorted(t.title() for t in types if t)) or "no interventions listed"
     if trial.registry_id in excluded_trials():
-        return False
-    return has_real_drug(trial.interventions)
+        return "excluded", excluded_trials()[trial.registry_id][:120]
+    if not has_real_drug(trial.interventions):
+        return "no_real_drug", "; ".join(str(i.get("name", "")) for i in trial.interventions)[:120]
+    return "kept", why
+
+
+def is_fertility_drug_trial(trial: TrialRecord) -> bool:
+    reason, why = screen_trial(trial)
+    log = _SCREENING.get()
+    if log is not None and trial.registry_id:
+        log["decisions"][trial.registry_id] = (reason, trial.title[:140], why[:160])
+    return reason == "kept"

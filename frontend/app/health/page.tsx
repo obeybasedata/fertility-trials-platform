@@ -87,7 +87,7 @@ export default function HealthPage() {
         </section>
 
         {health?.agents && health.agents.length > 0 && <section style={{ marginBottom: 16 }}>
-          <div className="section-head" style={{ margin: '4px 0 10px' }}><h3 style={{ margin: 0, fontSize: 16 }}>Agent health</h3><span className="t-meta">Each agent is tested live before every sync: can it reach its registry, and can it still read a sample trial correctly?</span></div>
+          <div className="section-head" style={{ margin: '4px 0 10px' }}><h3 style={{ margin: 0, fontSize: 16 }}>Agent health</h3><span className="t-meta">Each agent is tested live before every sync. <Link href="/agents/">Open the Agents page</Link> for what each one examined, kept and left out, and its run history.</span></div>
           <div className="agent-grid">{health.agents.map(a => <AgentCard key={a.key} agent={a} />)}</div>
         </section>}
 
