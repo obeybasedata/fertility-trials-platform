@@ -123,7 +123,7 @@ workflow therefore has three safety layers:
      - Body: `{"ref":"main","inputs":{"force":"false"}}`
    - A successful call returns HTTP 204 and a new run appears on the Actions tab within a minute.
    - The token can only start this workflow. If it leaks, revoke it on the same settings page.
-2. **GitHub's own schedule as backup** — 12:17 AM, 6:53 AM and 12:11 PM IST. The first run of the day
+2. **GitHub's own schedule as backup** — 12:00 AM, 6:53 AM and 12:11 PM IST. The first run of the day
    (from any trigger) syncs the registries; later ones see that today's sync is done, skip the 15-minute
    sync and only rebuild the site. Clicking "Run workflow" by hand always syncs (the *force* box is ticked).
 3. **Missed-day alert** — `sync-watchdog.yml` checks twice a day and opens a GitHub issue labelled

@@ -4,10 +4,10 @@ on:
   push:
     branches: [main]
   schedule:
-    # GitHub starts scheduled runs late (sometimes by hours) or skips them when it is busy, and the top and
-    # half of the hour are its busiest times. So: an odd minute, plus two backups. A backup that finds
+    # GitHub starts scheduled runs late (sometimes by hours) or skips them when it is busy, so two backups
+    # follow the midnight run. A backup that finds
     # today's sync already done stops after a few seconds of checking (see "Decide what this run needs to do").
-    - cron: '47 18 * * *'   # main run: 12:17 AM IST
+    - cron: '30 18 * * *'   # main run: 12:00 AM IST (18:30 UTC)
     - cron: '23 1 * * *'    # backup:   6:53 AM IST
     - cron: '41 6 * * *'    # backup:  12:11 PM IST
   # Also started on time by an outside scheduler through the GitHub API (see README, "Exact daily start"),
