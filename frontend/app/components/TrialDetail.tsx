@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Drug, Trial } from '../lib/data';
 import { arr, cleanText, diffOf, drugHref, registrationsOf, fmtDate, fmtIST, humanize, obj, path, phaseLabel, sponsorGroup, sponsorTypeLabel, str, useHistory } from '../lib/data';
+import { ChangeDetails, changeSummary } from './ChangeLog';
 import { Criteria, ExternalIcon, Facts, StatusPill } from './ui';
 
 export function trialHref(id: string, section?: string): string {
@@ -304,15 +305,13 @@ export function TrialHistory({ trial }: { trial: Trial }) {
             {allHistory !== null && history.length === 0 && <div className="note">No history recorded for this trial yet.</div>}
             {history.map(h => {
               const diff = diffOf(h);
-              return <div className="timeline-item" key={h.id}>
-                <div style={{ fontWeight: 600 }}>{h.change_type !== 'updated' ? 'Added to tracker' : diff.length ? `${diff.length} field${diff.length === 1 ? '' : 's'} changed` : 'Minor registry update'}</div>
-                <div className="t-meta" style={{ marginBottom: 10 }}>Detected {fmtIST(h.detected_at)} IST{h.source_last_updated ? ` · registry updated ${fmtDate(h.source_last_updated)}` : ''}</div>
-                {h.change_type === 'updated' && diff.length > 0 && <div style={{ overflowX: 'auto' }}><table className="mini">
-                  <thead><tr><th style={{ width: '28%' }}>Field</th><th>Before</th><th>After</th></tr></thead>
-                  <tbody>{diff.map((d, i) => <tr key={i}><td style={{ fontWeight: 550 }}>{d.label}</td><td><span className="diff-old">{d.before}</span></td><td><span className="diff-new">{d.after}</span></td></tr>)}</tbody>
-                </table></div>}
-                {h.change_type === 'updated' && !diff.length && <div className="note">The registry refreshed this record, but none of the fields shown on this site changed (for example an internal date or formatting).</div>}
-                {h.change_type !== 'updated' && <div className="note">First version saved. Later edits by the sponsor appear here as before/after changes.</div>}
+              const isUpdate = h.change_type === 'updated';
+              return <div className={`timeline-item ${isUpdate ? 'is-update' : 'is-first'}`} key={h.id}>
+                <div className="tl-when">{fmtIST(h.detected_at)} IST{h.source_last_updated ? ` · registry updated ${fmtDate(h.source_last_updated)}` : ''}</div>
+                <div className="tl-title">{isUpdate ? `${diff.length} change${diff.length === 1 ? '' : 's'} by the sponsor` : 'Added to the tracker'}</div>
+                {isUpdate && <div className="tl-summary">{changeSummary(h, diff)}</div>}
+                {isUpdate && <ChangeDetails diff={diff} />}
+                {!isUpdate && <div className="note">First version of this record saved. Every later edit made in the registry is listed above it, with exactly what changed.</div>}
               </div>;
             })}
           </div>

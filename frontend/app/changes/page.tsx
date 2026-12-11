@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
+import { ChangeDetails, changeSummary } from '../components/ChangeLog';
 import { trialHistoryHref, trialHref } from '../components/TrialDetail';
 import { DownloadIcon, Metric, Pager, SearchIcon, TopBar } from '../components/ui';
 import type { FieldChange, HistoryItem, Trial } from '../lib/data';
@@ -123,7 +124,6 @@ export default function ChangesPage() {
             const header = day !== lastDay ? <div key={`d-${day}-${r.h.id}`} className="change-day">{day}</div> : null;
             lastDay = day;
             const isOpen = open.has(r.h.id);
-            const labels = [...new Set(r.diff.map(d => d.label))];
             return [header, <article key={r.h.id} className="change-card">
               <div className="change-main">
                 <div className="change-top">
@@ -134,13 +134,9 @@ export default function ChangesPage() {
                 </div>
                 <Link href={trialHref(r.h.registry_id)} className="change-title">{r.h.title || r.h.registry_id}</Link>
                 <div className="t-meta">{r.h.sponsor || '—'}</div>
-                {kind === 'updated' ? <div className="change-fields">
-                  {labels.slice(0, 6).map(l => <span key={l} className="chip">{l}</span>)}{labels.length > 6 && <span className="t-meta">+{labels.length - 6} more</span>}
-                </div> : <div className="change-fields"><span className="chip">New trial added to the tracker</span></div>}
-                {isOpen && r.diff.length > 0 && <div style={{ overflowX: 'auto', marginTop: 10 }}><table className="mini">
-                  <thead><tr><th style={{ width: '26%' }}>Field</th><th>Before</th><th>After</th></tr></thead>
-                  <tbody>{r.diff.slice(0, 12).map((d, i) => <tr key={i}><td style={{ fontWeight: 550 }}>{d.label}</td><td><span className="diff-old">{d.before}</span></td><td><span className="diff-new">{d.after}</span></td></tr>)}</tbody>
-                </table>{r.diff.length > 12 && <div className="t-meta">{r.diff.length - 12} more changes on the trial&apos;s history page.</div>}</div>}
+                {kind === 'updated' ? <div className="tl-summary" style={{ marginTop: 8 }}>{changeSummary(r.h, r.diff)}</div>
+                  : <div className="change-fields"><span className="chip">New trial added to the tracker</span></div>}
+                {isOpen && r.diff.length > 0 && <div style={{ marginTop: 12 }}><ChangeDetails diff={r.diff} limit={12} /></div>}
               </div>
               <div className="change-actions">
                 {kind === 'updated' && <button className="btn" onClick={() => toggle(r.h.id)}>{isOpen ? 'Hide changes' : `Show ${r.diff.length} change${r.diff.length === 1 ? '' : 's'}`}</button>}

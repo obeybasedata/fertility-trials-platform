@@ -11,7 +11,7 @@ import json
 import re
 from typing import Any
 
-MAX_VALUE = 600
+MAX_VALUE = 600  # short values; long texts keep up to 3000 characters
 _SMALL = {"of", "by", "and", "or", "not", "for", "to", "in"}
 
 
@@ -63,17 +63,148 @@ def _clip(s: str) -> str:
 IGNORED_FIELD = re.compile(r"(^|\.)(publishDate|lastPublicationUpdate|lastUpdate\w*|statusVerifiedDate|documents?|retrievedAt)(\.|$)", re.I)
 
 
+KEY_FIELDS = [  # normalised fields shown first, in plain words
+    ("status", "Status"), ("title", "Title"), ("phase", "Phase"), ("sponsor", "Sponsor"), ("start_date", "Start date"),
+    ("completion_date", "Completion date"), ("study_type", "Study type"), ("conditions", "Conditions"),
+    ("country_names", "Countries"), ("interventions", "Drugs / interventions"),
+]
+# Registry fields that only repeat a key field above.
+DUPLICATE_RAW = re.compile(r"(overallStatus|startDateStruct|completionDateStruct|primaryCompletionDateStruct\.type|briefTitle|"
+                           r"conditionsModule\.conditions|designModule\.phases|registry_status|ctStatus|ctPublicStatusCode|trialCountries)", re.I)
+MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+LONG_TEXT = 140
+
+
+def _fmt_date(v: str) -> str:
+    m = re.fullmatch(r"(\d{4})-(\d{2})(?:-(\d{2}))?", v or "")
+    if not m:
+        return v
+    y, mo, d = m.groups()
+    return f"{int(d)} {MONTHS[int(mo) - 1]} {y}" if d else f"{MONTHS[int(mo) - 1]} {y}"
+
+
+def _norm(s: str) -> str:
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def _item_text(v: Any) -> str:
+    if isinstance(v, dict):
+        return " · ".join(_norm(str(x)) for x in v.values() if x not in (None, "", [], {}) and not isinstance(x, (dict, list)))
+    return _humanize_code(_norm(str(v)))
+
+
+def _humanize_code(s: str) -> str:
+    return humanize(s) if re.fullmatch(r"[A-Z][A-Z0-9_]+", s) else s
+
+
+def _key_value(field: str, v: Any) -> Any:
+    if field in ("start_date", "completion_date"):
+        return _fmt_date(str(v or ""))
+    if field == "phase":
+        nums = re.findall(r"(\d)", " ".join(v or []))
+        return ("Phase " + "/".join(nums)) if nums else ("Not applicable" if v else "")
+    if field == "interventions":
+        return [str(i.get("name", "")) for i in (v or []) if isinstance(i, dict) and i.get("name")]
+    if field == "status":
+        return humanize(str(v or ""))
+    return v
+
+
+def _change(section: str, label: str, before: Any, after: Any) -> dict | None:
+    """One readable change: a list change (items added/removed), a long text or a short value."""
+    if isinstance(before, list) or isinstance(after, list):
+        b = list(dict.fromkeys(_item_text(x) for x in (before or []) if _item_text(x)))
+        a = list(dict.fromkeys(_item_text(x) for x in (after or []) if _item_text(x)))
+        added, removed = [x for x in a if x not in b], [x for x in b if x not in a]
+        if not added and not removed:
+            return None  # same items, other order
+        return {"section": section, "label": label, "kind": "list", "added": [_clip(x) for x in added[:30]],
+                "removed": [_clip(x) for x in removed[:30]], "before": f"{len(b)} item{'s' if len(b) != 1 else ''}",
+                "after": f"{len(a)} item{'s' if len(a) != 1 else ''}"}
+    b, a = _norm(_summarize(before)) if before not in (None, "") else "—", _norm(_summarize(after)) if after not in (None, "") else "—"
+    b, a = _fmt_date(b), _fmt_date(a)
+    if b == a:
+        return None
+    kind = "text" if max(len(b), len(a)) > LONG_TEXT else "value"
+    limit = 3000 if kind == "text" else MAX_VALUE
+    return {"section": section, "label": label, "kind": kind, "before": b[:limit], "after": a[:limit]}
+
+
+def _registry_fields(raw: dict) -> dict[str, Any]:
+    """Registry record as {key: value}. EudraCT protocol rows become one entry per field code,
+    keyed "fields::<label (code)>"; other keys are dotted paths."""
+    out: dict[str, Any] = {}
+    for key, value in raw.items():
+        if key == "fields" and isinstance(value, list):
+            for row in value:
+                if isinstance(row, list) and len(row) >= 4:
+                    block, code, label, vals = row[0], str(row[1]), str(row[2]), row[3]
+                    name = f"{label.strip().rstrip(':')} ({code})" if code and not re.fullmatch(r"[A-Z]\.?", code) else label.strip()
+                    if block and str(block).startswith("D.IMP"):
+                        name = f"{str(block).replace('D.IMP:', 'Medicine ')} › {name}"
+                    name = "fields::" + name
+                    joined = " / ".join(_norm(str(v)) for v in (vals or []) if str(v).strip())
+                    out[name] = (out[name] + " / " + joined) if name in out and joined else (joined or out.get(name, ""))
+        elif isinstance(value, dict):
+            for path, leaf in _raw_leaves(value, key).items():
+                out[path] = leaf
+        else:
+            out[key] = value
+    return out
+
+
+def _raw_leaves(value: Any, prefix: str) -> dict[str, Any]:
+    if isinstance(value, dict):
+        out: dict[str, Any] = {}
+        for k, v in value.items():
+            out.update(_raw_leaves(v, f"{prefix}.{k}"))
+        return out
+    return {prefix: value}
+
+
 def compute_diff(previous: dict | None, current: dict | None) -> list[dict]:
+    """Readable changes between two versions of a trial: key details first, then registry fields."""
     if not previous or not current:
         return []
+    changes: list[dict] = []
+    for field, label in KEY_FIELDS:
+        c = _change("Key details", label, _key_value(field, previous.get(field)), _key_value(field, current.get(field)))
+        if c:
+            changes.append(c)
     prev_raw, cur_raw = previous.get("raw") or {}, current.get("raw") or {}
-    a, b = _leaves(prev_raw), _leaves(cur_raw)
+    if not isinstance(prev_raw, dict) or not isinstance(cur_raw, dict):
+        return changes
+    a, b = _registry_fields(prev_raw), _registry_fields(cur_raw)
     # A whole section missing from the old record means the tracker started saving it (a parser
     # upgrade), not that the sponsor changed something: those fields are not listed as changes.
-    known = {k for k, v in prev_raw.items() if v not in (None, "", {}, [])} if isinstance(prev_raw, dict) else set()
-    keys = [k for k in dict.fromkeys([*a, *b]) if not k.startswith("derivedSection") and not IGNORED_FIELD.search(k) and (not known or k.split(".")[0] in known)]
-    return [{"label": field_label(k), "before": _clip(a.get(k, "—")), "after": _clip(b.get(k, "—"))}
-            for k in keys if a.get(k) != b.get(k)]
+    known = {k for k, v in prev_raw.items() if v not in (None, "", {}, [])}
+    for key in dict.fromkeys([*a, *b]):
+        top = "fields" if key.startswith("fields::") else key.split(".")[0]
+        if key.startswith("derivedSection") or IGNORED_FIELD.search(key) or DUPLICATE_RAW.search(key):
+            continue
+        if top in cur_raw and known and top not in known:
+            continue
+        label = key[len("fields::"):] if key.startswith("fields::") else field_label(key)
+        c = _change("Registry record", label, a.get(key), b.get(key))
+        if c:
+            changes.append(c)
+    return changes
+
+
+def summarize_changes(diff: list[dict]) -> str:
+    """One line for lists: 'Status: Recruiting → Completed · 2 locations added · Start date changed'."""
+    parts = []
+    for d in diff[:4]:
+        if d.get("kind") == "list":
+            bits = [f"{len(d['added'])} added" if d.get("added") else "", f"{len(d['removed'])} removed" if d.get("removed") else ""]
+            parts.append(f"{d['label']}: " + ", ".join(x for x in bits if x))
+        elif d.get("kind") == "value":
+            parts.append(f"{d['label']}: {d['before']} → {d['after']}")
+        else:
+            parts.append(f"{d['label']} edited")
+    if len(diff) > 4:
+        parts.append(f"+{len(diff) - 4} more")
+    return " · ".join(parts)
 
 
 # Days when the tracker's own reader for a registry was upgraded: every record of that registry then
@@ -91,5 +222,9 @@ def compact_entry(item: dict) -> dict:
         diff = compute_diff(item.get("previous"), item.get("current"))
     if (item.get("registry"), str(item.get("detected_at", ""))[:10]) in PARSER_UPGRADES and item.get("change_type") == "updated":
         diff = []
+    # Entries from the older log format whose saved excerpt is identical before and after carry no
+    # readable change (the difference was in the part that was cut off): they are dropped.
+    diff = [d for d in diff or [] if "kind" in d or d.get("before") != d.get("after")]
     out["diff"] = diff
+    out["summary"] = summarize_changes(diff) if diff and isinstance(diff[0], dict) and "kind" in diff[0] else ""
     return out

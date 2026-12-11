@@ -1,5 +1,7 @@
 """SQLite persistence for trials, version history, and sync runs."""
 import json
+
+from app.history_diff import compute_diff
 import os
 import sqlite3
 from contextlib import contextmanager
@@ -142,6 +144,15 @@ def upsert_trials(trials: list[Any]) -> int:
                            != json.dumps(old.get(k), ensure_ascii=False, sort_keys=True, default=str)]
                 raw_paths = _source_diff_paths(old.get("raw", {}), d.get("raw", {}))
                 changed.extend([f"source.{path}" for path in raw_paths])
+                old_size = len(json.dumps(old.get("raw") or {}, ensure_ascii=False))
+                new_size = len(json.dumps(d.get("raw") or {}, ensure_ascii=False))
+                if changed and old_size > 2000 and new_size < 0.6 * old_size:
+                    # The registry returned a much smaller record than last time (a page that did not load
+                    # fully). Keep the saved version instead of logging a change that would flip back tomorrow.
+                    print(f"  {registry_id}: registry returned an incomplete record ({new_size} vs {old_size} bytes); kept the saved version")
+                    continue
+                if changed and not compute_diff(old, d):
+                    changed = []  # only bookkeeping or formatting differs: nothing a reader would call a change
                 if changed:
                     conn.execute("""
                         INSERT INTO trial_history

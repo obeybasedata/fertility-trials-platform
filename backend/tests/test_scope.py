@@ -48,11 +48,12 @@ def test_hand_exclusions_are_applied():
 
 def test_history_entries_are_published_as_compact_diffs():
     from app.history_diff import compact_entry, field_label
-    prev = {"raw": {"protocolSection": {"statusModule": {"overallStatus": "RECRUITING"}}}}
-    cur = {"raw": {"protocolSection": {"statusModule": {"overallStatus": "COMPLETED"}}}}
+    prev = {"status": "RECRUITING", "raw": {"protocolSection": {"statusModule": {"overallStatus": "RECRUITING"}}}}
+    cur = {"status": "COMPLETED", "raw": {"protocolSection": {"statusModule": {"overallStatus": "COMPLETED"}}}}
     out = compact_entry({"id": 1, "change_type": "updated", "previous": prev, "current": cur})
     assert "previous" not in out and "current" not in out
-    assert out["diff"] == [{"label": "Status › Overall status", "before": "Recruiting", "after": "Completed"}]
+    assert out["diff"] == [{"section": "Key details", "label": "Status", "kind": "value", "before": "Recruiting", "after": "Completed"}]
+    assert out["summary"] == "Status: Recruiting → Completed"
     assert field_label("source.protocolSection.designModule.enrollmentInfo.count") == "Enrollment › Count"
 
 

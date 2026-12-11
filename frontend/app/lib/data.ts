@@ -27,8 +27,14 @@ export type HistoryItem = {
   /** Readable list of changed fields (published history). Older files carried full snapshots instead. */
   diff?: FieldChange[] | null; previous?: Obj | null; current?: Obj;
   detected_at: string; source_last_updated?: string | null;
+  /** One-line description written by the nightly job. */ summary?: string;
 };
-export type FieldChange = { label: string; before: string; after: string };
+export type FieldChange = {
+  label: string; before: string; after: string;
+  /** 'Key details' or 'Registry record' */ section?: string;
+  /** value: short before → after · list: items added/removed · text: long text, shown as a word diff */ kind?: 'value' | 'list' | 'text';
+  added?: string[]; removed?: string[];
+};
 export type Metadata = {
   trial_count: number; unique_trial_count?: number; linked_trial_count?: number; history_count: number; drug_count?: number; update_count?: number; added_count?: number;
   last_sync: { completed_at?: string | null; found?: number; saved?: number; error?: string | null } | null;
