@@ -1,0 +1,55 @@
+name: Watch for missed syncs
+
+# Opens a GitHub issue when the registries have not been synced for more than 30 hours, and closes it
+# again once a sync succeeds. GitHub e-mails the repository owner about new issues (Settings ->
+# Notifications), so a missed day reaches the inbox without any outside service.
+on:
+  schedule:
+    - cron: '13 9 * * *'    # 2:43 PM IST
+    - cron: '13 15 * * *'   # 8:43 PM IST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the published metadata
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: frontend/public/data/metadata.json
+          sparse-checkout-cone-mode: false
+
+      - name: Open or close the "sync missed" issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LIMIT_HOURS: '30'
+        run: |
+          read -r AGE LAST <<< "$(python3 - <<'PY'
+          import datetime as dt, json
+          try:
+              last = json.load(open("frontend/public/data/metadata.json")).get("last_sync") or {}
+              t = dt.datetime.fromisoformat(last["completed_at"])
+              print(round((dt.datetime.now(dt.timezone.utc) - t).total_seconds() / 3600), t.strftime("%Y-%m-%dT%H:%MZ"))
+          except Exception:
+              print(9999, "never")
+          PY
+          )"
+          echo "Last successful sync: $LAST ($AGE hours ago)" | tee -a "$GITHUB_STEP_SUMMARY"
+          LABEL=sync-missed
+          OPEN=$(gh issue list --label "$LABEL" --state open --json number --jq '.[0].number // empty' 2>/dev/null || true)
+          if [ "$AGE" -gt "$LIMIT_HOURS" ]; then
+            if [ -z "$OPEN" ]; then
+              gh label create "$LABEL" --color D93F0B --description "The nightly registry sync has not run" 2>/dev/null || true
+              gh issue create --label "$LABEL" \
+                --title "No registry sync for ${AGE} hours" \
+                --body "The last successful sync finished at ${LAST} (UTC), ${AGE} hours ago. GitHub may have delayed or skipped the scheduled runs. Start one from Actions -> \"Update trials and deploy GitHub Pages\" -> Run workflow. This issue closes itself after the next successful sync."
+            else
+              echo "Issue #$OPEN is already open."
+            fi
+          elif [ -n "$OPEN" ]; then
+            gh issue close "$OPEN" --comment "Syncing again: last successful sync finished at ${LAST} (UTC)."
+          fi

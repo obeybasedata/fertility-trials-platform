@@ -106,6 +106,33 @@ Each drug profile shows a field grid (INN, company, class, mechanism, route, reg
 
 The anon key is meant to be public; the row-level security rules in the schema let everyone read edits but only signed-in editors add them. Without these variables the site stays read-only.
 
+## Exact daily start (recommended)
+
+GitHub starts scheduled workflows late when it is busy (often by hours) and occasionally skips them. The
+workflow therefore has three safety layers:
+
+1. **Outside scheduler (exact time).** A free cron service calls the GitHub API every night; GitHub starts
+   such runs right away, like the "Run workflow" button.
+   - GitHub → your profile picture → Settings → Developer settings → Personal access tokens →
+     **Fine-grained tokens** → Generate new token. Repository access: *Only select repositories* →
+     `fertility-trials-platform`. Permissions: **Actions: Read and write** (nothing else). Pick an expiry
+     date and put a reminder in your calendar to renew it.
+   - In the cron service (for example cron-job.org), create a daily job at **00:05 IST** (Asia/Kolkata):
+     - Method `POST`, URL `https://api.github.com/repos/obeybasedata/fertility-trials-platform/actions/workflows/update-and-deploy.yml/dispatches`
+     - Headers: `Accept: application/vnd.github+json`, `Authorization: Bearer <your token>`, `X-GitHub-Api-Version: 2022-11-28`
+     - Body: `{"ref":"main","inputs":{"force":"false"}}`
+   - A successful call returns HTTP 204 and a new run appears on the Actions tab within a minute.
+   - The token can only start this workflow. If it leaks, revoke it on the same settings page.
+2. **GitHub's own schedule as backup** — 12:17 AM, 6:53 AM and 12:11 PM IST. The first run of the day
+   (from any trigger) syncs the registries; later ones see that today's sync is done, skip the 15-minute
+   sync and only rebuild the site. Clicking "Run workflow" by hand always syncs (the *force* box is ticked).
+3. **Missed-day alert** — `sync-watchdog.yml` checks twice a day and opens a GitHub issue labelled
+   `sync-missed` when there has been no successful sync for 30 hours; it closes the issue after the next
+   good sync. GitHub e-mails you about new issues in your repository.
+
+When code is pushed on a day that was already synced, the run re-publishes the saved data with the new
+code (`python -m app.sync_job --export-only`, about 2 minutes) instead of syncing again.
+
 ## API endpoints
 
 - `GET /health`

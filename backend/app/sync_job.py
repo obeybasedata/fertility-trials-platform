@@ -1,5 +1,6 @@
 """Run the scheduled USA + Europe registry sync and refresh GitHub Pages data."""
 import asyncio
+import sys
 import json
 import os
 import tempfile
@@ -268,5 +269,24 @@ async def sync_and_export() -> None:
     export_static_data(fetch_drug_info=os.getenv("SKIP_DRUG_INFO") != "1", run=list(reversed(current_runs)), probes=probes)
 
 
+def export_only() -> None:
+    """Re-publish the saved data with the current rules, without contacting the registries.
+
+    Used when code is pushed on a day the registries were already synced: new scope rules, drug
+    profiles and pages are applied in a couple of minutes instead of a full 15-minute sync."""
+    restore_static_state()
+    probes: list[dict] = []
+    health_path = PUBLIC_DATA / "health.json"
+    if health_path.exists():
+        try:
+            probes = [a["probe"] for a in json.loads(health_path.read_text(encoding="utf-8")).get("agents", []) if a.get("probe")]
+        except (ValueError, KeyError):
+            probes = []
+    export_static_data(fetch_drug_info=False, run=None, probes=probes)
+
+
 if __name__ == "__main__":
-    asyncio.run(sync_and_export())
+    if "--export-only" in sys.argv:
+        export_only()
+    else:
+        asyncio.run(sync_and_export())

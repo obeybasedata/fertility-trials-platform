@@ -4,9 +4,20 @@ on:
   push:
     branches: [main]
   schedule:
-    # 18:30 UTC is 12:00 AM the following day in India Standard Time.
-    - cron: '30 18 * * *'
+    # GitHub starts scheduled runs late (sometimes by hours) or skips them when it is busy, and the top and
+    # half of the hour are its busiest times. So: an odd minute, plus two backups. A backup that finds
+    # today's sync already done stops after a few seconds of checking (see "Decide what this run needs to do").
+    - cron: '47 18 * * *'   # main run: 12:17 AM IST
+    - cron: '23 1 * * *'    # backup:   6:53 AM IST
+    - cron: '41 6 * * *'    # backup:  12:11 PM IST
+  # Also started on time by an outside scheduler through the GitHub API (see README, "Exact daily start"),
+  # or by hand from the Actions tab.
   workflow_dispatch:
+    inputs:
+      force:
+        description: 'Sync the registries even if they were already synced today'
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -15,7 +26,8 @@ permissions:
 
 concurrency:
   group: github-pages
-  cancel-in-progress: true
+  # Queue instead of cancelling: a backup or push arriving mid-sync waits, then sees the finished sync.
+  cancel-in-progress: false
 
 jobs:
   # Job 1: sync the registries, save the data, build the website.
@@ -33,22 +45,58 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      # full   = sync all registries (first run of the day, or started by hand)
+      # export = code was pushed after today's sync: re-publish the saved data with the new code (2-3 min)
+      # skip   = a backup or outside trigger after today's sync: just rebuild the site
+      - name: Decide what this run needs to do
+        id: mode
+        env:
+          EVENT: ${{ github.event_name }}
+          FORCE: ${{ github.event.inputs.force }}
+        run: |
+          MODE=$(python3 - <<'PY'
+          import datetime as dt, json, os
+          ist = dt.timezone(dt.timedelta(hours=5, minutes=30))
+          try:
+              last = json.load(open("frontend/public/data/metadata.json")).get("last_sync") or {}
+              done_today = dt.datetime.fromisoformat(last["completed_at"]).astimezone(ist).date() == dt.datetime.now(ist).date()
+          except Exception:
+              done_today = False
+          if os.environ.get("FORCE") == "true" or not done_today:
+              print("full")
+          elif os.environ["EVENT"] == "push":
+              print("export")
+          else:
+              print("skip")
+          PY
+          )
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "Run mode: $MODE (event: $EVENT)" | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
       - name: Install backend requirements
+        if: steps.mode.outputs.mode != 'skip'
         run: python -m pip install -r backend/requirements.txt
 
       - name: Sync ClinicalTrials.gov + Europe (CTIS/EudraCT) and export site data
+        if: steps.mode.outputs.mode == 'full'
         working-directory: backend
         env:
           SYNC_TRIGGER: ${{ github.event_name }}
           SYNC_FAILED_MARKER: ${{ runner.temp }}/sync_failed
         run: python -m app.sync_job
 
+      - name: Re-publish today's data with the pushed code (no registry calls)
+        if: steps.mode.outputs.mode == 'export'
+        working-directory: backend
+        run: python -m app.sync_job --export-only
+
       - name: Save refreshed records and history
+        if: steps.mode.outputs.mode != 'skip'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
