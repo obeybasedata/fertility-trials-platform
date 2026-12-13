@@ -28,7 +28,7 @@ import time
 import xml.etree.ElementTree as ET
 from datetime import date, datetime, timezone
 from pathlib import Path
-from urllib.parse import urljoin, urlparse
+from urllib.parse import quote, urljoin, urlparse
 
 import httpx
 from bs4 import BeautifulSoup
@@ -40,7 +40,7 @@ NEWS_FILE = PUBLIC_DATA / "news.json"
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
       "Chrome/124.0 Safari/537.36 FertilityTrialsNewsAgent/1.0")
-RULES_VERSION = 2  # raise when matching rules change: saved articles are then read again under the new rules
+RULES_VERSION = 3  # raise when matching rules change: saved articles are then read again under the new rules
 TIMEOUT = httpx.Timeout(25.0, connect=15.0)
 MAX_NEW_ARTICLES_PER_COMPANY = 30   # articles read per company per night (first run reads the newest)
 OLDEST_YEAR = 2015                   # stage-1 scope
@@ -145,6 +145,7 @@ def clean(text: str) -> str:
 def clean_title(text: str) -> str:
     t = clean(text)
     t = DATE_RE.sub(" ", t)
+    t = re.sub(r"^[\s,]*\d{1,2}:\d{2}\s*(ET|GMT|UTC|CET|CEST|IST)?\b", " ", t)
     t = TITLE_JUNK.sub(" ", t)
     t = re.sub(r"^\W+|[\s|•·–\-:]+$", "", clean(t))
     return clean(t)
@@ -396,7 +397,13 @@ async def _get(client: httpx.AsyncClient, url: str) -> httpx.Response:
         r = await client.get(url)
     except (httpx.TimeoutException, httpx.ConnectError, httpx.RemoteProtocolError):
         await asyncio.sleep(2)
-        r = await client.get(url, timeout=httpx.Timeout(60.0, connect=30.0))
+        try:
+            r = await client.get(url, timeout=httpx.Timeout(60.0, connect=30.0))
+        except httpx.ConnectError:
+            # some servers answer only on the other host name (with or without "www.")
+            p = urlparse(url)
+            other = p.netloc[4:] if p.netloc.startswith("www.") else "www." + p.netloc
+            r = await client.get(p._replace(netloc=other).geturl(), timeout=httpx.Timeout(60.0, connect=30.0))
     r.raise_for_status()
     return r
 
@@ -712,7 +719,33 @@ async def _sitemap_articles(client, url: str, sem) -> list[dict]:
     return pick_from_sitemap(pages, url)
 
 
-async def _list_page(client, url: str, sem) -> tuple[list[dict], str]:
+def company_key(company: dict) -> str:
+    """The distinctive word of a company name ("Alphamab Oncology" -> "Alphamab", "Merck KGaA, Darmstadt" -> "Merck")."""
+    name = re.sub(r"\(.*?\)", " ", company["company"])
+    for w in re.findall(r"[A-Za-z][\w.&-]+", name):
+        if w.lower() not in {"the", "pharma", "pharmaceutical", "pharmaceuticals", "biotech", "biotechnology", "bio",
+                             "laboratories", "laboratorio", "group", "inc", "ltd", "co", "ag", "sa", "nv", "ab", "plc", "gmbh"}:
+            return w
+    return ""
+
+
+def _slug(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
+def alternative_sources(company: dict) -> list[tuple[str, str, bool]]:
+    """(url, kind, automatic?) to try when the company's own pages give nothing."""
+    out = [(u, "alternative", False) for u in company.get("alt_sources") or []]
+    names = [re.sub(r"\(.*?\)", "", company["company"]).split(",")[0].strip()]
+    for name in names:
+        if not name:
+            continue
+        out.append((f"https://www.prnewswire.com/news/{_slug(name)}/", "newswire", True))
+        out.append((f"https://www.globenewswire.com/search/keyword/{quote(name)}", "newswire", True))
+    return out
+
+
+async def _list_page(client, url: str, sem, use_sitemap: bool = True) -> tuple[list[dict], str]:
     """The articles on one news page, trying in turn: the page, its feed, the news list it links to
     (or its frames), article links inside the page's code, and the site's sitemap."""
     async with sem:
@@ -745,6 +778,8 @@ async def _list_page(client, url: str, sem) -> tuple[list[dict], str]:
     embedded = embedded_articles(r.text, str(r.url))
     if len(embedded) >= 3:
         return embedded, "page code"
+    if not use_sitemap:
+        return listed or embedded, "page"
     try:
         from_map = await _sitemap_articles(client, str(r.url), sem)
     except Exception:
@@ -779,9 +814,37 @@ async def _company_run(client, company: dict, matchers: dict, checked: dict, ite
         except Exception as exc:
             page["status"], page["error"] = describe_error(exc)
         status["pages"].append(page)
+    own_found = len(candidates)
+    if own_found < 3:
+        # The company's own pages are blocked, unreachable or empty: read its releases where it also
+        # publishes them (sources named in the sheet, then the PR Newswire / GlobeNewswire company pages).
+        for url, kind, auto in alternative_sources(company):
+            page = {"url": url, "kind": kind, "method": None, "found": 0, "error": None, "status": "ok", "alternative": True}
+            try:
+                listed, method = await _list_page(client, url, sem, use_sitemap=not auto)
+                if auto:  # a search page: keep only releases that name the company
+                    key = company_key(company)
+                    listed = [it for it in listed if key and re.search(r"\b" + re.escape(key) + r"\b", it.get("title", ""), re.I)]
+                page["method"], page["found"] = method, len(listed)
+                if not listed:
+                    page["status"] = "empty"
+                    page["error"] = "No releases from this company found here"
+                for it in listed:
+                    if it.get("date") and it["date"][:4] < str(OLDEST_YEAR):
+                        continue
+                    candidates.setdefault(norm_url(it["url"]), {**it, "page_kind": "newswire" if "newswire" in url else kind})
+            except Exception as exc:
+                page["status"], page["error"] = describe_error(exc)
+            if auto and page["status"] != "ok":
+                continue  # an automatic guess that found nothing is not worth listing
+            status["pages"].append(page)
+            if len(candidates) >= 3:
+                break
+        if len(candidates) > own_found:
+            status["via"] = "alternative"
     status["listed"] = len(candidates)
     if not candidates:
-        kinds = {p["status"] for p in status["pages"]}
+        kinds = {p["status"] for p in status["pages"] if not p.get("alternative")}
         status["status"] = ("no articles" if "empty" in kinds else "blocked" if kinds == {"blocked"}
                             else "unreachable" if kinds <= {"unreachable", "blocked"} and "unreachable" in kinds else "failed")
     # unread articles, plus ones that failed to load fewer than 3 times

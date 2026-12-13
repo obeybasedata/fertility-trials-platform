@@ -217,7 +217,7 @@ function NewsAgentPanel() {
   const r = news.run;
   const withPages = news.companies.filter(c => c.status !== 'no news page');
   const level = r.failed > withPages.length / 2 ? 'fail' : r.failed || withPages.some(c => c.status === 'no articles') ? 'warn' : 'ok';
-  const rows = (show === 'all' ? news.companies : news.companies.filter(c => c.status !== 'ok')) as NewsData['companies'];
+  const rows = (show === 'all' ? news.companies : news.companies.filter(c => c.status !== 'ok' || c.via === 'alternative')) as NewsData['companies'];
   return <section className={`card agent-panel ${level}`}>
     <div className="ap-head"><div>
       <h3>News agent <span className="t-meta">· company press &amp; investor pages</span></h3>
@@ -231,14 +231,14 @@ function NewsAgentPanel() {
     </section>
     <div className="toolbar" style={{ padding: 0, border: 0 }}>
       <strong style={{ marginRight: 8 }}>Companies</strong>
-      <div className="segmented">{(['problems', 'all'] as const).map(k => <button key={k} className={show === k ? 'on' : ''} onClick={() => setShow(k)}>{k === 'all' ? `All (${news.companies.length})` : `Needs a look (${news.companies.filter(c => c.status !== 'ok').length})`}</button>)}</div>
+      <div className="segmented">{(['problems', 'all'] as const).map(k => <button key={k} className={show === k ? 'on' : ''} onClick={() => setShow(k)}>{k === 'all' ? `All (${news.companies.length})` : `Needs a look (${news.companies.filter(c => c.status !== 'ok' || c.via === 'alternative').length})`}</button>)}</div>
     </div>
     <div style={{ overflowX: 'auto' }}><table className="table runlog">
       <thead><tr><th>Company</th><th>Result</th><th>Pages</th><th className="num">Listed</th><th className="num">Read</th><th className="num">Matched</th></tr></thead>
-      <tbody>{rows.map(c => { const [cls, label] = NEWS_STATUS[c.status] || ['info', c.status]; return <tr key={c.company} className="static">
+      <tbody>{rows.map(c => { const [cls, label] = c.status === 'ok' && c.via === 'alternative' ? ['ok', 'Read from another source'] : NEWS_STATUS[c.status] || ['info', c.status]; return <tr key={c.company} className="static">
         <td>{c.company}{c.note && <div className="t-meta">Sheet note: {c.note}</div>}</td>
         <td><span className={`hbadge ${cls}`}><span className="hicon">{cls === 'ok' ? '✓' : cls === 'fail' ? '✕' : '!'}</span>{label}</span></td>
-        <td>{c.pages.map((p, i) => <div key={i} className="t-meta"><a href={p.url} target="_blank" rel="noreferrer">{p.kind === 'investor' ? 'Investor' : 'Press'} page</a>{p.method && p.found ? ` · ${p.found} via ${METHOD_TEXT[p.method] || p.method}` : ''}{p.error && <span className="news-err"> · {p.error}</span>}</div>)}</td>
+        <td>{c.pages.map((p, i) => <div key={i} className="t-meta"><a href={p.url} target="_blank" rel="noreferrer">{p.alternative ? (/prnewswire|globenewswire/.test(p.url) ? 'Newswire page' : 'Other company page') : p.kind === 'investor' ? 'Investor page' : 'Press page'}</a>{p.method && p.found ? ` · ${p.found} via ${METHOD_TEXT[p.method] || p.method}` : ''}{p.error && <span className="news-err"> · {p.error}</span>}</div>)}</td>
         <td className="num">{num(c.listed)}</td><td className="num">{num(c.read)}{c.unread ? <div className="t-meta">+{c.unread} next run</div> : null}</td><td className="num">{num(c.matched)}</td>
       </tr>; })}</tbody>
     </table></div>
@@ -246,7 +246,7 @@ function NewsAgentPanel() {
     <ul className="agent-notes">
       <li>An article is kept only when it names one of our trials (NCT, EudraCT or CTIS number, or the trial’s acronym in the sponsor’s own news) or one of our drugs (name, brand or research code) in a fertility context. The company profile at the end of a press release is ignored, so a release is not tagged with every product the company sells.</li>
       <li>For each page the agent tries, in order: the article list on the page, the site’s news feed, a “Press releases” or “News” link on the page, article links written into the page’s code, and the site map. “Opened, no articles found” means none of these worked; put the company’s news feed or a plain press-release list in the sheet.</li>
-      <li>“Site blocks automated readers” means the company’s server refuses automated visits (HTTP 403). The agent does not get around that; the company’s news can still be reached from a newswire page or feed if one is added to the sheet.</li>
+      <li>When a company’s own site blocks automated visits (HTTP 403) or cannot be reached, the agent does not try to get around it. It reads the same press releases where the company also publishes them: pages named in <code>alt_sources</code> in <code>company_sources.json</code>, then the company’s PR Newswire and GlobeNewswire pages. Such companies show “Read from another source”.</li>
     </ul>
   </section>;
 }

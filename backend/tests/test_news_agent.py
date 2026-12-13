@@ -245,3 +245,28 @@ def test_fallback_chain_linked_list_then_sitemap():
     (a, how_a), (b, how_b) = asyncio.run(go())
     assert how_a == "linked page" and len(a) == 4
     assert how_b == "sitemap" and b[0]["url"].endswith("new-ivf-data-released")
+
+
+def test_blocked_company_is_read_from_newswire():
+    import asyncio, json
+    import httpx
+    company = {"company": "Alphamab (Jilin)", "sponsor_names": [], "trial_ids": [], "press_pages": ["https://www.alphamab.example/news"],
+               "investor_pages": [], "alt_sources": []}
+    listing = "".join(f'<div class="row"><a href="/apac/news-releases/alphamab-oncology-news-{i}-30272{i}.html">Apr 0{i}, 2026, 22:19 ET Alphamab Oncology Announces Result Number {i} Of Its Study</a></div>' for i in range(1, 4))
+    other = '<div><a href="/news-releases/someone-else-1.html">Apr 01, 2026, 10:00 ET Another Company Announces Something Unrelated Today</a></div>'
+
+    def handler(request):
+        if "alphamab.example" in request.url.host:
+            return httpx.Response(403)
+        if request.url.path == "/news/alphamab/":
+            return httpx.Response(200, text=listing + other, headers={"content-type": "text/html"})
+        return httpx.Response(404)
+
+    async def go():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return await na._company_run(client, company, {"trial_index": {}, "acronyms": {}, "drug_terms": {}, "by_company": {}, "own_only": set()},
+                                         {}, {}, 1e18, asyncio.Semaphore(2))
+    st = asyncio.run(go())
+    assert st["status"] == "ok" and st["via"] == "alternative" and st["listed"] == 3
+    assert st["pages"][0]["status"] == "blocked" and st["pages"][1]["url"] == "https://www.prnewswire.com/news/alphamab/"
+    assert na.clean_title("Apr 22, 2026, 22:19 ET Alphamab Oncology Announces Result") == "Alphamab Oncology Announces Result"

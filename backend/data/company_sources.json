@@ -1,5 +1,5 @@
 {
-  "_about": "Company news sources from Fertility_industries_QC.xlsx (QC'd by the team). The news agent reads press_pages and investor_pages every night. Edit links here; sponsor_names are the names the registries use for this company.",
+  "_about": "Company news sources from Fertility_industries_QC.xlsx (QC'd by the team). The news agent reads press_pages and investor_pages every night. Edit links here; sponsor_names are the names the registries use for this company. alt_sources: other public pages where the company also publishes its releases (newswire company pages, a second company domain); used when its own pages are blocked, unreachable or empty.",
   "companies": [
     {
       "company": "Abbott",
@@ -18,7 +18,8 @@
       "investor_pages": [
         "https://www.abbott.com/en-us/investors"
       ],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "AbbVie",
@@ -36,7 +37,10 @@
       "investor_pages": [
         "https://investors.abbvie.com/filings-reports"
       ],
-      "note": null
+      "note": null,
+      "alt_sources": [
+        "https://www.prnewswire.com/news/abbvie/"
+      ]
     },
     {
       "company": "Alphamab (Jilin)",
@@ -54,7 +58,10 @@
       "investor_pages": [
         "https://www.alphamabonc.com/en/investors/presentation.html"
       ],
-      "note": null
+      "note": null,
+      "alt_sources": [
+        "https://www.prnewswire.com/news/alphamab-oncology/"
+      ]
     },
     {
       "company": "Antev",
@@ -70,7 +77,10 @@
         "https://antev.co.uk/publications/"
       ],
       "investor_pages": [],
-      "note": null
+      "note": null,
+      "alt_sources": [
+        "https://www.globenewswire.com/en/search/organization/Medicus%2520Pharma%2520Ltd?page=1"
+      ]
     },
     {
       "company": "AstraZeneca",
@@ -83,7 +93,8 @@
       "website": null,
       "press_pages": [],
       "investor_pages": [],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "BeiGene",
@@ -101,7 +112,8 @@
         "https://ir.beonemedicines.com/events-and-presentations",
         "https://ir.beonemedicines.com/filings-financials/sec-filings"
       ],
-      "note": "Need to verify ID"
+      "note": "Need to verify ID",
+      "alt_sources": []
     },
     {
       "company": "Bharat Serums and Vaccines",
@@ -116,7 +128,8 @@
         "https://bsvgroup.com/press-release/"
       ],
       "investor_pages": [],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "Bio Genuine (Shanghai) Biotech",
@@ -131,7 +144,8 @@
         "https://en.genuine-bio.com/gsxw.html"
       ],
       "investor_pages": [],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "Biosearch S.A.",
@@ -148,7 +162,8 @@
       "investor_pages": [
         "https://www.kerry.com/investors"
       ],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "Changchun GeneScience Pharmaceutical (GenSci)",
@@ -166,7 +181,8 @@
         "https://www.genscigroup.com/en/news/media"
       ],
       "investor_pages": [],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "Diurnal",
@@ -180,7 +196,8 @@
       "website": null,
       "press_pages": [],
       "investor_pages": [],
-      "note": "Need to verify ID"
+      "note": "Need to verify ID",
+      "alt_sources": []
     },
     {
       "company": "Dong-E-E-Jiao",
@@ -193,7 +210,8 @@
       "website": null,
       "press_pages": [],
       "investor_pages": [],
-      "note": "Website field: Authors presented as sponsor"
+      "note": "Website field: Authors presented as sponsor",
+      "alt_sources": []
     },
     {
       "company": "Egymedicalpedia",
@@ -208,7 +226,8 @@
       "website": null,
       "press_pages": [],
       "investor_pages": [],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "Ferring Pharmaceuticals",
@@ -254,7 +273,8 @@
         "https://www.ferring.com/media/press-releases/"
       ],
       "investor_pages": [],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "Finox AG",
@@ -268,7 +288,8 @@
       "website": "https://www.gedeonrichter.com/en",
       "press_pages": [],
       "investor_pages": [],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "Freya Biosciences",
@@ -283,7 +304,8 @@
         "https://freyabiosciences.com/newsroom/"
       ],
       "investor_pages": [],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "Galapagos (Rebranded as Lakefront therapuetics)",
@@ -302,7 +324,8 @@
         "https://lakefrontbio.com/events-presentations/",
         "https://lakefrontbio.com/investors/"
       ],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "Gameto",
@@ -319,7 +342,8 @@
       "investor_pages": [
         "https://www.gametogen.com/publications/"
       ],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "Gema Biotech",
@@ -332,7 +356,8 @@
       "website": "https://gemabiotech.com/",
       "press_pages": [],
       "investor_pages": [],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "EIPICO PHARMA",
@@ -345,7 +370,8 @@
         "https://www.eipico.com.eg/NWS.aspx?name=Eipico2_news"
       ],
       "investor_pages": [],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "GlaxoSmithKline (GSK)",
@@ -369,7 +395,8 @@
         "https://www.gsk.com/en-gb/investors/quarterly-results/?p=1&ps=4",
         "https://www.gsk.com/en-gb/investors/financial-reports/"
       ],
-      "note": "Only NCT ID is valid rest are not related"
+      "note": "Only NCT ID is valid rest are not related",
+      "alt_sources": []
     },
     {
       "company": "Granata Bio",
@@ -384,7 +411,8 @@
         "https://www.granata.bio/news-press"
       ],
       "investor_pages": [],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "Herbarium Laboratório Botânico",
@@ -399,7 +427,8 @@
         "https://herbarium.com.br/noticias/"
       ],
       "investor_pages": [],
-      "note": "Need to verify ID"
+      "note": "Need to verify ID",
+      "alt_sources": []
     },
     {
       "company": "IBSA Institut Biochimique",
@@ -420,7 +449,8 @@
         "https://www.ibsagroup.com/media/news.html"
       ],
       "investor_pages": [],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "Immunitor",
@@ -433,7 +463,8 @@
       "website": "http://www.immunitor.com/",
       "press_pages": [],
       "investor_pages": [],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "Isifer AB",
@@ -449,7 +480,8 @@
         "http://www.isifer.se/"
       ],
       "investor_pages": [],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "IVFarma",
@@ -465,7 +497,8 @@
         "https://ivfarma.ru/"
       ],
       "investor_pages": [],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "Janssen-Cilag (Johnson & Johnson)",
@@ -480,7 +513,8 @@
       "website": null,
       "press_pages": [],
       "investor_pages": [],
-      "note": "Need to verify ID"
+      "note": "Need to verify ID",
+      "alt_sources": []
     },
     {
       "company": "Jiangsu Hengrui Medicine",
@@ -501,7 +535,8 @@
       "investor_pages": [
         "https://www.hengrui.com/en/investor/eventsAndPresentations.html"
       ],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "Lakefront Biotherapeutics",
@@ -519,7 +554,8 @@
         "https://lakefrontbio.com/events-presentations/",
         "https://lakefrontbio.com/investors/"
       ],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "LG Chem (incl. LG Life Sciences)",
@@ -538,7 +574,8 @@
         "https://www.lgchem.com/company/information-center/press-release?lang=en_US"
       ],
       "investor_pages": [],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "Lo.Li. Pharma",
@@ -553,7 +590,8 @@
         "https://www.lolipharmainternational.com/news-and-events/"
       ],
       "investor_pages": [],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "Luye Pharma Group",
@@ -566,7 +604,8 @@
       "website": "https://www.luye.cn/lvye_en/",
       "press_pages": [],
       "investor_pages": [],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "Merck KGaA, Darmstadt (EMD Serono)",
@@ -591,7 +630,10 @@
       "investor_pages": [
         "https://www.merckgroup.com/en/investors/events-and-presentations.html"
       ],
-      "note": null
+      "note": null,
+      "alt_sources": [
+        "https://www.emdgroup.com/en/news.html"
+      ]
     },
     {
       "company": "Mereo BioPharma",
@@ -608,7 +650,8 @@
       "investor_pages": [
         "https://www.mereobiopharma.com/investors/"
       ],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "Minapharm Pharmaceuticals",
@@ -625,7 +668,8 @@
       "investor_pages": [
         "https://www.minapharm.com/News/Media"
       ],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "Myovant Sciences",
@@ -643,7 +687,8 @@
       "investor_pages": [
         "https://www.sumitomo-pharma.com/ir/library/presentation/"
       ],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "ObsEva",
@@ -660,7 +705,8 @@
       "website": null,
       "press_pages": [],
       "investor_pages": [],
-      "note": "Shut down"
+      "note": "Shut down",
+      "alt_sources": []
     },
     {
       "company": "Oxolife",
@@ -674,7 +720,8 @@
       "website": "https://oxolife.com/",
       "press_pages": [],
       "investor_pages": [],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "PharmEvo",
@@ -687,7 +734,8 @@
       "website": "https://pharmevo.biz/",
       "press_pages": [],
       "investor_pages": [],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "Prodia Stem Cell Indonesia",
@@ -702,7 +750,8 @@
         "https://prostem.co.id/category/news/"
       ],
       "investor_pages": [],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "Prokrea BCN",
@@ -720,7 +769,8 @@
         "https://prokreabcn.com/en/news-updates/news/"
       ],
       "investor_pages": [],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "PTC Therapeutics",
@@ -737,7 +787,8 @@
       "investor_pages": [
         "https://ir.ptcbio.com/"
       ],
-      "note": "ID need to verify"
+      "note": "ID need to verify",
+      "alt_sources": []
     },
     {
       "company": "Qilu Pharmaceutical",
@@ -753,7 +804,8 @@
         "https://en.qilu-pharma.com/news/1/"
       ],
       "investor_pages": [],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "Regeneron Pharmaceuticals",
@@ -773,7 +825,8 @@
         "https://investor.regeneron.com/financials/quarterly-results",
         "https://investor.regeneron.com/financials/annual-reports-and-proxy-statements"
       ],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "ReproNovo",
@@ -791,7 +844,8 @@
         "https://repronovo.com/media-meetups/"
       ],
       "investor_pages": [],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "RVL Pharmaceuticals",
@@ -806,7 +860,8 @@
         "https://www.rvlpharma.com/resources"
       ],
       "investor_pages": [],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "Sclnow Biotechnology",
@@ -822,7 +877,8 @@
         "https://en.sclnow.com/"
       ],
       "investor_pages": [],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "Shandong TheraWisdom Biopharma",
@@ -835,7 +891,8 @@
       "website": "https://www.therawisdom.com/",
       "press_pages": [],
       "investor_pages": [],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "Staidson (Beijing) Biopharmaceuticals",
@@ -854,7 +911,8 @@
       "investor_pages": [
         "https://www.staidson.com/list/5.html"
       ],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "Suzhou Centergene Pharmaceuticals",
@@ -871,7 +929,8 @@
       "investor_pages": [
         "https://iren.baopharma.com/"
       ],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "Teva",
@@ -890,7 +949,8 @@
         "https://ir.tevapharm.com/financials/quarterly-results/default.aspx",
         "https://ir.tevapharm.com/financials/sec-filings/default.aspx"
       ],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "Vitrolife",
@@ -903,7 +963,8 @@
       "website": "https://www.vitrolife.com/",
       "press_pages": [],
       "investor_pages": [],
-      "note": null
+      "note": null,
+      "alt_sources": []
     },
     {
       "company": "Vitti Labs",
@@ -916,7 +977,8 @@
       "website": "https://www.vittilabs.com/",
       "press_pages": [],
       "investor_pages": [],
-      "note": null
+      "note": null,
+      "alt_sources": []
     }
   ]
 }

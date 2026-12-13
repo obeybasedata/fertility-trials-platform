@@ -284,8 +284,8 @@ export type RegistryMilestone = {
   trial_id: string; group_id: string; title: string; sponsor: string; sponsor_type?: string; drug_ids: string[];
   event: string; date: string; estimated: boolean; source: string;
 };
-export type NewsPage = { url: string; kind: string; method: string | null; found: number; error: string | null; status?: string };
-export type NewsCompany = { company: string; pages: NewsPage[]; listed: number; read: number; matched: number; unread?: number; status: string; note?: string | null };
+export type NewsPage = { url: string; kind: string; method: string | null; found: number; error: string | null; status?: string; alternative?: boolean };
+export type NewsCompany = { company: string; pages: NewsPage[]; listed: number; read: number; matched: number; unread?: number; status: string; note?: string | null; via?: string };
 export type NewsRun = { started_at: string; completed_at: string; duration_s: number; fetched: boolean; companies: number; with_pages: number; ok: number; failed: number; listed: number; read: number; new_matches: number; items: number };
 export type NewsData = { generated_at: string; run: NewsRun; runs: NewsRun[]; companies: NewsCompany[]; items: NewsItem[]; registry_upcoming: RegistryMilestone[] };
 

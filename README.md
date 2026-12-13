@@ -147,6 +147,10 @@ pages, drug profiles, the News page and the Agents page.
 - Run it alone: `cd backend` then `python -m app.news_agent` (`--no-fetch` re-checks saved news only).
 - Each night only articles not read before are fetched (up to 30 per company).
 - To add or fix a company, edit its `press_pages` / `investor_pages` in `company_sources.json`.
+- If a company's own site blocks automated readers (HTTP 403) or cannot be reached, the agent reads its
+  releases from `alt_sources` (other public pages where it publishes them, e.g. its PR Newswire or
+  GlobeNewswire company page, or a second company domain) and then tries those newswires by name.
+  It never tries to get around a block.
   A page built entirely by JavaScript shows "No articles found" on the Agents page; give the
   company's RSS feed URL or a plain press-release list instead.
 
