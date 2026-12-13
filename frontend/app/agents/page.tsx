@@ -204,8 +204,10 @@ function AgentPanel({ agent, runs }: { agent: Agent; runs: Run[] }) {
 }
 
 const NEWS_STATUS: Record<string, [string, string]> = {
-  ok: ['ok', 'Read'], failed: ['fail', 'Could not open'], 'no articles': ['warn', 'No articles found'], 'no news page': ['info', 'No news page in the sheet'],
+  ok: ['ok', 'Read'], 'no articles': ['warn', 'Opened, no articles found'], blocked: ['fail', 'Site blocks automated readers'],
+  unreachable: ['fail', 'Site not reachable'], failed: ['fail', 'Could not open'], 'no news page': ['info', 'No news page in the sheet'],
 };
+const METHOD_TEXT: Record<string, string> = { page: 'article list', feed: 'news feed', 'linked page': 'linked news list', 'page code': 'links in page code', sitemap: 'site map' };
 
 function NewsAgentPanel() {
   const news = useNews();
@@ -236,14 +238,15 @@ function NewsAgentPanel() {
       <tbody>{rows.map(c => { const [cls, label] = NEWS_STATUS[c.status] || ['info', c.status]; return <tr key={c.company} className="static">
         <td>{c.company}{c.note && <div className="t-meta">Sheet note: {c.note}</div>}</td>
         <td><span className={`hbadge ${cls}`}><span className="hicon">{cls === 'ok' ? '✓' : cls === 'fail' ? '✕' : '!'}</span>{label}</span></td>
-        <td>{c.pages.map((p, i) => <div key={i} className="t-meta"><a href={p.url} target="_blank" rel="noreferrer">{p.kind === 'investor' ? 'Investor' : 'Press'} page</a>{p.method ? ` · ${p.method === 'feed' ? 'news feed' : 'page'} · ${p.found} found` : ''}{p.error && <span className="news-err"> · {p.error}</span>}</div>)}</td>
+        <td>{c.pages.map((p, i) => <div key={i} className="t-meta"><a href={p.url} target="_blank" rel="noreferrer">{p.kind === 'investor' ? 'Investor' : 'Press'} page</a>{p.method && p.found ? ` · ${p.found} via ${METHOD_TEXT[p.method] || p.method}` : ''}{p.error && <span className="news-err"> · {p.error}</span>}</div>)}</td>
         <td className="num">{num(c.listed)}</td><td className="num">{num(c.read)}{c.unread ? <div className="t-meta">+{c.unread} next run</div> : null}</td><td className="num">{num(c.matched)}</td>
       </tr>; })}</tbody>
     </table></div>
     {rows.length === 0 && <div className="note">Every company page was read on the last run.</div>}
     <ul className="agent-notes">
       <li>An article is kept only when it names one of our trials (NCT, EudraCT or CTIS number, or the trial’s acronym in the sponsor’s own news) or one of our drugs (name, brand or research code) in a fertility context. The company profile at the end of a press release is ignored, so a release is not tagged with every product the company sells.</li>
-      <li>Pages built entirely by JavaScript show “No articles found”; give the agent the company’s news feed or a plain press-release list in the sheet to fix it.</li>
+      <li>For each page the agent tries, in order: the article list on the page, the site’s news feed, a “Press releases” or “News” link on the page, article links written into the page’s code, and the site map. “Opened, no articles found” means none of these worked; put the company’s news feed or a plain press-release list in the sheet.</li>
+      <li>“Site blocks automated readers” means the company’s server refuses automated visits (HTTP 403). The agent does not get around that; the company’s news can still be reached from a newswire page or feed if one is added to the sheet.</li>
     </ul>
   </section>;
 }

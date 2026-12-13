@@ -40,6 +40,7 @@ NEWS_FILE = PUBLIC_DATA / "news.json"
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
       "Chrome/124.0 Safari/537.36 FertilityTrialsNewsAgent/1.0")
+RULES_VERSION = 2  # raise when matching rules change: saved articles are then read again under the new rules
 TIMEOUT = httpx.Timeout(25.0, connect=15.0)
 MAX_NEW_ARTICLES_PER_COMPANY = 30   # articles read per company per night (first run reads the newest)
 OLDEST_YEAR = 2015                   # stage-1 scope
@@ -53,7 +54,8 @@ DATE_RE = re.compile(
     r"\b(?:(?P<d1>\d{1,2})(?:st|nd|rd|th)?[\s.\-/]+(?P<m1>" + _MON + r")[\s.\-/,]+(?P<y1>(?:19|20)\d{2})"
     r"|(?P<m2>" + _MON + r")\s+(?P<d2>\d{1,2})(?:st|nd|rd|th)?,?\s+(?P<y2>(?:19|20)\d{2})"
     r"|(?P<y3>(?:19|20)\d{2})[\-/.](?P<m3>\d{1,2})[\-/.](?P<d3>\d{1,2})"
-    r"|(?P<a4>\d{1,2})[/.](?P<b4>\d{1,2})[/.](?P<y4>(?:19|20)\d{2}))\b", re.I)
+    r"|(?P<a4>\d{1,2})[/.](?P<b4>\d{1,2})[/.](?P<y4>(?:19|20)\d{2})"
+    r"|(?P<y5>(?:19|20)\d{2})\s*年\s*(?P<m5>\d{1,2})\s*月\s*(?P<d5>\d{1,2})\s*日?)(?!\d)", re.I)
 
 NCT_RE = re.compile(r"\bNCT\d{8}\b", re.I)
 EU_RE = re.compile(r"\b(?:19|20)\d{2}-\d{6}-\d{2}(?:-\d{2})?\b")
@@ -111,6 +113,8 @@ def parse_date(text: str) -> str | None:
                 y, mo, d = int(g["y1"]), MONTHS[g["m1"][:3].lower()], int(g["d1"])
             elif g["y2"]:
                 y, mo, d = int(g["y2"]), MONTHS[g["m2"][:3].lower()], int(g["d2"])
+            elif g["y5"]:
+                y, mo, d = int(g["y5"]), int(g["m5"]), int(g["d5"])
             elif g["y3"]:
                 y, mo, d = int(g["y3"]), int(g["m3"]), int(g["d3"])
             else:
@@ -148,7 +152,8 @@ def clean_title(text: str) -> str:
 
 def norm_url(url: str) -> str:
     p = urlparse(url)
-    return p._replace(fragment="", query=p.query if "id=" in p.query.lower() else "").geturl().rstrip("/")
+    query = "&".join(q for q in p.query.split("&") if q and not re.match(r"(utm_|fbclid|gclid|lang=)", q, re.I))
+    return p._replace(fragment="", query=query, scheme="https", netloc=p.netloc.lower().removeprefix("www.")).geturl().rstrip("/")
 
 
 def item_id(url: str) -> str:
@@ -329,6 +334,11 @@ def build_matchers(trials: list[dict], drugs: list[dict], companies: list[dict])
             "own_only": own_only}
 
 
+CLASS_WORDS = {"estrogen", "estrogens", "oestrogen", "stem cell", "stem cells", "growth hormone", "vitamin d",
+               "gonadotropin", "gonadotropins", "gonadotrophins", "hormone therapy", "antioxidant", "antioxidants",
+               "corticosteroids", "steroids", "heparin", "insulin", "omega-3", "probiotics", "probiotic"}
+
+
 def match_article(company: str, title: str, text: str, m: dict) -> dict | None:
     full = f"{title}\n{text}"
     found_trials: dict[str, str] = {}
@@ -349,12 +359,22 @@ def match_article(company: str, title: str, text: str, m: dict) -> dict | None:
                 found_trials.setdefault(i, f"trial name {acr}")
 
     fertility = bool(FERTILITY_CONTEXT.search(full))
+    lead = text[:1200]
     found_drugs: dict[str, str] = {}
     for did, pats in m["drug_terms"].items():
         if did in m.get("own_only", ()) and did not in company_info["drugs"]:
             continue
         for rx, name, is_code in pats:
-            if rx.search(full) and (fertility or is_code or found_trials):
+            hits = len(rx.findall(full))
+            if not hits or not (fertility or is_code or found_trials):
+                continue
+            in_title = bool(rx.search(title))
+            if name.lower() in CLASS_WORDS:
+                strong = in_title  # "estrogen", "stem cells": only when the headline is about it
+            else:
+                # a drug named in passing (a list of partnered assets, an interview aside) is not news about it
+                strong = is_code or in_title or bool(rx.search(lead)) or hits >= 2
+            if strong:
                 found_drugs[did] = name
                 break
     if not found_trials and not found_drugs:
@@ -371,9 +391,30 @@ def match_article(company: str, title: str, text: str, m: dict) -> dict | None:
 # ----------------------------------------------------------------- fetching
 
 async def _get(client: httpx.AsyncClient, url: str) -> httpx.Response:
-    r = await client.get(url)
+    """GET with one retry (and a longer wait) when a slow or distant server does not answer in time."""
+    try:
+        r = await client.get(url)
+    except (httpx.TimeoutException, httpx.ConnectError, httpx.RemoteProtocolError):
+        await asyncio.sleep(2)
+        r = await client.get(url, timeout=httpx.Timeout(60.0, connect=30.0))
     r.raise_for_status()
     return r
+
+
+def describe_error(exc: Exception) -> tuple[str, str]:
+    """(status, plain-words reason) for a page that could not be read."""
+    if isinstance(exc, httpx.HTTPStatusError):
+        code = exc.response.status_code
+        if code in (401, 403, 429):
+            return "blocked", f"The site refuses automated readers (HTTP {code})"
+        if code == 404:
+            return "failed", "Page not found (HTTP 404): the link in the sheet may be out of date"
+        return "failed", f"The site answered with an error (HTTP {code})"
+    if isinstance(exc, httpx.TimeoutException):
+        return "unreachable", "The site did not answer in time (tried twice)"
+    if isinstance(exc, httpx.ConnectError):
+        return "unreachable", "The site could not be reached (tried twice)"
+    return "failed", f"{type(exc).__name__}: {str(exc)[:120]}"
 
 
 def parse_feed(xml_text: str, base: str) -> list[dict]:
@@ -406,16 +447,43 @@ def parse_feed(xml_text: str, base: str) -> list[dict]:
     return items
 
 
-def parse_listing(html: str, base: str) -> tuple[list[dict], list[str]]:
-    """Articles on a news page (anchor + nearby date) and any feed links it advertises."""
+LIST_LINK_TEXT = re.compile(r"^(press releases?|news releases?|newsroom|news room|company news|corporate news|"
+                            r"latest news|all news|news|media releases?|announcements?)$", re.I)
+
+
+def _title_in(node) -> str:
+    """The headline inside a card: a heading, bold line, or the first longer line of text."""
+    for tag in node.find_all(["h1", "h2", "h3", "h4", "h5", "h6", "strong", "b"]):
+        t = clean(tag.get_text(" "))
+        if 20 <= len(t) <= 300:
+            return t
+    for line in node.get_text("\n").split("\n"):
+        t = clean(line)
+        if 25 <= len(t) <= 300 and not DATE_RE.fullmatch(t):
+            return t
+    return ""
+
+
+def parse_listing(html: str, base: str) -> tuple[list[dict], list[str], list[str]]:
+    """Articles on a news page (anchor + nearby date), the feeds it advertises and links that look
+    like the real news list (for pages such as an investor overview that only link to it)."""
     soup = BeautifulSoup(html, "html.parser")
     feeds = [urljoin(base, l.get("href")) for l in soup.find_all("link", href=True)
-             if "rss" in (l.get("type") or "") or "atom" in (l.get("type") or "")]
+             if ("rss" in (l.get("type") or "") or "atom" in (l.get("type") or "")) and "comments" not in l.get("href", "")]
     if "wp-content" in html and not feeds:
         feeds.append(urljoin(base, "/feed/"))
+    base_host = urlparse(base).netloc.lower().removeprefix("www.")
+    list_links = []
+    for a in soup.find_all("a", href=True):
+        if LIST_LINK_TEXT.match(clean(a.get_text(" "))):
+            u = urljoin(base, a["href"].strip())
+            if urlparse(u).netloc.lower().removeprefix("www.") == base_host and norm_url(u) != norm_url(base) \
+                    and not SKIP_LINK.match(a["href"].strip()):
+                list_links.append(u)
+    frames = [urljoin(base, f["src"]) for f in soup.find_all(["frame", "iframe"], src=True)
+              if urlparse(urljoin(base, f["src"])).netloc.lower().removeprefix("www.") == base_host]
     for tag in soup(["script", "style", "noscript", "header", "footer", "nav", "form"]):
         tag.decompose()
-    base_host = urlparse(base).netloc
     items, seen = [], set()
     for a in soup.find_all("a", href=True):
         href = a["href"].strip()
@@ -425,13 +493,13 @@ def parse_listing(html: str, base: str) -> tuple[list[dict], list[str]]:
         if not text:
             text = clean(a.get("title") or a.get("aria-label") or "")
         url = urljoin(base, href)
-        if norm_url(url) == norm_url(base) or url in seen:
+        if norm_url(url) == norm_url(base) or norm_url(url) in seen:
             continue
         when, el = None, a
         for _ in range(4):
             if el is None:
                 break
-            if len(el.find_all("a", href=True)) > 3:  # reached the list container: stop before borrowing a neighbour's date
+            if el is not a and len(el.find_all("a", href=True)) > 3:  # reached the list container: stop before borrowing a neighbour's date
                 break
             when = parse_date(el.get_text(" ")) or next(
                 (_iso_from_meta(t.get("datetime")) for t in el.find_all("time") if t.get("datetime")), None)
@@ -439,19 +507,85 @@ def parse_listing(html: str, base: str) -> tuple[list[dict], list[str]]:
                 break
             el = el.parent
         title_source = text
-        if len(text) < 25 and el is not None and when:  # e.g. a "Read more" link inside a dated card
-            heading = el.find(["h2", "h3", "h4", "h5"])
-            title_source = clean(heading.get_text(" ")) if heading else text
+        if len(text) > 300:  # the whole card is the link: headline + teaser
+            title_source = _title_in(a) or text[:200]
+        elif len(text) < 25:  # e.g. a "Read more" link inside a card
+            card = el if (el is not None and when) else a.parent
+            if card is not None and len(card.find_all("a", href=True)) <= 3:
+                title_source = _title_in(card) or text
         title = clean_title(title_source)
         if len(title) < 25 or len(title) > 300:
             continue
+        host = urlparse(url).netloc.lower().removeprefix("www.")
         if not when and not NEWSY_PATH.search(urlparse(url).path):
             continue
-        if not when and urlparse(url).netloc != base_host:
+        if not when and host != base_host:
             continue
-        seen.add(url)
+        seen.add(norm_url(url))
         items.append({"title": title, "url": url, "date": when, "summary": ""})
-    return items, feeds
+    return items, feeds, list_links[:2] + frames[:3]
+
+
+EMBEDDED_URL = re.compile(r"""(?:https?://[\w.\-]+)?/[\w\-/.%]+""")
+ASSET = re.compile(r"\.(js|css|png|jpe?g|svg|woff2?|ico|gif|webp|mp4|json|xml|txt)(\?|$)", re.I)
+
+
+def _article_like(path: str) -> bool:
+    last = path.rstrip("/").rsplit("/", 1)[-1]
+    last = re.sub(r"\.(html?|aspx?|php)$", "", last)
+    return bool(re.search(r"\d{2,}", last)) or (last.count("-") >= 3 and len(last) >= 20)
+
+
+def _id_key(url: str) -> tuple:
+    nums = re.findall(r"\d+", urlparse(url).path)
+    return (int(nums[-1]) if nums else -1, url)
+
+
+def embedded_articles(html: str, base: str) -> list[dict]:
+    """Article URLs written into the page's code (pages that draw their list with JavaScript)."""
+    prefix = re.sub(r"/[^/]*\.(html?|aspx?|php)$", "", urlparse(base).path).rstrip("/")
+    if len(prefix) < 3:
+        return []
+    base_host = urlparse(base).netloc.lower().removeprefix("www.")
+    found = {}
+    for raw in EMBEDDED_URL.findall(html.replace("\\/", "/")):
+        if ASSET.search(raw):
+            continue
+        u = urljoin(base, raw)
+        p = urlparse(u)
+        if p.netloc.lower().removeprefix("www.") != base_host or not p.path.startswith(prefix + "/"):
+            continue
+        if len(p.path) - len(prefix) < 12 or not _article_like(p.path):
+            continue
+        found.setdefault(norm_url(u), u)
+    return [{"title": "", "url": u, "date": None, "summary": ""} for u in found.values()]
+
+
+def parse_sitemap(xml_text: str) -> tuple[list[tuple[str, str | None]], list[str]]:
+    """(page url, lastmod) pairs and child sitemaps."""
+    try:
+        root = ET.fromstring(xml_text.encode("utf-8") if isinstance(xml_text, str) else xml_text)
+    except ET.ParseError:
+        return [], []
+    pages, children = [], []
+    for node in root:
+        tag = node.tag.split("}")[-1]
+        loc = next((clean(c.text or "") for c in node if c.tag.split("}")[-1] == "loc"), "")
+        mod = next((_iso_from_meta(c.text) for c in node if c.tag.split("}")[-1] == "lastmod" and c.text), None)
+        if not loc:
+            continue
+        (children if tag == "sitemap" else pages).append((loc, mod) if tag != "sitemap" else loc)
+    return pages, children
+
+
+def pick_from_sitemap(pages: list[tuple[str, str | None]], listing: str) -> list[dict]:
+    prefix = re.sub(r"/[^/]*\.(html?|aspx?|php)$", "", urlparse(listing).path).rstrip("/")
+    under = [(u, m) for u, m in pages if prefix and len(prefix) > 2 and urlparse(u).path.startswith(prefix + "/")
+             and _article_like(urlparse(u).path)]
+    pool = under or [(u, m) for u, m in pages if NEWSY_PATH.search(urlparse(u).path) and _article_like(urlparse(u).path)]
+    pool = [(u, m) for u, m in pool if not m or m[:4] >= str(OLDEST_YEAR)]
+    pool.sort(key=lambda um: (um[1] or "", _id_key(um[0])), reverse=True)
+    return [{"title": "", "url": u, "date": None, "summary": ""} for u, _ in pool[:60]]
 
 
 def read_article(html: str, url: str) -> dict:
@@ -475,7 +609,11 @@ def read_article(html: str, url: str) -> dict:
     if not published:
         t = soup.find("time", datetime=True)
         published = _iso_from_meta(t["datetime"]) if t else None
-    title = clean(meta.get("og:title") or (soup.title.string if soup.title and soup.title.string else ""))
+    h1 = soup.find("h1")
+    title = clean(meta.get("og:title") or (h1.get_text(" ") if h1 else "") or (soup.title.string if soup.title and soup.title.string else ""))
+    parts = re.split(r"\s+[|–—]\s+|\s+-\s+(?=[A-Z][\w&. ]{1,40}$)", title)
+    if len(parts) > 1 and len(parts[0]) >= 20:
+        title = parts[0]  # drop " | Company" / " - Company" endings
     summary = clean(meta.get("og:description") or meta.get("description") or "")[:400]
     for tag in soup(["script", "style", "noscript", "header", "footer", "nav", "form", "aside", "svg"]):
         tag.decompose()
@@ -540,6 +678,82 @@ def _own_site(company: dict, url: str) -> bool:
     return any(host and host == urlparse(s).netloc.lower().removeprefix("www.") for s in sites if s)
 
 
+SITEMAP_HINT = re.compile(r"news|press|post|article|media|release|blog", re.I)
+
+
+async def _sitemap_articles(client, url: str, sem) -> list[dict]:
+    """Articles listed in the site's sitemap (robots.txt Sitemap lines, else /sitemap.xml)."""
+    origin = f"{urlparse(url).scheme}://{urlparse(url).netloc}"
+    maps: list[str] = []
+    try:
+        async with sem:
+            rb = await _get(client, origin + "/robots.txt")
+        maps = re.findall(r"(?im)^\s*sitemap:\s*(\S+)", rb.text)
+    except Exception:
+        pass
+    maps = maps or [origin + "/sitemap.xml"]
+    pages: list[tuple[str, str | None]] = []
+    queue, seen = list(dict.fromkeys(maps))[:4], set()
+    while queue and len(seen) < 8:
+        m = queue.pop(0)
+        if m in seen:
+            continue
+        seen.add(m)
+        try:
+            async with sem:
+                r = await _get(client, m)
+        except Exception:
+            continue
+        got, children = parse_sitemap(r.text)
+        pages += got
+        # follow child sitemaps that look like news or posts first
+        children.sort(key=lambda c: (not SITEMAP_HINT.search(c), c))
+        queue += children[:6]
+    return pick_from_sitemap(pages, url)
+
+
+async def _list_page(client, url: str, sem) -> tuple[list[dict], str]:
+    """The articles on one news page, trying in turn: the page, its feed, the news list it links to
+    (or its frames), article links inside the page's code, and the site's sitemap."""
+    async with sem:
+        r = await _get(client, url)
+    ctype = r.headers.get("content-type", "")
+    if "xml" in ctype or r.text.lstrip().startswith("<?xml"):
+        got = parse_feed(r.text, url)
+        return got, "feed"
+    listed, feeds, follow = parse_listing(r.text, str(r.url))
+    if len(listed) >= 3:
+        return listed, "page"
+    for f in feeds[:2]:
+        try:
+            async with sem:
+                fr = await _get(client, f)
+            got = parse_feed(fr.text, f)
+            if got:
+                return got, "feed"
+        except Exception:
+            continue
+    for link in follow:
+        try:
+            async with sem:
+                lr = await _get(client, link)
+            got, _, _ = parse_listing(lr.text, str(lr.url))
+            if len(got) >= 3:
+                return got, "linked page"
+        except Exception:
+            continue
+    embedded = embedded_articles(r.text, str(r.url))
+    if len(embedded) >= 3:
+        return embedded, "page code"
+    try:
+        from_map = await _sitemap_articles(client, str(r.url), sem)
+    except Exception:
+        from_map = []
+    if from_map:
+        return from_map, "sitemap"
+    return listed or embedded, "page"
+
+
 async def _company_run(client, company: dict, matchers: dict, checked: dict, items: dict,
                        deadline: float, sem: asyncio.Semaphore) -> dict:
     name = company["company"]
@@ -550,45 +764,28 @@ async def _company_run(client, company: dict, matchers: dict, checked: dict, ite
         return status
     candidates: dict[str, dict] = {}
     for url, kind in pages:
-        page = {"url": url, "kind": kind, "method": None, "found": 0, "error": None}
+        page = {"url": url, "kind": kind, "method": None, "found": 0, "error": None, "status": "ok"}
         try:
-            async with sem:
-                r = await _get(client, url)
-            ctype = r.headers.get("content-type", "")
-            if "xml" in ctype or r.text.lstrip().startswith("<?xml"):
-                listed, feeds, page["method"] = parse_feed(r.text, url), [], "feed"
-            else:
-                listed, feeds = parse_listing(r.text, str(r.url))
-                page["method"] = "page"
-                if len(listed) < 3:
-                    for f in feeds[:2]:
-                        try:
-                            async with sem:
-                                fr = await _get(client, f)
-                            got = parse_feed(fr.text, f)
-                            if got:
-                                listed, page["method"] = got, "feed"
-                                break
-                        except Exception:
-                            continue
-            page["found"] = len(listed)
+            listed, method = await _list_page(client, url, sem)
+            page["method"], page["found"] = method, len(listed)
             if not listed:
-                page["error"] = "No articles found on this page (it may be built by JavaScript)"
+                page["status"] = "empty"
+                page["error"] = ("No article links found: the list is drawn by JavaScript or the page has no news. "
+                                 "Put the company's news feed or press-release list in the sheet.")
             for it in listed:
                 if it.get("date") and it["date"][:4] < str(OLDEST_YEAR):
                     continue
                 candidates.setdefault(norm_url(it["url"]), {**it, "page_kind": kind})
-        except httpx.HTTPStatusError as exc:
-            page["error"] = f"HTTP {exc.response.status_code}"
         except Exception as exc:
-            page["error"] = f"{type(exc).__name__}: {str(exc)[:120]}"
+            page["status"], page["error"] = describe_error(exc)
         status["pages"].append(page)
     status["listed"] = len(candidates)
-    if not candidates and all(p["error"] for p in status["pages"]):
-        status["status"] = "failed"
-    elif not candidates:
-        status["status"] = "no articles"
-    new = [c for k, c in candidates.items() if k not in checked]
+    if not candidates:
+        kinds = {p["status"] for p in status["pages"]}
+        status["status"] = ("no articles" if "empty" in kinds else "blocked" if kinds == {"blocked"}
+                            else "unreachable" if kinds <= {"unreachable", "blocked"} and "unreachable" in kinds else "failed")
+    # unread articles, plus ones that failed to load fewer than 3 times
+    new = [c for k, c in candidates.items() if k not in checked or ("e" in checked[k] and checked[k].get("n", 1) < 3)]
     new.sort(key=lambda c: c.get("date") or "0000", reverse=True)
 
     async def read_one(c: dict) -> None:
@@ -603,11 +800,15 @@ async def _company_run(client, company: dict, matchers: dict, checked: dict, ite
                     r = await _get(client, c["url"])
                 art = read_article(r.text, str(r.url))
         except Exception as exc:
-            checked[key] = {"d": date.today().isoformat(), "e": type(exc).__name__}
+            tries = (checked.get(key) or {}).get("n", 0) + 1
+            checked[key] = {"d": date.today().isoformat(), "e": type(exc).__name__, "n": tries}
             return
         status["read"] += 1
-        title = c["title"] if len(c["title"]) >= 25 else (art["title"] or c["title"])
+        title = art["title"] if len(art["title"]) >= 20 else c["title"]  # the article's own headline beats the list's text
         when = c.get("date") or art.get("date")
+        if not title or (when and when[:4] < str(OLDEST_YEAR)):
+            checked[key] = {"d": date.today().isoformat(), "m": False}
+            return
         body = main_body(art["text"])
         hit = match_article(name, title, body, matchers)
         checked[key] = {"d": date.today().isoformat(), "m": bool(hit)}
@@ -640,6 +841,8 @@ async def run_news_agent(trials: list[dict], drugs: list[dict], fetch: bool = Tr
     previous = _load_previous()
     checked: dict = dict(previous.get("checked") or {})
     items: dict = {i["id"]: i for i in previous.get("items") or []}
+    if fetch and previous.get("rules_version") != RULES_VERSION:
+        checked, items = {}, {}  # re-read everything under the new rules
     matchers = build_matchers(trials, drugs, companies)
     started = datetime.now(timezone.utc)
     statuses: list[dict] = []
@@ -674,12 +877,14 @@ async def run_news_agent(trials: list[dict], drugs: list[dict], fetch: bool = Tr
            "duration_s": round((finished - started).total_seconds(), 1), "fetched": fetch,
            "companies": len(companies), "with_pages": sum(1 for c in companies if c.get("press_pages") or c.get("investor_pages")),
            "ok": sum(1 for s in statuses if s.get("status") == "ok"),
-           "failed": sum(1 for s in statuses if s.get("status") == "failed"),
+           "failed": sum(1 for s in statuses if s.get("status") in ("failed", "blocked", "unreachable")),
+           "no_articles": sum(1 for s in statuses if s.get("status") == "no articles"),
            "listed": sum(s.get("listed", 0) for s in statuses), "read": sum(s.get("read", 0) for s in statuses),
            "new_matches": sum(s.get("matched", 0) for s in statuses) if fetch else 0,
            "items": len(kept)}
     payload = {
         "generated_at": finished.isoformat(timespec="seconds"),
+        "rules_version": RULES_VERSION if fetch else previous.get("rules_version"),
         "run": run, "runs": ([run] + (previous.get("runs") or []))[:60] if fetch else (previous.get("runs") or [run]),
         "companies": sorted(statuses, key=lambda s: s["company"].lower()),
         "items": kept,

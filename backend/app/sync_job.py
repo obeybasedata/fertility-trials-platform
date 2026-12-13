@@ -297,7 +297,16 @@ def export_only() -> None:
     export_static_data(fetch_drug_info=False, run=None, probes=probes)
     # Re-check saved news against the current data (no sites are contacted), or read the news
     # pages too when asked (python -m app.sync_job --export-only --news) or when there is no news file yet.
-    asyncio.run(run_news(fetch="--news" in sys.argv or not (PUBLIC_DATA / "news.json").exists()))
+    asyncio.run(run_news(fetch="--news" in sys.argv or _news_rules_changed()))
+
+
+def _news_rules_changed() -> bool:
+    """True when there is no news file yet, or it was made under older matching rules."""
+    from app.news_agent import RULES_VERSION
+    try:
+        return json.loads((PUBLIC_DATA / "news.json").read_text(encoding="utf-8")).get("rules_version") != RULES_VERSION
+    except (OSError, ValueError):
+        return True
 
 
 if __name__ == "__main__":

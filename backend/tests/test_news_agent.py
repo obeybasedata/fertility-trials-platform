@@ -26,7 +26,7 @@ def test_parse_date_formats():
 
 
 def test_listing_takes_dated_articles_not_navigation_or_categories():
-    items, feeds = na.parse_listing(FERRING_LIST, "https://www.ferring.com/media/press-releases/")
+    items, feeds, _ = na.parse_listing(FERRING_LIST, "https://www.ferring.com/media/press-releases/")
     assert [i["date"] for i in items] == ["2026-10-27", "2026-09-01"]
     assert items[0]["title"] == "Ferring Pharmaceuticals and Gameto sign agreement for proposed acquisition"
     assert all("/category/" not in i["url"] for i in items)
@@ -139,9 +139,109 @@ def test_full_run_with_fake_sites(tmp_path, monkeypatch):
     assert item["drug_ids"] == ["follitropin-delta"] and item["related_trial_ids"] == ["NCT01234567"]
     assert item["upcoming"][0]["when"] == "H2 2027" and "partnership" in item["kinds"]
     status = {s["company"]: s for s in out["companies"]}
-    assert status["Blocked"]["status"] == "failed" and status["Blocked"]["pages"][0]["error"] == "HTTP 403"
+    assert status["Blocked"]["status"] == "blocked" and "HTTP 403" in status["Blocked"]["pages"][0]["error"]
     assert out["run"]["read"] == 2 and out["registry_upcoming"]
     # Second night: nothing is read again.
     n = len(calls)
     out2 = asyncio.run(na.run_news_agent(trials, drugs, transport=httpx.MockTransport(handler)))
-    assert len(calls) - n == 2 and out2["run"]["read"] == 0 and len(out2["items"]) == 1
+    assert out2["run"]["read"] == 0 and len(out2["items"]) == 1
+
+
+# ---- shapes seen on the first live run (pages where nothing was found) ----
+
+def test_read_more_card_takes_bold_headline_and_offsite_link():
+    html = """<div><div class="wpb_wrapper"><p><strong>BSV, FOGSI partner to increase awareness, access of colposcopy</strong></p>
+    <p>June 3, 2024<br> ET Healthworld</p><p>Colposcopy enables early detection.</p>
+    <p><a href="https://health.economictimes.indiatimes.com/news/pharma/bsv-fogsi/110665441">READ MORE</a></p></div></div>"""
+    items, _, _ = na.parse_listing(html, "https://bsvgroup.com/press-release/")
+    assert items == [{"title": "BSV, FOGSI partner to increase awareness, access of colposcopy",
+                      "url": "https://health.economictimes.indiatimes.com/news/pharma/bsv-fogsi/110665441", "date": "2024-06-03", "summary": ""}]
+
+
+def test_whole_card_link_uses_its_heading():
+    teaser = "Recently, the CBI2026 Biopharmaceutical Innovation Expo concluded in Suzhou. " * 6
+    html = f"""<ul class="myywlist"><li><a href="https://en.genuine-bio.com/2026/453.html"><div class="txt">
+    <h4>Exploring Azvudine's Multiple Therapeutic Applications from Antiviral to Antitumor</h4><p>{teaser}</p></div></a></li></ul>"""
+    items, _, _ = na.parse_listing(html, "https://en.genuine-bio.com/gsxw.html")
+    assert items[0]["title"].startswith("Exploring Azvudine") and items[0]["url"].endswith("/2026/453.html")
+
+
+def test_overview_page_points_to_its_news_list():
+    html = """<nav><a href="/NWS.aspx?name=Eipico2_news">Press Releases</a></nav><p>Investor relations overview.</p>"""
+    items, _, follow = na.parse_listing(html, "https://www.eipico.com.eg/HTML.aspx?name=Eipico3_InvestorRelations")
+    assert not items and follow == ["https://www.eipico.com.eg/NWS.aspx?name=Eipico2_news"]
+    assert na.norm_url(follow[0]) != na.norm_url("https://www.eipico.com.eg/HTML.aspx?name=Eipico3_InvestorRelations")
+
+
+def test_article_urls_written_into_page_code():
+    html = """<script>window.__DATA__={"items":[{"url":"\\/en-us\\/corpnewsroom\\/strategy-and-strength\\/abbott-q3-2026-earnings-call-strong-execution"},
+    {"url":"/en-us/corpnewsroom/cancer/what-is-an-mced-test-and-how-is-it-used"},{"url":"/en-us/products/diagnostics"},
+    {"url":"https://www.abbott.com/en-us/corpnewsroom/diabetes-care/chef-shares-how-they-tackle-type-2-diabetes"}]}</script>"""
+    got = na.embedded_articles(html, "https://www.abbott.com/en-us/corpnewsroom")
+    assert len(got) == 3 and all("/corpnewsroom/" in g["url"] for g in got)
+
+
+def test_sitemap_prefers_articles_under_the_news_list():
+    xml = """<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <url><loc>https://www.lgchem.com/company/information-center/press-release</loc></url>
+    <url><loc>https://www.lgchem.com/company/information-center/press-release/news-detail-8327</loc><lastmod>2025-02-14</lastmod></url>
+    <url><loc>https://www.lgchem.com/company/information-center/press-release/news-detail-8457</loc><lastmod>2025-02-14</lastmod></url>
+    <url><loc>https://www.lgchem.com/company/information-center/life-in-lgchem/life-in-lgchem-detail-4020</loc></url></urlset>"""
+    pages, _ = na.parse_sitemap(xml)
+    got = na.pick_from_sitemap(pages, "https://www.lgchem.com/company/information-center/press-release?lang=en_US")
+    assert [g["url"][-4:] for g in got] == ["8457", "8327"]
+    # a wrong listing URL still finds the site's news articles
+    xml2 = """<urlset><url><loc>https://en.qilu-pharma.com/news/117.html</loc></url><url><loc>https://en.qilu-pharma.com/about.html</loc></url></urlset>"""
+    got2 = na.pick_from_sitemap(na.parse_sitemap(xml2)[0], "https://en.qilu-pharma.com/news_lsit/1.html")
+    assert [g["url"] for g in got2] == ["https://en.qilu-pharma.com/news/117.html"]
+
+
+def test_chinese_dates():
+    assert na.parse_date("发布时间：2025年11月07日") == "2025-11-07"
+
+
+def test_drug_named_in_passing_is_not_news_about_it():
+    _, m = _matchers()
+    filler = "Mereo will take part in a fireside chat at the healthcare conference in New York. " * 20
+    text = filler + "Its partnered assets include Rekovelle for IVF."
+    assert na.match_article("Ferring", "Company to participate in fireside chat", text, m) is None
+    assert na.match_article("Ferring", "Rekovelle news", text, m)["drugs"]
+    assert na.match_article("Ferring", "Update", "Rekovelle is approved for IVF. " + filler, m)["drugs"]
+
+
+def test_error_descriptions():
+    import httpx
+    req = httpx.Request("GET", "https://x.example")
+    blocked = httpx.HTTPStatusError("x", request=req, response=httpx.Response(403, request=req))
+    assert na.describe_error(blocked)[0] == "blocked"
+    assert na.describe_error(httpx.ConnectTimeout("t"))[0] == "unreachable"
+
+
+def test_fallback_chain_linked_list_then_sitemap():
+    import asyncio
+    import httpx
+    cards = "".join(f'<li><a href="/news/{i}.html">Company news headline number {i} about the business</a><span>0{i} May 2026</span></li>' for i in range(1, 5))
+
+    def handler(request):
+        u = str(request.url)
+        if u == "https://a.example/ir":
+            return httpx.Response(200, text='<a href="/news">Company News</a>', headers={"content-type": "text/html"})
+        if u == "https://a.example/news":
+            return httpx.Response(200, text=f"<ul>{cards}</ul>", headers={"content-type": "text/html"})
+        if u == "https://b.example/media":
+            return httpx.Response(200, text="<div id=app></div>", headers={"content-type": "text/html"})
+        if u == "https://b.example/robots.txt":
+            return httpx.Response(200, text="Sitemap: https://b.example/sm.xml")
+        if u == "https://b.example/sm.xml":
+            return httpx.Response(200, text='<sitemapindex><sitemap><loc>https://b.example/post-sitemap.xml</loc></sitemap></sitemapindex>')
+        if u == "https://b.example/post-sitemap.xml":
+            return httpx.Response(200, text='<urlset><url><loc>https://b.example/media/2026/05/new-ivf-data-released</loc><lastmod>2026-05-01</lastmod></url></urlset>')
+        return httpx.Response(404)
+
+    async def go():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            sem = asyncio.Semaphore(2)
+            return await na._list_page(client, "https://a.example/ir", sem), await na._list_page(client, "https://b.example/media", sem)
+    (a, how_a), (b, how_b) = asyncio.run(go())
+    assert how_a == "linked page" and len(a) == 4
+    assert how_b == "sitemap" and b[0]["url"].endswith("new-ivf-data-released")

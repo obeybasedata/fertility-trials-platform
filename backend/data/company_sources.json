@@ -1,924 +1,922 @@
 {
- "_about": "Company news sources from Fertility_industries_QC.xlsx (QC'd by the team). The news agent reads press_pages and investor_pages every night. Edit links here; sponsor_names are the names the registries use for this company.",
- "companies": [
-  {
-   "company": "Abbott",
-   "sponsor_names": [
-    "Abbott",
-    "Abbott Laboratories GmbH"
-   ],
-   "trial_ids": [
-    "NCT02491437",
-    "NCT04249297"
-   ],
-   "website": "https://www.abbott.com/",
-   "press_pages": [
-    "https://www.abbott.com/en-us/corpnewsroom"
-   ],
-   "investor_pages": [
-    "https://www.abbott.com/en-us/investors"
-   ],
-   "note": null
-  },
-  {
-   "company": "AbbVie",
-   "sponsor_names": [
-    "AbbVie",
-    "AbbVie Deutschland GmbH & Co. KG"
-   ],
-   "trial_ids": [
-    "NCT02118714"
-   ],
-   "website": "https://www.abbvie.com/",
-   "press_pages": [
-    "https://news.abbvie.com/"
-   ],
-   "investor_pages": [
-    "https://investors.abbvie.com/filings-reports"
-   ],
-   "note": null
-  },
-  {
-   "company": "Alphamab (Jilin)",
-   "sponsor_names": [
-    "Alphamab Jilin Co., Ltd."
-   ],
-   "trial_ids": [
-    "NCT03192527",
-    "NCT03535103"
-   ],
-   "website": "https://www.alphamabonc.com/",
-   "press_pages": [
-    "https://www.alphamabonc.com/en/news/press_release.html"
-   ],
-   "investor_pages": [
-    "https://www.alphamabonc.com/en/investors/presentation.html"
-   ],
-   "note": null
-  },
-  {
-   "company": "Antev",
-   "sponsor_names": [
-    "Antev Ltd."
-   ],
-   "trial_ids": [
-    "NCT07914062"
-   ],
-   "website": "https://antev.co.uk/",
-   "press_pages": [
-    "https://antev.co.uk/investors/",
-    "https://antev.co.uk/publications/"
-   ],
-   "investor_pages": [],
-   "note": null
-  },
-  {
-   "company": "AstraZeneca",
-   "sponsor_names": [
-    "AstraZeneca AB"
-   ],
-   "trial_ids": [
-    "2022-001476-33"
-   ],
-   "website": null,
-   "press_pages": [],
-   "investor_pages": [],
-   "note": null
-  },
-  {
-   "company": "BeiGene",
-   "sponsor_names": [
-    "BeiGene, Ltd."
-   ],
-   "trial_ids": [
-    "2020-004985-21"
-   ],
-   "website": null,
-   "press_pages": [
-    "https://ir.beonemedicines.com/news-events/pressreleases"
-   ],
-   "investor_pages": [
-    "https://ir.beonemedicines.com/events-and-presentations",
-    "https://ir.beonemedicines.com/filings-financials/sec-filings"
-   ],
-   "note": "Need to verify ID"
-  },
-  {
-   "company": "Bharat Serums and Vaccines",
-   "sponsor_names": [
-    "Bharat Serums and Vaccines Limited"
-   ],
-   "trial_ids": [
-    "NCT05266924"
-   ],
-   "website": "https://bsvgroup.com/",
-   "press_pages": [
-    "https://bsvgroup.com/press-release/"
-   ],
-   "investor_pages": [],
-   "note": null
-  },
-  {
-   "company": "Bio Genuine (Shanghai) Biotech",
-   "sponsor_names": [
-    "Bio Genuine (Shanghai) Biotech Co., Ltd."
-   ],
-   "trial_ids": [
-    "NCT05738382"
-   ],
-   "website": "https://en.genuine-bio.com/",
-   "press_pages": [
-    "https://en.genuine-bio.com/gsxw.html"
-   ],
-   "investor_pages": [],
-   "note": null
-  },
-  {
-   "company": "Biosearch S.A.",
-   "sponsor_names": [
-    "Biosearch S.A."
-   ],
-   "trial_ids": [
-    "NCT03201601"
-   ],
-   "website": "https://www.kerry.com/",
-   "press_pages": [
-    "https://www.kerry.com/"
-   ],
-   "investor_pages": [
-    "https://www.kerry.com/investors"
-   ],
-   "note": null
-  },
-  {
-   "company": "Changchun GeneScience Pharmaceutical (GenSci)",
-   "sponsor_names": [
-    "Changchun GeneScience Pharmaceutical Co., Ltd."
-   ],
-   "trial_ids": [
-    "NCT02335879",
-    "NCT03071172",
-    "NCT06091436",
-    "NCT06095206"
-   ],
-   "website": "https://www.genscigroup.com",
-   "press_pages": [
-    "https://www.genscigroup.com/en/news/media"
-   ],
-   "investor_pages": [],
-   "note": null
-  },
-  {
-   "company": "Diurnal",
-   "sponsor_names": [
-    "Diurnal Ltd"
-   ],
-   "trial_ids": [
-    "2015-000711-40",
-    "2015-005448-32"
-   ],
-   "website": null,
-   "press_pages": [],
-   "investor_pages": [],
-   "note": "Need to verify ID"
-  },
-  {
-   "company": "Dong-E-E-Jiao",
-   "sponsor_names": [
-    "DongE E Jiao Coporation Limited"
-   ],
-   "trial_ids": [
-    "NCT07270146"
-   ],
-   "website": null,
-   "press_pages": [],
-   "investor_pages": [],
-   "note": "Website field: Authors presented as sponsor"
-  },
-  {
-   "company": "Egymedicalpedia",
-   "sponsor_names": [
-    "Egymedicalpedia"
-   ],
-   "trial_ids": [
-    "NCT05483621",
-    "NCT06367712",
-    "NCT06507332"
-   ],
-   "website": null,
-   "press_pages": [],
-   "investor_pages": [],
-   "note": null
-  },
-  {
-   "company": "Ferring Pharmaceuticals",
-   "sponsor_names": [
-    "Ferring Pharmaceuticals",
-    "Ferring Pharmaceuticals A/S"
-   ],
-   "trial_ids": [
-    "2021-001785-38",
-    "2022-000753-80",
-    "2022-500308-23-00",
-    "2023-508430-34-00",
-    "NCT02449889",
-    "NCT02554279",
-    "NCT02835469",
-    "NCT02935335",
-    "NCT03228680",
-    "NCT03296527",
-    "NCT03393780",
-    "NCT03564509",
-    "NCT03565211",
-    "NCT03697031",
-    "NCT03738618",
-    "NCT03740737",
-    "NCT03809429",
-    "NCT04150861",
-    "NCT04163458",
-    "NCT04503707",
-    "NCT04773353",
-    "NCT04902131",
-    "NCT05263388",
-    "NCT05403476",
-    "NCT05499052",
-    "NCT05571111",
-    "NCT06173869",
-    "NCT06466486",
-    "NCT06511791",
-    "NCT06561958",
-    "NCT07152730"
-   ],
-   "website": "https://www.ferring.com/",
-   "press_pages": [
-    "https://www.ferring.com/media/press-releases/"
-   ],
-   "investor_pages": [],
-   "note": null
-  },
-  {
-   "company": "Finox AG",
-   "sponsor_names": [
-    "Finox AG"
-   ],
-   "trial_ids": [
-    "NCT02941341",
-    "NCT02942849"
-   ],
-   "website": "https://www.gedeonrichter.com/en",
-   "press_pages": [],
-   "investor_pages": [],
-   "note": null
-  },
-  {
-   "company": "Freya Biosciences",
-   "sponsor_names": [
-    "Freya Biosciences ApS"
-   ],
-   "trial_ids": [
-    "NCT07453069"
-   ],
-   "website": "https://freyabiosciences.com/",
-   "press_pages": [
-    "https://freyabiosciences.com/newsroom/"
-   ],
-   "investor_pages": [],
-   "note": null
-  },
-  {
-   "company": "Galapagos (Rebranded as Lakefront therapuetics)",
-   "sponsor_names": [
-    "Galapagos NV",
-    "Lakefront Biotherapeutics NV"
-   ],
-   "trial_ids": [
-    "NCT03926195"
-   ],
-   "website": "https://lakefrontbio.com/",
-   "press_pages": [
-    "https://lakefrontbio.com/press-releases/"
-   ],
-   "investor_pages": [
-    "https://lakefrontbio.com/events-presentations/",
-    "https://lakefrontbio.com/investors/"
-   ],
-   "note": null
-  },
-  {
-   "company": "Gameto",
-   "sponsor_names": [
-    "Gameto, Inc."
-   ],
-   "trial_ids": [
-    "NCT06858111"
-   ],
-   "website": "https://www.gametogen.com/",
-   "press_pages": [
-    "https://www.gametogen.com/newsroom/"
-   ],
-   "investor_pages": [
-    "https://www.gametogen.com/publications/"
-   ],
-   "note": null
-  },
-  {
-   "company": "Gema Biotech",
-   "sponsor_names": [
-    "Gema Biotech S.A."
-   ],
-   "trial_ids": [
-    "NCT02454556"
-   ],
-   "website": "https://gemabiotech.com/",
-   "press_pages": [],
-   "investor_pages": [],
-   "note": null
-  },
-  {
-   "company": "EIPICO PHARMA",
-   "sponsor_names": [],
-   "trial_ids": [
-    "NCT04605107"
-   ],
-   "website": "https://www.eipico.com.eg/",
-   "press_pages": [
-    "https://www.eipico.com.eg/HTML.aspx?name=Eipico3_InvestorRelations"
-   ],
-   "investor_pages": [
-    "https://www.eipico.com.eg/HTML.aspx?name=Eipico3_InvestorRelations"
-   ],
-   "note": null
-  },
-  {
-   "company": "GlaxoSmithKline (GSK)",
-   "sponsor_names": [
-    "GlaxoSmithKline",
-    "GlaxoSmithKline Research & Development Ltd",
-    "GlaxoSmithKline, S.A."
-   ],
-   "trial_ids": [
-    "2014-001232-11",
-    "2015-002812-33",
-    "2016-000276-23",
-    "2016-001244-19",
-    "NCT02703181"
-   ],
-   "website": "https://www.gsk.com/en-gb/",
-   "press_pages": [
-    "https://www.gsk.com/en-gb/media/press-releases/?ps=20&latestArticles=true"
-   ],
-   "investor_pages": [
-    "https://www.gsk.com/en-gb/investors/quarterly-results/?p=1&ps=4",
-    "https://www.gsk.com/en-gb/investors/financial-reports/"
-   ],
-   "note": "Only NCT ID is valid rest are not related"
-  },
-  {
-   "company": "Granata Bio",
-   "sponsor_names": [
-    "Granata Bio Corporation"
-   ],
-   "trial_ids": [
-    "NCT07216742"
-   ],
-   "website": "https://www.granata.bio/",
-   "press_pages": [
-    "https://www.granata.bio/news-press"
-   ],
-   "investor_pages": [],
-   "note": null
-  },
-  {
-   "company": "Herbarium Laboratório Botânico",
-   "sponsor_names": [
-    "Herbarium Laboratorio Botanico Ltda"
-   ],
-   "trial_ids": [
-    "NCT06260007"
-   ],
-   "website": "https://herbarium.com.br/",
-   "press_pages": [
-    "https://herbarium.com.br/noticias/"
-   ],
-   "investor_pages": [],
-   "note": "Need to verify ID"
-  },
-  {
-   "company": "IBSA Institut Biochimique",
-   "sponsor_names": [
-    "IBSA Institut Biochimique SA",
-    "IBSA, Institut Biochimique, S.A."
-   ],
-   "trial_ids": [
-    "NCT03701490",
-    "NCT03735030",
-    "NCT04549116",
-    "NCT06659692",
-    "NCT06781957"
-   ],
-   "website": "https://www.ibsagroup.com/",
-   "press_pages": [
-    "https://www.ibsagroup.com/media/Press-release.html",
-    "https://www.ibsagroup.com/media/news.html"
-   ],
-   "investor_pages": [],
-   "note": null
-  },
-  {
-   "company": "Immunitor",
-   "sponsor_names": [
-    "Immunitor LLC"
-   ],
-   "trial_ids": [
-    "NCT03340324"
-   ],
-   "website": "http://www.immunitor.com/",
-   "press_pages": [],
-   "investor_pages": [],
-   "note": null
-  },
-  {
-   "company": "Isifer AB",
-   "sponsor_names": [
-    "Isifer AB"
-   ],
-   "trial_ids": [
-    "2016-001950-16",
-    "NCT03386552"
-   ],
-   "website": "http://www.isifer.se/",
-   "press_pages": [
-    "http://www.isifer.se/"
-   ],
-   "investor_pages": [],
-   "note": null
-  },
-  {
-   "company": "IVFarma",
-   "sponsor_names": [
-    "IVFarma LLC"
-   ],
-   "trial_ids": [
-    "NCT03088137",
-    "NCT04854707"
-   ],
-   "website": "https://ivfarma.ru/",
-   "press_pages": [
-    "https://ivfarma.ru/"
-   ],
-   "investor_pages": [],
-   "note": null
-  },
-  {
-   "company": "Janssen-Cilag (Johnson & Johnson)",
-   "sponsor_names": [
-    "Janssen-Cilag International N.V."
-   ],
-   "trial_ids": [
-    "2016-001205-16",
-    "2018-004185-34",
-    "NCT03201965"
-   ],
-   "website": null,
-   "press_pages": [],
-   "investor_pages": [],
-   "note": "Need to verify ID"
-  },
-  {
-   "company": "Jiangsu Hengrui Medicine",
-   "sponsor_names": [
-    "Jiangsu HengRui Medicine Co., Ltd."
-   ],
-   "trial_ids": [
-    "NCT05082233",
-    "NCT05994378",
-    "NCT06408948",
-    "NCT06949124",
-    "NCT06969664"
-   ],
-   "website": "https://www.hengrui.com/en/",
-   "press_pages": [
-    "https://www.hengrui.com/en/media/index.html"
-   ],
-   "investor_pages": [
-    "https://www.hengrui.com/en/investor/eventsAndPresentations.html"
-   ],
-   "note": null
-  },
-  {
-   "company": "Lakefront Biotherapeutics",
-   "sponsor_names": [
-    "Lakefront Biotherapeutics NV"
-   ],
-   "trial_ids": [
-    "NCT03926195"
-   ],
-   "website": "https://lakefrontbio.com/",
-   "press_pages": [
-    "https://lakefrontbio.com/press-releases/"
-   ],
-   "investor_pages": [
-    "https://lakefrontbio.com/events-presentations/",
-    "https://lakefrontbio.com/investors/"
-   ],
-   "note": null
-  },
-  {
-   "company": "LG Chem (incl. LG Life Sciences)",
-   "sponsor_names": [
-    "LG Chem",
-    "LG Life Sciences"
-   ],
-   "trial_ids": [
-    "NCT02458768",
-    "NCT03051087",
-    "NCT05130125",
-    "NCT06921395"
-   ],
-   "website": "https://www.lgchem.com/product/life-sciences?lang=en_US",
-   "press_pages": [
-    "https://www.lgchem.com/company/information-center/press-release?lang=en_US"
-   ],
-   "investor_pages": [],
-   "note": null
-  },
-  {
-   "company": "Lo.Li. Pharma",
-   "sponsor_names": [
-    "Lo.Li.Pharma s.r.l"
-   ],
-   "trial_ids": [
-    "NCT03023514"
-   ],
-   "website": "https://www.lolipharma.it/en/",
-   "press_pages": [
-    "https://www.lolipharmainternational.com/news-and-events/"
-   ],
-   "investor_pages": [],
-   "note": null
-  },
-  {
-   "company": "Luye Pharma Group",
-   "sponsor_names": [
-    "Luye Pharma Group Ltd."
-   ],
-   "trial_ids": [
-    "NCT07236476"
-   ],
-   "website": "https://www.luye.cn/lvye_en/",
-   "press_pages": [],
-   "investor_pages": [],
-   "note": null
-  },
-  {
-   "company": "Merck KGaA, Darmstadt (EMD Serono)",
-   "sponsor_names": [
-    "EMD Serono Research & Development Institute, Inc.",
-    "Merck Healthcare KGaA, Darmstadt, Germany, an affiliate of Merck KGaA, Darmstadt, Germany",
-    "Merck KGaA, Darmstadt, Germany",
-    "Merck, S.L., Spain"
-   ],
-   "trial_ids": [
-    "NCT02607293",
-    "NCT03858049",
-    "NCT04899193",
-    "NCT07097259",
-    "NCT07269327",
-    "NCT07340827"
-   ],
-   "website": "https://www.merckgroup.com/en",
-   "press_pages": [
-    "https://www.merckgroup.com/en/news.html"
-   ],
-   "investor_pages": [
-    "https://www.merckgroup.com/en/investors/events-and-presentations.html"
-   ],
-   "note": null
-  },
-  {
-   "company": "Mereo BioPharma",
-   "sponsor_names": [
-    "Mereo BioPharma 2 Limited"
-   ],
-   "trial_ids": [
-    "2015-005760-42"
-   ],
-   "website": "https://www.mereobiopharma.com/",
-   "press_pages": [
-    "https://www.mereobiopharma.com/news/"
-   ],
-   "investor_pages": [
-    "https://www.mereobiopharma.com/investors/"
-   ],
-   "note": null
-  },
-  {
-   "company": "Minapharm Pharmaceuticals",
-   "sponsor_names": [
-    "MinaPharm Pharmaceuticals"
-   ],
-   "trial_ids": [
-    "NCT03057574"
-   ],
-   "website": "https://www.minapharm.com/",
-   "press_pages": [
-    "https://www.minapharm.com/News/PressReleases"
-   ],
-   "investor_pages": [
-    "https://www.minapharm.com/News/Media"
-   ],
-   "note": null
-  },
-  {
-   "company": "Myovant Sciences",
-   "sponsor_names": [
-    "Myovant Sciences GmbH"
-   ],
-   "trial_ids": [
-    "2018-001379-20"
-   ],
-   "website": "https://www.sumitomo-pharma.com/news/20230313.html",
-   "press_pages": [
-    "https://www.sumitomo-pharma.com/news/press/",
-    "https://www.sumitomo-pharma.com/news/ir/"
-   ],
-   "investor_pages": [
-    "https://www.sumitomo-pharma.com/ir/library/presentation/"
-   ],
-   "note": null
-  },
-  {
-   "company": "ObsEva",
-   "sponsor_names": [
-    "ObsEva S.A.",
-    "ObsEva SA"
-   ],
-   "trial_ids": [
-    "2016-004266-25",
-    "2018-002910-11",
-    "NCT03081208",
-    "NCT03758885"
-   ],
-   "website": null,
-   "press_pages": [],
-   "investor_pages": [],
-   "note": "Shut down"
-  },
-  {
-   "company": "Oxolife",
-   "sponsor_names": [
-    "OXOLIFE",
-    "Oxolife S.L."
-   ],
-   "trial_ids": [
-    "NCT05076032"
-   ],
-   "website": "https://oxolife.com/",
-   "press_pages": [],
-   "investor_pages": [],
-   "note": null
-  },
-  {
-   "company": "PharmEvo",
-   "sponsor_names": [
-    "PharmEvo Pvt Ltd"
-   ],
-   "trial_ids": [
-    "NCT03104998"
-   ],
-   "website": "https://pharmevo.biz/",
-   "press_pages": [],
-   "investor_pages": [],
-   "note": null
-  },
-  {
-   "company": "Prodia Stem Cell Indonesia",
-   "sponsor_names": [
-    "PT. Prodia Stem Cell Indonesia"
-   ],
-   "trial_ids": [
-    "NCT05279768"
-   ],
-   "website": "https://prostem.co.id/",
-   "press_pages": [
-    "https://prostem.co.id/category/news/"
-   ],
-   "investor_pages": [],
-   "note": null
-  },
-  {
-   "company": "Prokrea BCN",
-   "sponsor_names": [
-    "Prokrea BCN S.L.",
-    "Prokrea BCN, S.L.",
-    "Prokrea Bcn S.L."
-   ],
-   "trial_ids": [
-    "NCT06986031",
-    "NCT07669584"
-   ],
-   "website": "https://prokreabcn.com/en/",
-   "press_pages": [
-    "https://prokreabcn.com/en/news-updates/news/"
-   ],
-   "investor_pages": [],
-   "note": null
-  },
-  {
-   "company": "PTC Therapeutics",
-   "sponsor_names": [
-    "PTC Therapeutics, Inc."
-   ],
-   "trial_ids": [
-    "NCT02456103"
-   ],
-   "website": "https://www.ptcbio.com/",
-   "press_pages": [
-    "https://ir.ptcbio.com/press-releases"
-   ],
-   "investor_pages": [
-    "https://ir.ptcbio.com/"
-   ],
-   "note": "ID need to verify"
-  },
-  {
-   "company": "Qilu Pharmaceutical",
-   "sponsor_names": [
-    "Qilu Pharmaceutical Co., Ltd."
-   ],
-   "trial_ids": [
-    "NCT05149924",
-    "NCT06864793"
-   ],
-   "website": "https://en.qilu-pharma.com/",
-   "press_pages": [
-    "https://en.qilu-pharma.com/news_lsit/1.html"
-   ],
-   "investor_pages": [],
-   "note": null
-  },
-  {
-   "company": "Regeneron Pharmaceuticals",
-   "sponsor_names": [
-    "Regeneron Pharmaceuticals"
-   ],
-   "trial_ids": [
-    "NCT07235917"
-   ],
-   "website": "https://www.regeneron.com/",
-   "press_pages": [
-    "https://investor.regeneron.com/news/press-releases"
-   ],
-   "investor_pages": [
-    "https://investor.regeneron.com/events-and-presentations/events-and-recent",
-    "https://investor.regeneron.com/financials/sec-filings",
-    "https://investor.regeneron.com/financials/quarterly-results",
-    "https://investor.regeneron.com/financials/annual-reports-and-proxy-statements"
-   ],
-   "note": null
-  },
-  {
-   "company": "ReproNovo",
-   "sponsor_names": [
-    "ReproNovo ApS",
-    "ReproNovo Aps",
-    "ReproNovo SA"
-   ],
-   "trial_ids": [
-    "2025-524896-22-00",
-    "NCT06993155"
-   ],
-   "website": "https://repronovo.com/",
-   "press_pages": [
-    "https://repronovo.com/media-meetups/"
-   ],
-   "investor_pages": [],
-   "note": null
-  },
-  {
-   "company": "RVL Pharmaceuticals",
-   "sponsor_names": [
-    "RVL Pharmaceuticals, Inc."
-   ],
-   "trial_ids": [
-    "NCT02869425"
-   ],
-   "website": "https://www.rvlpharma.com/",
-   "press_pages": [
-    "https://www.rvlpharma.com/resources"
-   ],
-   "investor_pages": [],
-   "note": null
-  },
-  {
-   "company": "Sclnow Biotechnology",
-   "sponsor_names": [
-    "Sclnow Biotechnology Co., Ltd."
-   ],
-   "trial_ids": [
-    "NCT05495711",
-    "NCT06503471"
-   ],
-   "website": "https://en.sclnow.com/",
-   "press_pages": [
-    "https://en.sclnow.com/"
-   ],
-   "investor_pages": [],
-   "note": null
-  },
-  {
-   "company": "Shandong TheraWisdom Biopharma",
-   "sponsor_names": [
-    "Shandong TheraWisdom Biopharma Co., Ltd."
-   ],
-   "trial_ids": [
-    "NCT04878705"
-   ],
-   "website": "https://www.therawisdom.com/",
-   "press_pages": [],
-   "investor_pages": [],
-   "note": null
-  },
-  {
-   "company": "Staidson (Beijing) Biopharmaceuticals",
-   "sponsor_names": [
-    "Staidson (Beijing) Biopharmaceuticals Co., Ltd"
-   ],
-   "trial_ids": [
-    "NCT06563713",
-    "NCT06948799",
-    "NCT07833943"
-   ],
-   "website": "https://www.staidson.com/",
-   "press_pages": [
-    "https://www.staidson.com/list/10.html"
-   ],
-   "investor_pages": [
-    "https://www.staidson.com/list/5.html"
-   ],
-   "note": null
-  },
-  {
-   "company": "Suzhou Centergene Pharmaceuticals",
-   "sponsor_names": [
-    "Suzhou Centergene Pharmaceuticals Co.,Ltd."
-   ],
-   "trial_ids": [
-    "NCT06599528"
-   ],
-   "website": "https://centergene.com/",
-   "press_pages": [
-    "https://www.baopharma.com/News"
-   ],
-   "investor_pages": [
-    "https://iren.baopharma.com/"
-   ],
-   "note": null
-  },
-  {
-   "company": "Teva",
-   "sponsor_names": [
-    "Teva Pharma GmbH"
-   ],
-   "trial_ids": [
-    "NCT02809989"
-   ],
-   "website": "https://www.tevapharm.com/",
-   "press_pages": [
-    "https://www.tevapharm.com/news-and-media/latest-news/"
-   ],
-   "investor_pages": [
-    "https://ir.tevapharm.com/Events-and-Presentations/events-and-presentations/default.aspx",
-    "https://ir.tevapharm.com/financials/quarterly-results/default.aspx",
-    "https://ir.tevapharm.com/financials/sec-filings/default.aspx"
-   ],
-   "note": null
-  },
-  {
-   "company": "Vitrolife",
-   "sponsor_names": [
-    "Vitrolife"
-   ],
-   "trial_ids": [
-    "NCT02999958"
-   ],
-   "website": "https://www.vitrolife.com/",
-   "press_pages": [],
-   "investor_pages": [],
-   "note": null
-  },
-  {
-   "company": "Vitti Labs",
-   "sponsor_names": [
-    "Vitti Labs, LLC"
-   ],
-   "trial_ids": [
-    "NCT06072794"
-   ],
-   "website": "https://www.vittilabs.com/",
-   "press_pages": [],
-   "investor_pages": [],
-   "note": null
-  }
- ]
+  "_about": "Company news sources from Fertility_industries_QC.xlsx (QC'd by the team). The news agent reads press_pages and investor_pages every night. Edit links here; sponsor_names are the names the registries use for this company.",
+  "companies": [
+    {
+      "company": "Abbott",
+      "sponsor_names": [
+        "Abbott",
+        "Abbott Laboratories GmbH"
+      ],
+      "trial_ids": [
+        "NCT02491437",
+        "NCT04249297"
+      ],
+      "website": "https://www.abbott.com/",
+      "press_pages": [
+        "https://www.abbott.com/en-us/corpnewsroom"
+      ],
+      "investor_pages": [
+        "https://www.abbott.com/en-us/investors"
+      ],
+      "note": null
+    },
+    {
+      "company": "AbbVie",
+      "sponsor_names": [
+        "AbbVie",
+        "AbbVie Deutschland GmbH & Co. KG"
+      ],
+      "trial_ids": [
+        "NCT02118714"
+      ],
+      "website": "https://www.abbvie.com/",
+      "press_pages": [
+        "https://news.abbvie.com/"
+      ],
+      "investor_pages": [
+        "https://investors.abbvie.com/filings-reports"
+      ],
+      "note": null
+    },
+    {
+      "company": "Alphamab (Jilin)",
+      "sponsor_names": [
+        "Alphamab Jilin Co., Ltd."
+      ],
+      "trial_ids": [
+        "NCT03192527",
+        "NCT03535103"
+      ],
+      "website": "https://www.alphamabonc.com/",
+      "press_pages": [
+        "https://www.alphamabonc.com/en/news/press_release.html"
+      ],
+      "investor_pages": [
+        "https://www.alphamabonc.com/en/investors/presentation.html"
+      ],
+      "note": null
+    },
+    {
+      "company": "Antev",
+      "sponsor_names": [
+        "Antev Ltd."
+      ],
+      "trial_ids": [
+        "NCT07914062"
+      ],
+      "website": "https://antev.co.uk/",
+      "press_pages": [
+        "https://antev.co.uk/investors/",
+        "https://antev.co.uk/publications/"
+      ],
+      "investor_pages": [],
+      "note": null
+    },
+    {
+      "company": "AstraZeneca",
+      "sponsor_names": [
+        "AstraZeneca AB"
+      ],
+      "trial_ids": [
+        "2022-001476-33"
+      ],
+      "website": null,
+      "press_pages": [],
+      "investor_pages": [],
+      "note": null
+    },
+    {
+      "company": "BeiGene",
+      "sponsor_names": [
+        "BeiGene, Ltd."
+      ],
+      "trial_ids": [
+        "2020-004985-21"
+      ],
+      "website": null,
+      "press_pages": [
+        "https://ir.beonemedicines.com/news-events/pressreleases"
+      ],
+      "investor_pages": [
+        "https://ir.beonemedicines.com/events-and-presentations",
+        "https://ir.beonemedicines.com/filings-financials/sec-filings"
+      ],
+      "note": "Need to verify ID"
+    },
+    {
+      "company": "Bharat Serums and Vaccines",
+      "sponsor_names": [
+        "Bharat Serums and Vaccines Limited"
+      ],
+      "trial_ids": [
+        "NCT05266924"
+      ],
+      "website": "https://bsvgroup.com/",
+      "press_pages": [
+        "https://bsvgroup.com/press-release/"
+      ],
+      "investor_pages": [],
+      "note": null
+    },
+    {
+      "company": "Bio Genuine (Shanghai) Biotech",
+      "sponsor_names": [
+        "Bio Genuine (Shanghai) Biotech Co., Ltd."
+      ],
+      "trial_ids": [
+        "NCT05738382"
+      ],
+      "website": "https://en.genuine-bio.com/",
+      "press_pages": [
+        "https://en.genuine-bio.com/gsxw.html"
+      ],
+      "investor_pages": [],
+      "note": null
+    },
+    {
+      "company": "Biosearch S.A.",
+      "sponsor_names": [
+        "Biosearch S.A."
+      ],
+      "trial_ids": [
+        "NCT03201601"
+      ],
+      "website": "https://www.kerry.com/",
+      "press_pages": [
+        "https://www.kerry.com/"
+      ],
+      "investor_pages": [
+        "https://www.kerry.com/investors"
+      ],
+      "note": null
+    },
+    {
+      "company": "Changchun GeneScience Pharmaceutical (GenSci)",
+      "sponsor_names": [
+        "Changchun GeneScience Pharmaceutical Co., Ltd."
+      ],
+      "trial_ids": [
+        "NCT02335879",
+        "NCT03071172",
+        "NCT06091436",
+        "NCT06095206"
+      ],
+      "website": "https://www.genscigroup.com",
+      "press_pages": [
+        "https://www.genscigroup.com/en/news/media"
+      ],
+      "investor_pages": [],
+      "note": null
+    },
+    {
+      "company": "Diurnal",
+      "sponsor_names": [
+        "Diurnal Ltd"
+      ],
+      "trial_ids": [
+        "2015-000711-40",
+        "2015-005448-32"
+      ],
+      "website": null,
+      "press_pages": [],
+      "investor_pages": [],
+      "note": "Need to verify ID"
+    },
+    {
+      "company": "Dong-E-E-Jiao",
+      "sponsor_names": [
+        "DongE E Jiao Coporation Limited"
+      ],
+      "trial_ids": [
+        "NCT07270146"
+      ],
+      "website": null,
+      "press_pages": [],
+      "investor_pages": [],
+      "note": "Website field: Authors presented as sponsor"
+    },
+    {
+      "company": "Egymedicalpedia",
+      "sponsor_names": [
+        "Egymedicalpedia"
+      ],
+      "trial_ids": [
+        "NCT05483621",
+        "NCT06367712",
+        "NCT06507332"
+      ],
+      "website": null,
+      "press_pages": [],
+      "investor_pages": [],
+      "note": null
+    },
+    {
+      "company": "Ferring Pharmaceuticals",
+      "sponsor_names": [
+        "Ferring Pharmaceuticals",
+        "Ferring Pharmaceuticals A/S"
+      ],
+      "trial_ids": [
+        "2021-001785-38",
+        "2022-000753-80",
+        "2022-500308-23-00",
+        "2023-508430-34-00",
+        "NCT02449889",
+        "NCT02554279",
+        "NCT02835469",
+        "NCT02935335",
+        "NCT03228680",
+        "NCT03296527",
+        "NCT03393780",
+        "NCT03564509",
+        "NCT03565211",
+        "NCT03697031",
+        "NCT03738618",
+        "NCT03740737",
+        "NCT03809429",
+        "NCT04150861",
+        "NCT04163458",
+        "NCT04503707",
+        "NCT04773353",
+        "NCT04902131",
+        "NCT05263388",
+        "NCT05403476",
+        "NCT05499052",
+        "NCT05571111",
+        "NCT06173869",
+        "NCT06466486",
+        "NCT06511791",
+        "NCT06561958",
+        "NCT07152730"
+      ],
+      "website": "https://www.ferring.com/",
+      "press_pages": [
+        "https://www.ferring.com/media/press-releases/"
+      ],
+      "investor_pages": [],
+      "note": null
+    },
+    {
+      "company": "Finox AG",
+      "sponsor_names": [
+        "Finox AG"
+      ],
+      "trial_ids": [
+        "NCT02941341",
+        "NCT02942849"
+      ],
+      "website": "https://www.gedeonrichter.com/en",
+      "press_pages": [],
+      "investor_pages": [],
+      "note": null
+    },
+    {
+      "company": "Freya Biosciences",
+      "sponsor_names": [
+        "Freya Biosciences ApS"
+      ],
+      "trial_ids": [
+        "NCT07453069"
+      ],
+      "website": "https://freyabiosciences.com/",
+      "press_pages": [
+        "https://freyabiosciences.com/newsroom/"
+      ],
+      "investor_pages": [],
+      "note": null
+    },
+    {
+      "company": "Galapagos (Rebranded as Lakefront therapuetics)",
+      "sponsor_names": [
+        "Galapagos NV",
+        "Lakefront Biotherapeutics NV"
+      ],
+      "trial_ids": [
+        "NCT03926195"
+      ],
+      "website": "https://lakefrontbio.com/",
+      "press_pages": [
+        "https://lakefrontbio.com/press-releases/"
+      ],
+      "investor_pages": [
+        "https://lakefrontbio.com/events-presentations/",
+        "https://lakefrontbio.com/investors/"
+      ],
+      "note": null
+    },
+    {
+      "company": "Gameto",
+      "sponsor_names": [
+        "Gameto, Inc."
+      ],
+      "trial_ids": [
+        "NCT06858111"
+      ],
+      "website": "https://www.gametogen.com/",
+      "press_pages": [
+        "https://www.gametogen.com/newsroom/"
+      ],
+      "investor_pages": [
+        "https://www.gametogen.com/publications/"
+      ],
+      "note": null
+    },
+    {
+      "company": "Gema Biotech",
+      "sponsor_names": [
+        "Gema Biotech S.A."
+      ],
+      "trial_ids": [
+        "NCT02454556"
+      ],
+      "website": "https://gemabiotech.com/",
+      "press_pages": [],
+      "investor_pages": [],
+      "note": null
+    },
+    {
+      "company": "EIPICO PHARMA",
+      "sponsor_names": [],
+      "trial_ids": [
+        "NCT04605107"
+      ],
+      "website": "https://www.eipico.com.eg/",
+      "press_pages": [
+        "https://www.eipico.com.eg/NWS.aspx?name=Eipico2_news"
+      ],
+      "investor_pages": [],
+      "note": null
+    },
+    {
+      "company": "GlaxoSmithKline (GSK)",
+      "sponsor_names": [
+        "GlaxoSmithKline",
+        "GlaxoSmithKline Research & Development Ltd",
+        "GlaxoSmithKline, S.A."
+      ],
+      "trial_ids": [
+        "2014-001232-11",
+        "2015-002812-33",
+        "2016-000276-23",
+        "2016-001244-19",
+        "NCT02703181"
+      ],
+      "website": "https://www.gsk.com/en-gb/",
+      "press_pages": [
+        "https://www.gsk.com/en-gb/media/press-releases/?ps=20&latestArticles=true"
+      ],
+      "investor_pages": [
+        "https://www.gsk.com/en-gb/investors/quarterly-results/?p=1&ps=4",
+        "https://www.gsk.com/en-gb/investors/financial-reports/"
+      ],
+      "note": "Only NCT ID is valid rest are not related"
+    },
+    {
+      "company": "Granata Bio",
+      "sponsor_names": [
+        "Granata Bio Corporation"
+      ],
+      "trial_ids": [
+        "NCT07216742"
+      ],
+      "website": "https://www.granata.bio/",
+      "press_pages": [
+        "https://www.granata.bio/news-press"
+      ],
+      "investor_pages": [],
+      "note": null
+    },
+    {
+      "company": "Herbarium Laboratório Botânico",
+      "sponsor_names": [
+        "Herbarium Laboratorio Botanico Ltda"
+      ],
+      "trial_ids": [
+        "NCT06260007"
+      ],
+      "website": "https://herbarium.com.br/",
+      "press_pages": [
+        "https://herbarium.com.br/noticias/"
+      ],
+      "investor_pages": [],
+      "note": "Need to verify ID"
+    },
+    {
+      "company": "IBSA Institut Biochimique",
+      "sponsor_names": [
+        "IBSA Institut Biochimique SA",
+        "IBSA, Institut Biochimique, S.A."
+      ],
+      "trial_ids": [
+        "NCT03701490",
+        "NCT03735030",
+        "NCT04549116",
+        "NCT06659692",
+        "NCT06781957"
+      ],
+      "website": "https://www.ibsagroup.com/",
+      "press_pages": [
+        "https://www.ibsagroup.com/media/Press-release.html",
+        "https://www.ibsagroup.com/media/news.html"
+      ],
+      "investor_pages": [],
+      "note": null
+    },
+    {
+      "company": "Immunitor",
+      "sponsor_names": [
+        "Immunitor LLC"
+      ],
+      "trial_ids": [
+        "NCT03340324"
+      ],
+      "website": "http://www.immunitor.com/",
+      "press_pages": [],
+      "investor_pages": [],
+      "note": null
+    },
+    {
+      "company": "Isifer AB",
+      "sponsor_names": [
+        "Isifer AB"
+      ],
+      "trial_ids": [
+        "2016-001950-16",
+        "NCT03386552"
+      ],
+      "website": "http://www.isifer.se/",
+      "press_pages": [
+        "http://www.isifer.se/"
+      ],
+      "investor_pages": [],
+      "note": null
+    },
+    {
+      "company": "IVFarma",
+      "sponsor_names": [
+        "IVFarma LLC"
+      ],
+      "trial_ids": [
+        "NCT03088137",
+        "NCT04854707"
+      ],
+      "website": "https://ivfarma.ru/",
+      "press_pages": [
+        "https://ivfarma.ru/"
+      ],
+      "investor_pages": [],
+      "note": null
+    },
+    {
+      "company": "Janssen-Cilag (Johnson & Johnson)",
+      "sponsor_names": [
+        "Janssen-Cilag International N.V."
+      ],
+      "trial_ids": [
+        "2016-001205-16",
+        "2018-004185-34",
+        "NCT03201965"
+      ],
+      "website": null,
+      "press_pages": [],
+      "investor_pages": [],
+      "note": "Need to verify ID"
+    },
+    {
+      "company": "Jiangsu Hengrui Medicine",
+      "sponsor_names": [
+        "Jiangsu HengRui Medicine Co., Ltd."
+      ],
+      "trial_ids": [
+        "NCT05082233",
+        "NCT05994378",
+        "NCT06408948",
+        "NCT06949124",
+        "NCT06969664"
+      ],
+      "website": "https://www.hengrui.com/en/",
+      "press_pages": [
+        "https://www.hengrui.com/en/media/index.html"
+      ],
+      "investor_pages": [
+        "https://www.hengrui.com/en/investor/eventsAndPresentations.html"
+      ],
+      "note": null
+    },
+    {
+      "company": "Lakefront Biotherapeutics",
+      "sponsor_names": [
+        "Lakefront Biotherapeutics NV"
+      ],
+      "trial_ids": [
+        "NCT03926195"
+      ],
+      "website": "https://lakefrontbio.com/",
+      "press_pages": [
+        "https://lakefrontbio.com/press-releases/"
+      ],
+      "investor_pages": [
+        "https://lakefrontbio.com/events-presentations/",
+        "https://lakefrontbio.com/investors/"
+      ],
+      "note": null
+    },
+    {
+      "company": "LG Chem (incl. LG Life Sciences)",
+      "sponsor_names": [
+        "LG Chem",
+        "LG Life Sciences"
+      ],
+      "trial_ids": [
+        "NCT02458768",
+        "NCT03051087",
+        "NCT05130125",
+        "NCT06921395"
+      ],
+      "website": "https://www.lgchem.com/product/life-sciences?lang=en_US",
+      "press_pages": [
+        "https://www.lgchem.com/company/information-center/press-release?lang=en_US"
+      ],
+      "investor_pages": [],
+      "note": null
+    },
+    {
+      "company": "Lo.Li. Pharma",
+      "sponsor_names": [
+        "Lo.Li.Pharma s.r.l"
+      ],
+      "trial_ids": [
+        "NCT03023514"
+      ],
+      "website": "https://www.lolipharma.it/en/",
+      "press_pages": [
+        "https://www.lolipharmainternational.com/news-and-events/"
+      ],
+      "investor_pages": [],
+      "note": null
+    },
+    {
+      "company": "Luye Pharma Group",
+      "sponsor_names": [
+        "Luye Pharma Group Ltd."
+      ],
+      "trial_ids": [
+        "NCT07236476"
+      ],
+      "website": "https://www.luye.cn/lvye_en/",
+      "press_pages": [],
+      "investor_pages": [],
+      "note": null
+    },
+    {
+      "company": "Merck KGaA, Darmstadt (EMD Serono)",
+      "sponsor_names": [
+        "EMD Serono Research & Development Institute, Inc.",
+        "Merck Healthcare KGaA, Darmstadt, Germany, an affiliate of Merck KGaA, Darmstadt, Germany",
+        "Merck KGaA, Darmstadt, Germany",
+        "Merck, S.L., Spain"
+      ],
+      "trial_ids": [
+        "NCT02607293",
+        "NCT03858049",
+        "NCT04899193",
+        "NCT07097259",
+        "NCT07269327",
+        "NCT07340827"
+      ],
+      "website": "https://www.merckgroup.com/en",
+      "press_pages": [
+        "https://www.merckgroup.com/en/news.html"
+      ],
+      "investor_pages": [
+        "https://www.merckgroup.com/en/investors/events-and-presentations.html"
+      ],
+      "note": null
+    },
+    {
+      "company": "Mereo BioPharma",
+      "sponsor_names": [
+        "Mereo BioPharma 2 Limited"
+      ],
+      "trial_ids": [
+        "2015-005760-42"
+      ],
+      "website": "https://www.mereobiopharma.com/",
+      "press_pages": [
+        "https://www.mereobiopharma.com/news/"
+      ],
+      "investor_pages": [
+        "https://www.mereobiopharma.com/investors/"
+      ],
+      "note": null
+    },
+    {
+      "company": "Minapharm Pharmaceuticals",
+      "sponsor_names": [
+        "MinaPharm Pharmaceuticals"
+      ],
+      "trial_ids": [
+        "NCT03057574"
+      ],
+      "website": "https://www.minapharm.com/",
+      "press_pages": [
+        "https://www.minapharm.com/News/PressReleases"
+      ],
+      "investor_pages": [
+        "https://www.minapharm.com/News/Media"
+      ],
+      "note": null
+    },
+    {
+      "company": "Myovant Sciences",
+      "sponsor_names": [
+        "Myovant Sciences GmbH"
+      ],
+      "trial_ids": [
+        "2018-001379-20"
+      ],
+      "website": "https://www.sumitomo-pharma.com/news/20230313.html",
+      "press_pages": [
+        "https://www.sumitomo-pharma.com/news/press/",
+        "https://www.sumitomo-pharma.com/news/ir/"
+      ],
+      "investor_pages": [
+        "https://www.sumitomo-pharma.com/ir/library/presentation/"
+      ],
+      "note": null
+    },
+    {
+      "company": "ObsEva",
+      "sponsor_names": [
+        "ObsEva S.A.",
+        "ObsEva SA"
+      ],
+      "trial_ids": [
+        "2016-004266-25",
+        "2018-002910-11",
+        "NCT03081208",
+        "NCT03758885"
+      ],
+      "website": null,
+      "press_pages": [],
+      "investor_pages": [],
+      "note": "Shut down"
+    },
+    {
+      "company": "Oxolife",
+      "sponsor_names": [
+        "OXOLIFE",
+        "Oxolife S.L."
+      ],
+      "trial_ids": [
+        "NCT05076032"
+      ],
+      "website": "https://oxolife.com/",
+      "press_pages": [],
+      "investor_pages": [],
+      "note": null
+    },
+    {
+      "company": "PharmEvo",
+      "sponsor_names": [
+        "PharmEvo Pvt Ltd"
+      ],
+      "trial_ids": [
+        "NCT03104998"
+      ],
+      "website": "https://pharmevo.biz/",
+      "press_pages": [],
+      "investor_pages": [],
+      "note": null
+    },
+    {
+      "company": "Prodia Stem Cell Indonesia",
+      "sponsor_names": [
+        "PT. Prodia Stem Cell Indonesia"
+      ],
+      "trial_ids": [
+        "NCT05279768"
+      ],
+      "website": "https://prostem.co.id/",
+      "press_pages": [
+        "https://prostem.co.id/category/news/"
+      ],
+      "investor_pages": [],
+      "note": null
+    },
+    {
+      "company": "Prokrea BCN",
+      "sponsor_names": [
+        "Prokrea BCN S.L.",
+        "Prokrea BCN, S.L.",
+        "Prokrea Bcn S.L."
+      ],
+      "trial_ids": [
+        "NCT06986031",
+        "NCT07669584"
+      ],
+      "website": "https://prokreabcn.com/en/",
+      "press_pages": [
+        "https://prokreabcn.com/en/news-updates/news/"
+      ],
+      "investor_pages": [],
+      "note": null
+    },
+    {
+      "company": "PTC Therapeutics",
+      "sponsor_names": [
+        "PTC Therapeutics, Inc."
+      ],
+      "trial_ids": [
+        "NCT02456103"
+      ],
+      "website": "https://www.ptcbio.com/",
+      "press_pages": [
+        "https://ir.ptcbio.com/press-releases"
+      ],
+      "investor_pages": [
+        "https://ir.ptcbio.com/"
+      ],
+      "note": "ID need to verify"
+    },
+    {
+      "company": "Qilu Pharmaceutical",
+      "sponsor_names": [
+        "Qilu Pharmaceutical Co., Ltd."
+      ],
+      "trial_ids": [
+        "NCT05149924",
+        "NCT06864793"
+      ],
+      "website": "https://en.qilu-pharma.com/",
+      "press_pages": [
+        "https://en.qilu-pharma.com/news/1/"
+      ],
+      "investor_pages": [],
+      "note": null
+    },
+    {
+      "company": "Regeneron Pharmaceuticals",
+      "sponsor_names": [
+        "Regeneron Pharmaceuticals"
+      ],
+      "trial_ids": [
+        "NCT07235917"
+      ],
+      "website": "https://www.regeneron.com/",
+      "press_pages": [
+        "https://investor.regeneron.com/news/press-releases"
+      ],
+      "investor_pages": [
+        "https://investor.regeneron.com/events-and-presentations/events-and-recent",
+        "https://investor.regeneron.com/financials/sec-filings",
+        "https://investor.regeneron.com/financials/quarterly-results",
+        "https://investor.regeneron.com/financials/annual-reports-and-proxy-statements"
+      ],
+      "note": null
+    },
+    {
+      "company": "ReproNovo",
+      "sponsor_names": [
+        "ReproNovo ApS",
+        "ReproNovo Aps",
+        "ReproNovo SA"
+      ],
+      "trial_ids": [
+        "2025-524896-22-00",
+        "NCT06993155"
+      ],
+      "website": "https://repronovo.com/",
+      "press_pages": [
+        "https://repronovo.com/media-meetups/"
+      ],
+      "investor_pages": [],
+      "note": null
+    },
+    {
+      "company": "RVL Pharmaceuticals",
+      "sponsor_names": [
+        "RVL Pharmaceuticals, Inc."
+      ],
+      "trial_ids": [
+        "NCT02869425"
+      ],
+      "website": "https://www.rvlpharma.com/",
+      "press_pages": [
+        "https://www.rvlpharma.com/resources"
+      ],
+      "investor_pages": [],
+      "note": null
+    },
+    {
+      "company": "Sclnow Biotechnology",
+      "sponsor_names": [
+        "Sclnow Biotechnology Co., Ltd."
+      ],
+      "trial_ids": [
+        "NCT05495711",
+        "NCT06503471"
+      ],
+      "website": "https://en.sclnow.com/",
+      "press_pages": [
+        "https://en.sclnow.com/"
+      ],
+      "investor_pages": [],
+      "note": null
+    },
+    {
+      "company": "Shandong TheraWisdom Biopharma",
+      "sponsor_names": [
+        "Shandong TheraWisdom Biopharma Co., Ltd."
+      ],
+      "trial_ids": [
+        "NCT04878705"
+      ],
+      "website": "https://www.therawisdom.com/",
+      "press_pages": [],
+      "investor_pages": [],
+      "note": null
+    },
+    {
+      "company": "Staidson (Beijing) Biopharmaceuticals",
+      "sponsor_names": [
+        "Staidson (Beijing) Biopharmaceuticals Co., Ltd"
+      ],
+      "trial_ids": [
+        "NCT06563713",
+        "NCT06948799",
+        "NCT07833943"
+      ],
+      "website": "https://www.staidson.com/",
+      "press_pages": [
+        "https://www.staidson.com/list/10.html"
+      ],
+      "investor_pages": [
+        "https://www.staidson.com/list/5.html"
+      ],
+      "note": null
+    },
+    {
+      "company": "Suzhou Centergene Pharmaceuticals",
+      "sponsor_names": [
+        "Suzhou Centergene Pharmaceuticals Co.,Ltd."
+      ],
+      "trial_ids": [
+        "NCT06599528"
+      ],
+      "website": "https://centergene.com/",
+      "press_pages": [
+        "https://www.baopharma.com/News"
+      ],
+      "investor_pages": [
+        "https://iren.baopharma.com/"
+      ],
+      "note": null
+    },
+    {
+      "company": "Teva",
+      "sponsor_names": [
+        "Teva Pharma GmbH"
+      ],
+      "trial_ids": [
+        "NCT02809989"
+      ],
+      "website": "https://www.tevapharm.com/",
+      "press_pages": [
+        "https://www.tevapharm.com/news-and-media/latest-news/"
+      ],
+      "investor_pages": [
+        "https://ir.tevapharm.com/Events-and-Presentations/events-and-presentations/default.aspx",
+        "https://ir.tevapharm.com/financials/quarterly-results/default.aspx",
+        "https://ir.tevapharm.com/financials/sec-filings/default.aspx"
+      ],
+      "note": null
+    },
+    {
+      "company": "Vitrolife",
+      "sponsor_names": [
+        "Vitrolife"
+      ],
+      "trial_ids": [
+        "NCT02999958"
+      ],
+      "website": "https://www.vitrolife.com/",
+      "press_pages": [],
+      "investor_pages": [],
+      "note": null
+    },
+    {
+      "company": "Vitti Labs",
+      "sponsor_names": [
+        "Vitti Labs, LLC"
+      ],
+      "trial_ids": [
+        "NCT06072794"
+      ],
+      "website": "https://www.vittilabs.com/",
+      "press_pages": [],
+      "investor_pages": [],
+      "note": null
+    }
+  ]
 }
