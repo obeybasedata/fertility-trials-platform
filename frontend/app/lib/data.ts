@@ -269,3 +269,70 @@ export function usePersistentState<T>(key: string, initial: T): [T, (v: T | ((pr
   }, [storageKey, value]);
   return [value, setValue];
 }
+
+/* ---------- Company news (news.json, written by the news agent) ---------- */
+export type NewsUpcoming = { when: string; by: string; text: string; past?: boolean };
+export type NewsItem = {
+  id: string; company: string; title: string; url: string; date: string | null; source: 'press' | 'investor';
+  summary: string; kinds: string[];
+  /** Trials named in the article (by number or acronym) and how. */ trial_ids: string[]; trial_how?: Record<string, string>;
+  /** The company's own trials of a drug the article names. */ related_trial_ids: string[];
+  drug_ids: string[]; drug_terms?: Record<string, string>;
+  upcoming: NewsUpcoming[]; found_at: string;
+};
+export type RegistryMilestone = {
+  trial_id: string; group_id: string; title: string; sponsor: string; sponsor_type?: string; drug_ids: string[];
+  event: string; date: string; estimated: boolean; source: string;
+};
+export type NewsPage = { url: string; kind: string; method: string | null; found: number; error: string | null };
+export type NewsCompany = { company: string; pages: NewsPage[]; listed: number; read: number; matched: number; unread?: number; status: string; note?: string | null };
+export type NewsRun = { started_at: string; completed_at: string; duration_s: number; fetched: boolean; companies: number; with_pages: number; ok: number; failed: number; listed: number; read: number; new_matches: number; items: number };
+export type NewsData = { generated_at: string; run: NewsRun; runs: NewsRun[]; companies: NewsCompany[]; items: NewsItem[]; registry_upcoming: RegistryMilestone[] };
+
+export function useNews() {
+  const [news, setNews] = useState<NewsData | null>(null);
+  useEffect(() => { loadJson<NewsData>('news').then(setNews).catch(() => setNews(null)); }, []);
+  return news;
+}
+
+/** One forward-looking line: from a company article or from a registry date. */
+export type UpcomingRow = { key: string; when: string; sort: string; text: string; source: 'company' | 'registry'; trialId?: string; item?: NewsItem; estimated?: boolean };
+
+export function newsForTrial(news: NewsData | null, trial: Trial) {
+  if (!news) return { direct: [] as NewsItem[], related: [] as NewsItem[], upcoming: [] as UpcomingRow[] };
+  const ids = new Set([trial.registry_id, ...(trial.registrations || []).map(r => r.id)]);
+  const group = trial.group_id || trial.registry_id;
+  const direct = news.items.filter(i => i.trial_ids.some(t => ids.has(t)));
+  const related = news.items.filter(i => !direct.includes(i) && i.related_trial_ids.some(t => ids.has(t)));
+  const upcoming: UpcomingRow[] = [
+    ...[...direct, ...related].flatMap(i => i.upcoming.filter(u => !u.past).map((u, n) => ({ key: `${i.id}-${n}`, when: u.when, sort: u.by, text: u.text, source: 'company' as const, item: i }))),
+    ...news.registry_upcoming.filter(m => m.group_id === group || ids.has(m.trial_id)).map(m => ({ key: `${m.trial_id}-${m.event}`, when: fmtMonth(m.date), sort: m.date, text: m.event, source: 'registry' as const, trialId: m.trial_id, estimated: m.estimated })),
+  ].sort((a, b) => a.sort.localeCompare(b.sort));
+  return { direct, related, upcoming };
+}
+
+export function newsForDrug(news: NewsData | null, drugId: string) {
+  if (!news) return { items: [] as NewsItem[], upcoming: [] as UpcomingRow[] };
+  const items = news.items.filter(i => i.drug_ids.includes(drugId));
+  const upcoming: UpcomingRow[] = [
+    ...items.flatMap(i => i.upcoming.filter(u => !u.past).map((u, n) => ({ key: `${i.id}-${n}`, when: u.when, sort: u.by, text: u.text, source: 'company' as const, item: i }))),
+    ...oneMilestonePerTrial(news.registry_upcoming.filter(m => m.drug_ids.includes(drugId))).map(m => ({ key: `${m.trial_id}-${m.event}`, when: fmtMonth(m.date), sort: m.date, text: `${m.event} · ${m.title}`, source: 'registry' as const, trialId: m.trial_id, estimated: m.estimated })),
+  ].sort((a, b) => a.sort.localeCompare(b.sort));
+  return { items, upcoming };
+}
+
+export function fmtMonth(d: string): string {
+  const m = /^(\d{4})-(\d{2})/.exec(d || '');
+  if (!m) return d;
+  return `${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][Number(m[2]) - 1]} ${m[1]}`;
+}
+
+/** The main-results date of each trial (its study completion only when no primary completion is given). */
+export function oneMilestonePerTrial(rows: RegistryMilestone[]): RegistryMilestone[] {
+  const best = new Map<string, RegistryMilestone>();
+  for (const m of rows) {
+    const cur = best.get(m.group_id);
+    if (!cur || (m.event.startsWith('Primary') && !cur.event.startsWith('Primary'))) best.set(m.group_id, m);
+  }
+  return [...best.values()];
+}

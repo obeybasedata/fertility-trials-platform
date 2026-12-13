@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Drug, SourceRef, Trial } from '../lib/data';
-import { PAGE_SIZE, downloadCsv, drugHref, fmtDate, humanize, phaseLabel, primaryOf, sponsorGroup, sponsorTypeLabel, str, usePersistentState } from '../lib/data';
+import { PAGE_SIZE, downloadCsv, drugHref, fmtDate, humanize, newsForDrug, phaseLabel, primaryOf, sponsorGroup, sponsorTypeLabel, str, useNews, usePersistentState } from '../lib/data';
+import { NewsList, UpcomingList } from './News';
 import { useEditing, valueText } from '../lib/editing';
 import {
   CLASSIFICATIONS, CONTINENT_NAMES, FIELDS, FIELD_LABELS, STAGES, approvalsOf, continentsOf, defaultClassification,
@@ -62,6 +63,8 @@ export function DrugProfile({ drug, trialsById, drugsById }: { drug: Drug; trial
   const [showHistory, setShowHistory] = useState(false);
   const [msFilter, setMsFilter] = usePersistentState<'all' | 'upcoming' | 'past'>(`drug.${drug.id}.milestones`, 'all');
   const [showFullLabel, setShowFullLabel] = useState(false);
+  const news = useNews();
+  const drugNews = newsForDrug(news, drug.id);
   useEffect(() => { window.scrollTo(0, 0); }, [drug.id]);
 
   // One entry per combined trial (a trial registered on CT.gov and CTIS counts once).
@@ -168,6 +171,20 @@ export function DrugProfile({ drug, trialsById, drugsById }: { drug: Drug; trial
         <MilestoneList rows={milestones.filter(m => msFilter === 'all' || (msFilter === 'upcoming' ? m.upcoming : !m.upcoming))} canEdit={canEdit} onHide={hideRow} />
       </Section>
     </section>
+
+    {/* ---------- Company news & what is coming (news agent + registry dates) ---------- */}
+    {(drugNews.items.length > 0 || drugNews.upcoming.length > 0) && <div className="grid2" style={{ marginTop: 16 }} id="drug-news">
+      <section className="card pad">
+        <Section title={`Company news${drugNews.items.length ? ` (${drugNews.items.length})` : ''}`}>
+          {drugNews.items.length ? <NewsList items={drugNews.items} drugsById={drugsById} drugId={drug.id} limit={5} />
+            : <div className="note">No company press release naming {drug.name} has been found yet. The news agent reads the sponsors’ press and investor pages every night.</div>}
+        </Section>
+      </section>
+      <section className="card pad">
+        <Section title="Coming up"><UpcomingList rows={drugNews.upcoming} showTrial limit={8} /></Section>
+        <p className="t-meta" style={{ marginBottom: 0 }}>Dates said by companies in their news, and estimated completion dates of running trials from the registries.</p>
+      </section>
+    </div>}
 
     {/* ---------- Efficacy & safety ---------- */}
     <div className="grid2" style={{ marginTop: 16 }}>

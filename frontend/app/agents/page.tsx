@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { Metric, TopBar } from '../components/ui';
-import { ACTIONS_URL, fmtIST, loadJson, useDataset, usePersistentState } from '../lib/data';
+import { ACTIONS_URL, fmtIST, loadJson, useDataset, useNews, usePersistentState } from '../lib/data';
+import type { NewsData } from '../lib/data';
 
 type Screening = { examined: number; kept: number; rejected: Record<string, number>; examples?: Record<string, Array<[string, string, string]>> };
 type Run = {
@@ -61,7 +62,7 @@ export default function AgentsPage() {
     <main className="wrap">
       <div className="page-head">
         <h2>Agents</h2>
-        <p>Three agents collect trials every night, one per registry. This page shows what each one did on its last run, why it kept or left out each trial it looked at, and how it has performed night after night.</p>
+        <p>Three agents collect trials every night, one per registry, and a news agent reads the sponsors’ press and investor pages. This page shows what each one did on its last run, why it kept or left out each trial it looked at, and how it has performed night after night.</p>
       </div>
       {failed && <div className="card note">Agent data could not be loaded: {failed}</div>}
 
@@ -84,6 +85,7 @@ export default function AgentsPage() {
 
       {!health && !failed && <div className="card empty">Loading agent data…</div>}
       {agents.map(a => <AgentPanel key={a.key} agent={a} runs={runs.filter(r => r.registry === a.registry)} />)}
+      <NewsAgentPanel />
 
       {runs.length > 0 && <section className="card" style={{ marginTop: 16 }}>
         <div className="toolbar">
@@ -198,5 +200,50 @@ function AgentPanel({ agent, runs }: { agent: Agent; runs: Run[] }) {
       </div>
       <div className="mb-axis"><span>{history[0] && fmtIST(history[0].started_at).split(',')[0]}</span><span>max {num(maxKept)}</span><span>{fmtIST(history[history.length - 1].started_at).split(',')[0]}</span></div>
     </div>}
+  </section>;
+}
+
+const NEWS_STATUS: Record<string, [string, string]> = {
+  ok: ['ok', 'Read'], failed: ['fail', 'Could not open'], 'no articles': ['warn', 'No articles found'], 'no news page': ['info', 'No news page in the sheet'],
+};
+
+function NewsAgentPanel() {
+  const news = useNews();
+  const [show, setShow] = usePersistentState<'problems' | 'all'>('agents.news.show', 'problems');
+  if (!news) return <section className="card agent-panel info"><div className="ap-head"><div><h3>News agent</h3>
+    <p className="t-meta">Reads the press-release and investor pages of the companies in the industry sheet and keeps the articles about our trials and drugs. Results appear after its first run.</p></div></div></section>;
+  const r = news.run;
+  const withPages = news.companies.filter(c => c.status !== 'no news page');
+  const level = r.failed > withPages.length / 2 ? 'fail' : r.failed || withPages.some(c => c.status === 'no articles') ? 'warn' : 'ok';
+  const rows = (show === 'all' ? news.companies : news.companies.filter(c => c.status !== 'ok')) as NewsData['companies'];
+  return <section className={`card agent-panel ${level}`}>
+    <div className="ap-head"><div>
+      <h3>News agent <span className="t-meta">· company press &amp; investor pages</span></h3>
+      <p className="t-meta" style={{ margin: '4px 0 0' }}>Last run {fmtIST(r.completed_at)} IST{r.fetched ? '' : ' (saved news re-checked; sites not contacted)'} · {secs(r.duration_s)}</p>
+    </div></div>
+    <section className="metrics" style={{ margin: '14px 0' }}>
+      <Metric label="Companies read" value={`${r.ok} of ${r.with_pages}`} sub={`${r.companies - r.with_pages} companies have no news page in the sheet`} />
+      <Metric label="Articles listed" value={num(r.listed)} sub={`${num(r.read)} new ones read this run`} />
+      <Metric label="Matched to our data" value={num(r.items)} sub={`${num(r.new_matches)} new this run`} />
+      <Metric label="Upcoming dates" value={num(news.items.reduce((a, i) => a + i.upcoming.filter(u => !u.past).length, 0) + news.registry_upcoming.length)} sub={`${num(news.registry_upcoming.length)} from registry estimates`} />
+    </section>
+    <div className="toolbar" style={{ padding: 0, border: 0 }}>
+      <strong style={{ marginRight: 8 }}>Companies</strong>
+      <div className="segmented">{(['problems', 'all'] as const).map(k => <button key={k} className={show === k ? 'on' : ''} onClick={() => setShow(k)}>{k === 'all' ? `All (${news.companies.length})` : `Needs a look (${news.companies.filter(c => c.status !== 'ok').length})`}</button>)}</div>
+    </div>
+    <div style={{ overflowX: 'auto' }}><table className="table runlog">
+      <thead><tr><th>Company</th><th>Result</th><th>Pages</th><th className="num">Listed</th><th className="num">Read</th><th className="num">Matched</th></tr></thead>
+      <tbody>{rows.map(c => { const [cls, label] = NEWS_STATUS[c.status] || ['info', c.status]; return <tr key={c.company} className="static">
+        <td>{c.company}{c.note && <div className="t-meta">Sheet note: {c.note}</div>}</td>
+        <td><span className={`hbadge ${cls}`}><span className="hicon">{cls === 'ok' ? '✓' : cls === 'fail' ? '✕' : '!'}</span>{label}</span></td>
+        <td>{c.pages.map((p, i) => <div key={i} className="t-meta"><a href={p.url} target="_blank" rel="noreferrer">{p.kind === 'investor' ? 'Investor' : 'Press'} page</a>{p.method ? ` · ${p.method === 'feed' ? 'news feed' : 'page'} · ${p.found} found` : ''}{p.error && <span className="news-err"> · {p.error}</span>}</div>)}</td>
+        <td className="num">{num(c.listed)}</td><td className="num">{num(c.read)}{c.unread ? <div className="t-meta">+{c.unread} next run</div> : null}</td><td className="num">{num(c.matched)}</td>
+      </tr>; })}</tbody>
+    </table></div>
+    {rows.length === 0 && <div className="note">Every company page was read on the last run.</div>}
+    <ul className="agent-notes">
+      <li>An article is kept only when it names one of our trials (NCT, EudraCT or CTIS number, or the trial’s acronym in the sponsor’s own news) or one of our drugs (name, brand or research code) in a fertility context. The company profile at the end of a press release is ignored, so a release is not tagged with every product the company sells.</li>
+      <li>Pages built entirely by JavaScript show “No articles found”; give the agent the company’s news feed or a plain press-release list in the sheet to fix it.</li>
+    </ul>
   </section>;
 }

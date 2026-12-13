@@ -4,8 +4,9 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Drug, Trial } from '../lib/data';
-import { arr, cleanText, diffOf, drugHref, registrationsOf, fmtDate, fmtIST, humanize, obj, path, phaseLabel, sponsorGroup, sponsorTypeLabel, str, useHistory } from '../lib/data';
+import { arr, cleanText, diffOf, drugHref, registrationsOf, fmtDate, fmtIST, humanize, obj, path, newsForTrial, phaseLabel, sponsorGroup, sponsorTypeLabel, str, useHistory, useNews } from '../lib/data';
 import { ChangeDetails, changeSummary } from './ChangeLog';
+import { NewsList, UpcomingList } from './News';
 import { Criteria, ExternalIcon, Facts, StatusPill } from './ui';
 
 export function trialHref(id: string, section?: string): string {
@@ -54,6 +55,10 @@ export function TrialDetail({ trial, drugsById }: { trial: Trial; drugsById: Map
   const enrollment = obj(design.enrollmentInfo);
   const drugIds = trial.drug_ids || [];
   const [showAllLocations, setShowAllLocations] = useState(false);
+  const news = useNews();
+  const trialNews = newsForTrial(news, trial);
+  const hasNews = trialNews.direct.length + trialNews.related.length + trialNews.upcoming.length > 0;
+  const trialIdSet = new Set([trial.registry_id, ...(trial.registrations || []).map(r => r.id)]);
   const [active, setActive] = useState('interventions');
   const [showFullSummary, setShowFullSummary] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -66,6 +71,7 @@ export function TrialDetail({ trial, drugsById }: { trial: Trial; drugsById: Map
     ['interventions', 'Medicines', true],
     ['endpoints', 'Endpoints', Boolean(str(obj(trial.raw.overview).primaryEndPoint))],
     ['record', 'Registry record', true],
+    ['news', 'News & upcoming', hasNews],
   ] : [
     ['interventions', 'Drugs & interventions', true],
     ['design', 'Arms & design', true],
@@ -73,6 +79,7 @@ export function TrialDetail({ trial, drugsById }: { trial: Trial; drugsById: Map
     ['outcomes', 'Outcomes', true],
     ['locations', 'Locations & contacts', true],
     ['references', 'References', references.length + links.length > 0],
+    ['news', 'News & upcoming', hasNews],
   ];
 
   // Highlight the section in view.
@@ -249,6 +256,17 @@ export function TrialDetail({ trial, drugsById }: { trial: Trial; drugsById: Map
         </Block>}
 
         </>}
+
+        {hasNews && <Block id="news" title="News & upcoming" count={trialNews.direct.length + trialNews.related.length}>
+          {trialNews.upcoming.length > 0 && <Sub title="Coming up"><UpcomingList rows={trialNews.upcoming} /></Sub>}
+          {trialNews.direct.length > 0 && <Sub title="News about this trial">
+            <NewsList items={trialNews.direct} drugsById={drugsById} trialIds={trialIdSet} />
+          </Sub>}
+          {trialNews.related.length > 0 && <Sub title={`Sponsor news about the drug${trialNews.related.some(i => i.drug_ids.length > 1) ? 's' : ''} in this trial`}>
+            <NewsList items={trialNews.related} drugsById={drugsById} trialIds={trialIdSet} limit={4} />
+          </Sub>}
+          {trialNews.direct.length + trialNews.related.length === 0 && <p className="t-meta">No company press release about this trial has been found yet. The news agent reads the sponsors’ press and investor pages every night.</p>}
+        </Block>}
 
       </div>
 

@@ -1,0 +1,82 @@
+'use client';
+
+import Link from 'next/link';
+import { useState } from 'react';
+import type { Drug, NewsItem, UpcomingRow } from '../lib/data';
+import { drugHref, fmtDate } from '../lib/data';
+import { ExternalIcon } from './ui';
+
+export const KIND_LABEL: Record<string, string> = {
+  results: 'Results', regulatory: 'Regulatory', launch: 'Launch', trial: 'Trial update',
+  partnership: 'Partnership', conference: 'Conference', business: 'Business', news: 'News',
+};
+
+const trialHref = (id: string) => `/trial/?id=${encodeURIComponent(id)}`;
+
+function host(url: string): string {
+  try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; }
+}
+
+/** Why the article is shown here, in plain words. */
+function reason(item: NewsItem, context: { trialIds?: Set<string>; drugId?: string }, drugsById: Map<string, Drug>): string {
+  const how = item.trial_how || {};
+  const named = item.trial_ids.filter(t => !context.trialIds || context.trialIds.has(t));
+  if (named.length) return `Names this trial (${named.map(t => how[t]?.startsWith('trial name') ? how[t].replace('trial name ', '') : t).join(', ')})`;
+  const terms = item.drug_terms || {};
+  const drugs = context.drugId ? [context.drugId] : item.drug_ids;
+  const words = drugs.map(d => terms[d] ? `${drugsById.get(d)?.name || d}${terms[d].toLowerCase() !== (drugsById.get(d)?.name || '').toLowerCase() ? ` (as “${terms[d]}”)` : ''}` : drugsById.get(d)?.name || d);
+  if (context.trialIds) return `About ${words.join(', ')}, studied in this trial by ${item.company}`;
+  return `Mentions ${words.join(', ')}`;
+}
+
+export function NewsList({ items, drugsById, trialIds, drugId, limit = 6 }: {
+  items: NewsItem[]; drugsById: Map<string, Drug>; trialIds?: Set<string>; drugId?: string; limit?: number;
+}) {
+  const [all, setAll] = useState(false);
+  const shown = all ? items : items.slice(0, limit);
+  return <div className="news-list">
+    {shown.map(item => <article key={item.id} className="news-item">
+      <div className="news-meta">
+        <span className="news-date">{item.date ? fmtDate(item.date) : 'Date not given'}</span>
+        <span className="news-company">{item.company}</span>
+        {item.kinds.map(k => <span key={k} className={`tag news-kind k-${k}`}>{KIND_LABEL[k] || k}</span>)}
+        {item.source === 'investor' && <span className="tag plain">Investor page</span>}
+      </div>
+      <a className="news-title" href={item.url} target="_blank" rel="noreferrer">{item.title} <ExternalIcon /></a>
+      {item.summary && <p className="news-summary">{item.summary.length > 260 ? item.summary.slice(0, 260) + '…' : item.summary}</p>}
+      <div className="news-why">
+        <span>{reason(item, { trialIds, drugId }, drugsById)}</span>
+        {!drugId && item.drug_ids.filter(d => drugsById.has(d)).map(d => <Link key={d} href={drugHref(d)} className="drug-chip">{drugsById.get(d)!.name}</Link>)}
+        {!trialIds && item.trial_ids.map(t => <Link key={t} href={trialHref(t)} className="mono news-trial">{t}</Link>)}
+        <span className="news-host">{host(item.url)}</span>
+      </div>
+      {item.upcoming.filter(u => !u.past).length > 0 && <ul className="news-ahead">
+        {item.upcoming.filter(u => !u.past).map((u, i) => <li key={i}><span className="when">{u.when}</span>{u.text}</li>)}
+      </ul>}
+    </article>)}
+    {items.length > limit && <button className="btn" onClick={() => setAll(v => !v)}>{all ? 'Show fewer' : `Show all ${items.length} articles`}</button>}
+  </div>;
+}
+
+export function UpcomingList({ rows, showTrial = false, limit = 8 }: { rows: UpcomingRow[]; showTrial?: boolean; limit?: number }) {
+  const [all, setAll] = useState(false);
+  if (!rows.length) return <div className="note">No upcoming dates are known yet.</div>;
+  const shown = all ? rows : rows.slice(0, limit);
+  return <>
+    <ol className="upcoming">
+      {shown.map(r => <li key={r.key}>
+        <span className="when">{r.when}</span>
+        <span className="what">
+          {r.source === 'company' && r.item ? <>
+            <span className="src company">{r.item.company} said</span>{r.text}{' '}
+            <a href={r.item.url} target="_blank" rel="noreferrer" className="t-meta">source</a>
+          </> : <>
+            <span className="src registry">{r.estimated ? 'Registry estimate' : 'Registry'}</span>{r.text}
+            {showTrial && r.trialId && <> · <Link href={trialHref(r.trialId)} className="mono">{r.trialId}</Link></>}
+          </>}
+        </span>
+      </li>)}
+    </ol>
+    {rows.length > limit && <button className="btn" style={{ marginTop: 8 }} onClick={() => setAll(v => !v)}>{all ? 'Show fewer' : `Show all ${rows.length}`}</button>}
+  </>;
+}

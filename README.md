@@ -133,6 +133,23 @@ workflow therefore has three safety layers:
 When code is pushed on a day that was already synced, the run re-publishes the saved data with the new
 code (`python -m app.sync_job --export-only`, about 2 minutes) instead of syncing again.
 
+## Company news agent
+
+`backend/app/news_agent.py` reads the press-release and investor pages listed in
+`backend/data/company_sources.json` (built from the "Fertility industries QC" sheet) after each
+nightly sync. It keeps an article only when it names one of our trials (NCT / EudraCT / CTIS
+number, or the trial acronym in the sponsor's own news) or one of our drugs (name, brand or
+research code) in a fertility context, tags it (results, regulatory, launch, ...) and pulls out
+forward-looking dates ("topline data expected in Q2 2027"). Estimated completion dates of running
+trials are added from the registries. Output: `frontend/public/data/news.json`, shown on the trial
+pages, drug profiles, the News page and the Agents page.
+
+- Run it alone: `cd backend` then `python -m app.news_agent` (`--no-fetch` re-checks saved news only).
+- Each night only articles not read before are fetched (up to 30 per company).
+- To add or fix a company, edit its `press_pages` / `investor_pages` in `company_sources.json`.
+  A page built entirely by JavaScript shows "No articles found" on the Agents page; give the
+  company's RSS feed URL or a plain press-release list instead.
+
 ## API endpoints
 
 - `GET /health`

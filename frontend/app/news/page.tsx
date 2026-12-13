@@ -1,0 +1,61 @@
+'use client';
+
+import { useMemo } from 'react';
+import { NewsList, UpcomingList, KIND_LABEL } from '../components/News';
+import { Metric, Section, TopBar } from '../components/ui';
+import type { UpcomingRow } from '../lib/data';
+import { fmtIST, fmtMonth, useDataset, useNews, usePersistentState } from '../lib/data';
+
+export default function NewsPage() {
+  const { drugs, metadata, loading, error } = useDataset();
+  const news = useNews();
+  const drugsById = useMemo(() => new Map(drugs.map(d => [d.id, d])), [drugs]);
+  const [company, setCompany] = usePersistentState('news.company', '');
+  const [kind, setKind] = usePersistentState('news.kind', '');
+  const [q, setQ] = usePersistentState('news.q', '');
+  const [who, setWho] = usePersistentState<'industry' | 'all'>('news.who', 'industry');
+  const items = useMemo(() => (news?.items || []).filter(i =>
+    (!company || i.company === company) && (!kind || i.kinds.includes(kind)) &&
+    (!q || `${i.title} ${i.summary} ${i.trial_ids.join(' ')} ${i.drug_ids.map(d => drugsById.get(d)?.name || d).join(' ')}`.toLowerCase().includes(q.toLowerCase()))), [news, company, kind, q, drugsById]);
+  const companies = [...new Set((news?.items || []).map(i => i.company))].sort();
+  const kinds = [...new Set((news?.items || []).flatMap(i => i.kinds))];
+  const companyAhead: UpcomingRow[] = items.flatMap(i => i.upcoming.filter(u => !u.past).map((u, n) => ({ key: `${i.id}-${n}`, when: u.when, sort: u.by, text: u.text, source: 'company' as const, item: i })))
+    .sort((a, b) => a.sort.localeCompare(b.sort));
+  const registryAhead: UpcomingRow[] = (news?.registry_upcoming || []).filter(m => m.event.startsWith('Primary') && (who === 'all' || /industry/i.test(m.sponsor_type || '')))
+    .filter(m => m.date <= `${new Date().getFullYear() + 1}-12-31`)
+    .map(m => ({ key: `${m.trial_id}-${m.event}`, when: fmtMonth(m.date), sort: m.date, text: `${m.title}${m.sponsor ? ` · ${m.sponsor}` : ''}`, source: 'registry' as const, trialId: m.trial_id, estimated: m.estimated }));
+
+  return <>
+    <TopBar active="news" lastSync={metadata?.last_sync?.completed_at} loading={loading} error={error} />
+    <main className="wrap">
+      <div className="page-head">
+        <h2>News &amp; upcoming</h2>
+        <p>Press releases and investor news from the companies behind the trials, kept only when they are about a trial or drug in this database, plus the dates still to come.</p>
+      </div>
+      {!news && <div className="card empty">News appears after the news agent’s first run.</div>}
+      {news && <>
+        <section className="metrics">
+          <Metric label="Articles" value={String(news.items.length)} sub={`From ${companies.length} ${companies.length === 1 ? 'company' : 'companies'}`} />
+          <Metric label="Said to be coming" value={String(news.items.reduce((a, i) => a + i.upcoming.filter(u => !u.past).length, 0))} sub="Future dates in company news" />
+          <Metric label="Registry readouts due" value={String(registryAhead.length)} sub={`${who === 'industry' ? 'Industry trials, primary' : 'Primary'} completion by end of ${new Date().getFullYear() + 1}`} />
+          <Metric label="Last checked" value={fmtIST(news.run.completed_at).split(',')[0]} sub={`${news.run.ok} of ${news.run.with_pages} company sites read`} />
+        </section>
+        <section className="card" style={{ marginTop: 16 }}>
+          <div className="toolbar">
+            <input className="field" placeholder="Search title, trial ID or drug" value={q} onChange={e => setQ(e.target.value)} aria-label="Search news" />
+            <select className="field" value={company} onChange={e => setCompany(e.target.value)} aria-label="Company"><option value="">All companies</option>{companies.map(c => <option key={c}>{c}</option>)}</select>
+            <select className="field" value={kind} onChange={e => setKind(e.target.value)} aria-label="Type"><option value="">All types</option>{kinds.map(k => <option key={k} value={k}>{KIND_LABEL[k] || k}</option>)}</select>
+            <span className="t-meta">{items.length} {items.length === 1 ? 'article' : 'articles'}</span>
+          </div>
+          <div style={{ padding: '4px 20px 16px' }}>{items.length ? <NewsList items={items} drugsById={drugsById} limit={20} /> : <div className="note">No articles match.</div>}</div>
+        </section>
+        <div className="grid2" style={{ marginTop: 16 }}>
+          <section className="card pad"><Section title="Coming up (company news)"><UpcomingList rows={companyAhead} /></Section></section>
+          <section className="card pad"><Section title="Expected readouts (registries)" aside={<div className="segmented">{(['industry', 'all'] as const).map(k => <button key={k} className={who === k ? 'on' : ''} onClick={() => setWho(k)}>{k === 'industry' ? 'Industry' : 'All sponsors'}</button>)}</div>}><UpcomingList rows={registryAhead} showTrial /></Section>
+            <p className="t-meta" style={{ marginBottom: 0 }}>Estimated primary completion dates of running trials, as the sponsors give them in the registries.</p></section>
+        </div>
+      </>}
+      <footer className="footer">Read nightly from the press-release and investor pages listed in the industry sheet. Each article links to the company’s own page.</footer>
+    </main>
+  </>;
+}

@@ -16,6 +16,7 @@ from app.agents.base import matches_fertility_terms, scope_problem, screening_su
 from app.history_diff import compact_entry
 from app.agents.probe import probe_all
 from app.health import build_health
+from app.news_agent import run_news_agent
 
 # Each registry runs as its own agent so the health page can report on each one.
 SYNC_AGENTS = ("clinicaltrials.gov", "ctis", "eudract")
@@ -267,6 +268,17 @@ async def sync_and_export() -> None:
         run["duration_s"] = round((finished - started).total_seconds(), 1)
         current_runs.append(run)
     export_static_data(fetch_drug_info=os.getenv("SKIP_DRUG_INFO") != "1", run=list(reversed(current_runs)), probes=probes)
+    await run_news(fetch=os.getenv("SKIP_NEWS") != "1")
+
+
+async def run_news(fetch: bool) -> None:
+    """Company news for the published trials and drugs. A news failure never stops the publish."""
+    try:
+        trials = json.loads((PUBLIC_DATA / "trials.json").read_text(encoding="utf-8"))
+        drugs = json.loads((PUBLIC_DATA / "drugs.json").read_text(encoding="utf-8"))
+        await run_news_agent(trials, drugs, fetch=fetch)
+    except Exception as exc:
+        print(f"News agent could not run: {type(exc).__name__}: {exc}")
 
 
 def export_only() -> None:
@@ -283,6 +295,9 @@ def export_only() -> None:
         except (ValueError, KeyError):
             probes = []
     export_static_data(fetch_drug_info=False, run=None, probes=probes)
+    # Re-check saved news against the current data (no sites are contacted), or read the news
+    # pages too when asked (python -m app.sync_job --export-only --news) or when there is no news file yet.
+    asyncio.run(run_news(fetch="--news" in sys.argv or not (PUBLIC_DATA / "news.json").exists()))
 
 
 if __name__ == "__main__":
