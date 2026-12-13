@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-13T12:13:29.237284+00:00",
+ "generated_at": "2026-12-13T12:24:55.398003+00:00",
  "overall": "warn",
  "summary": {
   "fail": 0,
@@ -21,7 +21,7 @@
   "health.json": 0.03,
   "history.json": 0.69,
   "metadata.json": 0.0,
-  "news.json": 0.19,
+  "news.json": 0.21,
   "trials.json": 19.25
  },
  "checks": [
