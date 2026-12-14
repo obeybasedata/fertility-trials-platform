@@ -60,3 +60,11 @@ create policy "editors update items" on public.drug_items for update to authenti
 alter table public.drug_items drop constraint if exists drug_items_kind_check;
 alter table public.drug_items add constraint drug_items_kind_check
   check (kind in ('milestone', 'result', 'trial', 'news', 'upcoming'));
+
+-- 5. Data API access, written out so the schema works whether or not the project grants
+--    API access to new tables automatically. Row-level security above still decides what
+--    each role may do; these grants only make the tables reachable.
+grant usage on schema public to anon, authenticated;
+grant select on public.drug_edits, public.drug_items to anon, authenticated;
+grant insert on public.drug_edits, public.drug_items to authenticated;
+grant update (hidden, updated_at) on public.drug_items to authenticated;

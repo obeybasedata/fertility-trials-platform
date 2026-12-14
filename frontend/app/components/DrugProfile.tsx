@@ -7,6 +7,8 @@ import type { ReactNode } from 'react';
 import type { Drug, NewsItem, SourceRef, Trial, UpcomingRow } from '../lib/data';
 import { PAGE_SIZE, downloadCsv, drugHref, fmtDate, humanize, newsForDrug, phaseLabel, primaryOf, sponsorGroup, sponsorTypeLabel, str, useNews, usePersistentState } from '../lib/data';
 import { NewsList, UpcomingList } from './News';
+import { Publications } from './Publications';
+import { Abstracts } from './Abstracts';
 import { checkOf, isRemoved, useEditing, valueText } from '../lib/editing';
 import type { Edit, ItemKind } from '../lib/editing';
 import {
@@ -224,6 +226,11 @@ export function DrugProfile({ drug, trialsById, drugsById }: { drug: Drug; trial
           <div className="label-h">{{ identity: 'Identity', science: 'Pharmacology', regulatory: 'Development & regulatory', evidence: 'Clinical signals' }[group]}</div>
           <div className={`fgrid ${group === 'evidence' || group === 'regulatory' ? 'wide' : ''}`}>
             {FIELDS.filter(f => f.group === group).map(f => <FieldCell key={f.key} def={f} r={field(f.key)} canEdit={canEdit} onEdit={() => openEdit(f, field(f.key).value ?? (f.list ? [] : ''))} verify={verify(f.key, f.label)} />)}
+            {group === 'identity' && <div className="fcell">
+              <div className="fhead"><span className="flabel">No. of trials</span><span className="origin auto">Automatic</span></div>
+              <div className="fvalue"><a href="#drug-trials">{trials.length} unique trials</a>{drug.trial_ids.length > trials.length && <span className="t-meta"> · {drug.trial_ids.length} registry records</span>}</div>
+              <div className="fsrc t-meta">{[...new Set(trials.flatMap(t => [t.registry, ...((t.registrations || []).map(r => r.registry))]))].filter(Boolean).join(' · ')}</div>
+            </div>}
           </div>
         </div>)}
         {drug.auto?._links?.chembl && <div className="t-meta" style={{ marginTop: 10 }}>Automatic pharmacology from <a href={drug.auto._links.chembl} target="_blank" rel="noreferrer">ChEMBL <ExternalIcon /></a>, US FDA label and Drugs@FDA; refreshed monthly.</div>}
@@ -266,6 +273,9 @@ export function DrugProfile({ drug, trialsById, drugsById }: { drug: Drug; trial
     </div>
 
     <TrialsSection drug={drug} trials={trials} drugsById={drugsById} canEdit={canEdit} onHide={hideTrial} onAdd={() => setAdding('trial')} verify={verify('section:trials', 'Trial list')} />
+
+    <Publications drugId={drug.id} drugName={drug.name} />
+    <Abstracts drugId={drug.id} drugName={drug.name} />
 
     {/* ---------- FDA label ---------- */}
     <section className="card pad" style={{ marginTop: 16 }}>
@@ -358,6 +368,8 @@ function TrialsSection({ drug, trials, drugsById, canEdit, onHide, onAdd, verify
   const [sponsorType, setSponsorType] = usePersistentState(`drug.${drug.id}.sponsorType`, '');
   const [continent, setContinent] = usePersistentState(`drug.${drug.id}.continent`, '');
   const [sponsor, setSponsor] = usePersistentState(`drug.${drug.id}.sponsor`, '');
+  const [phase, setPhase] = usePersistentState(`drug.${drug.id}.phase`, '');
+  const pickPhase = (k: string) => { setPhase(phase === k ? '' : k); setPage(0); document.getElementById('drug-trials')?.scrollIntoView({ behavior: 'smooth' }); };
   const [sort, setSort] = usePersistentState<'newest' | 'oldest' | 'largest' | 'phase'>(`drug.${drug.id}.sort`, 'newest');
   const [grouped, setGrouped] = usePersistentState(`drug.${drug.id}.grouped`, false);
   const [page, setPage] = usePersistentState(`drug.${drug.id}.page`, 0);
@@ -381,7 +393,7 @@ function TrialsSection({ drug, trials, drugsById, canEdit, onHide, onAdd, verify
   const groupOf = (t: Trial) => sponsorGroup(t.sponsor_type);
 
   const filtered = trials.filter(t => (!status || (status === '_active' ? isActive(t) : t.status === status))
-    && (!sponsorType || groupOf(t) === sponsorType) && (!continent || continentsOf(t).includes(continent)) && (!sponsor || t.sponsor === sponsor)
+    && (!sponsorType || groupOf(t) === sponsorType) && (!continent || continentsOf(t).includes(continent)) && (!sponsor || t.sponsor === sponsor) && (!phase || phaseKey(t) === phase)
     && (!query || `${t.registry_id} ${t.title} ${t.sponsor} ${t.conditions.join(' ')}`.toLowerCase().includes(query.toLowerCase())));
   const phaseIdx = (t: Trial) => PHASE_ORDER.indexOf(phaseKey(t));
   filtered.sort((a, b) => sort === 'oldest' ? (a.first_posted || '').localeCompare(b.first_posted || '')
@@ -411,11 +423,11 @@ function TrialsSection({ drug, trials, drugsById, canEdit, onHide, onAdd, verify
 
   return <>
     <section className="card pad" style={{ marginTop: 16 }}>
-      <Section title="Trials by phase" aside={<span className="t-meta">{trials.length} unique trials</span>}>
+      <Section title="Trials by phase" aside={<span className="t-meta">{trials.length} unique trials · click a phase to list its trials</span>}>
         <div className="phasebar" role="img" aria-label={phases.map(p => `${p.label}: ${p.value}`).join(', ')}>
-          {phases.map((p, i) => <div key={p.key} className={`ph ph${Math.min(i, 7)}`} style={{ flexGrow: p.value }} title={`${p.label}: ${p.value} trials (${Math.round((p.value / total) * 100)}%)`} />)}
+          {phases.map((p, i) => <button type="button" key={p.key} className={`ph ph${Math.min(i, 7)} ${phase && phase !== p.key ? 'dim' : ''}`} style={{ flexGrow: p.value }} onClick={() => pickPhase(p.key)} title={`${p.label}: ${p.value} trials (${Math.round((p.value / total) * 100)}%) — click to list them`} aria-label={`${p.label}: ${p.value} trials`} />)}
         </div>
-        <div className="phase-legend">{phases.map((p, i) => <span key={p.key}><i className={`ph ph${Math.min(i, 7)}`} />{p.label} <strong>{p.value}</strong></span>)}</div>
+        <div className="phase-legend">{phases.map((p, i) => <button type="button" key={p.key} className={`legend-btn ${phase === p.key ? 'on' : ''}`} onClick={() => pickPhase(p.key)}><i className={`ph ph${Math.min(i, 7)}`} />{p.label} <strong>{p.value}</strong></button>)}</div>
         <div className="statrow">
           <div><div className="k">Recruiting / active</div><div className="v">{trials.filter(isRecruiting).length} / {trials.filter(isActive).length}</div></div>
           <div><div className="k">Industry-sponsored</div><div className="v">{industry} <span className="t-meta">({Math.round((industry / total) * 100)}%)</span></div></div>
@@ -455,9 +467,10 @@ function TrialsSection({ drug, trials, drugsById, canEdit, onHide, onAdd, verify
         </select>
         <label className="check"><input type="checkbox" checked={grouped} onChange={e => setGrouped(e.target.checked)} /> Group by phase</label>
         {sponsor && <button className="btn" onClick={() => setSponsor('')}>Sponsor: {sponsor} ✕</button>}
+        {phase && <button className="btn" onClick={() => setPhase('')}>Phase: {phaseName(phase)} ✕</button>}
       </div>
       <div className="resultline"><span>{filtered.length} of {trials.length} trials
-        {(query || status || sponsorType || continent || sponsor) && <button className="btn ghost" style={{ height: 26, marginLeft: 6 }} onClick={() => { setQuery(''); setStatus(''); setSponsorType(''); setContinent(''); setSponsor(''); setPage(0); }}>Clear filters</button>}</span></div>
+        {(query || status || sponsorType || continent || sponsor || phase) && <button className="btn ghost" style={{ height: 26, marginLeft: 6 }} onClick={() => { setQuery(''); setStatus(''); setSponsorType(''); setContinent(''); setSponsor(''); setPhase(''); setPage(0); }}>Clear filters</button>}</span></div>
       <div style={{ overflowX: 'auto' }}>
         <table className="table">
           <thead><tr><th>Trial</th><th className="hide-sm">Sponsor</th><th className="hide-md">Phase</th><th>Status</th><th className="hide-md">First posted</th>{canEdit && <th />}</tr></thead>

@@ -17,6 +17,8 @@ from app.history_diff import compact_entry
 from app.agents.probe import probe_all
 from app.health import build_health
 from app.news_agent import run_news_agent
+from app.publications import run_publications
+from app.abstracts import build_abstracts
 
 # Each registry runs as its own agent so the health page can report on each one.
 SYNC_AGENTS = ("clinicaltrials.gov", "ctis", "eudract")
@@ -187,6 +189,7 @@ def export_static_data(fetch_drug_info: bool = True, run: dict | list[dict] | No
     runs = current_runs + older
     last_success = next((r for r in runs if r.get("completed_at") and not r.get("error")), None)
     _write_json(PUBLIC_DATA / "drugs.json", drugs)
+    _write_json(PUBLIC_DATA / "abstracts.json", build_abstracts(drugs, trials))
     _write_json(PUBLIC_DATA / "trials.json", trials)
     # Drop before/after snapshots (keeps the file small) and nightly "updates" in which nothing a reader
     # cares about changed: only real modifications are published.
@@ -269,6 +272,18 @@ async def sync_and_export() -> None:
         current_runs.append(run)
     export_static_data(fetch_drug_info=os.getenv("SKIP_DRUG_INFO") != "1", run=list(reversed(current_runs)), probes=probes)
     await run_news(fetch=os.getenv("SKIP_NEWS") != "1")
+    await run_pubs()
+
+
+async def run_pubs() -> None:
+    """PubMed papers per drug (weekly per drug). A failure never stops the publish."""
+    if os.getenv("SKIP_PUBMED") == "1":
+        return
+    try:
+        drugs = json.loads((PUBLIC_DATA / "drugs.json").read_text(encoding="utf-8"))
+        await run_publications(drugs)
+    except Exception as exc:
+        print(f"Publications agent could not run: {type(exc).__name__}: {exc}")
 
 
 async def run_news(fetch: bool) -> None:
@@ -298,6 +313,8 @@ def export_only() -> None:
     # Re-check saved news against the current data (no sites are contacted), or read the news
     # pages too when asked (python -m app.sync_job --export-only --news) or when there is no news file yet.
     asyncio.run(run_news(fetch="--news" in sys.argv or _news_rules_changed()))
+    if "--pubmed" in sys.argv or not (PUBLIC_DATA / "publications.json").exists():
+        asyncio.run(run_pubs())
 
 
 def _news_rules_changed() -> bool:

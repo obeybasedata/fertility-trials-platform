@@ -100,7 +100,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add frontend/public/data/*.json
+          git add -A frontend/public/data
           if ! git diff --cached --quiet; then
             git commit -m 'Update clinical trial data'
             # Someone may have pushed code while this run was syncing: replay the data commit on top and retry.

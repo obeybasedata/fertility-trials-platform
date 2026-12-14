@@ -17,6 +17,7 @@ export const FIELDS: FieldDef[] = [
   { key: 'lead_sponsor', label: 'Top industry trial sponsor', group: 'identity' },
   { key: 'api', label: 'Active ingredient (API)', group: 'identity' },
   { key: 'candidate', label: 'Candidate type', group: 'identity' },
+  { key: 'parent', label: 'Similar / parent drug', group: 'identity', list: true },
   { key: 'therapy_class', label: 'Therapy class', group: 'science' },
   { key: 'therapy_subclass', label: 'Therapy subclass', group: 'science' },
   { key: 'modality', label: 'Modality', group: 'science' },

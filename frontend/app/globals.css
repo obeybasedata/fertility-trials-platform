@@ -615,3 +615,19 @@ a.reg-chip:hover { border-color: var(--accent); color: var(--accent); text-decor
 .upcoming .src.editor { background: #ede9fe; color: #5b21b6; }
 .sec-tools { display: inline-flex; gap: 8px; align-items: center; }
 .btn.ghost.danger, .linklike.danger { color: #b91c1c; }
+
+/* clickable phase bar */
+.phasebar button.ph { border: 0; padding: 0; cursor: pointer; }
+.phasebar button.ph:hover { filter: brightness(0.92); }
+.phasebar button.ph.dim { opacity: .3; }
+.phase-legend .legend-btn { background: none; border: 1px solid transparent; border-radius: 6px; padding: 2px 6px; cursor: pointer; font: inherit; color: inherit; display: inline-flex; align-items: center; gap: 6px; }
+.phase-legend .legend-btn:hover { border-color: var(--line); }
+.phase-legend .legend-btn.on { border-color: var(--accent, #0f766e); background: #f0fdfa; }
+
+/* PubMed publications */
+.pubs { list-style: none; margin: 0 0 12px; padding: 0; }
+.pubs li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.pubs li:last-child { border-bottom: 0; }
+.pub-title { font-weight: 600; color: inherit; text-decoration: none; margin-right: 6px; }
+.pub-title:hover { text-decoration: underline; }
+.pub-type { font-size: 11px; margin-right: 4px; }

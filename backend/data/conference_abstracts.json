@@ -1,0 +1,4 @@
+{
+  "_about": "Conference abstracts linked to drug profiles. One entry per abstract; fields: meeting (e.g. ESHRE 2026), code (abstract number), title, stage (e.g. Clinical - Phase 3), trial (NCT/EudraCT number or trial name), program (drug or combination), sponsor, population, finding (one line, in your own words), drugs (drug names, ; separated), url (link to the abstract). Filled from the conference abstracts import sheet.",
+  "abstracts": []
+}
