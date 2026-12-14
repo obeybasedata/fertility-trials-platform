@@ -599,3 +599,19 @@ a.reg-chip:hover { border-color: var(--accent); color: var(--accent); text-decor
 .upcoming .src { display: inline-block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; margin-right: 8px; padding: 1px 6px; border-radius: 5px; }
 .upcoming .src.company { background: #fef3c7; color: #92400e; }
 .upcoming .src.registry { background: #e0f2fe; color: #075985; }
+
+/* ---------- Editing: cross-check marks ---------- */
+.vbadge { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 10px; font-size: 11px; font-weight: 600; border: 1px solid transparent; cursor: pointer; background: none; white-space: nowrap; }
+.vbadge:disabled { cursor: default; }
+.vbadge.ok { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+.vbadge.fix { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+.vbadge.none { color: var(--muted); border-color: var(--line); border-style: dashed; }
+.vbadge.none:hover { color: inherit; border-style: solid; }
+.editbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 16px; margin-bottom: 16px; border: 1px solid #bfdbfe; background: #eff6ff; border-radius: 10px; font-size: 13px; }
+.editbar strong { font-weight: 600; }
+.editbar .progress { flex: 0 0 140px; height: 6px; background: #dbeafe; border-radius: 3px; overflow: hidden; }
+.editbar .progress span { display: block; height: 100%; background: #047857; }
+.origin.removed { background: #fef2f2; color: #b91c1c; }
+.upcoming .src.editor { background: #ede9fe; color: #5b21b6; }
+.sec-tools { display: inline-flex; gap: 8px; align-items: center; }
+.btn.ghost.danger, .linklike.danger { color: #b91c1c; }

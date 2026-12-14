@@ -296,7 +296,7 @@ export function useNews() {
 }
 
 /** One forward-looking line: from a company article or from a registry date. */
-export type UpcomingRow = { key: string; when: string; sort: string; text: string; source: 'company' | 'registry'; trialId?: string; item?: NewsItem; estimated?: boolean };
+export type UpcomingRow = { key: string; when: string; sort: string; text: string; source: 'company' | 'registry' | 'editor'; trialId?: string; item?: NewsItem; estimated?: boolean; link?: { label: string; url: string } | null; addedId?: number };
 
 export function newsForTrial(news: NewsData | null, trial: Trial) {
   if (!news) return { direct: [] as NewsItem[], related: [] as NewsItem[], upcoming: [] as UpcomingRow[] };

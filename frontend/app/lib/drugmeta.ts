@@ -6,6 +6,7 @@
 import type { Drug, Milestone, ResultRow, SourceRef, Trial } from './data';
 import { ACTIVE_STATUSES, path, str } from './data';
 import type { Edit, Item } from './editing';
+import { isRemoved } from './editing';
 
 export type FieldDef = { key: string; label: string; group: 'identity' | 'science' | 'regulatory' | 'evidence'; multiline?: boolean; list?: boolean };
 export const FIELDS: FieldDef[] = [
@@ -37,13 +38,14 @@ export const FIELD_LABELS: Record<string, string> = Object.fromEntries([
   ...FIELDS.map(f => [f.key, f.label]), ['summary', 'Product summary'], ['classification', 'Classification'],
 ]);
 
-export type Origin = 'edited' | 'research' | 'auto' | 'none';
+export type Origin = 'edited' | 'research' | 'auto' | 'none' | 'removed';
 export type Resolved = { value: unknown; origin: Origin; sources: SourceRef[]; sourceText: string; edit?: Edit };
 
 const empty = (v: unknown) => v === null || v === undefined || v === '' || (Array.isArray(v) && v.length === 0);
 
 /** Latest edit wins; an edit with value null means "reset" and falls through to research / automatic values. */
 export function resolveField(drug: Drug, key: string, latest?: Edit): Resolved {
+  if (latest && isRemoved(latest.value)) return { value: null, origin: 'removed', sources: [], sourceText: latest.note || `Removed by ${latest.editor}`, edit: latest };
   if (latest && !empty(latest.value)) return { value: latest.value, origin: 'edited', sources: [], sourceText: latest.note || `Edited by ${latest.editor}`, edit: latest };
   const r = drug.research;
   if (r && !empty(r.fields?.[key])) return { value: r.fields[key], origin: 'research', sources: r.sources?.[key] || [], sourceText: '' };

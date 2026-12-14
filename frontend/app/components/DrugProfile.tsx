@@ -4,16 +4,17 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import type { Drug, SourceRef, Trial } from '../lib/data';
+import type { Drug, NewsItem, SourceRef, Trial, UpcomingRow } from '../lib/data';
 import { PAGE_SIZE, downloadCsv, drugHref, fmtDate, humanize, newsForDrug, phaseLabel, primaryOf, sponsorGroup, sponsorTypeLabel, str, useNews, usePersistentState } from '../lib/data';
 import { NewsList, UpcomingList } from './News';
-import { useEditing, valueText } from '../lib/editing';
+import { checkOf, isRemoved, useEditing, valueText } from '../lib/editing';
+import type { Edit, ItemKind } from '../lib/editing';
 import {
   CLASSIFICATIONS, CONTINENT_NAMES, FIELDS, FIELD_LABELS, STAGES, approvalsOf, continentsOf, defaultClassification,
   hiddenKeys, isActive, isRecruiting, milestonesOf, nextMilestone, participantsOf, resolveField, resultsOf, stageOf,
 } from '../lib/drugmeta';
 import type { FieldDef, MilestoneRow, Origin, ResultEntry } from '../lib/drugmeta';
-import { AddItemModal, EditFieldModal, HistoryList, Modal } from './Editing';
+import { AddItemModal, EditFieldModal, HiddenEntries, HistoryList, Modal, VerifyControl } from './Editing';
 import { trialHref } from './TrialDetail';
 import { BackIcon, BarList, DownloadIcon, ExternalIcon, Facts, Metric, Pager, RegistryIds, SearchIcon, Section, StatusPill, YearColumns } from './ui';
 import type { BarDatum } from './ui';
@@ -35,7 +36,9 @@ function countBy<T>(items: T[], key: (item: T) => string | string[]): Map<string
   return m;
 }
 const ranked = (m: Map<string, number>): BarDatum[] => [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([label, value]) => ({ label, value }));
-const ORIGIN_TEXT: Record<Origin, string> = { edited: 'Edited', research: 'Researched', auto: 'Automatic', none: '' };
+const ORIGIN_TEXT: Record<Origin, string> = { edited: 'Edited', research: 'Researched', auto: 'Automatic', none: '', removed: 'Removed' };
+/** Parts of a profile an editor can cross-check, besides each field. */
+const SECTION_CHECKS: Array<[string, string]> = [['summary', 'Product summary'], ['section:milestones', 'Milestones'], ['section:news', 'Company news'], ['section:upcoming', 'Coming up'], ['section:efficacy', 'Efficacy results'], ['section:safety', 'Safety results'], ['section:trials', 'Trial list'], ['section:label', 'FDA label information']];
 
 export function StageBar({ index, label }: { index: number; label?: string }) {
   return <div className="stagebar" title={label} aria-label={`Development stage: ${label || 'unknown'}`}>
@@ -59,21 +62,27 @@ export function DrugProfile({ drug, trialsById, drugsById }: { drug: Drug; trial
   const edits = ed.editsFor(drug.id);
   const latest = (field: string) => ed.latest(drug.id, field);
   const [editing, setEditing] = useState<{ field: string; label: string; current: unknown; multiline?: boolean } | null>(null);
-  const [adding, setAdding] = useState<'milestone' | 'result' | null>(null);
+  const [adding, setAdding] = useState<ItemKind | null>(null);
+  const [showHidden, setShowHidden] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [msFilter, setMsFilter] = usePersistentState<'all' | 'upcoming' | 'past'>(`drug.${drug.id}.milestones`, 'all');
   const [showFullLabel, setShowFullLabel] = useState(false);
   const news = useNews();
-  const drugNews = newsForDrug(news, drug.id);
+  const rawNews = newsForDrug(news, drug.id);
   useEffect(() => { window.scrollTo(0, 0); }, [drug.id]);
 
   // One entry per combined trial (a trial registered on CT.gov and CTIS counts once).
-  const trials = useMemo(() => [...new Map(drug.trial_ids.map(id => trialsById.get(id)).filter((t): t is Trial => Boolean(t)).map(t => primaryOf(trialsById, t)).map(t => [t.registry_id, t])).values()], [drug, trialsById]);
+  const hidden = hiddenKeys(edits);
+  const addedTrialIds = ed.itemsFor(drug.id, 'trial').map(i => String(i.data.id || ''));
+  const hiddenSig = [...hidden].join('|');
+  const trials = useMemo(() => [...new Map([...drug.trial_ids, ...addedTrialIds].map(id => trialsById.get(id)).filter((t): t is Trial => Boolean(t)).map(t => primaryOf(trialsById, t))
+    .filter(t => !hidden.has(`trial:${t.registry_id}`)).map(t => [t.registry_id, t])).values()],
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  [drug, trialsById, addedTrialIds.join('|'), hiddenSig]);
 
   const field = (key: string) => resolveField(drug, key, latest(key));
   const stage = stageOf(drug, trials, field('phase').value, field('approved').value);
   const approvals = approvalsOf(drug, field('approved').value);
-  const hidden = hiddenKeys(edits);
   const milestones = milestonesOf(drug, ed.itemsFor(drug.id, 'milestone'), hidden);
   const results = resultsOf(drug, ed.itemsFor(drug.id, 'result'), hidden);
   const next = nextMilestone(milestones);
@@ -91,7 +100,7 @@ export function DrugProfile({ drug, trialsById, drugsById }: { drug: Drug; trial
   const drugNames = new Map([...drugsById.values()].map(d => [d.id, d.name]));
   const openEdit = (f: { key: string; label: string; multiline?: boolean }, current: unknown) => setEditing({ field: f.key, label: f.label, current, multiline: f.multiline });
   const hideRow = async (key: string, added?: { id: number }) => {
-    if (!window.confirm('Hide this entry from the profile? It stays in the edit history and can be restored by the site owner.')) return;
+    if (!window.confirm('Hide this entry from the profile? It stays in the edit history and you can restore it from Hidden entries.')) return;
     if (added) await ed.setItemHidden(added.id, true); else await ed.saveEdit(drug.id, `hide:${key}`, true);
   };
   const otherNames = (() => {
@@ -104,10 +113,69 @@ export function DrugProfile({ drug, trialsById, drugsById }: { drug: Drug; trial
     }
     return out.slice(0, 10);
   })();
-  const filled = FIELDS.filter(f => field(f.key).origin !== 'none').length;
+  const filled = FIELDS.filter(f => !['none', 'removed'].includes(field(f.key).origin)).length;
+  const addedNews: NewsItem[] = ed.itemsFor(drug.id, 'news').map(i => ({
+    id: `ed${i.id}`, company: String(i.data.company || 'Added by editor'), title: String(i.data.title || ''), url: String(i.data.url || ''),
+    date: (i.data.date as string) || null, source: 'press', summary: String(i.data.summary || ''), kinds: ['news'], trial_ids: [], related_trial_ids: [],
+    drug_ids: [drug.id], upcoming: [], found_at: 'editor', addedId: i.id,
+  } as NewsItem & { addedId: number }));
+  const newsItems = [...addedNews, ...rawNews.items.filter(n => !hidden.has(`news:${n.id}`))].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const addedUpcoming: UpcomingRow[] = ed.itemsFor(drug.id, 'upcoming').map(i => ({
+    key: `ed${i.id}`, when: String(i.data.when || ''), sort: String(i.data.date || '9999'), text: String(i.data.text || ''), source: 'editor',
+    link: (i.data.source as UpcomingRow['link']) || null, addedId: i.id,
+  }));
+  const upcomingRows = [...addedUpcoming, ...rawNews.upcoming.filter(r => !hidden.has(`up:${r.key}`) && !(r.item && hidden.has(`news:${r.item.id}`)))].sort((a, b) => a.sort.localeCompare(b.sort));
+  const hideNews = async (n: NewsItem) => {
+    const added = (n as NewsItem & { addedId?: number }).addedId;
+    if (!window.confirm(`Hide “${n.title.slice(0, 80)}” from this profile? You can restore it from Hidden entries.`)) return;
+    if (added) await ed.setItemHidden(added, true); else await ed.saveEdit(drug.id, `hide:news:${n.id}`, true, n.title.slice(0, 120));
+  };
+  const hideUpcoming = async (r: UpcomingRow) => {
+    if (!window.confirm('Hide this upcoming entry from the profile? You can restore it from Hidden entries.')) return;
+    if (r.addedId) await ed.setItemHidden(r.addedId, true); else await ed.saveEdit(drug.id, `hide:up:${r.key}`, true, `${r.when} · ${r.text}`.slice(0, 160));
+  };
+  const hideTrial = async (t: Trial) => {
+    if (!window.confirm(`Remove ${t.registry_id} from ${drug.name}? It stays in the trial database; only the link to this drug is hidden. You can restore it from Hidden entries.`)) return;
+    const added = ed.itemsFor(drug.id, 'trial').find(i => String(i.data.id) === t.registry_id);
+    if (added) await ed.setItemHidden(added.id, true); else await ed.saveEdit(drug.id, `hide:trial:${t.registry_id}`, true, t.title.slice(0, 120));
+  };
+  const checkTrial = (d: Record<string, string>) => {
+    const id = d.id.trim().toUpperCase();
+    const t = trialsById.get(id);
+    if (!t) return `${id} is not in the trial database. Only trials the agents have collected can be linked.`;
+    if (trials.some(x => x.registry_id === primaryOf(trialsById, t).registry_id)) return `${id} is already listed for ${drug.name}.`;
+    return null;
+  };
+  const checkKeys: Array<[string, string]> = [...FIELDS.map(f => [f.key, f.label] as [string, string]), ...SECTION_CHECKS];
+  const verified = checkKeys.filter(([k]) => checkOf(edits, k)?.status === 'verified').length;
+  const needFix = checkKeys.filter(([k]) => checkOf(edits, k)?.status === 'needs_fix');
+  const latestByField = new Map<string, Edit>();
+  for (const e of edits) if (!latestByField.has(e.field)) latestByField.set(e.field, e); // edits come newest first
+  const hiddenCount = [...latestByField.values()].filter(e => (e.field.startsWith('hide:') && e.value === true) || isRemoved(e.value)).length
+    + ed.hiddenItemsFor(drug.id).length;
+  const verify = (key: string, label: string) => <VerifyControl drugId={drug.id} checkKey={key} label={label} edits={edits} canEdit={canEdit} />;
+  const labelOf = (key: string) => {
+    if (key.startsWith('trial:')) return `Trial ${key.slice(6)} (link to this drug)`;
+    if (key.startsWith('news:')) return `News: ${edits.find(e => e.field === `hide:${key}`)?.note || key.slice(5)}`;
+    if (key.startsWith('up:')) return `Upcoming: ${edits.find(e => e.field === `hide:${key}`)?.note || key.slice(3)}`;
+    return FIELD_LABELS[key] ? FIELD_LABELS[key] : `Entry ${key}`;
+  };
 
   return <>
     <div className="crumbs"><Link href="/drugs/"><BackIcon /> All drugs</Link></div>
+
+    {canEdit && <div className="editbar" role="region" aria-label="Editing tools">
+      <span>Editing as <strong>{ed.email}</strong></span>
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><span className="progress" aria-hidden="true"><span style={{ width: `${Math.round(100 * verified / checkKeys.length)}%` }} /></span>
+        <strong>{verified} of {checkKeys.length}</strong> parts verified</span>
+      {needFix.length > 0 && <span className="vbadge fix" title={needFix.map(([, l]) => l).join(', ')}>{needFix.length} need{needFix.length === 1 ? 's' : ''} correction</span>}
+      <span className="t-meta">Click ✎ to edit or remove a value, “Verify” to cross-check it, “Hide” to remove an entry.</span>
+      <span style={{ marginLeft: 'auto', display: 'inline-flex', gap: 12 }}>
+        <button className="linklike" onClick={() => setShowHidden(true)}>Hidden entries ({hiddenCount})</button>
+        <button className="linklike" onClick={() => setShowHistory(true)}>Edit history ({edits.length})</button>
+      </span>
+    </div>}
+    {ed.configured && !ed.email && <div className="t-meta" style={{ margin: '0 0 12px' }}>Editors: use <strong>Editor sign-in</strong> at the top right to edit, add, remove or verify anything on this profile.</div>}
 
     {/* ---------- Header ---------- */}
     <section className="card profile-head">
@@ -128,6 +196,7 @@ export function DrugProfile({ drug, trialsById, drugsById }: { drug: Drug; trial
         <div className="summary">
           {summary ? <p className="lead">{summary}</p> : <p className="lead t-meta">No product summary yet.</p>}
           {canEdit && <button className="icon-btn edit" title="Edit summary" onClick={() => openEdit({ key: 'summary', label: 'Product summary', multiline: true }, summary)}><PencilIcon /></button>}
+          {verify('summary', 'Product summary')}
         </div>
         {otherNames.length > 0 && <div className="t-meta" style={{ marginTop: 8 }}><strong style={{ color: 'var(--muted)' }}>Also listed in trials as:</strong> {otherNames.join(' · ')}</div>}
       </div>
@@ -154,7 +223,7 @@ export function DrugProfile({ drug, trialsById, drugsById }: { drug: Drug; trial
         {(['identity', 'science', 'regulatory', 'evidence'] as const).map(group => <div key={group} className="fgroup">
           <div className="label-h">{{ identity: 'Identity', science: 'Pharmacology', regulatory: 'Development & regulatory', evidence: 'Clinical signals' }[group]}</div>
           <div className={`fgrid ${group === 'evidence' || group === 'regulatory' ? 'wide' : ''}`}>
-            {FIELDS.filter(f => f.group === group).map(f => <FieldCell key={f.key} def={f} r={field(f.key)} canEdit={canEdit} onEdit={() => openEdit(f, field(f.key).value ?? (f.list ? [] : ''))} />)}
+            {FIELDS.filter(f => f.group === group).map(f => <FieldCell key={f.key} def={f} r={field(f.key)} canEdit={canEdit} onEdit={() => openEdit(f, field(f.key).value ?? (f.list ? [] : ''))} verify={verify(f.key, f.label)} />)}
           </div>
         </div>)}
         {drug.auto?._links?.chembl && <div className="t-meta" style={{ marginTop: 10 }}>Automatic pharmacology from <a href={drug.auto._links.chembl} target="_blank" rel="noreferrer">ChEMBL <ExternalIcon /></a>, US FDA label and Drugs@FDA; refreshed monthly.</div>}
@@ -166,6 +235,7 @@ export function DrugProfile({ drug, trialsById, drugsById }: { drug: Drug; trial
     <section className="card pad" style={{ marginTop: 16 }}>
       <Section title="Milestones" aside={<span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
         <div className="segmented">{(['all', 'upcoming', 'past'] as const).map(k => <button key={k} className={msFilter === k ? 'on' : ''} onClick={() => setMsFilter(k)}>{{ all: 'All', upcoming: `Upcoming (${milestones.filter(m => m.upcoming).length})`, past: 'Past' }[k]}</button>)}</div>
+        {verify('section:milestones', 'Milestones')}
         {canEdit && <button className="btn" onClick={() => setAdding('milestone')}>+ Add milestone</button>}
       </span>}>
         <MilestoneList rows={milestones.filter(m => msFilter === 'all' || (msFilter === 'upcoming' ? m.upcoming : !m.upcoming))} canEdit={canEdit} onHide={hideRow} />
@@ -173,15 +243,15 @@ export function DrugProfile({ drug, trialsById, drugsById }: { drug: Drug; trial
     </section>
 
     {/* ---------- Company news & what is coming (news agent + registry dates) ---------- */}
-    {(drugNews.items.length > 0 || drugNews.upcoming.length > 0) && <div className="grid2" style={{ marginTop: 16 }} id="drug-news">
+    {(newsItems.length > 0 || upcomingRows.length > 0 || canEdit) && <div className="grid2" style={{ marginTop: 16 }} id="drug-news">
       <section className="card pad">
-        <Section title={`Company news${drugNews.items.length ? ` (${drugNews.items.length})` : ''}`}>
-          {drugNews.items.length ? <NewsList items={drugNews.items} drugsById={drugsById} drugId={drug.id} limit={5} />
+        <Section title={`Company news${newsItems.length ? ` (${newsItems.length})` : ''}`} aside={<span className="sec-tools">{verify('section:news', 'Company news')}{canEdit && <button className="btn" onClick={() => setAdding('news')}>+ Add news</button>}</span>}>
+          {newsItems.length ? <NewsList items={newsItems} drugsById={drugsById} drugId={drug.id} limit={5} onHide={canEdit ? hideNews : undefined} />
             : <div className="note">No company press release naming {drug.name} has been found yet. The news agent reads the sponsors’ press and investor pages every night.</div>}
         </Section>
       </section>
       <section className="card pad">
-        <Section title="Coming up"><UpcomingList rows={drugNews.upcoming} showTrial limit={8} /></Section>
+        <Section title="Coming up" aside={<span className="sec-tools">{verify('section:upcoming', 'Coming up')}{canEdit && <button className="btn" onClick={() => setAdding('upcoming')}>+ Add</button>}</span>}><UpcomingList rows={upcomingRows} showTrial limit={8} onHide={canEdit ? hideUpcoming : undefined} /></Section>
         <p className="t-meta" style={{ marginBottom: 0 }}>Dates said by companies in their news, and estimated completion dates of running trials from the registries.</p>
       </section>
     </div>}
@@ -189,17 +259,17 @@ export function DrugProfile({ drug, trialsById, drugsById }: { drug: Drug; trial
     {/* ---------- Efficacy & safety ---------- */}
     <div className="grid2" style={{ marginTop: 16 }}>
       {(['efficacy', 'safety'] as const).map(kind => <section key={kind} className="card pad span2">
-        <Section title={kind === 'efficacy' ? 'Efficacy results' : 'Safety results'} aside={canEdit ? <button className="btn" onClick={() => setAdding('result')}>+ Add result</button> : undefined}>
+        <Section title={kind === 'efficacy' ? 'Efficacy results' : 'Safety results'} aside={<span className="sec-tools">{verify(`section:${kind}`, kind === 'efficacy' ? 'Efficacy results' : 'Safety results')}{canEdit && <button className="btn" onClick={() => setAdding('result')}>+ Add result</button>}</span>}>
           <ResultTable rows={results.filter(r => r.kind === kind)} canEdit={canEdit} onHide={hideRow} />
         </Section>
       </section>)}
     </div>
 
-    <TrialsSection drug={drug} trials={trials} drugsById={drugsById} />
+    <TrialsSection drug={drug} trials={trials} drugsById={drugsById} canEdit={canEdit} onHide={hideTrial} onAdd={() => setAdding('trial')} verify={verify('section:trials', 'Trial list')} />
 
     {/* ---------- FDA label ---------- */}
     <section className="card pad" style={{ marginTop: 16 }}>
-      <Section title="FDA label information" aside={fda?.set_id ? <a href={`https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=${fda.set_id}`} target="_blank" rel="noreferrer" className="t-meta">Full label on DailyMed <ExternalIcon /></a> : undefined}>
+      <Section title="FDA label information" aside={<span className="sec-tools">{verify('section:label', 'FDA label information')}{fda?.set_id && <a href={`https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=${fda.set_id}`} target="_blank" rel="noreferrer" className="t-meta">Full label on DailyMed <ExternalIcon /></a>}</span>}>
         {fda ? <>
           <Facts items={[
             ['Pharmacologic class', fda.pharm_class_epc.join(', ') || '—'],
@@ -219,19 +289,21 @@ export function DrugProfile({ drug, trialsById, drugsById }: { drug: Drug; trial
     </section>
 
     {editing && <EditFieldModal drugId={drug.id} field={editing.field} label={editing.label} current={editing.current} multiline={editing.multiline} onClose={() => setEditing(null)} />}
-    {adding && <AddItemModal drugId={drug.id} kind={adding} onClose={() => setAdding(null)} />}
-    {showHistory && <Modal title={`Edit history · ${drug.name}`} onClose={() => setShowHistory(false)} wide><HistoryList edits={edits} labels={FIELD_LABELS} /></Modal>}
+    {adding && <AddItemModal drugId={drug.id} kind={adding} onClose={() => setAdding(null)} check={adding === 'trial' ? checkTrial : undefined} />}
+    {showHidden && <HiddenEntries drugId={drug.id} edits={edits} items={ed.hiddenItemsFor(drug.id)} labelOf={labelOf} onClose={() => setShowHidden(false)} />}
+    {showHistory && <Modal title={`Edit history · ${drug.name}`} onClose={() => setShowHistory(false)} wide><HistoryList edits={edits} labels={{ ...FIELD_LABELS, ...Object.fromEntries(SECTION_CHECKS) }} /></Modal>}
   </>;
 }
 
-function FieldCell({ def, r, canEdit, onEdit }: { def: FieldDef; r: ReturnType<typeof resolveField>; canEdit: boolean; onEdit: () => void }) {
-  return <div className={`fcell ${r.origin === 'none' ? 'blank' : ''}`}>
+function FieldCell({ def, r, canEdit, onEdit, verify }: { def: FieldDef; r: ReturnType<typeof resolveField>; canEdit: boolean; onEdit: () => void; verify: ReactNode }) {
+  return <div className={`fcell ${r.origin === 'none' || r.origin === 'removed' ? 'blank' : ''}`}>
     <div className="fhead">
       <span className="flabel">{def.label}</span>
       {r.origin !== 'none' && <span className={`origin ${r.origin}`}>{ORIGIN_TEXT[r.origin]}</span>}
-      {canEdit && <button className="icon-btn edit" title={`Edit ${def.label}`} onClick={onEdit}><PencilIcon /></button>}
+      {verify}
+      {canEdit && <button className="icon-btn edit" title={`Edit or remove ${def.label}`} onClick={onEdit}><PencilIcon /></button>}
     </div>
-    <div className="fvalue">{r.origin === 'none' ? <span className="t-meta">Not researched yet</span> : <FieldValue value={r.value} />}</div>
+    <div className="fvalue">{r.origin === 'none' ? <span className="t-meta">Not researched yet</span> : r.origin === 'removed' ? <span className="t-meta">Removed by an editor</span> : <FieldValue value={r.value} />}</div>
     <Sources refs={r.sources} text={r.sourceText} />
   </div>;
 }
@@ -279,7 +351,7 @@ function ResultTable({ rows, canEdit, onHide }: { rows: ResultEntry[]; canEdit: 
 }
 
 /* ============================== Trials ============================== */
-function TrialsSection({ drug, trials, drugsById }: { drug: Drug; trials: Trial[]; drugsById: Map<string, Drug> }) {
+function TrialsSection({ drug, trials, drugsById, canEdit, onHide, onAdd, verify }: { drug: Drug; trials: Trial[]; drugsById: Map<string, Drug>; canEdit: boolean; onHide: (t: Trial) => void; onAdd: () => void; verify: ReactNode }) {
   const router = useRouter();
   const [query, setQuery] = usePersistentState(`drug.${drug.id}.query`, '');
   const [status, setStatus] = usePersistentState(`drug.${drug.id}.status`, '');
@@ -325,7 +397,7 @@ function TrialsSection({ drug, trials, drugsById }: { drug: Drug; trials: Trial[
   const rows: ReactNode[] = [];
   for (const t of pageRows) {
     const g = phaseName(phaseKey(t));
-    if (grouped && g !== lastGroup) { rows.push(<tr key={`g-${g}`} className="group-row"><td colSpan={5}>{g} · {phaseCounts.get(phaseKey(t)) || 0} trials</td></tr>); lastGroup = g; }
+    if (grouped && g !== lastGroup) { rows.push(<tr key={`g-${g}`} className="group-row"><td colSpan={canEdit ? 6 : 5}>{g} · {phaseCounts.get(phaseKey(t)) || 0} trials</td></tr>); lastGroup = g; }
     const n = participantsOf(t);
     rows.push(<tr key={t.registry_id} onClick={() => router.push(trialHref(t.registry_id))}>
       <td style={{ minWidth: 260 }}><Link href={trialHref(t.registry_id)} className="t-title rowlink" onClick={e => e.stopPropagation()}>{t.title}</Link><div className="t-meta"><RegistryIds trial={t} compact /> · {t.conditions.slice(0, 2).join(', ')}</div></td>
@@ -333,6 +405,7 @@ function TrialsSection({ drug, trials, drugsById }: { drug: Drug; trials: Trial[
       <td className="hide-md nowrap">{phaseLabel(t.phase)}{n ? <div className="t-meta">{n.toLocaleString()} participants</div> : null}</td>
       <td><StatusPill status={t.status} /></td>
       <td className="hide-md nowrap">{fmtDate(t.first_posted)}</td>
+      {canEdit && <td><button className="linklike danger" onClick={e => { e.stopPropagation(); onHide(t); }} title="Remove this trial from this drug">Remove</button></td>}
     </tr>);
   }
 
@@ -365,6 +438,8 @@ function TrialsSection({ drug, trials, drugsById }: { drug: Drug; trials: Trial[
     <section className="card" id="drug-trials" style={{ marginTop: 16 }}>
       <div className="toolbar">
         <strong style={{ marginRight: 8 }}>Trials with {drug.name}</strong>
+        {verify}
+        {canEdit && <button className="btn" onClick={onAdd}>+ Add trial</button>}
         <label className="search"><SearchIcon /><input className="field" placeholder="Search these trials" value={query} onChange={e => { setQuery(e.target.value); reset(); }} /></label>
         <select className="field" value={sponsorType} onChange={e => { setSponsorType(e.target.value); reset(); }} aria-label="Sponsor type">
           <option value="">All sponsors</option><option value="industry">Industry</option><option value="academic">Academic / hospital</option><option value="government">Government</option>
@@ -385,7 +460,7 @@ function TrialsSection({ drug, trials, drugsById }: { drug: Drug; trials: Trial[
         {(query || status || sponsorType || continent || sponsor) && <button className="btn ghost" style={{ height: 26, marginLeft: 6 }} onClick={() => { setQuery(''); setStatus(''); setSponsorType(''); setContinent(''); setSponsor(''); setPage(0); }}>Clear filters</button>}</span></div>
       <div style={{ overflowX: 'auto' }}>
         <table className="table">
-          <thead><tr><th>Trial</th><th className="hide-sm">Sponsor</th><th className="hide-md">Phase</th><th>Status</th><th className="hide-md">First posted</th></tr></thead>
+          <thead><tr><th>Trial</th><th className="hide-sm">Sponsor</th><th className="hide-md">Phase</th><th>Status</th><th className="hide-md">First posted</th>{canEdit && <th />}</tr></thead>
           <tbody>{rows}</tbody>
         </table>
         {!pageRows.length && <div className="empty"><strong>No trials match</strong>Change the filters.</div>}

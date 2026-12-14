@@ -29,8 +29,8 @@ function reason(item: NewsItem, context: { trialIds?: Set<string>; drugId?: stri
   return `Mentions ${words.join(', ')}`;
 }
 
-export function NewsList({ items, drugsById, trialIds, drugId, limit = 6 }: {
-  items: NewsItem[]; drugsById: Map<string, Drug>; trialIds?: Set<string>; drugId?: string; limit?: number;
+export function NewsList({ items, drugsById, trialIds, drugId, limit = 6, onHide }: {
+  items: NewsItem[]; drugsById: Map<string, Drug>; trialIds?: Set<string>; drugId?: string; limit?: number; onHide?: (item: NewsItem) => void;
 }) {
   const [all, setAll] = useState(false);
   const shown = all ? items : items.slice(0, limit);
@@ -49,6 +49,7 @@ export function NewsList({ items, drugsById, trialIds, drugId, limit = 6 }: {
         {!drugId && item.drug_ids.filter(d => drugsById.has(d)).map(d => <Link key={d} href={drugHref(d)} className="drug-chip">{drugsById.get(d)!.name}</Link>)}
         {!trialIds && item.trial_ids.map(t => <Link key={t} href={trialHref(t)} className="mono news-trial">{t}</Link>)}
         <span className="news-host">{host(item.url)}</span>
+        {onHide && <button className="linklike danger" onClick={() => onHide(item)}>{item.found_at === 'editor' ? 'Remove' : 'Hide'}</button>}
       </div>
       {item.upcoming.filter(u => !u.past).length > 0 && <ul className="news-ahead">
         {item.upcoming.filter(u => !u.past).map((u, i) => <li key={i}><span className="when">{u.when}</span>{u.text}</li>)}
@@ -58,7 +59,7 @@ export function NewsList({ items, drugsById, trialIds, drugId, limit = 6 }: {
   </div>;
 }
 
-export function UpcomingList({ rows, showTrial = false, limit = 8 }: { rows: UpcomingRow[]; showTrial?: boolean; limit?: number }) {
+export function UpcomingList({ rows, showTrial = false, limit = 8, onHide }: { rows: UpcomingRow[]; showTrial?: boolean; limit?: number; onHide?: (row: UpcomingRow) => void }) {
   const [all, setAll] = useState(false);
   if (!rows.length) return <div className="note">No upcoming dates are known yet.</div>;
   const shown = all ? rows : rows.slice(0, limit);
@@ -67,13 +68,17 @@ export function UpcomingList({ rows, showTrial = false, limit = 8 }: { rows: Upc
       {shown.map(r => <li key={r.key}>
         <span className="when">{r.when}</span>
         <span className="what">
-          {r.source === 'company' && r.item ? <>
+          {r.source === 'editor' ? <>
+            <span className="src editor">Added by editor</span>{r.text}{' '}
+            {r.link?.url && <a href={r.link.url} target="_blank" rel="noreferrer" className="t-meta">{r.link.label || 'source'}</a>}
+          </> : r.source === 'company' && r.item ? <>
             <span className="src company">{r.item.company} said</span>{r.text}{' '}
             <a href={r.item.url} target="_blank" rel="noreferrer" className="t-meta">source</a>
           </> : <>
             <span className="src registry">{r.estimated ? 'Registry estimate' : 'Registry'}</span>{r.text}
             {showTrial && r.trialId && <> · <Link href={trialHref(r.trialId)} className="mono">{r.trialId}</Link></>}
           </>}
+          {onHide && <> <button className="linklike danger" onClick={() => onHide(r)}>Hide</button></>}
         </span>
       </li>)}
     </ol>

@@ -21,17 +21,19 @@ function sb(): Promise<SupabaseClient> | null {
 }
 
 export type Edit = { id: number; drug_id: string; field: string; value: unknown; note: string | null; editor: string; created_at: string };
-export type Item = { id: number; drug_id: string; kind: 'milestone' | 'result'; data: Record<string, unknown>; hidden: boolean; editor: string; created_at: string };
+export type ItemKind = 'milestone' | 'result' | 'trial' | 'news' | 'upcoming';
+export type Item = { id: number; drug_id: string; kind: ItemKind; data: Record<string, unknown>; hidden: boolean; editor: string; created_at: string };
 
 type Ctx = {
   configured: boolean; ready: boolean; email: string | null; error: string;
   editsFor: (drugId: string) => Edit[];
   latest: (drugId: string, field: string) => Edit | undefined;
-  itemsFor: (drugId: string, kind: Item['kind']) => Item[];
+  itemsFor: (drugId: string, kind: ItemKind) => Item[];
+  hiddenItemsFor: (drugId: string) => Item[];
   signIn: (email: string, password: string) => Promise<string | null>;
   signOut: () => Promise<void>;
   saveEdit: (drugId: string, field: string, value: unknown, note?: string) => Promise<string | null>;
-  saveItem: (drugId: string, kind: Item['kind'], data: Record<string, unknown>) => Promise<string | null>;
+  saveItem: (drugId: string, kind: ItemKind, data: Record<string, unknown>) => Promise<string | null>;
   setItemHidden: (id: number, hidden: boolean) => Promise<string | null>;
 };
 const EditingContext = createContext<Ctx | null>(null);
@@ -78,7 +80,8 @@ export function EditingProvider({ children }: { children: ReactNode }) {
       configured, ready, email, error,
       editsFor: id => byDrug.get(id) || [],
       latest: (id, field) => (byDrug.get(id) || []).find(e => e.field === field),
-      itemsFor: (id, kind) => items.filter(i => i.drug_id === id && i.kind === kind),
+      itemsFor: (id, kind) => items.filter(i => i.drug_id === id && i.kind === kind && !i.hidden),
+      hiddenItemsFor: id => items.filter(i => i.drug_id === id && i.hidden),
       async signIn(mail, password) {
         const p = sb(); if (!p) return 'Editing is not set up.'; const c = await p;
         const { error: err } = await c.auth.signInWithPassword({ email: mail, password });
@@ -121,4 +124,20 @@ export function valueText(v: unknown): string {
   if (Array.isArray(v)) return v.map(x => String(x)).join(', ');
   if (typeof v === 'object') return JSON.stringify(v);
   return String(v);
+}
+
+/** A value saved to remove a field on purpose (different from "reset", which falls back to research). */
+export const REMOVED = { removed: true } as const;
+export function isRemoved(v: unknown): boolean {
+  return Boolean(v && typeof v === 'object' && !Array.isArray(v) && (v as { removed?: unknown }).removed === true);
+}
+
+/** Cross-validation marks: field `check:<key>`, value {status, note}. */
+export type CheckStatus = 'verified' | 'needs_fix';
+export type Check = { status: CheckStatus; note?: string; editor: string; at: string };
+export function checkOf(edits: Edit[], key: string): Check | null {
+  const e = edits.find(x => x.field === `check:${key}`);
+  const v = e?.value as { status?: CheckStatus; note?: string } | null | undefined;
+  if (!e || !v || !v.status) return null;
+  return { status: v.status, note: v.note || e.note || '', editor: e.editor, at: e.created_at };
 }

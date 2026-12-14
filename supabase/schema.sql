@@ -8,7 +8,10 @@
 
 -- 1. Field edits: one row per change, never overwritten (this is the edit history).
 --    field examples: regulatory_status, patents, phase, brand_name, summary,
---    classification (drug | supplement | not_drug | not_fertility), hide:<item key>
+--    classification (drug | supplement | not_drug | not_fertility),
+--    hide:<item key> (hide:trial:NCT…, hide:news:<id>, hide:up:<key>),
+--    check:<field or section:name> = {status: verified | needs_fix, note}  (cross-checks),
+--    value {"removed": true} = the editor deleted the field
 create table if not exists public.drug_edits (
   id          bigint generated always as identity primary key,
   drug_id     text        not null,
@@ -24,7 +27,7 @@ create index if not exists drug_edits_drug_idx on public.drug_edits (drug_id, fi
 create table if not exists public.drug_items (
   id          bigint generated always as identity primary key,
   drug_id     text        not null,
-  kind        text        not null check (kind in ('milestone', 'result')),
+  kind        text        not null check (kind in ('milestone', 'result', 'trial', 'news', 'upcoming')),
   data        jsonb       not null,
   hidden      boolean     not null default false,
   editor      text        not null default coalesce(auth.jwt() ->> 'email', 'unknown'),
@@ -51,3 +54,9 @@ create policy "editors add items" on public.drug_items for insert to authenticat
   with check (editor = coalesce(auth.jwt() ->> 'email', 'unknown'));
 drop policy if exists "editors update items" on public.drug_items;
 create policy "editors update items" on public.drug_items for update to authenticated using (true) with check (true);
+
+-- 4. Upgrade for an existing database (safe to run more than once): lets editors add
+--    trials, news and upcoming events, not only milestones and results.
+alter table public.drug_items drop constraint if exists drug_items_kind_check;
+alter table public.drug_items add constraint drug_items_kind_check
+  check (kind in ('milestone', 'result', 'trial', 'news', 'upcoming'));

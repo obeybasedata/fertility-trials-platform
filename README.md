@@ -106,6 +106,15 @@ Each drug profile shows a field grid (INN, company, class, mechanism, route, reg
 
 The anon key is meant to be public; the row-level security rules in the schema let everyone read edits but only signed-in editors add them. Without these variables the site stays read-only.
 
+**What editors can do on a drug page** (after signing in): edit or **remove** any profile field; add, hide and
+restore milestones, efficacy/safety results, trials linked to the drug, company news and upcoming events;
+mark any field or section **Verified** or **Needs correction** with a note (the bar at the top shows how much of
+the profile is verified). Every action is a new row, so nothing is lost: **Hidden entries** restores what was
+hidden, **Edit history** shows who changed what and when.
+
+Already set up Supabase before December 2026? Run `supabase/schema.sql` once more (it only adds what is
+missing) so editors can also add trials, news and upcoming events.
+
 ## Exact daily start (recommended)
 
 GitHub starts scheduled workflows late when it is busy (often by hours) and occasionally skips them. The
