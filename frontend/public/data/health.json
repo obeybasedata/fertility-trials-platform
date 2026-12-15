@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-14T19:29:07.344189+00:00",
+ "generated_at": "2026-12-15T13:18:11.596914+00:00",
  "overall": "warn",
  "summary": {
   "fail": 0,
@@ -16,14 +16,16 @@
  },
  "file_sizes_mb": {
   "abstracts.json": 0.0,
+  "companies.json": 0.31,
   "drug_enrichment.json": 0.28,
   "drug_info.json": 0.2,
   "drugs.json": 0.48,
   "health.json": 0.05,
   "history.json": 0.69,
   "metadata.json": 0.0,
-  "news.json": 0.28,
-  "trials.json": 19.26
+  "news.json": 0.29,
+  "publications.json": 0.18,
+  "trials.json": 19.31
  },
  "checks": [
   {
@@ -387,7 +389,7 @@
    "group": "Storage",
    "label": "Data files within GitHub's 100 MB file limit",
    "status": "ok",
-   "value": "19.26 MB",
+   "value": "19.31 MB",
    "detail": "Largest file: trials.json. Split files by registry before any file reaches 100 MB.",
    "examples": []
   },
@@ -483,136 +485,6 @@
       "no_drug_type": 2247,
       "no_real_drug": 60,
       "excluded": 9
-     },
-     "examples": {
-      "not_fertility": [
-       [
-        "NCT07535177",
-        "Gas6 and Soluble MerTK in Periodontal Diseases",
-        "no fertility treatment in the record"
-       ],
-       [
-        "NCT07450430",
-        "Optimal Timing of Ketamine Initiation for SCD Pain",
-        "no fertility treatment in the record"
-       ],
-       [
-        "NCT03946007",
-        "Quality of Life and Physical Fitness After Immune Checkpoint Inhibitors",
-        "about melanoma, not fertility treatment"
-       ],
-       [
-        "NCT02707692",
-        "Perturbing of HIV Reservoir With Immune Stimulation",
-        "about hiv, not fertility treatment"
-       ],
-       [
-        "NCT03761264",
-        "Systemic and Local Antimicrobials in the Management of Dental Abscess in Children",
-        "no fertility treatment in the record"
-       ],
-       [
-        "NCT02546999",
-        "Does Botulinum Toxin A Make Walking Easier in Children With Cerebral Palsy?",
-        "no fertility treatment in the record"
-       ]
-      ],
-      "no_drug_type": [
-       [
-        "NCT04407871",
-        "Acupuncture and Chinese Herbal Medicine to Improve Live Birth Rate of in Vitro Fertilization (IVFAct)",
-        "Other"
-       ],
-       [
-        "NCT03106493",
-        "Upstate New York Infant Development Screening Program",
-        "Other"
-       ],
-       [
-        "NCT07344337",
-        "Evaluation of the Effect of a Dietary Supplement Based on EGCG, Vitamin B12, Hyaluronic Acid, and Folic Acid on the Maintenance of Physiolog",
-        "Dietary_Supplement"
-       ],
-       [
-        "NCT05842239",
-        "Hyperbaric Oxygen Therapy for Men Suffering From Infertility Due to Oligospermia.",
-        "Device"
-       ],
-       [
-        "NCT05048771",
-        "Fertility and Temporality in Pediatric Oncology",
-        "Other"
-       ],
-       [
-        "NCT04531644",
-        "Double Stimulation in Women With Low Prognosis in ART",
-        "Procedure"
-       ]
-      ],
-      "no_real_drug": [
-       [
-        "NCT04188444",
-        "Prothrombotic Biomarkers and Ovarian Stimulation",
-        "Blood test"
-       ],
-       [
-        "NCT07641387",
-        "A Large-scale, Prospective Cohort Study Was Conducted to Explore the Association Between Environmental Exposure and Behavioral Factors and I",
-        "Life Style Intervention; Environmental exposure"
-       ],
-       [
-        "NCT04139629",
-        "Cohort Study Investigating the Association Between Antichlamydial Antibody Positivity and ART Outcomes in Women With TFI",
-        "antichlamydial antibody test; treatment of infertility with ART"
-       ],
-       [
-        "NCT06106412",
-        "Efficacy of Oocyte Activation With Two Types of Ca2+ Ionophore.",
-        "Ionomycin SIGMA; A23187"
-       ],
-       [
-        "NCT02762097",
-        "Clinical Pregnancy Rate After Removal of Unsuspected Polyps",
-        "polypectomy; saline sonography; normal saline"
-       ],
-       [
-        "NCT02803658",
-        "Impact of Male Smoking on the Couple's Infertility",
-        "smoking behavior; Sperm collection"
-       ]
-      ],
-      "excluded": [
-       [
-        "NCT05919186",
-        "Effects of Antioxidant Supplementation of Culture Media on IVF Embryos",
-        "Lab study: antioxidant added to embryo culture media; no drug given to patients."
-       ],
-       [
-        "NCT06492785",
-        "Hyaluronic Acid-enriched Transfer Medium in Single Blastocyst Transfer",
-        "Lab study: hyaluronic acid concentration in the embryo transfer medium; no drug given to patients."
-       ],
-       [
-        "NCT02516020",
-        "Effectiveness of Single Step Culture Media and Sequential Culture Media on Blastulation Rate",
-        "Lab study: comparison of embryo culture media."
-       ],
-       [
-        "NCT02977234",
-        "Hysteroscopic Tubal Occlusion Using Iso-Amyl 2-Cyano Acrylate (Amcrylate) in Patients With Hydrosalpinx",
-        "Procedure study: hysteroscopic tubal occlusion with tissue glue."
-       ],
-       [
-        "NCT03604549",
-        "Sonographic Hysterosalpingography: Oil vs Water Based Media (SHOW Trial)",
-        "Procedure study: oil- vs water-based contrast for sonographic HSG."
-       ],
-       [
-        "NCT03370575",
-        "RCT of Ethiodized Poppyseed Oil VS the Second-generation Non-ionic Monomer Contrast in Hysterosalpingography of Infertile Patients.",
-        "Procedure study: contrast agents for HSG."
-       ]
-      ]
      }
     },
     "removed": 0
@@ -745,47 +617,6 @@
      "rejected": {
       "not_fertility": 32,
       "excluded": 1
-     },
-     "examples": {
-      "not_fertility": [
-       [
-        "2025-522812-18-00",
-        "CARESS Study: Cabergoline for the Reduction of Endometriosis Symptoms and Lesion Size",
-        "no fertility treatment in the record"
-       ],
-       [
-        "2024-518159-52-02",
-        "Pharmacodynamics and safety of human recombinant luteinising hormone in hypogonadotropic hypogonadal men",
-        "no fertility treatment in the record"
-       ],
-       [
-        "2024-518022-33-00",
-        "HD21 for advanced stages - Treatment optimization trial in the first-line treatment of advanced stage Hodgkin lymphoma; comparison of 4-6 cy",
-        "about lymphoma, not fertility treatment"
-       ],
-       [
-        "2024-513724-42-00",
-        "An International Prospective Study in Children Older than 3 to 5 Years with Clinically Standard-Risk Medulloblastoma with Low-Risk Biologica",
-        "no fertility treatment in the record"
-       ],
-       [
-        "2025-525136-34-00",
-        "Impact of Opioid-Sparing Anesthesia on Early Postoperative Recovery after Minimally Invasive Endometriosis Surgery: The REVEnROSE Study",
-        "about anesthe, not fertility treatment"
-       ],
-       [
-        "2025-523076-23-00",
-        "Randomized, Double-blind, Placebo-controlled, Proof-of-concept Phase II Trial Investigating the Effect of Valproic Acid in Women with Adenom",
-        "no fertility treatment in the record"
-       ]
-      ],
-      "excluded": [
-       [
-        "2024-513078-23-00",
-        "CHACRY-1501 : RISK OF INFERTILITY RELATED TO ADJUVANT CHEMOTHERAPY IN YOUNG BREAST CANCER PATIENTS: OOCYTE/EMBRYO CRYOPRESERVATION",
-        "CHACRY-1501: fertility-preservation procedure study (oocyte/embryo freezing before chemotherapy); follitropins are only "
-       ]
-      ]
      }
     },
     "removed": 0
@@ -919,59 +750,6 @@
       "not_fertility": 737,
       "no_real_drug": 2,
       "excluded": 1
-     },
-     "examples": {
-      "no_real_drug": [
-       [
-        "2016-004114-99",
-        "USE OF P.N680S POLYMORPHISM TO CHOOSE THE EXOGEN FSH DOSE IN CONTROLLED OVARIAN HYPERSTIMULATION: A PROSPECTIVE TRIAL",
-        "FERTYPHARM TEST"
-       ],
-       [
-        "2016-002671-10",
-        "A two-part trial to evaluate the safety, tolerability, clinical effect and systemic exposure potential of topically applied GSK2981278 ointm",
-        "N/A"
-       ]
-      ],
-      "not_fertility": [
-       [
-        "2020-004682-39",
-        "Pilot, open-label, monocentric study evaluating safety and clinical effect of application of NORMOSANG® in patients with COVID-19 disease",
-        "about covid, not fertility treatment"
-       ],
-       [
-        "2019-004871-38",
-        "Phase IV, single-center, open study to assess the benefits of the start of immediate treatment without immunovirological data (“Same Day Tre",
-        "about hiv, not fertility treatment"
-       ],
-       [
-        "2019-000199-41",
-        "A phase IV, multicenter, open and randomized study to evaluate the impact of the change of antiretroviral treatment from dual therapy to tri",
-        "about hiv, not fertility treatment"
-       ],
-       [
-        "2015-004455-52",
-        "An open label, prospective, randomized, parallel group, multicenter 4-week study to evaluate the efficacy and safety of salmeterol/ fluticas",
-        "no fertility treatment in the record"
-       ],
-       [
-        "2019-001160-29",
-        "A single blind, placebo controlled, three period, chronic dosing (6 weeks), multicentre, exploratory study to evaluate the effects of Nacyst",
-        "no fertility treatment in the record"
-       ],
-       [
-        "2016-002498-36",
-        "Clinical Evaluation of Daily Application of Nestorone® (NES) and Testosterone (T) Combination Gel for Male Contraception",
-        "about contracepti, not fertility treatment"
-       ]
-      ],
-      "excluded": [
-       [
-        "2016-000808-28",
-        "Risk of infertility related to adjuvant chemotherapy in young breast cancer patients: Oocyte/embryo cryopreservation",
-        "CHACRY-1501 (EudraCT registration of 2024-513078-23-00 / NCT02871167): fertility-preservation procedure study."
-       ]
-      ]
      }
     },
     "removed": 0
@@ -1060,59 +838,6 @@
      "not_fertility": 737,
      "no_real_drug": 2,
      "excluded": 1
-    },
-    "examples": {
-     "no_real_drug": [
-      [
-       "2016-004114-99",
-       "USE OF P.N680S POLYMORPHISM TO CHOOSE THE EXOGEN FSH DOSE IN CONTROLLED OVARIAN HYPERSTIMULATION: A PROSPECTIVE TRIAL",
-       "FERTYPHARM TEST"
-      ],
-      [
-       "2016-002671-10",
-       "A two-part trial to evaluate the safety, tolerability, clinical effect and systemic exposure potential of topically applied GSK2981278 ointm",
-       "N/A"
-      ]
-     ],
-     "not_fertility": [
-      [
-       "2020-004682-39",
-       "Pilot, open-label, monocentric study evaluating safety and clinical effect of application of NORMOSANG® in patients with COVID-19 disease",
-       "about covid, not fertility treatment"
-      ],
-      [
-       "2019-004871-38",
-       "Phase IV, single-center, open study to assess the benefits of the start of immediate treatment without immunovirological data (“Same Day Tre",
-       "about hiv, not fertility treatment"
-      ],
-      [
-       "2019-000199-41",
-       "A phase IV, multicenter, open and randomized study to evaluate the impact of the change of antiretroviral treatment from dual therapy to tri",
-       "about hiv, not fertility treatment"
-      ],
-      [
-       "2015-004455-52",
-       "An open label, prospective, randomized, parallel group, multicenter 4-week study to evaluate the efficacy and safety of salmeterol/ fluticas",
-       "no fertility treatment in the record"
-      ],
-      [
-       "2019-001160-29",
-       "A single blind, placebo controlled, three period, chronic dosing (6 weeks), multicentre, exploratory study to evaluate the effects of Nacyst",
-       "no fertility treatment in the record"
-      ],
-      [
-       "2016-002498-36",
-       "Clinical Evaluation of Daily Application of Nestorone® (NES) and Testosterone (T) Combination Gel for Male Contraception",
-       "about contracepti, not fertility treatment"
-      ]
-     ],
-     "excluded": [
-      [
-       "2016-000808-28",
-       "Risk of infertility related to adjuvant chemotherapy in young breast cancer patients: Oocyte/embryo cryopreservation",
-       "CHACRY-1501 (EudraCT registration of 2024-513078-23-00 / NCT02871167): fertility-preservation procedure study."
-      ]
-     ]
     }
    },
    "removed": 0
@@ -1138,47 +863,6 @@
     "rejected": {
      "not_fertility": 32,
      "excluded": 1
-    },
-    "examples": {
-     "not_fertility": [
-      [
-       "2025-522812-18-00",
-       "CARESS Study: Cabergoline for the Reduction of Endometriosis Symptoms and Lesion Size",
-       "no fertility treatment in the record"
-      ],
-      [
-       "2024-518159-52-02",
-       "Pharmacodynamics and safety of human recombinant luteinising hormone in hypogonadotropic hypogonadal men",
-       "no fertility treatment in the record"
-      ],
-      [
-       "2024-518022-33-00",
-       "HD21 for advanced stages - Treatment optimization trial in the first-line treatment of advanced stage Hodgkin lymphoma; comparison of 4-6 cy",
-       "about lymphoma, not fertility treatment"
-      ],
-      [
-       "2024-513724-42-00",
-       "An International Prospective Study in Children Older than 3 to 5 Years with Clinically Standard-Risk Medulloblastoma with Low-Risk Biologica",
-       "no fertility treatment in the record"
-      ],
-      [
-       "2025-525136-34-00",
-       "Impact of Opioid-Sparing Anesthesia on Early Postoperative Recovery after Minimally Invasive Endometriosis Surgery: The REVEnROSE Study",
-       "about anesthe, not fertility treatment"
-      ],
-      [
-       "2025-523076-23-00",
-       "Randomized, Double-blind, Placebo-controlled, Proof-of-concept Phase II Trial Investigating the Effect of Valproic Acid in Women with Adenom",
-       "no fertility treatment in the record"
-      ]
-     ],
-     "excluded": [
-      [
-       "2024-513078-23-00",
-       "CHACRY-1501 : RISK OF INFERTILITY RELATED TO ADJUVANT CHEMOTHERAPY IN YOUNG BREAST CANCER PATIENTS: OOCYTE/EMBRYO CRYOPRESERVATION",
-       "CHACRY-1501: fertility-preservation procedure study (oocyte/embryo freezing before chemotherapy); follitropins are only "
-      ]
-     ]
     }
    },
    "removed": 0
@@ -1206,136 +890,6 @@
      "no_drug_type": 2247,
      "no_real_drug": 60,
      "excluded": 9
-    },
-    "examples": {
-     "not_fertility": [
-      [
-       "NCT07535177",
-       "Gas6 and Soluble MerTK in Periodontal Diseases",
-       "no fertility treatment in the record"
-      ],
-      [
-       "NCT07450430",
-       "Optimal Timing of Ketamine Initiation for SCD Pain",
-       "no fertility treatment in the record"
-      ],
-      [
-       "NCT03946007",
-       "Quality of Life and Physical Fitness After Immune Checkpoint Inhibitors",
-       "about melanoma, not fertility treatment"
-      ],
-      [
-       "NCT02707692",
-       "Perturbing of HIV Reservoir With Immune Stimulation",
-       "about hiv, not fertility treatment"
-      ],
-      [
-       "NCT03761264",
-       "Systemic and Local Antimicrobials in the Management of Dental Abscess in Children",
-       "no fertility treatment in the record"
-      ],
-      [
-       "NCT02546999",
-       "Does Botulinum Toxin A Make Walking Easier in Children With Cerebral Palsy?",
-       "no fertility treatment in the record"
-      ]
-     ],
-     "no_drug_type": [
-      [
-       "NCT04407871",
-       "Acupuncture and Chinese Herbal Medicine to Improve Live Birth Rate of in Vitro Fertilization (IVFAct)",
-       "Other"
-      ],
-      [
-       "NCT03106493",
-       "Upstate New York Infant Development Screening Program",
-       "Other"
-      ],
-      [
-       "NCT07344337",
-       "Evaluation of the Effect of a Dietary Supplement Based on EGCG, Vitamin B12, Hyaluronic Acid, and Folic Acid on the Maintenance of Physiolog",
-       "Dietary_Supplement"
-      ],
-      [
-       "NCT05842239",
-       "Hyperbaric Oxygen Therapy for Men Suffering From Infertility Due to Oligospermia.",
-       "Device"
-      ],
-      [
-       "NCT05048771",
-       "Fertility and Temporality in Pediatric Oncology",
-       "Other"
-      ],
-      [
-       "NCT04531644",
-       "Double Stimulation in Women With Low Prognosis in ART",
-       "Procedure"
-      ]
-     ],
-     "no_real_drug": [
-      [
-       "NCT04188444",
-       "Prothrombotic Biomarkers and Ovarian Stimulation",
-       "Blood test"
-      ],
-      [
-       "NCT07641387",
-       "A Large-scale, Prospective Cohort Study Was Conducted to Explore the Association Between Environmental Exposure and Behavioral Factors and I",
-       "Life Style Intervention; Environmental exposure"
-      ],
-      [
-       "NCT04139629",
-       "Cohort Study Investigating the Association Between Antichlamydial Antibody Positivity and ART Outcomes in Women With TFI",
-       "antichlamydial antibody test; treatment of infertility with ART"
-      ],
-      [
-       "NCT06106412",
-       "Efficacy of Oocyte Activation With Two Types of Ca2+ Ionophore.",
-       "Ionomycin SIGMA; A23187"
-      ],
-      [
-       "NCT02762097",
-       "Clinical Pregnancy Rate After Removal of Unsuspected Polyps",
-       "polypectomy; saline sonography; normal saline"
-      ],
-      [
-       "NCT02803658",
-       "Impact of Male Smoking on the Couple's Infertility",
-       "smoking behavior; Sperm collection"
-      ]
-     ],
-     "excluded": [
-      [
-       "NCT05919186",
-       "Effects of Antioxidant Supplementation of Culture Media on IVF Embryos",
-       "Lab study: antioxidant added to embryo culture media; no drug given to patients."
-      ],
-      [
-       "NCT06492785",
-       "Hyaluronic Acid-enriched Transfer Medium in Single Blastocyst Transfer",
-       "Lab study: hyaluronic acid concentration in the embryo transfer medium; no drug given to patients."
-      ],
-      [
-       "NCT02516020",
-       "Effectiveness of Single Step Culture Media and Sequential Culture Media on Blastulation Rate",
-       "Lab study: comparison of embryo culture media."
-      ],
-      [
-       "NCT02977234",
-       "Hysteroscopic Tubal Occlusion Using Iso-Amyl 2-Cyano Acrylate (Amcrylate) in Patients With Hydrosalpinx",
-       "Procedure study: hysteroscopic tubal occlusion with tissue glue."
-      ],
-      [
-       "NCT03604549",
-       "Sonographic Hysterosalpingography: Oil vs Water Based Media (SHOW Trial)",
-       "Procedure study: oil- vs water-based contrast for sonographic HSG."
-      ],
-      [
-       "NCT03370575",
-       "RCT of Ethiodized Poppyseed Oil VS the Second-generation Non-ionic Monomer Contrast in Hysterosalpingography of Infertile Patients.",
-       "Procedure study: contrast agents for HSG."
-      ]
-     ]
     }
    },
    "removed": 0
