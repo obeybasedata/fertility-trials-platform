@@ -44,7 +44,11 @@ export function NewsList({ items, drugsById, trialIds, drugId, limit = 6, onHide
         {item.source === 'investor' && <span className="tag plain">Investor page</span>}
       </div>
       <a className="news-title" href={item.url} target="_blank" rel="noreferrer">{item.title} <ExternalIcon /></a>
-      {item.summary && <p className="news-summary">{item.summary.length > 260 ? item.summary.slice(0, 260) + '…' : item.summary}</p>}
+      {item.brief?.what ? <div className="news-brief">
+        <p className="news-what">{item.brief.what}</p>
+        {item.brief.points.length > 0 && <ul>{item.brief.points.map((p, i) => <li key={i}>{p}</li>)}</ul>}
+        <a className="news-more" href={item.url} target="_blank" rel="noreferrer">Read full article <ExternalIcon /></a>
+      </div> : item.summary && <p className="news-summary">{item.summary.length > 260 ? item.summary.slice(0, 260) + '…' : item.summary}</p>}
       <div className="news-why">
         <span>{item.impact_reason ? <><strong>Why it matters:</strong> {item.impact_reason}. </> : null}{reason(item, { trialIds, drugId }, drugsById)}</span>
         {!drugId && item.drug_ids.filter(d => drugsById.has(d)).map(d => <Link key={d} href={drugHref(d)} className="drug-chip">{drugsById.get(d)!.name}</Link>)}

@@ -1,0 +1,126 @@
+"""Short summaries of company news for the website.
+
+Press releases are long and much of them is boilerplate (company profile, forward-looking statements,
+media contacts). Instead of showing the article's opening text, each article linked to a tracked trial
+or drug gets a summary: one line on what happened and up to three key facts (results, dates, numbers,
+the trial and drug involved).
+
+The summary is extractive: it is made of the article's own sentences, chosen and shortened, so it never
+says anything the article does not say. It works offline, with no AI service. The full article is one
+click away on the website.
+"""
+from __future__ import annotations
+
+import re
+
+MAX_POINTS = 3
+MAX_SENTENCE = 260
+
+# Where the boilerplate starts in a press release: everything after it is dropped.
+BOILERPLATE_START = re.compile(
+    r"\n\s*(?:about\s+(?:the\s+)?[A-Z][\w&.\- ]{1,60}\n|about\s+[A-Z][\w&.\- ]{1,60}\s*[:\n]|forward[- ]looking statements?|"
+    r"cautionary (?:note|statement)|safe harbou?r|media (?:contacts?|enquiries|inquiries)|investor (?:contacts?|relations contact)|"
+    r"for (?:further|more) information,? (?:please )?contact|references\s*\n|###)", re.I)
+SKIP_SENTENCE = re.compile(
+    r"cookie|subscribe|newsletter|all rights reserved|click here|follow us|linkedin|twitter|facebook|forward-looking|"
+    r"undertakes no obligation|this press release|for more information|www\.|https?://|e-?mail|tel[.:]|phone", re.I)
+EVENT_WORDS = re.compile(
+    r"\b(results?|topline|top-line|met (?:its|the) (?:primary )?endpoint|primary endpoint|statistically significant|"
+    r"pregnanc\w*|live birth\w*|approv\w*|authori[sz]\w*|chmp|fda|ema|submit\w*|filing|launch\w*|available|"
+    r"enrol\w*|enroll\w*|recruit\w*|first patient|dosed|initiat\w*|complet\w*|terminat\w*|discontinu\w*|"
+    r"agreement|licen[cs]\w*|acqui\w*|partner\w*|collaborat\w*|financing|raised|funding|presented|published|congress)\b", re.I)
+NUMBER = re.compile(r"\d+(?:[.,]\d+)?\s?%|\bp\s?[<=]\s?0[.,]\d+|\b\d{2,}\b|\$\s?\d|€\s?\d|£\s?\d")
+WHEN = re.compile(r"\b(?:Q[1-4]|H[12]|first|second|third|fourth|(?:early|mid|late|end of))[- ]?(?:half|quarter)?\s*(?:of\s*)?20\d{2}\b|"
+                  r"\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+(?:\d{1,2},?\s+)?20\d{2}\b", re.I)
+FLUFF = re.compile(r"\b(milestone|builds? on|pipeline|committed to|mission|we believe|important step|proud|excited|delighted|leader in|"
+                   r"innovative|transform\w*|unmet need|potential to)\b", re.I)
+QUOTE = re.compile(r"[“\"].{20,}[”\"]|\b(?:said|says|commented|added|stated)\b", re.I)
+DATELINE = re.compile(r"^\s*(?:[A-Z][A-Za-z.\- ]{2,40},\s*)*(?:[A-Z][a-z]+\.?\s+\d{1,2},?\s+20\d{2}|\d{1,2}\s+[A-Z][a-z]+\s+20\d{2})\s*[-–—/:]+\s*"
+                      r"|^\s*\(?[A-Z][A-Za-z. ]{2,30}\)?\s*[-–—]\s*")
+
+
+APPOSITIVE = re.compile(r"^([A-Z][\w&.’'\- ]{1,50}?),\s+(?:a|an|the|one of)\s.{5,260}?,\s+(?=(?:today|yesterday|on\s+\w+|has|have|announced|reported|will|is|was)\b)")
+
+
+def _sentences(text: str) -> list[str]:
+    text = re.sub(r"[ \t\r\f\v]+", " ", text)
+    parts = re.split(r"(?<=[.!?])\s+(?=[A-Z“\"(])|\n{1,}", text)
+    out = []
+    for p in parts:
+        s = p.strip(" -•*·•")
+        letters = re.findall(r"[A-Za-z]", s)
+        shouting = letters and sum(c.isupper() for c in letters) / len(letters) > 0.6  # headings in capitals
+        if 40 <= len(s) and not shouting and not SKIP_SENTENCE.search(s) and len(re.findall(r"[A-Za-z]{3,}", s)) >= 6:
+            out.append(s)
+    return out
+
+
+def _shorten(s: str) -> str:
+    s = DATELINE.sub("", s, count=1).strip()
+    s = re.sub(r"\s*\((?:the\s+)?[\"“][^)]{1,40}[\"”]\)", "", s)  # ("the Company")
+    # "ReproNovo, a clinical-stage company committed to …, today announced" → "ReproNovo today announced"
+    s = APPOSITIVE.sub(r"\1 ", s, count=1)
+    s = re.sub(r"\b(?:the )?Company's\b", "its", s)
+    s = re.sub(r"\s{2,}", " ", s)
+    if len(s) <= MAX_SENTENCE:
+        return s
+    cut = s[:MAX_SENTENCE]
+    stop = max(cut.rfind(", "), cut.rfind("; "), cut.rfind(" – "))
+    return (cut[:stop] if stop > 120 else cut.rsplit(" ", 1)[0]).rstrip(",;: ") + "…"
+
+
+# "Lausanne, Switzerland and Copenhagen, Denmark, July 06, 2026 –": where a press release's news starts
+# (page menus, the headline and sub-headlines come before it).
+LEAD_DATELINE = re.compile(r"(?:[A-Z][\w.'’ ]{1,40}(?:,| and)\s*)+(?:[A-Z][a-z]+\.?\s+\d{1,2},?\s+20\d{2}|\d{1,2}\s+[A-Z][a-z]+\s+20\d{2})"
+                           r"(?:\s*/[A-Za-z ]+/)?\s*[–—-]+\s*")
+INLINE_ABOUT = re.compile(r"\b(?:ABOUT [A-Z][A-Z0-9&.\- ]{2,60}|About [A-Z][\w&.\- ]{1,60}):\s|Forward[- ]looking statements?\b|Media contacts?:", re.I)
+
+
+def summarize_article(title: str, text: str, terms: list[str] | None = None) -> dict:
+    """{"what": one sentence, "points": [up to 3 key facts]} from the article's own sentences."""
+    body = text or ""
+    lead = LEAD_DATELINE.search(body[:3000])
+    if lead:
+        body = body[lead.start():]
+    m = BOILERPLATE_START.search(body) or INLINE_ABOUT.search(body)
+    if m and m.start() > 300:
+        body = body[:m.start()]
+    sentences = _sentences(body)[:60]
+    if not sentences:
+        return {"what": "", "points": []}
+    term_res = [re.compile(r"(?<![\w-])" + re.escape(t) + r"(?![\w-])", re.I) for t in (terms or []) if t and len(t) >= 3]
+    title_words = {w.lower() for w in re.findall(r"[A-Za-z]{4,}", title or "")}
+
+    def score(i: int, s: str) -> float:
+        sc = 0.0
+        sc += 3 * sum(1 for rx in term_res if rx.search(s))
+        sc += 2 * min(3, len(EVENT_WORDS.findall(s)))
+        sc += 2 * min(2, len(NUMBER.findall(s)))
+        sc -= 2.5 * min(2, len(FLUFF.findall(s)))  # marketing language carries no news
+        sc += 1.5 if WHEN.search(s) else 0
+        sc += 0.4 * min(3, len(title_words & {w.lower() for w in re.findall(r"[A-Za-z]{4,}", s)}))
+        sc += max(0.0, 3 - i * 0.5)  # press releases put the news first
+        sc -= 2 if QUOTE.search(s) else 0  # executive quotes repeat the news in softer words
+        return sc
+
+    ranked = sorted(range(len(sentences)), key=lambda i: -score(i, sentences[i]))
+    # "What happened": the lead sentence when it is informative, otherwise the best one.
+    lead = 0 if score(0, sentences[0]) >= score(ranked[0], sentences[ranked[0]]) - 3 else ranked[0]
+    what = _shorten(sentences[lead])
+    picked, seen = [], {what.lower()[:80]}
+    for i in ranked:
+        if i == lead or len(picked) >= MAX_POINTS or score(i, sentences[i]) < 3:
+            continue
+        s = _shorten(sentences[i])
+        key = s.lower()[:80]
+        if key in seen or _overlap(s, what) > 0.6 or any(_overlap(s, p) > 0.6 for _, p in picked):
+            continue
+        seen.add(key)
+        picked.append((i, s))
+    return {"what": what, "points": [s for _, s in sorted(picked)]}
+
+
+def _overlap(a: str, b: str) -> float:
+    wa = set(re.findall(r"[a-z]{4,}", a.lower()))
+    wb = set(re.findall(r"[a-z]{4,}", b.lower()))
+    return len(wa & wb) / max(1, min(len(wa), len(wb)))

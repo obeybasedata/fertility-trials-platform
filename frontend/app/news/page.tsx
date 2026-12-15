@@ -50,8 +50,8 @@ export default function NewsPage() {
             <select className="field" value={impact} onChange={e => setImpact(e.target.value)} aria-label="Impact"><option value="">Any impact</option><option value="high">High impact</option><option value="medium">Medium impact</option><option value="low">Low impact</option></select>
             <select className="field" value={kind} onChange={e => setKind(e.target.value)} aria-label="Type"><option value="">All types</option>{kinds.map(k => <option key={k} value={k}>{KIND_LABEL[k] || k}</option>)}</select>
             <span className="t-meta">{items.length} {items.length === 1 ? 'article' : 'articles'}</span>
-            <button className="btn" style={{ marginLeft: 'auto' }} disabled={!items.length} onClick={() => downloadXlsx('fertility_news', ['Date', 'Company', 'Title', 'Impact', 'Why it matters', 'Type', 'Trials', 'Drugs', 'Coming up', 'Link'],
-              items.map(i => [i.date || '', i.company, i.title, i.impact || '', i.impact_reason || '', i.kinds.join(', '), [...i.trial_ids, ...i.related_trial_ids].join('; '), i.drug_ids.map(d => drugsById.get(d)?.name || d).join('; '),
+            <button className="btn" style={{ marginLeft: 'auto' }} disabled={!items.length} onClick={() => downloadXlsx('fertility_news', ['Date', 'Company', 'Title', 'Summary', 'Impact', 'Why it matters', 'Type', 'Trials', 'Drugs', 'Coming up', 'Link'],
+              items.map(i => [i.date || '', i.company, i.title, i.brief?.what ? [i.brief.what, ...i.brief.points].join(' • ') : i.summary, i.impact || '', i.impact_reason || '', i.kinds.join(', '), [...i.trial_ids, ...i.related_trial_ids].join('; '), i.drug_ids.map(d => drugsById.get(d)?.name || d).join('; '),
                 i.upcoming.filter(u => !u.past).map(u => `${u.when}: ${u.text}`).join(' | '), i.url]), 'News')}><DownloadIcon /> Export Excel</button>
           </div>
           <div style={{ padding: '4px 20px 16px' }}>{items.length ? <NewsList items={items} drugsById={drugsById} limit={20} /> : <div className="note">No articles match.</div>}</div>

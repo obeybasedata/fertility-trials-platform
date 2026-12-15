@@ -281,3 +281,18 @@ def test_news_impact_scores_with_reasons():
     assert score_news({"kinds": ["partnership"], "drug_ids": ["follitropin-alfa"]}, trials) == \
         {"impact": "medium", "impact_reason": "Deal or partnership involving follitropin alfa"}
     assert score_news({"kinds": ["business"], "drug_ids": []}, trials)["impact"] == "low"
+
+
+def test_articles_get_a_short_summary():
+    from app.news_summary import summarize_article
+    text = ("MENU HOME NEWS COMPANY ANNOUNCES TOPLINE RESULTS Geneva, Switzerland, March 12, 2026 – Example Pharma, a company committed to "
+            "fertility care, today announced positive topline results from the Phase 3 STAR trial (NCT01234567) of drug X in women undergoing IVF. "
+            "The trial met its primary endpoint, with an ongoing pregnancy rate of 31.2% versus 25.0% with placebo. "
+            "“We are delighted with these results,” said the Chief Executive Officer. "
+            "The study enrolled 600 women at 40 sites in Europe. The company plans to file with the EMA in the second half of 2026. "
+            "About Example Pharma: Example Pharma is a leader in innovative women's health medicines with a strong pipeline.")
+    r = summarize_article("Example Pharma announces positive results", text, ["NCT01234567", "drug X"])
+    assert r["what"].startswith("Example Pharma today announced positive topline results from the Phase 3 STAR trial")
+    assert any("31.2%" in p for p in r["points"]) and any("second half of 2026" in p for p in r["points"])
+    assert not any("delighted" in p or "leader in" in p for p in [r["what"], *r["points"]])
+    assert summarize_article("x", "") == {"what": "", "points": []}

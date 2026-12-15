@@ -40,7 +40,7 @@ NEWS_FILE = PUBLIC_DATA / "news.json"
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
       "Chrome/124.0 Safari/537.36 FertilityTrialsNewsAgent/1.0")
-RULES_VERSION = 3  # raise when matching rules change: saved articles are then read again under the new rules
+RULES_VERSION = 4  # 4: articles get a short summary (news_summary.py); raise when matching rules change: saved articles are then read again under the new rules
 TIMEOUT = httpx.Timeout(25.0, connect=15.0)
 MAX_NEW_ARTICLES_PER_COMPANY = 30   # articles read per company per night (first run reads the newest)
 OLDEST_YEAR = 2015                   # stage-1 scope
@@ -116,6 +116,8 @@ def score_news(item: dict, trials_by_id: dict[str, dict]) -> dict:
         return {"impact": "medium", "impact_reason": "Results or regulatory news; no tracked drug named"}
     return {"impact": "low", "impact_reason": "Company news" + (f" mentioning {drug_txt}" if drugs else "")}
 
+
+from app.news_summary import summarize_article  # noqa: E402
 
 FUTURE_CUE = re.compile(r"\b(expect\w*|anticipat\w*|plan(?:s|ned|ning)?|will|on track|schedul\w*|upcoming|due|intend\w*|aim\w* to|target\w*|forthcoming|projected)\b", re.I)
 EVENT_WORDS = re.compile(r"\b(data|results?|topline|top-line|readout|read-out|approv\w*|launch\w*|submission|submit|filing|file|pdufa|decision|enrol\w*|enroll\w*|recruit\w*|initiat\w*|start|complet\w*|phase|trial|study|present\w*|meeting|congress|eshre|asrm|interim|analysis)\b", re.I)
@@ -927,6 +929,9 @@ async def _company_run(client, company: dict, matchers: dict, checked: dict, ite
             "related_trial_ids": sorted(hit["related_trials"]),
             "drug_ids": sorted(hit["drugs"]), "drug_terms": hit["drugs"],
             "upcoming": upcoming_from_text(body, when, [t for t in terms if t]),
+            # Short summary for readers: what happened + key facts, from the article's own sentences.
+            "brief": summarize_article(title, body, list(hit["drugs"].values()) + list(hit["trials"])
+                                       + [h.split("trial name ", 1)[1] for h in hit["trials"].values() if h.startswith("trial name ")]),
             "found_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         }
         status["matched"] += 1
@@ -942,8 +947,9 @@ async def run_news_agent(trials: list[dict], drugs: list[dict], fetch: bool = Tr
     previous = _load_previous()
     checked: dict = dict(previous.get("checked") or {})
     items: dict = {i["id"]: i for i in previous.get("items") or []}
+    carried: dict = {}
     if fetch and previous.get("rules_version") != RULES_VERSION:
-        checked, items = {}, {}  # re-read everything under the new rules
+        carried, checked, items = items, {}, {}  # re-read everything under the new rules
     matchers = build_matchers(trials, drugs, companies)
     started = datetime.now(timezone.utc)
     statuses: list[dict] = []
@@ -957,6 +963,12 @@ async def run_news_agent(trials: list[dict], drugs: list[dict], fetch: bool = Tr
                                               for c in companies))
     else:
         statuses = previous.get("companies") or []
+    # Articles saved before a rules change whose page could not be read again tonight (site down or
+    # time budget used up) are kept as they were, so news never disappears because of a bad night.
+    for iid, it in carried.items():
+        seen = checked.get(norm_url(it.get("url", ""))) or {}
+        if iid not in items and (not seen or "e" in seen):
+            items[iid] = it
     # Re-check every kept article against today's dataset (a trial or drug may have left it).
     valid_trials = {t["registry_id"] for t in trials}
     valid_drugs = {d["id"] for d in drugs}
