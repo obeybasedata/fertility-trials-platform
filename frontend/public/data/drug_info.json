@@ -1216,6 +1216,67 @@
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::somatropin"
 },
+"hydroxychloroquine": {
+"chembl": {
+"approved_indications": [
+"malaria",
+"rheumatoid arthritis"
+],
+"atc": [],
+"black_box_warning": false,
+"chembl_id": "CHEMBL1690",
+"first_approval": 1955,
+"max_phase": 4.0,
+"mechanisms": [
+"Ferriprotoporphyrin IX inhibitor",
+"Toll-like receptor 7 antagonist",
+"Toll-like receptor 9 antagonist"
+],
+"modality": "Small molecule",
+"pref_name": "HYDROXYCHLOROQUINE SULFATE",
+"research_codes": [
+"NSC-4375",
+"TCMDC-123987"
+],
+"routes": [
+"Oral"
+],
+"studied_indications": [
+"COVID-19",
+"X-linked Alport syndrome",
+"antiphospholipid syndrome",
+"cholangiocarcinoma",
+"coronavirus infectious disease",
+"cutaneous lupus erythematosus",
+"cutaneous melanoma",
+"interstitial lung disease",
+"lung disease",
+"melanoma",
+"pancreatic carcinoma",
+"rheumatic disease",
+"systemic lupus erythematosus"
+],
+"trade_names": [
+"Hydroxychloroquine sulfate",
+"Plaquenil",
+"Plaquenil sulfate",
+"Quinoric",
+"Sovuna"
+],
+"usan_stem": null
+},
+"drugsfda": {
+"application": "NDA009768",
+"brands": [
+"Plaquenil",
+"Sovuna"
+],
+"first_approval_date": "1955-04-18",
+"originator": "Advanz Pharma"
+},
+"fetched_at": "2026-12-15T19:20:41.498303+00:00",
+"query": "v2::hydroxychloroquine sulfate"
+},
 "letrozole": {
 "chembl": {
 "approved_indications": [
@@ -3794,6 +3855,94 @@
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::cinnamon cap"
 },
+"x-ciprofloxacin": {
+"chembl": {
+"approved_indications": [
+"bacterial disease",
+"chronic bronchitis",
+"cystitis",
+"eye infection",
+"gonorrhea",
+"infection",
+"otitis externa",
+"prostatitis",
+"pyelonephritis",
+"sinusitis",
+"typhoid fever",
+"urinary tract infection"
+],
+"atc": [
+"J01MA02",
+"S03AA07",
+"S01AE03",
+"S02AA15"
+],
+"black_box_warning": true,
+"chembl_id": "CHEMBL8",
+"first_approval": 1987,
+"max_phase": 4.0,
+"mechanisms": [
+"Bacterial DNA gyrase inhibitor",
+"Topoisomerase IV inhibitor"
+],
+"modality": "Small molecule",
+"pref_name": "CIPROFLOXACIN",
+"research_codes": [
+"BAY O 9867 FREE BASE",
+"BAY Q 3939",
+"BAY-O-9867 FREE BASE",
+"BAY-Q-3939",
+"BAYQ3939",
+"NSC-758467"
+],
+"routes": [
+"Oral",
+"Parenteral",
+"Topical"
+],
+"studied_indications": [
+"Bronchiectasis",
+"Crohn's disease",
+"Diarrhea",
+"Disorder of lipid metabolism",
+"Fever",
+"Hepatitis, Alcoholic",
+"Hypertriglyceridemia",
+"Liver abscess",
+"Otitis media",
+"Periapical Periodontitis",
+"Pseudomonas infection",
+"Sepsis",
+"Yersinia pestis infectious disease",
+"acute myeloid leukemia",
+"alcoholic liver cirrhosis",
+"amyotrophic lateral sclerosis",
+"anthrax infection",
+"autoimmune thrombocytopenic purpura",
+"breast cancer",
+"cataract"
+],
+"trade_names": [
+"Cetraxal",
+"Cipro",
+"Ciprofloxacin",
+"Ciprofloxacin component of ciprodex",
+"Otiprio",
+"Velmonit"
+],
+"usan_stem": "antibacterials (quinolone derivatives)"
+},
+"drugsfda": {
+"application": "NDA020780",
+"brands": [
+"Cipro"
+],
+"first_approval_date": "1997-09-26",
+"originator": "Bayer Hlthcare"
+},
+"fetched_at": "2026-12-15T19:20:41.498303+00:00",
+"query": "v2::ciprofloxacin"
+},
 "x-cis-retinoic-acid": {
 "chembl": {},
 "drugsfda": {},
@@ -5331,6 +5480,12 @@
 "fetched_at": "2026-12-10T08:06:44.311456+00:00",
 "query": "v2::experimental magnesium oxide"
 },
+"x-fennel-for-two-months": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-15T19:20:41.498303+00:00",
+"query": "v2::fennel for two months"
+},
 "x-fentanyl": {
 "chembl": {
 "approved_indications": [
@@ -5549,6 +5704,12 @@
 "drugsfda": {},
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::follitropine alfa et beta"
+},
+"x-four-m": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-15T19:20:41.498303+00:00",
+"query": "v2::four m"
 },
 "x-fpt": {
 "chembl": {},
@@ -8240,6 +8401,12 @@
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::multivitamins w iron"
 },
+"x-nano-sina-elixir-company": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-15T19:20:41.498303+00:00",
+"query": "v2::nano sina elixir company"
+},
 "x-natesto": {
 "chembl": {},
 "drugsfda": {},
@@ -8675,6 +8842,12 @@
 "drugsfda": {},
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::omifin comprimidos"
+},
+"x-one-me": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-15T19:20:41.498303+00:00",
+"query": "v2::one me"
 },
 "x-origio": {
 "chembl": {},
@@ -9190,6 +9363,12 @@
 "fetched_at": "2026-12-09T18:22:00.636368+00:00",
 "query": "v2::proxeed"
 },
+"x-q10-coenzyme-for-weeks": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-15T19:20:41.498303+00:00",
+"query": "v2::q10 coenzyme for weeks"
+},
 "x-recombinant-follicular-stimulating-hormone": {
 "chembl": {},
 "drugsfda": {},
@@ -9653,6 +9832,12 @@
 "drugsfda": {},
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::secretomes"
+},
+"x-selenium-months": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-15T19:20:41.498303+00:00",
+"query": "v2::selenium months"
 },
 "x-seminal-plasma": {
 "chembl": {},
@@ -10600,6 +10785,12 @@
 },
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::zinc"
+},
+"x-zinc-months": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-15T19:20:41.498303+00:00",
+"query": "v2::zinc months"
 },
 "x-zinc-sulfate": {
 "chembl": {
