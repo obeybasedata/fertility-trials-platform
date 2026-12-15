@@ -61,3 +61,24 @@ def test_abstracts_link_to_drugs_and_trials(tmp_path, monkeypatch):
     assert out["meetings"] == ["ASRM 2026", "ESHRE 2026"]
     assert out["abstracts"][0]["drug_ids"] == ["letrozole"] and out["abstracts"][0]["trial_ids"] == ["NCT01234567"]
     assert out["abstracts"][1]["drug_ids"] == ["pkb171"] and out["abstracts"][1]["unmatched_drugs"] == ["unknown drug"]
+
+
+def test_trial_papers_found_by_registry_number(tmp_path, monkeypatch):
+    monkeypatch.setattr(pub, "TRIAL_PAPERS_FILE", tmp_path / "trial_papers.json")
+    seen = []
+
+    def handler(request):
+        term = request.url.params.get("term", "")
+        if "esearch" in request.url.path:
+            seen.append(term)
+            ids = ["111"] if "NCT01234567" in term else []
+            return httpx.Response(200, json={"esearchresult": {"count": str(len(ids)), "idlist": ids}})
+        return httpx.Response(200, json={"result": {"uids": ["111"], "111": {"uid": "111", "title": "Letrozole trial results", "fulljournalname": "Hum Reprod", "pubdate": "2024", "sortpubdate": "2024/01/01", "articleids": [{"idtype": "doi", "value": "10.1/x"}]}}})
+
+    trials = [{"registry_id": "NCT01234567", "registrations": [{"id": "NCT01234567"}, {"id": "2019-000111-22"}], "is_primary": True},
+              {"registry_id": "2019-000111-22", "is_primary": False},
+              {"registry_id": "ISRCTN12345678", "is_primary": True}]
+    out = asyncio.run(pub.run_trial_papers(trials, transport=httpx.MockTransport(handler)))
+    assert seen[0] == '"NCT01234567"[si] OR "2019-000111-22"[si]'
+    assert out["trials"]["NCT01234567"]["papers"][0]["title"] == "Letrozole trial results"
+    assert out["trials"]["ISRCTN12345678"]["papers"] == [] and "2019-000111-22" not in out["trials"]

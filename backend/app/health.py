@@ -49,8 +49,12 @@ def build_health(trials: list[dict], history: list[dict], drugs: list[dict], run
     batch = [r for r in runs if last and r.get("batch") and r.get("batch") == last.get("batch")] or ([last] if last else [])
     for r in batch:
         name = r.get("registry", "registry")
-        if r.get("error"):
-            status, value, detail = "fail", "Error", r["error"]
+        national = name in ("ISRCTN", "IRCT", "ANZCTR", "ChiCTR", "CTRI", "jRCT")
+        if r.get("unavailable"):
+            status, value, detail = "info", "No access", r["unavailable"]
+        elif r.get("error"):
+            # A national registry failing is reported, but the US/EU data it never touches stay publishable.
+            status, value, detail = ("warn" if national else "fail"), "Error", r["error"]
         elif r.get("warnings"):
             status, value = "warn", "Partial"
             detail = f"Fetched {r.get('found', 0)} trials, but part of the source failed: " + " | ".join(r["warnings"])[:400]
@@ -204,7 +208,14 @@ AGENTS = [  # key, display name, registry value stored on trials, source descrip
     ("clinicaltrials.gov", "ClinicalTrials.gov", "ClinicalTrials.gov", "USA · official API v2"),
     ("ctis", "CTIS", "CTIS", "EU/EEA · public CTIS API"),
     ("eudract", "EudraCT", "EudraCT", "EU legacy register · public web pages"),
+    ("isrctn", "ISRCTN", "ISRCTN", "UK · official ISRCTN API"),
+    ("irct", "IRCT", "IRCT", "Iran · English registry pages (Persian text translated)"),
+    ("anzctr", "ANZCTR", "ANZCTR", "Australia & New Zealand · registry search download"),
+    ("chictr", "ChiCTR", "ChiCTR", "China · blocked for automated reading"),
+    ("ctri", "CTRI", "CTRI", "India · captcha on every search"),
+    ("jrct", "jRCT", "jRCT", "Japan · registry offline since 4 Dec 2026"),
 ]
+UNAVAILABLE = {"chictr", "ctri", "jrct"}
 # Share of an agent's trials expected to have each field; below this the parser has probably broken.
 COMPLETENESS_FIELDS = [
     ("title", "Title", lambda t: bool(t.get("title")), 99),
@@ -232,6 +243,14 @@ def build_agent_health(trials: list[dict], runs: list[dict], probes: list[dict])
             completeness.append({"key": fkey, "label": label, "pct": pct, "expected": expected,
                                  "ok": pct is None or pct >= expected})
         notes, status = [], "ok"
+        if key in UNAVAILABLE:
+            from app.agents.national import NATIONAL_AGENTS
+            reason = NATIONAL_AGENTS[key].unavailable_reason
+            out.append({"key": key, "name": name, "registry": registry, "source": source, "status": "blocked",
+                        "headline": "Offline" if reason.startswith("Offline") else "Blocked by the registry",
+                        "notes": [reason], "records": len(records), "probe": probe, "last_run": last_run,
+                        "previous_found": None, "completeness": []})
+            continue
 
         def worse(level: str):
             nonlocal status

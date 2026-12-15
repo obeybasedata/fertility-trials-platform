@@ -9,17 +9,18 @@ type Abstract = { id: string; meeting: string; code: string; title: string; stag
   population: string; finding: string; url: string; drug_ids: string[]; trial_ids: string[] };
 type AbstractData = { meetings: string[]; abstracts: Abstract[] };
 
-/** Conference abstracts (ESHRE, ASRM …) that name this drug. */
-export function Abstracts({ drugId, drugName }: { drugId: string; drugName: string }) {
+/** Conference abstracts (ESHRE, ASRM …) that name this drug; without a drug, the whole feed (News page). */
+export function Abstracts({ drugId, drugName }: { drugId?: string; drugName?: string }) {
   const [data, setData] = useState<AbstractData | null>(null);
   const [all, setAll] = useState(false);
   useEffect(() => { loadJson<AbstractData>('abstracts').then(setData).catch(() => setData(null)); }, []);
-  const rows = (data?.abstracts || []).filter(a => a.drug_ids.includes(drugId));
+  const rows = (data?.abstracts || []).filter(a => !drugId || a.drug_ids.includes(drugId));
+  const what = drugName || 'tracked fertility drugs';
   const meetings = [...new Set(rows.map(a => a.meeting).filter(Boolean))];
-  return <section className="card pad" style={{ marginTop: 16 }} id="drug-abstracts">
-    <Section title="Conference abstracts" aside={rows.length ? <span className="t-meta">{meetings.join(' · ')}</span> : undefined}>
-      {!rows.length ? <div className="note">No conference abstracts naming {drugName} have been added yet{data?.meetings.length ? ` (meetings covered: ${data.meetings.join(', ')})` : ''}. Abstracts from ESHRE, ASRM and other meetings are added from the abstracts sheet.</div> : <>
-        <p className="t-meta" style={{ marginTop: 0 }}>{rows.length} {rows.length === 1 ? 'abstract' : 'abstracts'} naming {drugName}: clinical and preclinical work presented at a meeting.</p>
+  return <section className="card pad" style={{ marginTop: 16 }} id={drugId ? 'drug-abstracts' : 'abstracts'}>
+    <Section title={drugId ? 'Conference abstracts' : 'Conference abstracts (ESHRE, ASRM and other meetings)'} aside={rows.length ? <span className="t-meta">{meetings.join(' · ')}</span> : undefined}>
+      {!rows.length ? <div className="note">No conference abstracts naming {what} have been added yet{data?.meetings.length ? ` (meetings covered: ${data.meetings.join(', ')})` : ''}. Abstracts from ESHRE, ASRM and other meetings are added from the abstracts sheet.</div> : <>
+        <p className="t-meta" style={{ marginTop: 0 }}>{rows.length} {rows.length === 1 ? 'abstract' : 'abstracts'} naming {what}: clinical and preclinical work presented at a meeting.</p>
         <div style={{ overflowX: 'auto' }}><table className="table">
           <thead><tr><th>Abstract</th><th>Stage</th><th>Program / sponsor</th><th>Population</th><th>Finding</th></tr></thead>
           <tbody>{(all ? rows : rows.slice(0, 8)).map(a => <tr key={a.id} className="static">

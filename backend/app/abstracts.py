@@ -14,7 +14,8 @@ from pathlib import Path
 BACKEND = Path(__file__).resolve().parents[1]
 SOURCE = BACKEND / "data" / "conference_abstracts.json"
 FIELDS = ["meeting", "code", "title", "stage", "trial", "program", "sponsor", "population", "finding", "drugs", "url"]
-TRIAL_ID = re.compile(r"\bNCT\d{8}\b|\b(?:19|20)\d{2}-\d{6}-\d{2}(?:-\d{2})?\b", re.I)
+TRIAL_ID = re.compile(r"\bNCT\d{8}\b|\b(?:19|20)\d{2}-\d{6}-\d{2}(?:-\d{2})?\b|\bISRCTN\d{8}\b|\bACTRN\d{14}\b|"
+                      r"\bIRCT\d{8,}N\d+\b|\bChiCTR[-A-Z]*\d{6,}\b|\bCTRI/\d{4}/\d{2,3}/\d{6}\b", re.I)
 
 
 def _names(d: dict) -> set[str]:

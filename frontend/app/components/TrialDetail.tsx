@@ -4,11 +4,12 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Drug, Trial } from '../lib/data';
-import { arr, cleanText, companyHref, diffOf, drugHref, registrationsOf, fmtDate, fmtIST, humanize, obj, path, newsForTrial, phaseLabel, sponsorGroup, sponsorTypeLabel, str, useHistory, useNews } from '../lib/data';
+import { NATIONAL_REGISTRIES, arr, loadJson, cleanText, companyHref, diffOf, drugHref, registrationsOf, fmtDate, fmtIST, humanize, obj, path, newsForTrial, phaseLabel, sponsorGroup, sponsorTypeLabel, str, useHistory, useNews } from '../lib/data';
 import { ChangeDetails, changeSummary } from './ChangeLog';
 import { FollowButton } from './Editing';
 import { NewsList, UpcomingList } from './News';
 import { Criteria, ExternalIcon, Facts, StatusPill } from './ui';
+import { TrialSitesBlock } from './SitesMap';
 
 export function trialHref(id: string, section?: string): string {
   if (section === 'history') return trialHistoryHref(id);
@@ -37,7 +38,7 @@ function Sub({ title, children }: { title: string; children: ReactNode }) {
   return <div className="section"><h3>{title}</h3>{children}</div>;
 }
 
-export function TrialDetail({ trial, drugsById }: { trial: Trial; drugsById: Map<string, Drug> }) {
+export function TrialDetail({ trial, drugsById, titles }: { trial: Trial; drugsById: Map<string, Drug>; titles?: Map<string, string> }) {
   const p = obj(trial.raw.protocolSection);
   const ident = obj(p.identificationModule);
   const statusM = obj(p.statusModule);
@@ -61,6 +62,7 @@ export function TrialDetail({ trial, drugsById }: { trial: Trial; drugsById: Map
   const hasNews = trialNews.direct.length + trialNews.related.length + trialNews.upcoming.length > 0;
   const trialIdSet = new Set([trial.registry_id, ...(trial.registrations || []).map(r => r.id)]);
   const [active, setActive] = useState('interventions');
+  const papers = useTrialPapers(trial.group_id || trial.registry_id);
   const [showFullSummary, setShowFullSummary] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -68,18 +70,30 @@ export function TrialDetail({ trial, drugsById }: { trial: Trial; drugsById: Map
   const outcomeCount = ['primaryOutcomes', 'secondaryOutcomes', 'otherOutcomes'].reduce((n, k) => n + arr(outcomes[k]).length, 0);
 
   const eu = trial.registry !== 'ClinicalTrials.gov';
-  const nav: Array<[string, string, boolean]> = eu ? [
+  const national = isNational(trial.registry);
+  const nat = nationalParts(trial);
+  const nav: Array<[string, string, boolean]> = national ? [
+    ['interventions', 'Medicines', true],
+    ['sites', 'Sites', nat.sites.length > 0],
+    ['results', 'Results & papers', nat.results.length > 0],
+    ['record', 'Registry record', true],
+    ['papers', 'Papers', Boolean(papers && papers.papers.length)],
+    ['news', 'News & upcoming', hasNews],
+  ] : eu ? [
     ['interventions', 'Medicines', true],
     ['endpoints', 'Endpoints', Boolean(str(obj(trial.raw.overview).primaryEndPoint))],
     ['record', 'Registry record', true],
+    ['papers', 'Papers', Boolean(papers && papers.papers.length)],
     ['news', 'News & upcoming', hasNews],
   ] : [
     ['interventions', 'Drugs & interventions', true],
     ['design', 'Arms & design', true],
     ['eligibility', 'Eligibility', true],
     ['outcomes', 'Outcomes', true],
+    ['sitemap', 'Sites map', true],
     ['locations', 'Locations & contacts', true],
     ['references', 'References', references.length + links.length > 0],
+    ['papers', 'Papers', Boolean(papers && papers.papers.length)],
     ['news', 'News & upcoming', hasNews],
   ];
 
@@ -100,7 +114,14 @@ export function TrialDetail({ trial, drugsById }: { trial: Trial; drugsById: Map
 
   const euOv = obj(trial.raw.overview);
   const euSummary = obj(trial.raw.summary);
-  const details: Array<[string, ReactNode]> = eu ? [
+  const details: Array<[string, ReactNode]> = national ? [
+    ['Sponsor', trial.company_id ? <Link href={companyHref(trial.company_id)}>{trial.sponsor}</Link> : trial.sponsor || '—'],
+    ['Sponsor type', str(trial.raw.sponsor_class) || sponsorTypeLabel(trial.sponsor_type)],
+    ['Phase', phaseLabel(trial.phase)], ['Study type', humanize(trial.study_type) || '—'],
+    ['Countries', trial.country_names.join(', ') || '—'],
+    ['Funders', arr(trial.raw.funders).map(str).filter(Boolean).join('; ') || '—'],
+    ['Other registry IDs', arr(trial.raw.secondary_ids).map(str).filter(Boolean).join(' · ') || '—'],
+  ] : eu ? [
     ['Sponsor', trial.company_id ? <Link href={companyHref(trial.company_id)}>{trial.sponsor}</Link> : trial.sponsor],
     ['Sponsor type', trial.registry === 'CTIS' ? str(euOv.sponsorType) || sponsorTypeLabel(trial.sponsor_type) : sponsorTypeLabel(trial.sponsor_type)],
     ['Phase', phaseLabel(trial.phase)],
@@ -125,9 +146,9 @@ export function TrialDetail({ trial, drugsById }: { trial: Trial; drugsById: Map
   const summaryText = eu ? '' : cleanText(str(desc.briefSummary));
   const detailText = eu ? '' : cleanText(str(desc.detailedDescription));
   const kpis: Array<[string, string]> = [
-    ['Enrolment', eu ? (str(path(trial.raw, 'overview.totalNumberEnrolled')) || '—') : enrollment.count ? `${enrollment.count}${str(enrollment.type) === 'ESTIMATED' ? ' (est.)' : ''}` : '—'],
+    ['Enrolment', national ? nat.enrolment : eu ? (str(path(trial.raw, 'overview.totalNumberEnrolled')) || '—') : enrollment.count ? `${enrollment.count}${str(enrollment.type) === 'ESTIMATED' ? ' (est.)' : ''}` : '—'],
     ['Start', eu ? fmtDate(trial.start_date) : dateWithType(statusM.startDateStruct)],
-    [eu ? 'Registry status' : 'Primary completion', eu ? (str(trial.raw.registry_status) || humanize(trial.status)) : dateWithType(statusM.primaryCompletionDateStruct)],
+    [eu ? 'Registry status' : 'Primary completion', national ? humanize(trial.status) : eu ? (str(trial.raw.registry_status) || humanize(trial.status)) : dateWithType(statusM.primaryCompletionDateStruct)],
     ['Completion', eu ? fmtDate(trial.completion_date) : dateWithType(statusM.completionDateStruct)],
     ['First posted', fmtDate(trial.first_posted)], ['Last updated', fmtDate(trial.last_updated)],
   ];
@@ -143,7 +164,8 @@ export function TrialDetail({ trial, drugsById }: { trial: Trial; drugsById: Map
           <span className="hero-id mono">{trial.registry_id}</span>
           <StatusPill status={trial.status} />
           {sponsorGroup(trial.sponsor_type) === 'industry' && <span className="tag">Industry</span>}
-          {Boolean(trial.raw.hasResults) && <span className="tag plain">Results posted</span>}
+          {(Boolean(trial.raw.hasResults) || Boolean(trial.raw.results_posted)) && <span className="tag plain">Results posted</span>}
+          {arr(trial.raw.translated).length > 0 && <span className="tag plain" title="Some fields were translated automatically into English">Translated</span>}
           <span className="tag plain">{trial.registry}</span>
         </div>
         <div className="trial-actions">
@@ -166,6 +188,10 @@ export function TrialDetail({ trial, drugsById }: { trial: Trial; drugsById: Map
         {showFullSummary && detailText && <><div className="hero-label" style={{ marginTop: 14 }}>Detailed description</div><p>{detailText}</p></>}
         {(summaryText.length > 320 || detailText) && <button className="linklike" onClick={() => setShowFullSummary(v => !v)}>{showFullSummary ? 'Show less' : detailText ? 'Read full description' : 'Read more'}</button>}
       </div>}
+      {arr(trial.raw.translated).length > 0 && <div className="note" style={{ marginTop: 12 }}>
+        Translated automatically into English from the registry’s own language ({arr(trial.raw.translated).map(str).map(f => f.replace('interventions.', 'intervention ')).join(', ')}).
+        The original wording is in the registry record linked above.
+      </div>}
       <Registrations trial={trial} />
       <div className="kpis">{kpis.map(([k, v]) => <div key={k} className="kpi"><div className="k">{k}</div><div className="v">{v}</div></div>)}</div>
     </section>
@@ -177,7 +203,7 @@ export function TrialDetail({ trial, drugsById }: { trial: Trial; drugsById: Map
 
     <div className="trial-body">
       <div className="trial-content">
-        {eu ? <EuBlocks trial={trial} drugsById={drugsById} /> : <>
+        {national ? <NationalBlocks trial={trial} drugsById={drugsById} /> : eu ? <EuBlocks trial={trial} drugsById={drugsById} /> : <>
         <Block id="interventions" title="Drugs & interventions" count={arr(armsM.interventions).length}>
           {arr(armsM.interventions).map((raw, i) => { const it = obj(raw); const ids = (trial.intervention_drug_ids || [])[i] || []; return <div className="box" key={i}>
             <div className="box-title">{str(it.name)} <span className="tag plain">{humanize(str(it.type))}</span></div>
@@ -232,6 +258,10 @@ export function TrialDetail({ trial, drugsById }: { trial: Trial; drugsById: Map
           {Boolean(trial.raw.hasResults) && <div className="note" style={{ marginTop: 8 }}>Results have been posted for this trial. <a href={`${trial.source_url}?tab=results`} target="_blank" rel="noreferrer">View results on ClinicalTrials.gov</a></div>}
         </Block>
 
+        <Block id="sitemap" title="Sites map & competing trials nearby">
+          <TrialSitesBlock trialId={trial.registry_id} titleOf={id => titles?.get(id) || id} hrefOf={trialHref} />
+        </Block>
+
         <Block id="locations" title="Locations & contacts" count={locations.length}>
           {arr(contacts.centralContacts).length > 0 && <Sub title="Contacts">
             <div className="contact-grid">{arr(contacts.centralContacts).map((raw, i) => { const c = obj(raw); return <div className="box" key={i}><div className="box-title">{str(c.name) || 'Study contact'}</div><div className="t-meta">{[str(c.phone), str(c.email)].filter(Boolean).join(' · ')}</div></div>; })}</div>
@@ -258,6 +288,14 @@ export function TrialDetail({ trial, drugsById }: { trial: Trial; drugsById: Map
         </Block>}
 
         </>}
+
+        {papers && papers.papers.length > 0 && <Block id="papers" title="Papers about this trial" count={papers.count}>
+          <p className="t-meta" style={{ marginTop: 0 }}>Found on PubMed by the trial’s registry number{papers.count > papers.papers.length ? ` (newest ${papers.papers.length} of ${papers.count})` : ''}. Checked {fmtDate(papers.checked)}.</p>
+          {papers.papers.map(pp => <div className="outcome" key={pp.pmid}>
+            <a href={`https://pubmed.ncbi.nlm.nih.gov/${pp.pmid}/`} target="_blank" rel="noreferrer">{pp.title}</a>
+            <div className="tf">{[pp.journal, pp.date, ...(pp.types || [])].filter(Boolean).join(' · ')}</div>
+          </div>)}
+        </Block>}
 
         {hasNews && <Block id="news" title="News & upcoming" count={trialNews.direct.length + trialNews.related.length}>
           {trialNews.upcoming.length > 0 && <Sub title="Coming up"><UpcomingList rows={trialNews.upcoming} /></Sub>}
@@ -388,8 +426,57 @@ function EuBlocks({ trial, drugsById }: { trial: Trial; drugsById: Map<string, D
   </>;
 }
 
+/* ---------- National registries: ISRCTN, ANZCTR, IRCT (and ChiCTR, CTRI, jRCT when available) ---------- */
+export const isNational = (registry: string) => NATIONAL_REGISTRIES.includes(registry);
+
+type Site = { name: string; city: string; country: string };
+type ResultLink = { label: string; url: string; date: string };
+function nationalParts(trial: Trial) {
+  const raw = trial.raw;
+  const sites: Site[] = arr(raw.sites).map(x => obj(x)).map(o => ({ name: str(o.name), city: str(o.city), country: str(o.country) })).filter(x => x.name);
+  const results: ResultLink[] = [
+    ...arr(raw.outputs).map(x => obj(x)).map(o => ({ label: humanize(str(o.type).replace(/article$/, ' article')) || 'Output', url: str(o.url), date: str(o.date) })),
+    ...arr(raw.results).map(x => obj(x)).map(o => ({ label: str(o.type) || 'Study result', url: str(o.doi) ? `https://doi.org/${str(o.doi)}` : '', date: '' })),
+    ...arr(raw.publications).map(x => obj(x)).map(o => ({ label: str(o.title) || 'Publication', url: str(o.doi) ? `https://doi.org/${str(o.doi)}` : '', date: str(o.year) })),
+  ].filter(r => r.url || r.label);
+  const rows = arr(raw.sections).map(x => obj(x)).flatMap(sec => arr(sec.rows).map(r => arr(r)));
+  const enrol = rows.find(r => /target (enrolment|sample size)/i.test(str(r[0])));
+  return { sites, results, enrolment: enrol && str(enrol[1]) ? str(enrol[1]) : '—' };
+}
+
+function NationalBlocks({ trial, drugsById }: { trial: Trial; drugsById: Map<string, Drug> }) {
+  const { sites, results } = nationalParts(trial);
+  const sections = arr(trial.raw.sections).map(x => obj(x)).map(sec => ({ title: str(sec.title), rows: arr(sec.rows).map(r => arr(r)).filter(r => str(r[1]).trim()) })).filter(sec => sec.rows.length);
+  const original = obj(trial.raw.original);
+  return <>
+    <Block id="interventions" title="Medicines" count={trial.interventions.length}>
+      {trial.interventions.map((it, i) => { const ids = (trial.intervention_drug_ids || [])[i] || []; return <div className="box" key={i}>
+        <div className="box-title">{str(it.name)} <span className="tag plain">{humanize(str(it.type))}</span></div>
+        {str(it.description) && str(it.description) !== str(it.name) && <p>{str(it.description)}</p>}
+        {ids.length > 0 && <div style={{ marginTop: 8 }}><span className="t-meta" style={{ marginRight: 6 }}>Drug profile:</span><DrugChips ids={ids} drugsById={drugsById} /></div>}
+      </div>; })}
+    </Block>
+    {sites.length > 0 && <Block id="sites" title="Sites" count={sites.length}>
+      <div style={{ overflowX: 'auto' }}><table className="mini"><thead><tr><th>Site</th><th>City</th><th>Country</th></tr></thead>
+        <tbody>{sites.map((x, i) => <tr key={i}><td>{x.name}</td><td>{x.city || '—'}</td><td>{x.country || '—'}</td></tr>)}</tbody></table></div>
+    </Block>}
+    {results.length > 0 && <Block id="results" title="Results & papers" count={results.length}>
+      <ul className="plainlist">{results.map((r, i) => <li key={i}>{r.url ? <a href={r.url} target="_blank" rel="noreferrer">{r.label} <ExternalIcon /></a> : r.label}{r.date && <span className="t-meta"> · {fmtDate(r.date)}</span>}</li>)}</ul>
+    </Block>}
+    <Block id="record" title="Registry record">
+      <p className="t-meta" style={{ marginTop: 0 }}>Fields as published by {trial.registry}. <a href={trial.source_url} target="_blank" rel="noreferrer">Open the original record <ExternalIcon /></a></p>
+      {sections.map(sec => <Sub key={sec.title} title={sec.title}>
+        <div style={{ overflowX: 'auto' }}><table className="mini"><tbody>{sec.rows.map((r, i) => <tr key={i}><td style={{ width: '30%' }}>{str(r[0])}</td><td className="prose-cell">{str(r[1])}</td></tr>)}</tbody></table></div>
+      </Sub>)}
+      {Object.keys(original).length > 0 && <Sub title="Original wording (before translation)">
+        <table className="mini"><tbody>{Object.entries(original).map(([k, v]) => <tr key={k}><td style={{ width: '30%' }}>{humanize(k.replace('interventions.', 'intervention '))}</td><td>{str(v)}</td></tr>)}</tbody></table>
+      </Sub>}
+    </Block>
+  </>;
+}
+
 /* ---------- Registrations of the same trial in other registries ---------- */
-const REG_LABEL: Record<string, string> = { 'ClinicalTrials.gov': 'NCT ID', CTIS: 'CTIS ID', EudraCT: 'EudraCT ID' };
+const REG_LABEL: Record<string, string> = { 'ClinicalTrials.gov': 'NCT ID', CTIS: 'CTIS ID', EudraCT: 'EudraCT ID', ISRCTN: 'ISRCTN', ANZCTR: 'ANZCTR ID', IRCT: 'IRCT ID', ChiCTR: 'ChiCTR ID', CTRI: 'CTRI ID', jRCT: 'jRCT ID' };
 
 function Registrations({ trial }: { trial: Trial }) {
   const regs = registrationsOf(trial);
@@ -426,4 +513,20 @@ function otherStudyIds(ident: Record<string, unknown>) {
   arr(ident.secondaryIdInfos).forEach(x => { const o = obj(x); add(str(o.id), ID_KIND[str(o.type)] || str(o.domain) || humanize(str(o.type)) || 'Other'); });
   if (!ids.length) return '—';
   return <span className="idlist">{ids.map(x => <span key={x.id}><span className="mono">{x.id}</span> <span className="t-meta">{x.kind}</span></span>)}</span>;
+}
+
+
+/* ---------- PubMed papers that report this trial's registry number (trial_papers.json) ---------- */
+type TrialPaper = { pmid: string; title: string; journal: string; date: string; types?: string[] };
+type TrialPapersEntry = { checked: string; count: number; papers: TrialPaper[] };
+let papersFile: Promise<Record<string, TrialPapersEntry>> | null = null;
+function useTrialPapers(id: string): TrialPapersEntry | null {
+  const [entry, setEntry] = useState<TrialPapersEntry | null>(null);
+  useEffect(() => {
+    if (!papersFile) papersFile = loadJson<{ trials: Record<string, TrialPapersEntry> }>('trial_papers').then(d => d.trials || {}).catch(() => ({}));
+    let live = true;
+    papersFile.then(m => { if (live) setEntry(m[id] || null); });
+    return () => { live = false; };
+  }, [id]);
+  return entry;
 }

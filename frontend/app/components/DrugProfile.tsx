@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import type { Drug, NewsItem, SourceRef, Trial, UpcomingRow } from '../lib/data';
+import type { Approvals, Drug, NewsItem, SourceRef, Trial, UpcomingRow } from '../lib/data';
 import { PAGE_SIZE, TRIAL_EXPORT_HEADERS, trialExportRows, drugHref, fmtDate, humanize, newsForDrug, phaseLabel, primaryOf, sponsorGroup, sponsorTypeLabel, str, useNews, usePersistentState } from '../lib/data';
 import { NewsList, UpcomingList } from './News';
 import { Publications } from './Publications';
@@ -279,6 +279,8 @@ export function DrugProfile({ drug, trialsById, drugsById }: { drug: Drug; trial
     <Abstracts drugId={drug.id} drugName={drug.name} />
 
     {/* ---------- FDA label ---------- */}
+    {drug.approvals && <ApprovalsSection approvals={drug.approvals} />}
+
     <section className="card pad" style={{ marginTop: 16 }}>
       <Section title="FDA label information" aside={<span className="sec-tools">{verify('section:label', 'FDA label information')}{fda?.set_id && <a href={`https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=${fda.set_id}`} target="_blank" rel="noreferrer" className="t-meta">Full label on DailyMed <ExternalIcon /></a>}</span>}>
         {fda ? <>
@@ -482,4 +484,64 @@ function TrialsSection({ drug, trials, drugsById, canEdit, onHide, onAdd, verify
       <Pager page={page} total={filtered.length} onChange={setPage} />
     </section>
   </>;
+}
+
+
+/** US and EU approvals: Drugs@FDA first approval and every EMA-authorised medicine with this substance. */
+function ApprovalsSection({ approvals }: { approvals: Approvals }) {
+  const [showAll, setShowAll] = useState(false);
+  const eu = approvals.eu || [];
+  const authorised = eu.filter(m => m.status === 'Authorised');
+  const rows = showAll ? eu : eu.slice(0, 6);
+  return <section className="card pad" style={{ marginTop: 16 }} id="approvals">
+    <Section title="Approvals" aside={<span className="t-meta">Drugs@FDA · European Medicines Agency</span>}>
+      <div className="approval-grid">
+        <div className="approval-box">
+          <div className="hero-label">United States</div>
+          {approvals.us ? <>
+            <div className="approval-main">Approved {fmtDate(approvals.us.date)}</div>
+            <div className="t-meta">{approvals.us.application}{approvals.us.holder ? ` · ${approvals.us.holder}` : ''}</div>
+            {approvals.us.brands.length > 0 && <div className="t-meta">Brands: {approvals.us.brands.join(', ')}</div>}
+            {approvals.us.url && <a href={approvals.us.url} target="_blank" rel="noreferrer" className="t-meta">Drugs@FDA record <ExternalIcon /></a>}
+          </> : <div className="t-meta">No FDA approval found in Drugs@FDA.</div>}
+        </div>
+        <div className="approval-box">
+          <div className="hero-label">European Union (central authorisation)</div>
+          {authorised.length ? <>
+            <div className="approval-main">{authorised.length} authorised medicine{authorised.length === 1 ? '' : 's'}</div>
+            <div className="t-meta">First: {authorised.slice().sort((a, b) => String(a.date).localeCompare(String(b.date)))[0].name} ({fmtDate(authorised.slice().sort((a, b) => String(a.date).localeCompare(String(b.date)))[0].date)})</div>
+          </> : <div className="t-meta">{eu.length ? 'No medicine currently authorised (see below).' : 'No centrally authorised medicine found at EMA. It may be approved nationally in EU countries.'}</div>}
+        </div>
+      </div>
+      {eu.length > 0 && <div style={{ overflowX: 'auto', marginTop: 12 }}><table className="mini">
+        <thead><tr><th>EU medicine</th><th>Holder</th><th>Status</th><th>Authorised</th><th>Type</th></tr></thead>
+        <tbody>{rows.map(m => <tr key={m.url || m.name}>
+          <td><a href={m.url} target="_blank" rel="noreferrer">{m.name}</a><div className="t-meta" title={m.indication}>{m.indication.slice(0, 110)}{m.indication.length > 110 ? '…' : ''}</div></td>
+          <td>{m.holder || '—'}</td>
+          <td>{m.status}{m.ended ? <div className="t-meta">ended {fmtDate(m.ended)}</div> : null}</td>
+          <td className="nowrap">{fmtDate(m.date)}</td>
+          <td>{[m.generic && 'Generic', m.biosimilar && 'Biosimilar', m.orphan && 'Orphan'].filter(Boolean).join(', ') || 'Original'}</td>
+        </tr>)}</tbody>
+      </table></div>}
+      {eu.length > 6 && <button className="linklike" onClick={() => setShowAll(v => !v)}>{showAll ? 'Show fewer' : `Show all ${eu.length} EU medicines`}</button>}
+      {(approvals.us_patents?.length || approvals.us_exclusivity?.length) ? <div style={{ marginTop: 16 }}>
+        <div className="hero-label">US patents and exclusivity (FDA Orange Book)</div>
+        <div style={{ overflowX: 'auto' }}><table className="mini">
+          <thead><tr><th>Patent / exclusivity</th><th>Product</th><th>Covers</th><th>Expires</th></tr></thead>
+          <tbody>
+            {(approvals.us_patents || []).map(p => <tr key={p.patent + p.application}>
+              <td><a href={p.url} target="_blank" rel="noreferrer" className="mono">US {p.patent}</a>{p.use_code && <span className="t-meta"> · use {p.use_code}</span>}</td>
+              <td>{p.trade_name}<div className="t-meta">{p.application}{p.holder ? ` · ${p.holder}` : ''}</div></td>
+              <td>{p.covers.length ? p.covers.map(c => c === 'substance' ? 'Drug substance' : 'Drug product').join(', ') : 'Method of use'}</td>
+              <td className="nowrap">{fmtDate(p.expires)}{p.expires && p.expires < new Date().toISOString().slice(0, 10) && <div className="t-meta">expired</div>}</td>
+            </tr>)}
+            {(approvals.us_exclusivity || []).map((x, i) => <tr key={`x${i}`}>
+              <td>Exclusivity <span className="mono">{x.code}</span><div className="t-meta">{x.meaning}</div></td>
+              <td>{x.trade_name}</td><td>Market exclusivity</td><td className="nowrap">{fmtDate(x.expires)}</td>
+            </tr>)}
+          </tbody></table></div>
+        <p className="t-meta">Biologics (most gonadotropins) are not listed in the Orange Book. Patent lists are as the holder filed them with FDA.</p>
+      </div> : null}
+    </Section>
+  </section>;
 }

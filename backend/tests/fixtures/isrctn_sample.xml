@@ -1,0 +1,59 @@
+<!-- Two real ISRCTN records (API, December 2026), shortened. The first record's dates were moved from 2014 to 2015 so it passes the 2015-onward filter; the second (2005) tests that filter. -->
+<allTrials xmlns="http://www.67bricks.com/isrctn" totalCount="2"><fullTrial xmlns="http://www.67bricks.com/isrctn">
+  <trial lastUpdated="2019-01-22T11:42:12.684Z" version="53" isPublished="true" publicIdentifierType="isrctn" publicIdentifierCanonical="ISRCTN95746843" publicIdentifierDateAssigned="2015-08-11T13:56:24.605Z">
+    <isrctn dateAssigned="2015-08-11T13:56:24.605Z">95746843</isrctn>
+    <trialDescription thirdPartyFilesAcknowledgement="false">
+      <title>Use of PDE inhibitors for endometrial growth</title>
+      <scientificTitle>PDE inhibitors and endometrial growth under clomiphene ovarian stimulation</scientificTitle>
+      <acronym/>
+      <studyHypothesis>1. Long lasting phosphodiesterase inhibitors decreases the uterine artery pulsatility index on clomiphene ovarian stimulation</studyHypothesis>
+      <plainEnglishSummary>The objective of this study is to assess the impact of the drug tadalafil on endometrial growth in female patients being treated for infertility with clomiphene in order to encourage ovulation.</plainEnglishSummary>
+      <primaryOutcomes/>
+      <primaryOutcome>Endometrial growth, using ultrasound scans at day 4, 8 and 10.</primaryOutcome>
+      <secondaryOutcomes/>
+      <secondaryOutcome>1. Uterine artery pulsatility index</secondaryOutcome>
+    </trialDescription>
+    <externalRefs><doi>10.1186/ISRCTN95746843</doi><eudraCTNumber/><irasNumber/><clinicalTrialsGovNumber/><protocolSerialNumber/><secondaryNumbers/></externalRefs>
+    <trialDesign>
+      <studyDesign>Randomised single centre cross over study</studyDesign>
+      <primaryStudyDesign>Interventional</primaryStudyDesign>
+      <secondaryStudyDesign>Randomised cross over trial</secondaryStudyDesign>
+      <overallStartDate>2015-09-01T00:00:00.000Z</overallStartDate>
+      <overallEndDate>2016-08-31T00:00:00.000Z</overallEndDate>
+    </trialDesign>
+    <participants>
+      <recruitmentCountries><country>Mexico</country></recruitmentCountries>
+      <trialCentres><trialCentre id="ded2"><name>The Zambrano Hellion Medical Center</name><address/><city>Monterrey</city><state/><country>Mexico</country><zip>66278</zip></trialCentre></trialCentres>
+      <inclusion>1. Infertile patients candidates to clomiphene ovarian stimulation</inclusion>
+      <gender>Female</gender>
+      <targetEnrolment>30</targetEnrolment>
+      <totalFinalEnrolment/>
+      <exclusion>1. Smoking</exclusion>
+      <recruitmentStart>2015-09-01T00:00:00.000Z</recruitmentStart>
+      <recruitmentEnd>2016-08-31T00:00:00.000Z</recruitmentEnd>
+      <recruitmentStatusOverride/>
+    </participants>
+    <conditions><condition><description>Infertility. Poor endometrial growth.</description><diseaseClass1>Pregnancy and Childbirth</diseaseClass1></condition></conditions>
+    <interventions><intervention>
+      <description>Cycle A: clomiphene citrate 100 mg/day from the 2nd to the 6th day and tadalafil 5 mg/day from the 4th to the 10th day. Cycle B (control): clomiphene citrate only.</description>
+      <interventionType>Drug</interventionType>
+      <phase>Phase II</phase>
+      <drugNames>Tadalafil</drugNames>
+    </intervention></interventions>
+    <results><publicationDetails>2015 Results article in https://www.ncbi.nlm.nih.gov/pubmed/27729968 results</publicationDetails><publicationStage>Results</publicationStage></results>
+    <outputs><output id="1985" outputType="resultsarticle" artefactType="ExternalLink" dateCreated="2015-12-28T00:00:00.000Z"><externalLink url="https://www.ncbi.nlm.nih.gov/pubmed/27729968"/><description>results</description></output></outputs>
+  </trial>
+  <sponsor id="e24c"><organisation>Tecnológico de Monterrey. Centro Médico Zambrano Hellion.</organisation><sponsorType>University/education</sponsorType><commercialStatus>Non-commercial</commercialStatus></sponsor>
+  <funder id="87a7"><name>Monterrey Institute of Technology and Higher Education</name></funder>
+</fullTrial><fullTrial xmlns="http://www.67bricks.com/isrctn">
+  <trial lastUpdated="2021-01-08T10:15:52.664Z" version="42" isPublished="true">
+    <isrctn dateAssigned="2006-07-28T00:00:00.000Z">75248474</isrctn>
+    <trialDescription><title>The effectiveness of preventing premature luteinizing hormone surge by cetrorelix in the controlled ovarian stimulation by letrozole and gonadotropin</title><scientificTitle/></trialDescription>
+    <externalRefs><clinicalTrialsGovNumber/></externalRefs>
+    <trialDesign><primaryStudyDesign>Interventional</primaryStudyDesign><overallEndDate>2006-08-31T00:00:00.000Z</overallEndDate></trialDesign>
+    <participants><recruitmentCountries><country>Taiwan</country></recruitmentCountries><recruitmentStart>2005-01-01T00:00:00.000Z</recruitmentStart><recruitmentEnd>2006-08-31T00:00:00.000Z</recruitmentEnd></participants>
+    <conditions><condition><description>Couples with unexplained or mild male factor infetility</description></condition></conditions>
+    <interventions><intervention><description>Letrozole/FSH/cetrorelix versus Letrozole/FSH</description><interventionType>Drug</interventionType><phase>Not Specified</phase><drugNames>Letrozole, cetrorelix</drugNames></intervention></interventions>
+  </trial>
+  <sponsor id="60e2"><organisation>Shin Kong Hospital Research Department (Taiwan)</organisation><sponsorType>Hospital/treatment centre</sponsorType><commercialStatus>Non-commercial</commercialStatus></sponsor>
+</fullTrial></allTrials>

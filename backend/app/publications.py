@@ -193,6 +193,56 @@ async def run_publications(drugs: list[dict], transport=None) -> dict:
     return payload
 
 
+# ---------------------------------------------------------------------------------------------------
+# Papers about each trial. PubMed stores the registry numbers a paper reports (ClinicalTrials.gov,
+# ISRCTN, ANZCTR, EudraCT, ChiCTR, CTRI …) in its "secondary source ID" field, searched with [si], so
+# a trial's own result papers are found by its numbers, not by guessing from the title.
+# ---------------------------------------------------------------------------------------------------
+TRIAL_PAPERS_FILE = PUBLIC_DATA / "trial_papers.json"
+MAX_TRIALS_PER_RUN = 250
+_SI_ID = re.compile(r"^(NCT\d{8}|ISRCTN\d{8}|ACTRN\d{14}|\d{4}-\d{6}-\d{2}|IRCT\d{8,}N\d+|ChiCTR[-A-Z]*\d{6,}|CTRI/\d{4}/\d{2,3}/\d{6})$")
+
+
+def trial_query(trial: dict) -> str | None:
+    """PubMed query for one combined trial: every registry number it is known by, as [si]."""
+    ids = [trial.get("registry_id", "")] + [r.get("id", "") for r in trial.get("registrations") or []]
+    ids = [i for i in dict.fromkeys(ids) if i and _SI_ID.match(i)]
+    return " OR ".join(f'"{i}"[si]' for i in ids) or None
+
+
+async def run_trial_papers(trials: list[dict], transport=None) -> dict:
+    try:
+        prev = json.loads(TRIAL_PAPERS_FILE.read_text(encoding="utf-8")).get("trials") or {}
+    except (OSError, ValueError):
+        prev = {}
+    primaries = [t for t in trials if t.get("is_primary") is not False]
+    stale_before = (date.today() - timedelta(days=REFRESH_DAYS)).isoformat()
+    queries = {t["registry_id"]: q for t in primaries if (q := trial_query(t))}
+    todo = [rid for rid, q in queries.items() if rid not in prev or prev[rid].get("query") != q or prev[rid].get("checked", "") < stale_before]
+    todo.sort(key=lambda rid: (rid in prev, (prev.get(rid) or {}).get("checked", "")))
+    todo = todo[:MAX_TRIALS_PER_RUN]
+    errors, done = [], 0
+    async with httpx.AsyncClient(timeout=httpx.Timeout(30.0), transport=transport,
+                                 headers={"User-Agent": "fertility-trials-tracker (GitHub Actions)"}) as client:
+        pm = PubMed(client, os.getenv("NCBI_API_KEY") or None)
+        for rid in todo:
+            try:
+                count, ids = await pm.search(queries[rid], retmax=20)
+                prev[rid] = {"checked": date.today().isoformat(), "query": queries[rid], "count": count,
+                             "papers": await pm.summaries(ids) if ids else []}
+                done += 1
+            except Exception as exc:  # noqa: BLE001 - keep the previous entry
+                errors.append(f"{rid}: {exc}")
+                if len(errors) >= 5 and done == 0:
+                    break
+    keep = {rid: v for rid, v in prev.items() if rid in queries}
+    full = {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "run": {"looked_up": done, "due": len(todo), "errors": len(errors)}, "trials": keep}
+    TRIAL_PAPERS_FILE.write_text(json.dumps(full, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"Trial papers: {done} of {len(todo)} due trials looked up, {sum(1 for v in keep.values() if v.get('papers'))} trials with papers.")
+    return full
+
+
 def main() -> None:
     drugs = json.loads((PUBLIC_DATA / "drugs.json").read_text(encoding="utf-8"))
     asyncio.run(run_publications(drugs))

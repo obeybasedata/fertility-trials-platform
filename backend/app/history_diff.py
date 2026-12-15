@@ -166,10 +166,22 @@ def _raw_leaves(value: Any, prefix: str) -> dict[str, Any]:
     return {prefix: value}
 
 
+def _with_parser_fixes(previous: dict) -> dict:
+    """Fill key fields an older reader left empty from the saved registry record itself, so fixing the
+    reader is not logged as a change to every trial (Dec 2026: ClinicalTrials.gov start dates)."""
+    if previous.get("registry") == "ClinicalTrials.gov" and not previous.get("start_date"):
+        raw = previous.get("raw") or {}
+        start = (((raw.get("protocolSection") or {}).get("statusModule") or {}).get("startDateStruct") or {}).get("date")
+        if start:
+            return {**previous, "start_date": start}
+    return previous
+
+
 def compute_diff(previous: dict | None, current: dict | None) -> list[dict]:
     """Readable changes between two versions of a trial: key details first, then registry fields."""
     if not previous or not current:
         return []
+    previous = _with_parser_fixes(previous)
     changes: list[dict] = []
     for field, label in KEY_FIELDS:
         c = _change("Key details", label, _key_value(field, previous.get(field)), _key_value(field, current.get(field)))

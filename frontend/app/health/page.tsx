@@ -65,6 +65,7 @@ export default function HealthPage() {
     <main className="wrap">
       <div className="page-head">
         <h2>Data health</h2>
+        <p style={{ margin: '0 0 6px' }}><Link href="/api-access/">API &amp; MCP access →</Link> read the same data from your own tools.</p>
         <p>Automatic checks on the trial database, run after every nightly sync: is the data fresh, complete, inside the Stage 1 scope, and within storage limits?</p>
       </div>
 

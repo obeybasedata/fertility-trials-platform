@@ -5,3 +5,7 @@ pydantic>=2.8,<3.0
 
 apscheduler>=3.10,<4.0
 beautifulsoup4>=4.12,<5
+openpyxl>=3.1,<4
+# Offline translation of non-English registry text (Argos/OPUS models run directly, no PyTorch)
+ctranslate2>=4.0,<5
+sentencepiece>=0.2,<0.3

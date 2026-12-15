@@ -22,7 +22,7 @@ from app.abstracts import build_abstracts
 from app.companies import build_companies
 
 # Each registry runs as its own agent so the health page can report on each one.
-SYNC_AGENTS = ("clinicaltrials.gov", "ctis", "eudract")
+SYNC_AGENTS = ("clinicaltrials.gov", "ctis", "eudract", "isrctn", "irct", "anzctr", "chictr", "ctri", "jrct")
 
 
 PUBLIC_DATA = Path(__file__).resolve().parents[2] / "frontend" / "public" / "data"
@@ -197,6 +197,11 @@ def export_static_data(fetch_drug_info: bool = True, run: dict | list[dict] | No
     companies = build_companies(trials, drugs)  # also sets trial["company_id"]
     _write_json(PUBLIC_DATA / "companies.json", companies)
     _write_json(PUBLIC_DATA / "drugs.json", drugs)
+    try:  # study sites with coordinates and competing trials within 25 km
+        from app.sites import build_sites
+        _write_json(PUBLIC_DATA / "sites.json", build_sites(trials))
+    except Exception as exc:  # noqa: BLE001
+        print(f"Sites could not be built: {type(exc).__name__}: {exc}")
     _write_json(PUBLIC_DATA / "abstracts.json", build_abstracts(drugs, trials))
     _write_json(PUBLIC_DATA / "trials.json", trials)
     # Drop before/after snapshots (keeps the file small) and nightly "updates" in which nothing a reader
@@ -270,9 +275,20 @@ async def sync_and_export() -> None:
         except Exception as exc:  # retain last published state and report source failure
             run["error"] = f"{type(exc).__name__}: {exc}"[:500]
             print(f"{agent_type.registry_name} sync FAILED: {run['error']}")
+            if not getattr(agent_type, "critical", True):
+                # National registries: a blocked or slow site is reported on the Agents page but never
+                # marks the whole nightly sync as failed (the US and EU data are still published).
+                run["screening"] = screening_summary(screening)
+                finished = datetime.now(timezone.utc)
+                run["completed_at"] = finished.isoformat()
+                run["duration_s"] = round((finished - started).total_seconds(), 1)
+                current_runs.append(run)
+                continue
             marker = Path(os.getenv("SYNC_FAILED_MARKER", str(Path(tempfile.gettempdir()) / "fertility_trials_sync_failed")))
             marker.parent.mkdir(parents=True, exist_ok=True)
             marker.write_text(run["error"], encoding="utf-8")
+        if not getattr(agent_type, "available", True):
+            run["unavailable"] = getattr(agent_type, "unavailable_reason", "")
         run["screening"] = screening_summary(screening)
         finished = datetime.now(timezone.utc)
         run["completed_at"] = finished.isoformat()
@@ -290,6 +306,8 @@ async def run_pubs() -> None:
     try:
         drugs = json.loads((PUBLIC_DATA / "drugs.json").read_text(encoding="utf-8"))
         await run_publications(drugs)
+        from app.publications import run_trial_papers
+        await run_trial_papers(json.loads((PUBLIC_DATA / "trials.json").read_text(encoding="utf-8")))
     except Exception as exc:
         print(f"Publications agent could not run: {type(exc).__name__}: {exc}")
 

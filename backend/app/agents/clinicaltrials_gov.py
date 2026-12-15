@@ -77,7 +77,7 @@ class ClinicalTrialsGovAgent(RegistryAgent):
             interventions=interventions,
             phase=design.get("phases", []),
             study_type=design.get("studyType", ""),
-            start_date=status.get("studyStartDateStruct", {}).get("date"),
+            start_date=status.get("startDateStruct", {}).get("date"),
             completion_date=status.get("completionDateStruct", {}).get("date"),
             first_posted=dates.get("date"),
             last_updated=updated.get("date"),

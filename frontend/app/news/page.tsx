@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
+import { Abstracts } from '../components/Abstracts';
 import { NewsList, UpcomingList, KIND_LABEL } from '../components/News';
 import { DownloadIcon, Metric, Section, TopBar } from '../components/ui';
 import { downloadXlsx } from '../lib/xlsx';
@@ -15,9 +16,10 @@ export default function NewsPage() {
   const [kind, setKind] = usePersistentState('news.kind', '');
   const [q, setQ] = usePersistentState('news.q', '');
   const [who, setWho] = usePersistentState<'industry' | 'all'>('news.who', 'industry');
+  const [impact, setImpact] = usePersistentState('news.impact', '');
   const items = useMemo(() => (news?.items || []).filter(i =>
-    (!company || i.company === company) && (!kind || i.kinds.includes(kind)) &&
-    (!q || `${i.title} ${i.summary} ${i.trial_ids.join(' ')} ${i.drug_ids.map(d => drugsById.get(d)?.name || d).join(' ')}`.toLowerCase().includes(q.toLowerCase()))), [news, company, kind, q, drugsById]);
+    (!company || i.company === company) && (!kind || i.kinds.includes(kind)) && (!impact || i.impact === impact) &&
+    (!q || `${i.title} ${i.summary} ${i.trial_ids.join(' ')} ${i.drug_ids.map(d => drugsById.get(d)?.name || d).join(' ')}`.toLowerCase().includes(q.toLowerCase()))), [news, company, kind, impact, q, drugsById]);
   const companies = [...new Set((news?.items || []).map(i => i.company))].sort();
   const kinds = [...new Set((news?.items || []).flatMap(i => i.kinds))];
   const companyAhead: UpcomingRow[] = items.flatMap(i => i.upcoming.filter(u => !u.past).map((u, n) => ({ key: `${i.id}-${n}`, when: u.when, sort: u.by, text: u.text, source: 'company' as const, item: i })))
@@ -45,10 +47,11 @@ export default function NewsPage() {
           <div className="toolbar">
             <input className="field" placeholder="Search title, trial ID or drug" value={q} onChange={e => setQ(e.target.value)} aria-label="Search news" />
             <select className="field" value={company} onChange={e => setCompany(e.target.value)} aria-label="Company"><option value="">All companies</option>{companies.map(c => <option key={c}>{c}</option>)}</select>
+            <select className="field" value={impact} onChange={e => setImpact(e.target.value)} aria-label="Impact"><option value="">Any impact</option><option value="high">High impact</option><option value="medium">Medium impact</option><option value="low">Low impact</option></select>
             <select className="field" value={kind} onChange={e => setKind(e.target.value)} aria-label="Type"><option value="">All types</option>{kinds.map(k => <option key={k} value={k}>{KIND_LABEL[k] || k}</option>)}</select>
             <span className="t-meta">{items.length} {items.length === 1 ? 'article' : 'articles'}</span>
-            <button className="btn" style={{ marginLeft: 'auto' }} disabled={!items.length} onClick={() => downloadXlsx('fertility_news', ['Date', 'Company', 'Title', 'Type', 'Trials', 'Drugs', 'Coming up', 'Link'],
-              items.map(i => [i.date || '', i.company, i.title, i.kinds.join(', '), [...i.trial_ids, ...i.related_trial_ids].join('; '), i.drug_ids.map(d => drugsById.get(d)?.name || d).join('; '),
+            <button className="btn" style={{ marginLeft: 'auto' }} disabled={!items.length} onClick={() => downloadXlsx('fertility_news', ['Date', 'Company', 'Title', 'Impact', 'Why it matters', 'Type', 'Trials', 'Drugs', 'Coming up', 'Link'],
+              items.map(i => [i.date || '', i.company, i.title, i.impact || '', i.impact_reason || '', i.kinds.join(', '), [...i.trial_ids, ...i.related_trial_ids].join('; '), i.drug_ids.map(d => drugsById.get(d)?.name || d).join('; '),
                 i.upcoming.filter(u => !u.past).map(u => `${u.when}: ${u.text}`).join(' | '), i.url]), 'News')}><DownloadIcon /> Export Excel</button>
           </div>
           <div style={{ padding: '4px 20px 16px' }}>{items.length ? <NewsList items={items} drugsById={drugsById} limit={20} /> : <div className="note">No articles match.</div>}</div>
@@ -58,6 +61,7 @@ export default function NewsPage() {
           <section className="card pad"><Section title="Expected readouts (registries)" aside={<div className="segmented">{(['industry', 'all'] as const).map(k => <button key={k} className={who === k ? 'on' : ''} onClick={() => setWho(k)}>{k === 'industry' ? 'Industry' : 'All sponsors'}</button>)}</div>}><UpcomingList rows={registryAhead} showTrial /></Section>
             <p className="t-meta" style={{ marginBottom: 0 }}>Estimated primary completion dates of running trials, as the sponsors give them in the registries.</p></section>
         </div>
+        <Abstracts />
       </>}
       <footer className="footer">Read nightly from the press-release and investor pages listed in the industry sheet. Each article links to the company’s own page.</footer>
     </main>

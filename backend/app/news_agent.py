@@ -79,6 +79,44 @@ KIND_RULES = [
 ]
 KIND_RES = [(k, re.compile(p, re.I)) for k, p in KIND_RULES]
 
+# ---------------------------------------------------------------------------------------------------
+# Impact score: how much an article matters to someone watching these fertility drugs and trials.
+# high   = results or a regulatory step for a tracked trial or drug, or news about a Phase 3/4 trial we track
+# medium = trial progress, launch, partnership or conference news linked to a tracked trial or drug;
+#          results/regulatory news that names no tracked drug
+# low    = company or business news only loosely linked
+# The reason is shown beside the score, so a reader can check it.
+# ---------------------------------------------------------------------------------------------------
+def _top_phase(trial: dict) -> int:
+    nums = [int(m) for p in trial.get("phase") or [] for m in re.findall(r"(\d)", str(p))]
+    return max(nums) if nums else 0
+
+
+def score_news(item: dict, trials_by_id: dict[str, dict]) -> dict:
+    kinds = set(item.get("kinds") or [])
+    trial_ids = [t for t in item.get("trial_ids") or [] if t in trials_by_id]
+    drugs = item.get("drug_ids") or []
+    phase = max((_top_phase(trials_by_id[t]) for t in trial_ids), default=0)
+    late = phase >= 3
+    names = ", ".join(trial_ids[:2]) + ("…" if len(trial_ids) > 2 else "")
+    drug_txt = ", ".join(d.replace("-", " ") for d in drugs[:2])
+    if kinds & {"results", "regulatory"} and (trial_ids or drugs):
+        what = "Results" if "results" in kinds else "Regulatory"
+        about = f"trial {names}" + (f" (Phase {phase})" if phase else "") if trial_ids else drug_txt
+        return {"impact": "high", "impact_reason": f"{what} news about {about}"}
+    if trial_ids and late:
+        return {"impact": "high", "impact_reason": f"Names Phase {phase} trial {names}"}
+    if kinds & {"trial", "launch", "partnership", "conference"} and (trial_ids or drugs):
+        k = next(k for k in ("launch", "partnership", "trial", "conference") if k in kinds)
+        label = {"launch": "Launch", "partnership": "Deal or partnership", "trial": "Trial progress", "conference": "Conference data"}[k]
+        return {"impact": "medium", "impact_reason": f"{label} involving {('trial ' + names) if trial_ids else drug_txt}"}
+    if trial_ids:
+        return {"impact": "medium", "impact_reason": f"Names tracked trial {names}"}
+    if kinds & {"results", "regulatory"}:
+        return {"impact": "medium", "impact_reason": "Results or regulatory news; no tracked drug named"}
+    return {"impact": "low", "impact_reason": "Company news" + (f" mentioning {drug_txt}" if drugs else "")}
+
+
 FUTURE_CUE = re.compile(r"\b(expect\w*|anticipat\w*|plan(?:s|ned|ning)?|will|on track|schedul\w*|upcoming|due|intend\w*|aim\w* to|target\w*|forthcoming|projected)\b", re.I)
 EVENT_WORDS = re.compile(r"\b(data|results?|topline|top-line|readout|read-out|approv\w*|launch\w*|submission|submit|filing|file|pdufa|decision|enrol\w*|enroll\w*|recruit\w*|initiat\w*|start|complet\w*|phase|trial|study|present\w*|meeting|congress|eshre|asrm|interim|analysis)\b", re.I)
 _Y = r"((?:20)\d{2})"
@@ -933,6 +971,9 @@ async def run_news_agent(trials: list[dict], drugs: list[dict], fetch: bool = Tr
                 u["past"] = u["by"] < today
             kept.append(it)
     kept.sort(key=lambda i: i.get("date") or "0000", reverse=True)
+    trials_by_id = {t["registry_id"]: t for t in trials}
+    for item in kept:
+        item.update(score_news(item, trials_by_id))
     if len(checked) > MAX_CHECKED:
         checked = dict(sorted(checked.items(), key=lambda kv: kv[1].get("d", ""))[-MAX_CHECKED:])
     finished = datetime.now(timezone.utc)

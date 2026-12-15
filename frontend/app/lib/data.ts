@@ -52,7 +52,14 @@ export type Drug = {
   auto?: Record<string, { value: unknown; source: string }> & { _links?: { chembl?: string } };
   /** Researched facts from backend/data/drug_research.json. */
   research?: DrugResearch | null;
+  /** US (Drugs@FDA) and EU (EMA) approvals. */
+  approvals?: Approvals;
 };
+export type UsApproval = { date: string; application: string; holder: string; brands: string[]; url: string };
+export type EuApproval = { name: string; holder: string; status: string; date: string | null; ended: string | null; url: string; substance: string; indication: string; generic: boolean; biosimilar: boolean; orphan: boolean };
+export type UsPatent = { patent: string; expires: string | null; trade_name: string; holder: string; application: string; covers: string[]; use_code: string; url: string };
+export type UsExclusivity = { code: string; meaning: string; expires: string | null; trade_name: string };
+export type Approvals = { us: UsApproval | null; eu: EuApproval[]; us_patents?: UsPatent[]; us_exclusivity?: UsExclusivity[] };
 export type SourceRef = { label: string; url: string };
 export type Milestone = { date: string; label: string; type: string; region: string; title: string; detail?: string; status?: string; source?: SourceRef | null };
 export type ResultRow = { kind: 'efficacy' | 'safety'; trial: string; phase?: string; population?: string; duration?: string; dose?: string; endpoint: string; result: string; comparator?: string; source?: SourceRef | null };
@@ -159,7 +166,9 @@ export function cleanText(text: string): string {
   return text.replace(/\\([<>=*_\[\]()~^#+-])/g, '$1').replace(/\r/g, '');
 }
 /** Registry IDs: NCT01234567 (ClinicalTrials.gov), 2021-000941-42 (EudraCT), 2025-524327-53-00 (CTIS). */
-export const TRIAL_ID_RE = /^(NCT\d{8}|\d{4}-\d{6}-\d{2}(-\d{2})?)$/;
+export const TRIAL_ID_RE = /^(NCT\d{8}|\d{4}-\d{6}-\d{2}(-\d{2})?|ISRCTN\d{8}|ACTRN\d{14}|IRCT\d{8,}N\d+|ChiCTR[-A-Z]*\d{6,}|CTRI\/\d{4}\/\d{2,3}\/\d{6}|jRCT[a-z]?\d{9,10})$/;
+/** Registries other than the US and EU ones (Phase 2). */
+export const NATIONAL_REGISTRIES = ['ISRCTN', 'ANZCTR', 'IRCT', 'ChiCTR', 'CTRI', 'jRCT'];
 export function registryShort(registry: string): string {
   return registry === 'ClinicalTrials.gov' ? 'CT.gov' : registry;
 }
@@ -227,7 +236,7 @@ export function diffOf(h: HistoryItem): FieldChange[] {
 }
 
 /* ---------- CSV ---------- */
-export const TRIAL_EXPORT_HEADERS = ['Trial ID', 'NCT ID', 'CTIS ID', 'EudraCT ID', 'Title', 'Status', 'Phase', 'Sponsor', 'Sponsor type', 'Drugs', 'Conditions', 'Interventions', 'Study type', 'Start date', 'Completion date', 'First posted', 'Last updated', 'Countries', 'Link'];
+export const TRIAL_EXPORT_HEADERS = ['Trial ID', 'NCT ID', 'CTIS ID', 'EudraCT ID', 'Title', 'Status', 'Phase', 'Sponsor', 'Sponsor type', 'Drugs', 'Conditions', 'Interventions', 'Study type', 'Start date', 'Completion date', 'First posted', 'Last updated', 'Countries', 'Link', 'Registry', 'Other registry IDs'];
 
 /** One spreadsheet row per trial, in the TRIAL_EXPORT_HEADERS order. */
 export function trialExportRows(rows: Trial[], drugNames: Map<string, string>): string[][] {
@@ -237,11 +246,12 @@ export function trialExportRows(rows: Trial[], drugNames: Map<string, string>): 
     (t.drug_ids || []).map(id => drugNames.get(id) || id).join('; '),
     t.conditions.join('; '), t.interventions.map(i => `${str(i.name)} (${humanize(str(i.type))})`).join('; '),
     humanize(t.study_type), t.start_date || '', t.completion_date || '', t.first_posted || '', t.last_updated || '', t.country_names.join('; '), t.source_url || '',
+    t.registry, registrationsOf(t).filter(r => NATIONAL_REGISTRIES.includes(r.registry)).map(r => `${r.registry} ${r.id}`).join('; '),
   ]);
 }
 
 export function downloadCsv(rows: Trial[], drugNames: Map<string, string>, filename = 'fertility_trials.csv') {
-  const headers = ['Trial ID', 'NCT ID', 'CTIS ID', 'EudraCT ID', 'Title', 'Status', 'Phase', 'Sponsor', 'Sponsor type', 'Drugs', 'Conditions', 'Interventions', 'Study type', 'Start date', 'Completion date', 'First posted', 'Last updated', 'Countries', 'Link'];
+  const headers = ['Trial ID', 'NCT ID', 'CTIS ID', 'EudraCT ID', 'Title', 'Status', 'Phase', 'Sponsor', 'Sponsor type', 'Drugs', 'Conditions', 'Interventions', 'Study type', 'Start date', 'Completion date', 'First posted', 'Last updated', 'Countries', 'Link', 'Registry', 'Other registry IDs'];
   const quote = (v: unknown) => `"${String(v ?? '').replaceAll('"', '""')}"`;
   const ids = (t: Trial, reg: string) => registrationsOf(t).filter(r => r.registry === reg).map(r => r.id).join('; ');
   const lines = rows.map(t => [
@@ -249,6 +259,7 @@ export function downloadCsv(rows: Trial[], drugNames: Map<string, string>, filen
     (t.drug_ids || []).map(id => drugNames.get(id) || id).join('; '),
     t.conditions.join('; '), t.interventions.map(i => `${str(i.name)} (${humanize(str(i.type))})`).join('; '),
     humanize(t.study_type), t.start_date, t.completion_date, t.first_posted, t.last_updated, t.country_names.join('; '), t.source_url,
+    t.registry, registrationsOf(t).filter(r => NATIONAL_REGISTRIES.includes(r.registry)).map(r => `${r.registry} ${r.id}`).join('; '),
   ].map(quote).join(','));
   const blob = new Blob(['﻿' + [headers.map(quote).join(','), ...lines].join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob);
@@ -292,6 +303,7 @@ export type NewsItem = {
   /** The company's own trials of a drug the article names. */ related_trial_ids: string[];
   drug_ids: string[]; drug_terms?: Record<string, string>;
   upcoming: NewsUpcoming[]; found_at: string;
+  /** How much the article matters (rule-based, with the reason shown). */ impact?: 'high' | 'medium' | 'low'; impact_reason?: string;
 };
 export type RegistryMilestone = {
   trial_id: string; group_id: string; title: string; sponsor: string; sponsor_type?: string; drug_ids: string[];

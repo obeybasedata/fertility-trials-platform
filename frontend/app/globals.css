@@ -648,3 +648,45 @@ a.reg-chip:hover { border-color: var(--accent); color: var(--accent); text-decor
 .manual-log .day-row td { background: #fafafb; font-weight: 600; font-size: 12px; color: var(--muted); padding: 7px 10px; }
 .manual-log td.val-before { color: var(--muted); max-width: 260px; }
 .manual-log td.val-after { max-width: 260px; }
+
+/* National registry trial pages */
+.plainlist { margin: 0; padding-left: 18px; }
+.plainlist li { margin: 6px 0; }
+.mini td.prose-cell { white-space: pre-line; }
+.hbadge.blocked { color: #4b5563; } .hbadge.blocked .hicon { background: #9ca3af; }
+.agent-panel.blocked { border-top-color: #9ca3af; }
+.approval-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.approval-box { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 3px; }
+.approval-main { font-weight: 600; font-size: 15px; }
+@media (max-width: 720px) { .approval-grid { grid-template-columns: 1fr; } }
+.sites-map { width: 100%; border-radius: 10px; border: 1px solid var(--line); overflow: hidden; z-index: 0; }
+.map-legend { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+.map-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.impact { font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 999px; border: 1px solid; }
+.impact.i-high { color: #b91c1c; border-color: #fecaca; background: #fef2f2; }
+.impact.i-medium { color: #b45309; border-color: #fde68a; background: #fffbeb; }
+.impact.i-low { color: #4b5563; border-color: #e5e7eb; background: #f9fafb; }
+
+/* Calendar & pipeline */
+.cal-plot { height: 170px; }
+.cal-col { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+.cal-col .col-label { font-size: 10.5px; white-space: nowrap; transform: rotate(-45deg); transform-origin: top right; margin-top: 6px; height: 34px; }
+.cal-col.on .col-bar { background: #115e59; outline: 2px solid #99f6e4; }
+.pipeline { display: grid; grid-template-columns: repeat(5, minmax(150px, 1fr)); gap: 10px; overflow-x: auto; }
+.pipe-col { background: #fafafb; border: 1px solid var(--line); border-radius: 10px; min-width: 150px; }
+.pipe-head { font-weight: 600; font-size: 13px; padding: 10px 12px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; }
+.pipe-head span { color: var(--muted); font-weight: 500; }
+.pipe-body { padding: 8px; display: flex; flex-direction: column; gap: 6px; max-height: 520px; overflow-y: auto; }
+.pipe-card { display: flex; justify-content: space-between; gap: 8px; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; font-size: 13px; color: inherit; text-decoration: none; }
+.pipe-card:hover { border-color: var(--accent); }
+.pipe-card b { color: var(--muted); font-weight: 500; }
+
+/* Ask */
+.ask-form { display: flex; gap: 10px; }
+.ask-input { flex: 1; }
+.ask-examples { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.ask-examples .chip { cursor: pointer; border: 1px solid var(--line); background: #fff; }
+.ask-answer { font-size: 17px; font-weight: 600; }
+.ask-understood { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
+.ask-understood .chip button { margin-left: 6px; font-size: 14px; line-height: 1; }
+pre.code { background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 14px 16px; font-size: 12.5px; overflow-x: auto; white-space: pre; }

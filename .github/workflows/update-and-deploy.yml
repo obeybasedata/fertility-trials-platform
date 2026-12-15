@@ -82,6 +82,15 @@ jobs:
         if: steps.mode.outputs.mode != 'skip'
         run: python -m pip install -r backend/requirements.txt
 
+      # Offline translation models (Chinese, Japanese, Persian … to English) for national registries.
+      # Downloaded on the first run, then kept between nightly runs.
+      - name: Cache translation models
+        if: steps.mode.outputs.mode == 'full'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ftt-translate
+          key: translate-models-v1
+
       - name: Sync ClinicalTrials.gov + Europe (CTIS/EudraCT) and export site data
         if: steps.mode.outputs.mode == 'full'
         working-directory: backend

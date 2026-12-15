@@ -13,9 +13,9 @@ type Run = {
 };
 type ProbeStep = { name: string; kind: 'reach' | 'parse'; ok: boolean; detail: string; ms: number };
 type Agent = {
-  key: string; name: string; registry: string; source: string; status: 'ok' | 'warn' | 'fail' | 'info'; headline: string; notes: string[];
+  key: string; name: string; registry: string; source: string; status: 'ok' | 'warn' | 'fail' | 'info' | 'blocked'; headline: string; notes: string[];
   records: number; previous_found: number | null;
-  probe: { status: 'ok' | 'fail'; summary: string; checked_at: string; duration_ms: number; steps: ProbeStep[] } | null;
+  probe: { status: 'ok' | 'fail' | 'blocked'; summary: string; checked_at: string; duration_ms: number; steps: ProbeStep[] } | null;
   last_run: Run | null;
   completeness: Array<{ key: string; label: string; pct: number | null; expected: number; ok: boolean }>;
 };
@@ -32,8 +32,11 @@ const URLS: Record<string, string> = {
   'ClinicalTrials.gov': 'https://clinicaltrials.gov/study/{id}',
   CTIS: 'https://euclinicaltrials.eu/ctis-public/view/{id}',
   EudraCT: 'https://www.clinicaltrialsregister.eu/ctr-search/search?query={id}',
+  ISRCTN: 'https://www.isrctn.com/{id}',
+  ANZCTR: 'https://www.anzctr.org.au/{id}.aspx',
+  IRCT: 'https://en.irct.ir/search/result?query={id}',
 };
-const STATUS_TEXT = { ok: 'Working', warn: 'Needs attention', fail: 'Not working', info: 'Not run yet' } as const;
+const STATUS_TEXT = { ok: 'Working', warn: 'Needs attention', fail: 'Not working', info: 'Not run yet', blocked: 'No automatic access' } as const;
 const secs = (s?: number | null) => (s == null ? '—' : s >= 90 ? `${Math.floor(s / 60)} min ${Math.round(s % 60)} s` : `${Math.round(s)} s`);
 const num = (n?: number | null) => (n == null ? '—' : n.toLocaleString('en-IN'));
 
@@ -55,21 +58,22 @@ export default function AgentsPage() {
   const lastBatch = runs[0]?.batch;
   const batchRuns = runs.filter(r => r.batch && r.batch === lastBatch);
   const totalTime = batchRuns.reduce((a, r) => a + (r.duration_s || 0), 0);
-  const working = agents.filter(a => a.status === 'ok').length;
+  const collecting = agents.filter(a => a.status !== 'blocked');
+  const working = collecting.filter(a => a.status === 'ok').length;
 
   return <>
     <TopBar active="agents" lastSync={metadata?.last_sync?.completed_at} loading={loading} error={error} />
     <main className="wrap">
       <div className="page-head">
         <h2>Agents</h2>
-        <p>Three agents collect trials every night, one per registry, and a news agent reads the sponsors’ press and investor pages. This page shows what each one did on its last run, why it kept or left out each trial it looked at, and how it has performed night after night.</p>
+        <p>Registry agents collect trials every night, one per registry (US, EU, UK, Australia/NZ and Iran; China, India and Japan are checked but give no automatic access), and a news agent reads the sponsors’ press and investor pages. This page shows what each one did on its last run, why it kept or left out each trial it looked at, and how it has performed night after night.</p>
       </div>
       {failed && <div className="card note">Agent data could not be loaded: {failed}</div>}
 
       <section className="metrics">
         <Metric label="Last run" value={runs[0] ? fmtIST(runs[0].completed_at || runs[0].started_at).split(',').slice(0, 1).join('') : '—'} sub={runs[0] ? `${fmtIST(runs[0].completed_at || runs[0].started_at).split(',').pop()?.trim()} IST · ${runs[0].trigger_type === 'schedule' ? 'scheduled' : runs[0].trigger_type}` : 'No run yet'} />
-        <Metric label="Run time" value={batchRuns.length ? secs(totalTime) : '—'} sub="All three agents, one after another" />
-        <Metric label="Agents working" value={agents.length ? `${working} of ${agents.length}` : '—'} sub={agents.length && working < agents.length ? 'See the cards below' : 'Live checks and last run passed'} />
+        <Metric label="Run time" value={batchRuns.length ? secs(totalTime) : '—'} sub="All registry agents, one after another" />
+        <Metric label="Agents working" value={collecting.length ? `${working} of ${collecting.length}` : '—'} sub={collecting.length && working < collecting.length ? 'See the cards below' : agents.length > collecting.length ? `${agents.length - collecting.length} registries give no automatic access` : 'Live checks and last run passed'} />
         <Metric label="Next run" value={fmtIST(nextRun().toISOString()).split(',')[0]} sub={`12:00 AM IST daily${ACTIONS_URL ? ' · or start one from GitHub Actions' : ''}`} />
       </section>
 
@@ -118,7 +122,24 @@ export default function AgentsPage() {
   </>;
 }
 
+function BlockedPanel({ agent }: { agent: Agent }) {
+  const check = agent.probe?.steps?.[0];
+  return <section className="card agent-panel blocked">
+    <header className="ap-head">
+      <div>
+        <div className="ap-name">{agent.name}</div>
+        <div className="t-meta">{agent.source}</div>
+      </div>
+      <span className="hbadge blocked"><span className="hicon">–</span>{agent.headline || STATUS_TEXT.blocked}</span>
+    </header>
+    <p style={{ margin: '4px 0 8px' }}>{agent.notes[0]}</p>
+    <div className="t-meta">The tracker does not work around firewalls or captchas. {check ? `Tonight's check: the site answered ${check.ok ? check.detail : 'no response'}.` : 'The site is checked every night.'}
+      {agent.records > 0 && ` ${agent.records} trials collected earlier are still shown.`}</div>
+  </section>;
+}
+
 function AgentPanel({ agent, runs }: { agent: Agent; runs: Run[] }) {
+  if (agent.status === 'blocked') return <BlockedPanel agent={agent} />;
   const run = agent.last_run;
   const sc = run?.screening;
   const [showExamples, setShowExamples] = useState(false);

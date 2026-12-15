@@ -146,7 +146,7 @@ export default function TrialsPage() {
         </>
       </section>
 
-      <footer className="footer">Data from ClinicalTrials.gov, CTIS and the legacy EU Clinical Trials Register (EudraCT). Drug details from FDA labels via openFDA. Each trial links to its source record.</footer>
+      <footer className="footer">Data from ClinicalTrials.gov, CTIS, the legacy EU Clinical Trials Register (EudraCT), ISRCTN (UK), ANZCTR (Australia/NZ) and IRCT (Iran); text not in English is translated automatically. Drug details from FDA labels via openFDA. Each trial links to its source record.</footer>
     </main>
 
   </>;

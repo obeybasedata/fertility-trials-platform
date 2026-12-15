@@ -17,6 +17,7 @@ function TrialInner() {
   const id = useSearchParams().get('id') || '';
   const trial = useMemo(() => trials.find(t => t.registry_id === id) || null, [trials, id]);
   const drugsById = useMemo(() => new Map(drugs.map(d => [d.id, d])), [drugs]);
+  const titles = useMemo(() => new Map(trials.map(t => [t.registry_id, t.title])), [trials]);
 
   useEffect(() => { if (trial) document.title = `${trial.registry_id} · ${trial.title}`; }, [trial]);
 
@@ -32,8 +33,8 @@ function TrialInner() {
       {loading && <div className="card empty">Loading trial…</div>}
       {error && <div className="card note">{error}</div>}
       {!loading && !error && !trial && <div className="card empty"><strong>Trial not found</strong>{id ? `${id} is not in the tracked dataset.` : 'No trial selected.'} <Link href="/">Browse all trials</Link></div>}
-      {trial && <TrialDetail key={trial.registry_id} trial={trial} drugsById={drugsById} />}
-      <footer className="footer">Data from public clinical trial registries: ClinicalTrials.gov, CTIS and the EU Clinical Trials Register.</footer>
+      {trial && <TrialDetail key={trial.registry_id} trial={trial} drugsById={drugsById} titles={titles} />}
+      <footer className="footer">Data from public clinical trial registries: ClinicalTrials.gov, CTIS, ISRCTN, ANZCTR, IRCT and the EU Clinical Trials Register.</footer>
     </main>
   </>;
 }

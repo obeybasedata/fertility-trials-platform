@@ -89,7 +89,7 @@ export default function ChangesPage() {
     <main className="wrap">
       <div className="page-head">
         <h2>Change history</h2>
-        <p>Every night at 12:00 AM India time, the tracker compares every trial with ClinicalTrials.gov, CTIS and EudraCT. When a sponsor changes a record — status, dates, enrolment, design — the change appears here with the old and new value. Edits made by people on the drug pages are listed under <strong>Manual edits</strong>, with who made them.</p>
+        <p>Every night at 12:00 AM India time, the tracker compares every trial with ClinicalTrials.gov, CTIS, EudraCT, ISRCTN (UK), ANZCTR (Australia/NZ) and IRCT (Iran). When a sponsor changes a record — status, dates, enrolment, design — the change appears here with the old and new value. Edits made by people on the drug pages are listed under <strong>Manual edits</strong>, with who made them.</p>
       </div>
 
       <section className="metrics">

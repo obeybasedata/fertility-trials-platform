@@ -37,6 +37,15 @@ function CompanyInner() {
   ].sort((a, b) => a.sort.localeCompare(b.sort));
   const drugNames = new Map(drugs.map(d => [d.id, d.name]));
   const phases = Object.entries(c?.phases || {}).sort((a, b) => b[1] - a[1]);
+  // Products this company holds approvals or patents for, matched on its name (Drugs@FDA, EMA, Orange Book holders).
+  const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\b(pharmaceuticals?|pharma|inc|ltd|limited|gmbh|ag|sa|nv|n v|bv|plc|llc|corp|corporation|co|research|development|usa|us|the)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  const mine = (holder: string) => { if (!c || !holder) return false; const h = key(holder), names = [c.name, ...c.spellings].map(key).filter(n => n.length >= 4); return names.some(n => h.includes(n) || n.includes(h) && h.length >= 4); };
+  const products = drugs.flatMap(d => [
+    ...(d.approvals?.us && mine(d.approvals.us.holder) ? [{ drug: d, region: 'US', name: d.approvals.us.brands.join(', ') || d.name, date: d.approvals.us.date, url: d.approvals.us.url, status: 'Approved' }] : []),
+    ...(d.approvals?.eu || []).filter(m => mine(m.holder)).map(m => ({ drug: d, region: 'EU', name: m.name, date: m.date, url: m.url, status: m.status })),
+  ]);
+  const patents = drugs.flatMap(d => (d.approvals?.us_patents || []).filter(p => mine(p.holder)).map(p => ({ drug: d, ...p })));
+  const deals = items.filter(i => i.company === c?.name && i.kinds.some(k => k === 'partnership' || k === 'business'));
 
   return <>
     <TopBar active="companies" lastSync={metadata?.last_sync?.completed_at} loading={loading} error={error} />
@@ -103,6 +112,24 @@ function CompanyInner() {
             </tr>)}</tbody>
           </table></div>
         </section>
+
+        {(products.length > 0 || patents.length > 0 || deals.length > 0) && <div className="grid2" style={{ marginTop: 16 }}>
+          <section className="card pad">
+            <Section title={`Approved products${products.length ? ` (${products.length})` : ''}`} aside={<span className="t-meta">Drugs@FDA · EMA</span>}>
+              {products.length ? <table className="mini"><tbody>{products.map((x, i) => <tr key={i}>
+                <td>{x.url ? <a href={x.url} target="_blank" rel="noreferrer">{x.name}</a> : x.name}<div className="t-meta"><Link href={drugHref(x.drug.id)}>{x.drug.name}</Link></div></td>
+                <td>{x.region}</td><td>{x.status}</td><td className="nowrap">{fmtDate(x.date)}</td></tr>)}</tbody></table>
+                : <div className="note">No US or EU approval found under this company’s name.</div>}
+              {patents.length > 0 && <><div className="hero-label" style={{ marginTop: 14 }}>US patents listed (Orange Book)</div>
+                <table className="mini"><tbody>{patents.slice(0, 12).map(p => <tr key={p.patent + p.application}><td><a href={p.url} target="_blank" rel="noreferrer" className="mono">US {p.patent}</a></td><td>{p.trade_name}</td><td className="nowrap">expires {fmtDate(p.expires)}</td></tr>)}</tbody></table></>}
+            </Section>
+          </section>
+          <section className="card pad">
+            <Section title={`Deals & funding news${deals.length ? ` (${deals.length})` : ''}`}>
+              {deals.length ? <NewsList items={deals} drugsById={drugsById} limit={4} /> : <div className="note">No partnership, licensing or financing news found in this company’s press releases yet.</div>}
+            </Section>
+          </section>
+        </div>}
 
         <section className="card pad" style={{ marginTop: 16 }}>
           <Section title={`Company news${items.length ? ` (${items.length})` : ''}`}>

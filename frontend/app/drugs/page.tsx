@@ -31,7 +31,7 @@ function DrugsInner() {
       {drugId && !loading && !drug && <div className="card empty" style={{ marginTop: 24 }}><strong>Drug not found</strong><Link href="/drugs/">Back to all drugs</Link></div>}
       {drug ? <DrugProfile key={drug.id} drug={drug} trialsById={trialsById} drugsById={drugsById} />
         : !drugId && <DrugList drugs={drugs} trialsById={trialsById} loading={loading} />}
-      <footer className="footer">Trial counts from ClinicalTrials.gov, CTIS and the EU Clinical Trials Register. Automatic drug facts from US FDA labels (openFDA), Drugs@FDA and ChEMBL; researched facts link to their sources (EMA, FDA, publications). Not medical advice.</footer>
+      <footer className="footer">Trial counts from ClinicalTrials.gov, CTIS, the EU Clinical Trials Register, ISRCTN, ANZCTR and IRCT. Automatic drug facts from US FDA labels (openFDA), Drugs@FDA and ChEMBL; researched facts link to their sources (EMA, FDA, publications). Not medical advice.</footer>
     </main>
   </>;
 }

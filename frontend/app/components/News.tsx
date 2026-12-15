@@ -39,13 +39,14 @@ export function NewsList({ items, drugsById, trialIds, drugId, limit = 6, onHide
       <div className="news-meta">
         <span className="news-date">{item.date ? fmtDate(item.date) : 'Date not given'}</span>
         <span className="news-company">{item.company}</span>
+        {item.impact && <span className={`impact i-${item.impact}`} title={item.impact_reason}>{item.impact === 'high' ? 'High impact' : item.impact === 'medium' ? 'Medium impact' : 'Low impact'}</span>}
         {item.kinds.map(k => <span key={k} className={`tag news-kind k-${k}`}>{KIND_LABEL[k] || k}</span>)}
         {item.source === 'investor' && <span className="tag plain">Investor page</span>}
       </div>
       <a className="news-title" href={item.url} target="_blank" rel="noreferrer">{item.title} <ExternalIcon /></a>
       {item.summary && <p className="news-summary">{item.summary.length > 260 ? item.summary.slice(0, 260) + '…' : item.summary}</p>}
       <div className="news-why">
-        <span>{reason(item, { trialIds, drugId }, drugsById)}</span>
+        <span>{item.impact_reason ? <><strong>Why it matters:</strong> {item.impact_reason}. </> : null}{reason(item, { trialIds, drugId }, drugsById)}</span>
         {!drugId && item.drug_ids.filter(d => drugsById.has(d)).map(d => <Link key={d} href={drugHref(d)} className="drug-chip">{drugsById.get(d)!.name}</Link>)}
         {!trialIds && item.trial_ids.map(t => <Link key={t} href={trialHref(t)} className="mono news-trial">{t}</Link>)}
         <span className="news-host">{host(item.url)}</span>

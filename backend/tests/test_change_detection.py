@@ -34,13 +34,22 @@ def test_placeholder_dates_do_not_crash_the_check():
     assert compute_diff(prev, cur)[0]["before"] == "2019-00"
 
 
+def test_start_date_reader_fix_is_not_logged_as_a_change():
+    raw = {"protocolSection": {"statusModule": {"startDateStruct": {"date": "2024-03"}}}}
+    old = {"registry": "ClinicalTrials.gov", "start_date": None, "raw": raw}
+    assert compute_diff(old, {"registry": "ClinicalTrials.gov", "start_date": "2024-03", "raw": raw}) == []
+    moved = {"protocolSection": {"statusModule": {"startDateStruct": {"date": "2024-06"}}}}
+    d = compute_diff(old, {"registry": "ClinicalTrials.gov", "start_date": "2024-06", "raw": moved})
+    assert d[0]["label"] == "Start date" and d[0]["before"] == "Mar 2024" and d[0]["after"] == "Jun 2024"
+
+
 def test_clinicaltrials_gov_last_updated_is_read():
     study = {"protocolSection": {
         "identificationModule": {"nctId": "NCT00000001", "briefTitle": "Test"},
-        "statusModule": {"overallStatus": "RECRUITING", "lastUpdatePostDateStruct": {"date": "2026-12-08"},
+        "statusModule": {"overallStatus": "RECRUITING", "lastUpdatePostDateStruct": {"date": "2026-12-08"}, "startDateStruct": {"date": "2025-02"},
                          "studyFirstPostDateStruct": {"date": "2025-01-01"}}}}
     rec = ClinicalTrialsGovAgent()._normalize(study, "NCT00000001")
-    assert rec.last_updated == "2026-12-08"
+    assert rec.last_updated == "2026-12-08" and rec.start_date == "2025-02"
 
 
 def test_repair_entries_are_restored_once(tmp_path, monkeypatch):

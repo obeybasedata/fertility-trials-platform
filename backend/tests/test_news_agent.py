@@ -270,3 +270,14 @@ def test_blocked_company_is_read_from_newswire():
     assert st["status"] == "ok" and st["via"] == "alternative" and st["listed"] == 3
     assert st["pages"][0]["status"] == "blocked" and st["pages"][1]["url"] == "https://www.prnewswire.com/news/alphamab/"
     assert na.clean_title("Apr 22, 2026, 22:19 ET Alphamab Oncology Announces Result") == "Alphamab Oncology Announces Result"
+
+
+def test_news_impact_scores_with_reasons():
+    from app.news_agent import score_news
+    trials = {"NCT1": {"phase": ["PHASE3"]}, "NCT2": {"phase": ["PHASE1"]}}
+    assert score_news({"kinds": ["results"], "trial_ids": ["NCT1"], "drug_ids": ["letrozole"]}, trials) == \
+        {"impact": "high", "impact_reason": "Results news about trial NCT1 (Phase 3)"}
+    assert score_news({"kinds": ["news"], "trial_ids": ["NCT1"]}, trials)["impact"] == "high"
+    assert score_news({"kinds": ["partnership"], "drug_ids": ["follitropin-alfa"]}, trials) == \
+        {"impact": "medium", "impact_reason": "Deal or partnership involving follitropin alfa"}
+    assert score_news({"kinds": ["business"], "drug_ids": []}, trials)["impact"] == "low"

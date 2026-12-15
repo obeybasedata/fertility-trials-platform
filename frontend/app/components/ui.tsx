@@ -14,7 +14,7 @@ export const ExternalIcon = () => <svg width="13" height="13" viewBox="0 0 24 24
 export const BackIcon = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>;
 
 /* ---------- Layout ---------- */
-export function TopBar({ active, lastSync, loading, error }: { active: 'trials' | 'drugs' | 'companies' | 'news' | 'changes' | 'agents' | 'health' | 'watchlist'; lastSync?: string | null; loading: boolean; error: string }) {
+export function TopBar({ active, lastSync, loading, error }: { active: 'trials' | 'drugs' | 'companies' | 'map' | 'calendar' | 'ask' | 'news' | 'changes' | 'agents' | 'health' | 'watchlist'; lastSync?: string | null; loading: boolean; error: string }) {
   return <header className="topbar">
     <div className="wrap">
       <div className="brand">
@@ -25,7 +25,10 @@ export function TopBar({ active, lastSync, loading, error }: { active: 'trials' 
         <Link href="/" className={active === 'trials' ? 'on' : ''}>Trials</Link>
         <Link href="/drugs/" className={active === 'drugs' ? 'on' : ''}>Drug profiles</Link>
         <Link href="/companies/" className={active === 'companies' ? 'on' : ''}>Companies</Link>
+        <Link href="/map/" className={active === 'map' ? 'on' : ''}>Map</Link>
+        <Link href="/calendar/" className={active === 'calendar' ? 'on' : ''}>Calendar</Link>
         <Link href="/news/" className={active === 'news' ? 'on' : ''}>News</Link>
+        <Link href="/ask/" className={active === 'ask' ? 'on' : ''}>Ask</Link>
         <Link href="/changes/" className={active === 'changes' ? 'on' : ''}>Change history</Link>
         <Link href="/agents/" className={active === 'agents' ? 'on' : ''}>Agents</Link>
         <Link href="/health/" className={active === 'health' ? 'on' : ''}>Data health</Link>

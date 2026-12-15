@@ -23,12 +23,27 @@ from typing import Any, Iterable
 NCT_RE = re.compile(r"\bNCT\d{8}\b", re.I)
 CTIS_RE = re.compile(r"(?<![\d-])(\d{4}-\d{6}-\d{2}-\d{2})(?![\d-])")
 EUDRACT_RE = re.compile(r"(?<![\d-])(\d{4}-\d{6}-\d{2})(?![\d-])")  # not followed by "-NN" (that is CTIS)
-REGISTRY_ORDER = {"ClinicalTrials.gov": 0, "CTIS": 1, "EudraCT": 2}  # richest record first
+# National registries (Phase 2): ISRCTN, ANZCTR, IRCT, ChiCTR, CTRI, jRCT
+NATIONAL_ID_RES = [
+    ("ISRCTN", re.compile(r"\bISRCTN\d{8}\b", re.I)),
+    ("ANZCTR", re.compile(r"\bACTRN\d{14}\b", re.I)),
+    ("IRCT", re.compile(r"\bIRCT\d{8,}N\d+\b", re.I)),
+    ("ChiCTR", re.compile(r"\bChiCTR[-A-Z]*\d{6,}\b", re.I)),
+    ("CTRI", re.compile(r"\bCTRI/\d{4}/\d{2,3}/\d{6}\b", re.I)),
+    ("jRCT", re.compile(r"\bjRCT[a-z]?\d{9,10}\b")),
+]
+REGISTRY_ORDER = {"ClinicalTrials.gov": 0, "CTIS": 1, "EudraCT": 2, "ISRCTN": 3, "ANZCTR": 4, "IRCT": 5}  # richest record first
 MIN_TITLE_WORDS = 6
 URLS = {
     "ClinicalTrials.gov": "https://clinicaltrials.gov/study/{id}",
     "CTIS": "https://euclinicaltrials.eu/ctis-public/view/{id}",
     "EudraCT": "https://www.clinicaltrialsregister.eu/ctr-search/search?query={id}",
+    "ISRCTN": "https://www.isrctn.com/{id}",
+    "ANZCTR": "https://www.anzctr.org.au/{id}.aspx",
+    "IRCT": "https://en.irct.ir/search/result?query={id}",
+    "ChiCTR": "https://www.chictr.org.cn/searchprojEN.html?regno={id}",
+    "CTRI": "https://ctri.nic.in/Clinicaltrials/advancesearchmain.php",
+    "jRCT": "https://jrct.mhlw.go.jp/en-latest-detail/{id}",
 }
 
 
@@ -40,6 +55,10 @@ def ids_in_text(text: str) -> set[tuple[str, str]]:
         found.add(("CTIS", m.group(1)))
     for m in EUDRACT_RE.finditer(text or ""):
         found.add(("EudraCT", m.group(1)))
+    for registry, pattern in NATIONAL_ID_RES:
+        for m in pattern.finditer(text or ""):
+            value = m.group(0)
+            found.add((registry, value.upper() if registry in ("ISRCTN", "ANZCTR", "IRCT", "CTRI") else value))
     return found
 
 
@@ -72,6 +91,8 @@ def declared_ids(trial: dict) -> set[tuple[str, str]]:
             if len(row) >= 4 and str(row[1]).startswith("A.5"):  # A.5.x: other registry identifiers
                 texts += [str(v) for v in row[3]]
         texts.append(str((raw.get("summary") or {}).get("sponsor's protocol code number", "")))
+    else:  # national registries keep their other registrations in raw["secondary_ids"]
+        texts += [str(x) for x in raw.get("secondary_ids") or []]
     found = set()
     for text in texts:
         found |= ids_in_text(text)
