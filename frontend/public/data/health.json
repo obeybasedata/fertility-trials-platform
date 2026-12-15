@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-15T15:57:56.127557+00:00",
+ "generated_at": "2026-12-15T16:08:05.700858+00:00",
  "overall": "warn",
  "summary": {
   "fail": 0,
@@ -8,25 +8,25 @@
   "info": 10
  },
  "counts": {
-  "trials": 1244,
-  "unique_trials": 1164,
-  "history": 1252,
-  "drugs": 192,
+  "trials": 1228,
+  "unique_trials": 1148,
+  "history": 1236,
+  "drugs": 180,
   "updates": 8
  },
  "file_sizes_mb": {
   "abstracts.json": 0.0,
-  "companies.json": 0.31,
+  "companies.json": 0.3,
   "drug_enrichment.json": 0.28,
   "drug_info.json": 0.2,
-  "drugs.json": 0.51,
-  "health.json": 0.04,
-  "history.json": 0.7,
+  "drugs.json": 0.47,
+  "health.json": 0.05,
+  "history.json": 0.69,
   "metadata.json": 0.0,
   "news.json": 0.29,
   "publications.json": 0.18,
   "sites.json": 0.42,
-  "trials.json": 19.31
+  "trials.json": 18.87
  },
  "checks": [
   {
@@ -88,7 +88,7 @@
    "group": "Sync",
    "label": "Trials per registry",
    "status": "info",
-   "value": "CTIS 60 · ClinicalTrials.gov 1054 · EudraCT 130",
+   "value": "CTIS 60 · ClinicalTrials.gov 1054 · EudraCT 114",
    "detail": "Records stored from each source registry.",
    "examples": []
   },
@@ -133,7 +133,7 @@
    "group": "Integrity",
    "label": "Same trial in several registries combined",
    "status": "info",
-   "value": "1244 records → 1164 unique trials",
+   "value": "1228 records → 1148 unique trials",
    "detail": "73 trials are registered in more than one registry and are shown once, with all their IDs. Links: 85 by registry numbers listed in a record, 2 by CTIS resubmission number, 2 by identical title only (worth a manual look).",
    "examples": [
     "2024-515590-10-00 = 2020-001069-35",
@@ -256,7 +256,7 @@
    "group": "Scope",
    "label": "Industry-sponsored trials",
    "status": "info",
-   "value": "148 (12%)",
+   "value": "136 (11%)",
    "detail": "Stage 1 focuses on industry trials; academic trials are kept and can be filtered out.",
    "examples": []
   },
@@ -265,8 +265,8 @@
    "group": "Quality",
    "label": "Trials linked to a drug profile",
    "status": "ok",
-   "value": "1100 of 1244",
-   "detail": "144 trials list a drug the catalog does not recognise yet. Add their names to drug_catalog.py.",
+   "value": "1087 of 1228",
+   "detail": "141 trials list a drug the catalog does not recognise yet. Add their names to drug_catalog.py.",
    "examples": [
     "NCT07971561",
     "NCT07947680",
@@ -355,7 +355,7 @@
    "group": "Quality",
    "label": "Named drugs with a US FDA label",
    "status": "info",
-   "value": "139 of 186",
+   "value": "127 of 174",
    "detail": "Drugs without a label may be approved only outside the US, supplements or investigational.",
    "examples": [
     "Corifollitropin alfa",
@@ -366,10 +366,10 @@
     "Myo-inositol",
     "Lutropin alfa (recombinant LH)",
     "DHEA (dehydroepiandrosterone)",
-    "Prednisolone / prednisone",
     "Heparin / LMWH",
     "L-carnitine",
     "Mesenchymal stem cells / exosomes",
+    "Prednisolone / prednisone",
     "Urofollitropin (urinary FSH)",
     "Vitamin D",
     "Coenzyme Q10",
@@ -390,7 +390,7 @@
    "group": "Storage",
    "label": "Data files within GitHub's 100 MB file limit",
    "status": "ok",
-   "value": "19.31 MB",
+   "value": "18.87 MB",
    "detail": "Largest file: trials.json. Split files by registry before any file reaches 100 MB.",
    "examples": []
   },
@@ -744,7 +744,7 @@
    "status": "ok",
    "headline": "Working",
    "notes": [],
-   "records": 130,
+   "records": 114,
    "probe": {
     "agent": "eudract",
     "registry": "EudraCT",
@@ -856,7 +856,7 @@
     {
      "key": "drug_profile",
      "label": "Linked drug profile",
-     "pct": 88,
+     "pct": 89,
      "expected": 50,
      "ok": true
     },
