@@ -87,13 +87,11 @@
       "sponsor_names": [
         "AstraZeneca AB"
       ],
-      "trial_ids": [
-        "2022-001476-33"
-      ],
+      "trial_ids": [],
       "website": null,
       "press_pages": [],
       "investor_pages": [],
-      "note": null,
+      "note": "QC Dec 2026: its only listed trial (2022-001476-33) is a COPD trial, removed. No fertility trial.",
       "alt_sources": []
     },
     {
@@ -101,9 +99,7 @@
       "sponsor_names": [
         "BeiGene, Ltd."
       ],
-      "trial_ids": [
-        "2020-004985-21"
-      ],
+      "trial_ids": [],
       "website": null,
       "press_pages": [
         "https://ir.beonemedicines.com/news-events/pressreleases"
@@ -112,7 +108,7 @@
         "https://ir.beonemedicines.com/events-and-presentations",
         "https://ir.beonemedicines.com/filings-financials/sec-filings"
       ],
-      "note": "Need to verify ID",
+      "note": "QC Dec 2026: its listed trial (2020-004985-21) is a lung-cancer trial, removed. No fertility trial.",
       "alt_sources": []
     },
     {
@@ -189,14 +185,11 @@
       "sponsor_names": [
         "Diurnal Ltd"
       ],
-      "trial_ids": [
-        "2015-000711-40",
-        "2015-005448-32"
-      ],
+      "trial_ids": [],
       "website": null,
       "press_pages": [],
       "investor_pages": [],
-      "note": "Need to verify ID",
+      "note": "QC Dec 2026: its listed trials (2015-000711-40, 2015-005448-32) are congenital adrenal hyperplasia trials, removed.",
       "alt_sources": []
     },
     {
@@ -369,7 +362,9 @@
       "press_pages": [
         "https://www.eipico.com.eg/NWS.aspx?name=Eipico2_news"
       ],
-      "investor_pages": [],
+      "investor_pages": [
+        "https://www.eipico.com.eg/HTML.aspx?name=Eipico3_InvestorRelations"
+      ],
       "note": null,
       "alt_sources": []
     },
@@ -381,10 +376,6 @@
         "GlaxoSmithKline, S.A."
       ],
       "trial_ids": [
-        "2014-001232-11",
-        "2015-002812-33",
-        "2016-000276-23",
-        "2016-001244-19",
         "NCT02703181"
       ],
       "website": "https://www.gsk.com/en-gb/",
@@ -395,7 +386,7 @@
         "https://www.gsk.com/en-gb/investors/quarterly-results/?p=1&ps=4",
         "https://www.gsk.com/en-gb/investors/financial-reports/"
       ],
-      "note": "Only NCT ID is valid rest are not related",
+      "note": "QC Dec 2026: only NCT02703181 (epelsiban, embryo transfer) is a fertility trial; four EudraCT trials (HES, kidney transplant, amyloidosis, asthma) removed.",
       "alt_sources": []
     },
     {
@@ -505,15 +496,11 @@
       "sponsor_names": [
         "Janssen-Cilag International N.V."
       ],
-      "trial_ids": [
-        "2016-001205-16",
-        "2018-004185-34",
-        "NCT03201965"
-      ],
+      "trial_ids": [],
       "website": null,
       "press_pages": [],
       "investor_pages": [],
-      "note": "Need to verify ID",
+      "note": "QC Dec 2026: its listed trials (2016-001205-16, 2018-004185-34, NCT03201965) are myeloma/amyloidosis trials, removed.",
       "alt_sources": []
     },
     {
@@ -777,9 +764,7 @@
       "sponsor_names": [
         "PTC Therapeutics, Inc."
       ],
-      "trial_ids": [
-        "NCT02456103"
-      ],
+      "trial_ids": [],
       "website": "https://www.ptcbio.com/",
       "press_pages": [
         "https://ir.ptcbio.com/press-releases"
@@ -787,7 +772,7 @@
       "investor_pages": [
         "https://ir.ptcbio.com/"
       ],
-      "note": "ID need to verify",
+      "note": "QC Dec 2026: its listed trial (NCT02456103) is a cystic fibrosis trial, removed.",
       "alt_sources": []
     },
     {
@@ -801,7 +786,8 @@
       ],
       "website": "https://en.qilu-pharma.com/",
       "press_pages": [
-        "https://en.qilu-pharma.com/news/1/"
+        "https://en.qilu-pharma.com/news/1/",
+        "https://en.qilu-pharma.com/news_lsit/1.html"
       ],
       "investor_pages": [],
       "note": null,
@@ -981,4 +967,4 @@
       "alt_sources": []
     }
   ]
-}
+}

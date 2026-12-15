@@ -41,3 +41,27 @@ def test_off_topic_titles_are_rejected():
 
 def test_ivf_meaning_heart_condition_is_rejected():
     assert not fertility_relevance(ct("The QUEEN-IVF trial", ["Ventricular Fibrillation"]))[0]
+
+
+def test_contraception_rules_do_not_make_a_trial_about_fertility():
+    from app.relevance import fertility_relevance, strip_contraception
+    # Wording from real EudraCT records (COPD and asthma trials, December 2026 QC review)
+    copd = "o Intrauterine device or intrauterine hormone-releasing system o Male partner sterilization/vasectomy with documentation of azoospermia prior to the female participant's entry into the study"
+    assert "azoospermia" not in strip_contraception(copd)
+    trial = {"registry": "EudraCT", "title": "A randomized study of an inhaled medicine in COPD", "conditions": ["COPD"],
+             "raw": {"fields": [["", "E.3", "Principal inclusion criteria", ["Male participants: a. Vasectomy with documentation of azoospermia. b. Male condom plus partner use of contraception until a cycle of spermatogenesis."]],
+                                ["", "E.1.1", "Medical condition", ["COPD"]]]}}
+    assert fertility_relevance(trial)[0] is False
+
+
+def test_long_condition_descriptions_do_not_count_as_naming_infertility():
+    from app.relevance import fertility_relevance
+    cah = {"registry": "EudraCT", "title": "Phase III study of Chronocort in congenital adrenal hyperplasia",
+           "conditions": ["Congenital adrenal hyperplasia (CAH); a disease of the adrenal cortex characterised by cortisol deficiency, "
+                          "with clinical manifestations such as obesity, insulin resistance and polycystic ovaries, which may contribute to infertility"],
+           "raw": {"fields": []}}
+    assert fertility_relevance(cah)[0] is False
+    art = {"registry": "EudraCT", "title": "Influence of plasma rich in growth factors instilled in the endometrial cavity",
+           "conditions": ["Women in assisted reproduction treatment who receive own or donated embryos and present an endometrial development less than 5 mm despite treatment"],
+           "raw": {"fields": []}}
+    assert fertility_relevance(art)[0] is True

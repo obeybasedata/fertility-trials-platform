@@ -71,6 +71,23 @@ KEYWORD_RE = _pattern(FERTILITY_TERMS)
 CONTEXT_RE = _pattern(CONTEXT_TERMS)
 TEXT_RE = _pattern(TEXT_TERMS)
 OFF_TOPIC_RE = re.compile("|".join((r"\b" + re.escape(t) + r"\b") if t in SHORT else re.escape(t) for t in OFF_TOPIC), re.I)
+# Contraception and sterility requirements ("male partner vasectomised with documented azoospermia",
+# "women of childbearing potential must use …", "no plans to use reproductive techniques such as IVF")
+# mention fertility words in trials about something else (asthma, COPD, cancer …). Such clauses are cut
+# out before the record is read.
+CONTRACEPTION_RE = re.compile(
+    r"contracept|birth control|steril|vasectom|tubal (ligation|occlusion)|salpingectom|hysterectom|oophorectom|"
+    r"childbearing|child-bearing|condom|abstinen|barrier method|intrauterine (device|hormone)|\biud\b|"
+    r"no plans to (utili[sz]e|use|undergo)|not (planning|intending) to (become pregnant|conceive)|"
+    r"anticoncep|esterili|vasectom|preservativo|abstinenc", re.I)
+CLAUSE_SPLIT = re.compile(r"(?<=[.;:!?])\s+|\n+|\s(?=(?:o|-|•|\*|[a-z]\.|\d+\.|\(?[a-z]\))\s)")
+LONG_CONDITION = 150  # longer "condition" texts are descriptions (EudraCT E.1.1), not the condition's name
+
+
+def strip_contraception(text: str) -> str:
+    return " ".join(c for c in CLAUSE_SPLIT.split(text or "") if c and not CONTRACEPTION_RE.search(c))
+
+
 EXCLUSION_SPLIT = re.compile(r"exclusion\s+criteria|non-?inclusion criteria|criteria for exclusion", re.I)
 
 
@@ -94,14 +111,17 @@ def _sections(trial: dict) -> tuple[str, str]:
     proto = raw.get("protocolSection") or {}
     ident = proto.get("identificationModule") or {}
     cond = proto.get("conditionsModule") or {}
-    primary = [trial.get("title", ""), ident.get("officialTitle", ""), *trial.get("conditions", []), *(cond.get("keywords") or [])]
+    conditions = [str(c) for c in trial.get("conditions", [])]
+    long_conditions = [c for c in conditions if len(c) > LONG_CONDITION]
+    primary = [trial.get("title", ""), ident.get("officialTitle", ""), *[c for c in conditions if len(c) <= LONG_CONDITION],
+               *(cond.get("keywords") or [])]
     if proto:  # ClinicalTrials.gov
         desc = proto.get("descriptionModule") or {}
         elig = str((proto.get("eligibilityModule") or {}).get("eligibilityCriteria") or "")
         inclusion = EXCLUSION_SPLIT.split(elig, maxsplit=1)[0]
         rest = [desc.get("briefSummary", ""), desc.get("detailedDescription", ""), inclusion,
                 *_strings(proto.get("armsInterventionsModule")), *_strings(proto.get("outcomesModule"))]
-        return " \n".join(map(str, primary)), " \n".join(map(str, rest)) + "\n[INCLUSION]" + inclusion
+        return " \n".join(map(str, primary)) + "[LONG]" + " \n".join(long_conditions), strip_contraception(" \n".join(map(str, rest + long_conditions))) + "\n[INCLUSION]" + strip_contraception(inclusion)
     # CTIS / EudraCT: read every text field except exclusion criteria (EudraCT code E.4).
     fields = raw.get("fields")
     if isinstance(fields, list):
@@ -111,7 +131,7 @@ def _sections(trial: dict) -> tuple[str, str]:
     else:
         rest = _strings(raw, skip_key=lambda k: "exclusion" in k.lower())
         inclusion = " ".join(s for k, v in _walk(raw) if "inclusion" in k.lower() for s in _strings(v))
-    return " \n".join(map(str, primary)), " \n".join(rest) + "\n[INCLUSION]" + inclusion
+    return " \n".join(map(str, primary)) + "[LONG]" + " \n".join(long_conditions), strip_contraception(" \n".join(rest + long_conditions)) + "\n[INCLUSION]" + strip_contraception(inclusion)
 
 
 def _walk(value: Any, key: str = ""):
@@ -131,8 +151,11 @@ def _terms(regex: re.Pattern, text: str) -> set[str]:
 def fertility_relevance(trial: dict) -> tuple[bool, str]:
     primary, rest = _sections(trial)
     rest_body, _, inclusion = rest.partition("[INCLUSION]")
+    primary, _, long_conditions = primary.partition("[LONG]")
     p_kw = _terms(KEYWORD_RE, primary)
-    p_ctx = _terms(CONTEXT_RE, primary)
+    # Long condition descriptions count for fertility-treatment terms (sperm DNA, assisted reproduction …),
+    # not for a passing "may contribute to infertility" in a description of another disease.
+    p_ctx = _terms(CONTEXT_RE, primary) | _terms(TEXT_RE, strip_contraception(long_conditions))
     off = sorted({m.group(0).lower() for m in OFF_TOPIC_RE.finditer(primary)})
     if p_kw:
         if any(c in primary.lower() for c in ACRONYM_CLASHES) and p_kw <= {"ivf", "icsi", "iui"}:
