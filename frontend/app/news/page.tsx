@@ -2,7 +2,8 @@
 
 import { useMemo } from 'react';
 import { NewsList, UpcomingList, KIND_LABEL } from '../components/News';
-import { Metric, Section, TopBar } from '../components/ui';
+import { DownloadIcon, Metric, Section, TopBar } from '../components/ui';
+import { downloadXlsx } from '../lib/xlsx';
 import type { UpcomingRow } from '../lib/data';
 import { fmtIST, fmtMonth, useDataset, useNews, usePersistentState } from '../lib/data';
 
@@ -46,6 +47,9 @@ export default function NewsPage() {
             <select className="field" value={company} onChange={e => setCompany(e.target.value)} aria-label="Company"><option value="">All companies</option>{companies.map(c => <option key={c}>{c}</option>)}</select>
             <select className="field" value={kind} onChange={e => setKind(e.target.value)} aria-label="Type"><option value="">All types</option>{kinds.map(k => <option key={k} value={k}>{KIND_LABEL[k] || k}</option>)}</select>
             <span className="t-meta">{items.length} {items.length === 1 ? 'article' : 'articles'}</span>
+            <button className="btn" style={{ marginLeft: 'auto' }} disabled={!items.length} onClick={() => downloadXlsx('fertility_news', ['Date', 'Company', 'Title', 'Type', 'Trials', 'Drugs', 'Coming up', 'Link'],
+              items.map(i => [i.date || '', i.company, i.title, i.kinds.join(', '), [...i.trial_ids, ...i.related_trial_ids].join('; '), i.drug_ids.map(d => drugsById.get(d)?.name || d).join('; '),
+                i.upcoming.filter(u => !u.past).map(u => `${u.when}: ${u.text}`).join(' | '), i.url]), 'News')}><DownloadIcon /> Export Excel</button>
           </div>
           <div style={{ padding: '4px 20px 16px' }}>{items.length ? <NewsList items={items} drugsById={drugsById} limit={20} /> : <div className="note">No articles match.</div>}</div>
         </section>

@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { ChangeDetails, changeSummary } from '../components/ChangeLog';
 import { trialHistoryHref, trialHref } from '../components/TrialDetail';
 import { DownloadIcon, Metric, Pager, SearchIcon, TopBar } from '../components/ui';
+import { downloadXlsx } from '../lib/xlsx';
 import type { FieldChange, HistoryItem, Trial } from '../lib/data';
 import { PAGE_SIZE, diffOf, fmtDate, fmtIST, sponsorGroup, useDataset, useHistory, usePersistentState } from '../lib/data';
 
@@ -73,6 +74,11 @@ export default function ChangesPage() {
     const blob = new Blob(['﻿' + [head, ...lines].join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = kind === 'updated' ? 'trial_changes.csv' : 'new_trials.csv'; a.click(); URL.revokeObjectURL(a.href);
   }
+  function exportXlsx() {
+    const rows = filtered.flatMap(r => (r.diff.length ? r.diff : [{ label: kind === 'added' ? 'New trial' : '', before: '', after: '' }])
+      .map(d => [fmtIST(r.h.detected_at), r.h.registry_id, r.h.registry, r.h.title, r.h.sponsor, d.label, String(d.before ?? ''), String(d.after ?? '')]));
+    downloadXlsx(kind === 'updated' ? 'trial_changes' : 'new_trials', ['Detected (IST)', 'Trial ID', 'Registry', 'Title', 'Sponsor', 'Field', 'Before', 'After'], rows, 'Changes');
+  }
 
   let lastDay = '';
   const busy = loading || history === null;
@@ -115,7 +121,8 @@ export default function ChangesPage() {
         <div className="resultline">
           <span>{busy ? 'Loading change history…' : `${filtered.length.toLocaleString('en-IN')} ${kind === 'updated' ? 'change' : 'new trial'}${filtered.length === 1 ? '' : 's'}`}
             {filtersOn && <button className="btn ghost" style={{ height: 26, marginLeft: 6 }} onClick={clear}>Clear filters</button>}</span>
-          <button className="btn" onClick={exportCsv} disabled={!filtered.length}><DownloadIcon /> Export CSV</button>
+          <span style={{ display: 'inline-flex', gap: 8 }}><button className="btn" onClick={exportXlsx} disabled={!filtered.length}><DownloadIcon /> Export Excel</button>
+          <button className="btn ghost" onClick={exportCsv} disabled={!filtered.length}>CSV</button></span>
         </div>
 
         <div className="changes">

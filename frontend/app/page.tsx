@@ -1,11 +1,13 @@
 'use client';
 
+import { FollowButton } from './components/Editing';
+import { downloadXlsx } from './lib/xlsx';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { DrugChips, trialHref } from './components/TrialDetail';
 import { DownloadIcon, Metric, Pager, RegistryIds, SearchIcon, StatusPill, TopBar } from './components/ui';
-import { ACTIVE_STATUSES, PAGE_SIZE, downloadCsv, fmtDate, humanize, phaseLabel, sponsorGroup, sponsorTypeLabel, registrationsOf, str, uniqueTrials, useDataset, usePersistentState } from './lib/data';
+import { ACTIVE_STATUSES, PAGE_SIZE, TRIAL_EXPORT_HEADERS, trialExportRows, downloadCsv, fmtDate, humanize, phaseLabel, sponsorGroup, sponsorTypeLabel, registrationsOf, str, uniqueTrials, useDataset, usePersistentState } from './lib/data';
 
 export default function TrialsPage() {
   const { trials, drugs, metadata, loading, error } = useDataset();
@@ -66,6 +68,9 @@ export default function TrialsPage() {
   // A remembered page can be past the end once the data or filters change: go back to page 1.
   useEffect(() => { if (trials.length && page > 0 && page * PAGE_SIZE >= filtered.length) setPage(0); }, [trials.length, page, filtered.length, setPage]);
   const filtersOn = Boolean(query || registry || sponsorType || status || phase || sponsor || drug);
+  // A saved search stores these filters; the watchlist puts them back and the weekly digest lists new matching trials.
+  const searchSpec = Object.fromEntries(Object.entries({ query, registry, sponsorType, status, phase, sponsor, drug }).filter(([, v]) => v)) as Record<string, string>;
+  const searchLabel = [query && `“${query}”`, drug && (drugNames.get(drug) || drug), sponsor, phase && phaseLabel([phase]), status && humanize(status), sponsorType && sponsorTypeLabel(sponsorType), registry].filter(Boolean).join(' · ') || 'Saved search';
 
   const industryCount = uniqueTrials(trials).filter(t => sponsorGroup(t.sponsor_type) === 'industry').length;
   const activeCount = uniqueTrials(trials).filter(t => ACTIVE_STATUSES.includes(t.status)).length;
@@ -115,7 +120,11 @@ export default function TrialsPage() {
           <div className="resultline">
             <span>{loading ? 'Loading trials…' : `${filtered.length.toLocaleString('en-IN')} ${showRecords ? 'registry record' : 'trial'}${filtered.length === 1 ? '' : 's'}`}{filtersOn && <button className="btn ghost" style={{ height: 26, marginLeft: 6 }} onClick={resetFilters}>Clear filters</button>}
               <label className="check" style={{ marginLeft: 12 }} title="By default a trial registered in several registries is shown once, with all its IDs"><input type="checkbox" checked={showRecords} onChange={e => { setShowRecords(e.target.checked); setPage(0); }} /> Show each registry record separately</label></span>
-            <button className="btn" onClick={() => downloadCsv(filtered, drugNames)} disabled={!filtered.length}><DownloadIcon /> Export CSV</button>
+            <span style={{ display: 'inline-flex', gap: 8 }}>
+              {filtersOn && <FollowButton kind="search" target={JSON.stringify(searchSpec)} label={searchLabel} />}
+              <button className="btn" onClick={() => downloadXlsx('fertility_trials', TRIAL_EXPORT_HEADERS, trialExportRows(filtered, drugNames), 'Trials')} disabled={!filtered.length}><DownloadIcon /> Export Excel</button>
+              <button className="btn ghost" onClick={() => downloadCsv(filtered, drugNames)} disabled={!filtered.length}>CSV</button>
+            </span>
           </div>
           <div style={{ overflowX: 'auto' }}>
             <table className="table">

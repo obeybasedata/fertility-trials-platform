@@ -142,6 +142,21 @@ workflow therefore has three safety layers:
 When code is pushed on a day that was already synced, the run re-publishes the saved data with the new
 code (`python -m app.sync_job --export-only`, about 2 minutes) instead of syncing again.
 
+## Companies, follow, weekly digest, Excel (Phase 1)
+
+- **Companies** (`/companies/`, `/company/?id=`): every sponsor becomes one company, however the
+  registries spell it (`backend/app/companies.py`; hand-checked spellings in
+  `backend/data/sponsor_aliases.json`, the industry sheet in `company_sources.json`).
+- **Follow**: signed-in users follow trials, drugs, companies and saved searches (trials page,
+  after filtering). Stored in the Supabase `follows` table; see **Watchlist** in the top bar.
+  Only addresses in the `editors` table may change drug profiles; other accounts can only follow.
+  Make someone an editor in the SQL Editor: `insert into public.editors (email) values ('name@example.com');`
+- **Weekly digest** (`.github/workflows/weekly-digest.yml`, Mondays 08:47 IST): one email per user
+  (Resend) and a team summary (Slack). Settings in GitHub: variable `SUPABASE_URL`, secret
+  `SUPABASE_SERVICE_ROLE_KEY`, secret `RESEND_API_KEY` + variable `DIGEST_FROM`, secret
+  `SLACK_WEBHOOK_URL`. Without them the job only writes previews (download them from the run page).
+- **Excel export** on the trials, drugs, companies, news, change history and company pages.
+
 ## Company news agent
 
 `backend/app/news_agent.py` reads the press-release and investor pages listed in

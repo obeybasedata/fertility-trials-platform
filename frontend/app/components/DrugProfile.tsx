@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Drug, NewsItem, SourceRef, Trial, UpcomingRow } from '../lib/data';
-import { PAGE_SIZE, downloadCsv, drugHref, fmtDate, humanize, newsForDrug, phaseLabel, primaryOf, sponsorGroup, sponsorTypeLabel, str, useNews, usePersistentState } from '../lib/data';
+import { PAGE_SIZE, TRIAL_EXPORT_HEADERS, trialExportRows, drugHref, fmtDate, humanize, newsForDrug, phaseLabel, primaryOf, sponsorGroup, sponsorTypeLabel, str, useNews, usePersistentState } from '../lib/data';
 import { NewsList, UpcomingList } from './News';
 import { Publications } from './Publications';
 import { Abstracts } from './Abstracts';
@@ -16,7 +16,8 @@ import {
   hiddenKeys, isActive, isRecruiting, milestonesOf, nextMilestone, participantsOf, resolveField, resultsOf, stageOf,
 } from '../lib/drugmeta';
 import type { FieldDef, MilestoneRow, Origin, ResultEntry } from '../lib/drugmeta';
-import { AddItemModal, EditFieldModal, HiddenEntries, HistoryList, Modal, VerifyControl } from './Editing';
+import { AddItemModal, EditFieldModal, FollowButton, HiddenEntries, HistoryList, Modal, VerifyControl } from './Editing';
+import { downloadXlsx } from '../lib/xlsx';
 import { trialHref } from './TrialDetail';
 import { BackIcon, BarList, DownloadIcon, ExternalIcon, Facts, Metric, Pager, RegistryIds, SearchIcon, Section, StatusPill, YearColumns } from './ui';
 import type { BarDatum } from './ui';
@@ -60,7 +61,7 @@ function FieldValue({ value }: { value: unknown }) {
 
 export function DrugProfile({ drug, trialsById, drugsById }: { drug: Drug; trialsById: Map<string, Trial>; drugsById: Map<string, Drug> }) {
   const ed = useEditing();
-  const canEdit = ed.configured && Boolean(ed.email);
+  const canEdit = ed.configured && Boolean(ed.email) && ed.isEditor;
   const edits = ed.editsFor(drug.id);
   const latest = (field: string) => ed.latest(drug.id, field);
   const [editing, setEditing] = useState<{ field: string; label: string; current: unknown; multiline?: boolean } | null>(null);
@@ -177,7 +178,7 @@ export function DrugProfile({ drug, trialsById, drugsById }: { drug: Drug; trial
         <button className="linklike" onClick={() => setShowHistory(true)}>Edit history ({edits.length})</button>
       </span>
     </div>}
-    {ed.configured && !ed.email && <div className="t-meta" style={{ margin: '0 0 12px' }}>Editors: use <strong>Editor sign-in</strong> at the top right to edit, add, remove or verify anything on this profile.</div>}
+    {ed.configured && !ed.email && <div className="t-meta" style={{ margin: '0 0 12px' }}>Editors: use <strong>Sign in</strong> at the top right to edit, add, remove or verify anything on this profile.</div>}
 
     {/* ---------- Header ---------- */}
     <section className="card profile-head">
@@ -204,7 +205,8 @@ export function DrugProfile({ drug, trialsById, drugsById }: { drug: Drug; trial
       </div>
       <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', flexWrap: 'wrap' }}>
         <button className="btn" onClick={() => document.getElementById('drug-trials')?.scrollIntoView({ behavior: 'smooth' })}>View trials</button>
-        <button className="btn" onClick={() => downloadCsv(trials, drugNames, `${drug.id}_trials.csv`)}><DownloadIcon /> Export trials</button>
+        <FollowButton kind="drug" target={drug.id} label={drug.name} />
+        <button className="btn" onClick={() => downloadXlsx(`${drug.id}_trials`, TRIAL_EXPORT_HEADERS, trialExportRows(trials, drugNames), 'Trials')}><DownloadIcon /> Export trials</button>
       </div>
     </section>
 

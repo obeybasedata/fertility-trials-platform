@@ -68,3 +68,57 @@ grant usage on schema public to anon, authenticated;
 grant select on public.drug_edits, public.drug_items to anon, authenticated;
 grant insert on public.drug_edits, public.drug_items to authenticated;
 grant update (hidden, updated_at) on public.drug_items to authenticated;
+
+-- 6. Phase 1 (December 2026): editors list, follows and the weekly digest.
+--    Run this whole file again in the SQL Editor; it only adds what is missing.
+
+-- Who may change drug profiles. Everyone who already has an account becomes an editor once;
+-- accounts you create later for clients can follow items but cannot edit until you add them here:
+--   insert into public.editors (email) values ('name@example.com');
+create table if not exists public.editors (
+  email      text primary key,
+  added_at   timestamptz not null default now()
+);
+insert into public.editors (email)
+  select lower(email) from auth.users where email is not null
+  on conflict do nothing;
+alter table public.editors enable row level security;
+drop policy if exists "see own editor row" on public.editors;
+create policy "see own editor row" on public.editors for select to authenticated
+  using (email = lower(auth.jwt() ->> 'email'));
+grant select on public.editors to authenticated;
+
+create or replace function public.is_editor() returns boolean
+  language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.editors where email = lower(auth.jwt() ->> 'email'));
+$$;
+
+drop policy if exists "editors add edits" on public.drug_edits;
+create policy "editors add edits" on public.drug_edits for insert to authenticated
+  with check (public.is_editor() and editor = auth.jwt() ->> 'email');
+drop policy if exists "editors add items" on public.drug_items;
+create policy "editors add items" on public.drug_items for insert to authenticated
+  with check (public.is_editor() and editor = auth.jwt() ->> 'email');
+drop policy if exists "editors update items" on public.drug_items;
+create policy "editors update items" on public.drug_items for update to authenticated
+  using (public.is_editor()) with check (public.is_editor());
+
+-- What each signed-in user follows (trial, drug, company or a saved search); the weekly digest reads it.
+create table if not exists public.follows (
+  id          bigint generated always as identity primary key,
+  user_id     uuid        not null default auth.uid() references auth.users (id) on delete cascade,
+  email       text        not null default (auth.jwt() ->> 'email'),
+  kind        text        not null check (kind in ('trial', 'drug', 'company', 'search')),
+  target      text        not null,
+  label       text        not null default '',
+  created_at  timestamptz not null default now(),
+  unique (user_id, kind, target)
+);
+alter table public.follows enable row level security;
+drop policy if exists "own follows read" on public.follows;
+create policy "own follows read" on public.follows for select to authenticated using (user_id = auth.uid());
+drop policy if exists "own follows add" on public.follows;
+create policy "own follows add" on public.follows for insert to authenticated with check (user_id = auth.uid());
+drop policy if exists "own follows remove" on public.follows;
+create policy "own follows remove" on public.follows for delete to authenticated using (user_id = auth.uid());
+grant select, insert, delete on public.follows to authenticated;

@@ -4,8 +4,9 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Drug, Trial } from '../lib/data';
-import { arr, cleanText, diffOf, drugHref, registrationsOf, fmtDate, fmtIST, humanize, obj, path, newsForTrial, phaseLabel, sponsorGroup, sponsorTypeLabel, str, useHistory, useNews } from '../lib/data';
+import { arr, cleanText, companyHref, diffOf, drugHref, registrationsOf, fmtDate, fmtIST, humanize, obj, path, newsForTrial, phaseLabel, sponsorGroup, sponsorTypeLabel, str, useHistory, useNews } from '../lib/data';
 import { ChangeDetails, changeSummary } from './ChangeLog';
+import { FollowButton } from './Editing';
 import { NewsList, UpcomingList } from './News';
 import { Criteria, ExternalIcon, Facts, StatusPill } from './ui';
 
@@ -100,7 +101,7 @@ export function TrialDetail({ trial, drugsById }: { trial: Trial; drugsById: Map
   const euOv = obj(trial.raw.overview);
   const euSummary = obj(trial.raw.summary);
   const details: Array<[string, ReactNode]> = eu ? [
-    ['Sponsor', trial.sponsor],
+    ['Sponsor', trial.company_id ? <Link href={companyHref(trial.company_id)}>{trial.sponsor}</Link> : trial.sponsor],
     ['Sponsor type', trial.registry === 'CTIS' ? str(euOv.sponsorType) || sponsorTypeLabel(trial.sponsor_type) : sponsorTypeLabel(trial.sponsor_type)],
     ['Phase', phaseLabel(trial.phase)],
     ['Countries', trial.country_names.join(', ') || '—'],
@@ -109,7 +110,7 @@ export function TrialDetail({ trial, drugsById }: { trial: Trial; drugsById: Map
     ['National authority', str(euSummary['national competent authority']) || '—'],
     ['Therapeutic area', arr(euOv.therapeuticAreas).map(str).join('; ') || '—'],
   ] : [
-    ['Sponsor', trial.sponsor], ['Sponsor type', sponsorTypeLabel(trial.sponsor_type)],
+    ['Sponsor', trial.company_id ? <Link href={companyHref(trial.company_id)}>{trial.sponsor}</Link> : trial.sponsor], ['Sponsor type', sponsorTypeLabel(trial.sponsor_type)],
     ['Collaborators', arr(sponsorM.collaborators).map(x => str(obj(x).name)).join(', ') || '—'],
     ['Responsible party', [str(path(sponsorM, 'responsibleParty.investigatorFullName')), str(path(sponsorM, 'responsibleParty.investigatorAffiliation'))].filter(Boolean).join(', ') || humanize(str(path(sponsorM, 'responsibleParty.type'))) || '—'],
     ['Phase', phaseLabel(trial.phase)], ['Study type', humanize(trial.study_type)],
@@ -146,6 +147,7 @@ export function TrialDetail({ trial, drugsById }: { trial: Trial; drugsById: Map
           <span className="tag plain">{trial.registry}</span>
         </div>
         <div className="trial-actions">
+          <FollowButton kind="trial" target={trial.registry_id} label={trial.title.slice(0, 140)} />
           <button className="btn" onClick={copyLink}>{copied ? 'Link copied' : 'Copy link'}</button>
           <a className="btn primary" href={trial.source_url} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>View on {trial.registry} <ExternalIcon /></a>
         </div>
@@ -153,7 +155,7 @@ export function TrialDetail({ trial, drugsById }: { trial: Trial; drugsById: Map
       <h1>{trial.title}</h1>
       {str(ident.officialTitle) && str(ident.officialTitle) !== trial.title && <p className="official">{str(ident.officialTitle)}</p>}
       <div className="hero-meta">
-        <span><em>Sponsor</em>{trial.sponsor}</span>
+        <span><em>Sponsor</em>{trial.company_id ? <Link href={companyHref(trial.company_id)}>{trial.sponsor}</Link> : trial.sponsor}</span>
         <span><em>Phase</em>{phaseLabel(trial.phase)}</span>
         <span><em>Study type</em>{humanize(trial.study_type) || '—'}</span>
         {trial.country_names.length > 0 && <span><em>Countries</em>{trial.country_names.length > 3 ? `${trial.country_names.slice(0, 3).join(', ')} +${trial.country_names.length - 3}` : trial.country_names.join(', ')}</span>}

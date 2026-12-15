@@ -10,6 +10,7 @@ import { BASE_PATH, PAGE_SIZE, drugHref, primaryOf, sponsorGroup, str, useDatase
 import { approvalsOf, defaultClassification, hiddenKeys, isActive, isRecruiting, milestonesOf, nextMilestone, resolveField, STAGES, stageOf } from '../lib/drugmeta';
 import type { MilestoneRow } from '../lib/drugmeta';
 import { useEditing, valueText } from '../lib/editing';
+import { downloadXlsx } from '../lib/xlsx';
 
 export default function DrugsPage() {
   return <Suspense fallback={null}><DrugsInner /></Suspense>;
@@ -100,6 +101,10 @@ function DrugList({ drugs, trialsById, loading }: { drugs: Drug[]; trialsById: M
     const blob = new Blob(['﻿' + [head.join(','), ...lines].join('\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'fertility_drug_pipeline.csv'; a.click(); URL.revokeObjectURL(a.href);
   }
+  function exportXlsx() {
+    downloadXlsx('fertility_drug_pipeline', ['Drug', 'Class', 'Development stage', 'Approved', 'Regulatory status', 'Company', 'Next milestone', 'Trials', 'Active trials', 'Recruiting', 'Industry trials', 'Profile'],
+      filtered.map(r => [r.d.name, r.d.cls, r.stage.label, r.approvals.text || 'No', r.regStatus, r.company, r.next ? `${r.next.label}: ${r.next.title}` : '', r.total, r.active, r.recruiting, r.industry, `${location.origin}${BASE_PATH}${drugHref(r.d.id)}`]), 'Drugs');
+  }
 
   return <>
     <div className="page-head">
@@ -144,7 +149,8 @@ function DrugList({ drugs, trialsById, loading }: { drugs: Drug[]; trialsById: M
         <span style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
           <label className="check"><input type="checkbox" checked={hideGeneric} onChange={e => { setHideGeneric(e.target.checked); reset(); }} /> Named drugs only</label>
           <div className="segmented"><button className={view === 'cards' ? 'on' : ''} onClick={() => changeView('cards')}>Cards</button><button className={view === 'table' ? 'on' : ''} onClick={() => changeView('table')}>Table</button></div>
-          <button className="btn" onClick={exportCsv}><DownloadIcon /> Export</button>
+          <button className="btn" onClick={exportXlsx}><DownloadIcon /> Export Excel</button>
+          <button className="btn ghost" onClick={exportCsv}>CSV</button>
         </span>
       </div>
       {view === 'cards' ? <div className="dcards">

@@ -19,6 +19,7 @@ from app.health import build_health
 from app.news_agent import run_news_agent
 from app.publications import run_publications
 from app.abstracts import build_abstracts
+from app.companies import build_companies
 
 # Each registry runs as its own agent so the health page can report on each one.
 SYNC_AGENTS = ("clinicaltrials.gov", "ctis", "eudract")
@@ -188,6 +189,8 @@ def export_static_data(fetch_drug_info: bool = True, run: dict | list[dict] | No
              for r in _previous_runs()]
     runs = current_runs + older
     last_success = next((r for r in runs if r.get("completed_at") and not r.get("error")), None)
+    companies = build_companies(trials, drugs)  # also sets trial["company_id"]
+    _write_json(PUBLIC_DATA / "companies.json", companies)
     _write_json(PUBLIC_DATA / "drugs.json", drugs)
     _write_json(PUBLIC_DATA / "abstracts.json", build_abstracts(drugs, trials))
     _write_json(PUBLIC_DATA / "trials.json", trials)

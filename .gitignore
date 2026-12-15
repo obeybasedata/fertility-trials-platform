@@ -4,8 +4,10 @@ backend/data/*
 !backend/data/excluded_trials.json
 !backend/data/company_sources.json
 !backend/data/conference_abstracts.json
+!backend/data/sponsor_aliases.json
 frontend/node_modules/
 frontend/.next/
 frontend/.env.local
 __pycache__/
 *.py[cod]
+backend/digest_preview/

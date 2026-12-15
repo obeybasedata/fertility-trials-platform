@@ -10,7 +10,7 @@ export const PAGE_SIZE = 25;
 export type Obj = Record<string, unknown>;
 export type Trial = {
   registry: string; registry_id: string; title: string; status: string;
-  sponsor: string; sponsor_type: string; conditions: string[];
+  sponsor: string; sponsor_type: string; conditions: string[]; company_id?: string;
   interventions: Array<Obj>; phase: string[]; study_type: string;
   start_date?: string | null; completion_date?: string | null;
   first_posted?: string | null; last_updated?: string | null;
@@ -227,6 +227,19 @@ export function diffOf(h: HistoryItem): FieldChange[] {
 }
 
 /* ---------- CSV ---------- */
+export const TRIAL_EXPORT_HEADERS = ['Trial ID', 'NCT ID', 'CTIS ID', 'EudraCT ID', 'Title', 'Status', 'Phase', 'Sponsor', 'Sponsor type', 'Drugs', 'Conditions', 'Interventions', 'Study type', 'Start date', 'Completion date', 'First posted', 'Last updated', 'Countries', 'Link'];
+
+/** One spreadsheet row per trial, in the TRIAL_EXPORT_HEADERS order. */
+export function trialExportRows(rows: Trial[], drugNames: Map<string, string>): string[][] {
+  const ids = (t: Trial, reg: string) => registrationsOf(t).filter(r => r.registry === reg).map(r => r.id).join('; ');
+  return rows.map(t => [
+    t.registry_id, ids(t, 'ClinicalTrials.gov'), ids(t, 'CTIS'), ids(t, 'EudraCT'), t.title, humanize(t.status), phaseLabel(t.phase), t.sponsor, sponsorTypeLabel(t.sponsor_type),
+    (t.drug_ids || []).map(id => drugNames.get(id) || id).join('; '),
+    t.conditions.join('; '), t.interventions.map(i => `${str(i.name)} (${humanize(str(i.type))})`).join('; '),
+    humanize(t.study_type), t.start_date || '', t.completion_date || '', t.first_posted || '', t.last_updated || '', t.country_names.join('; '), t.source_url || '',
+  ]);
+}
+
 export function downloadCsv(rows: Trial[], drugNames: Map<string, string>, filename = 'fertility_trials.csv') {
   const headers = ['Trial ID', 'NCT ID', 'CTIS ID', 'EudraCT ID', 'Title', 'Status', 'Phase', 'Sponsor', 'Sponsor type', 'Drugs', 'Conditions', 'Interventions', 'Study type', 'Start date', 'Completion date', 'First posted', 'Last updated', 'Countries', 'Link'];
   const quote = (v: unknown) => `"${String(v ?? '').replaceAll('"', '""')}"`;
@@ -335,4 +348,50 @@ export function oneMilestonePerTrial(rows: RegistryMilestone[]): RegistryMilesto
     if (!cur || (m.event.startsWith('Primary') && !cur.event.startsWith('Primary'))) best.set(m.group_id, m);
   }
   return [...best.values()];
+}
+
+/* ---------- Companies (companies.json: one company per sponsor, however the registries spell it) ---------- */
+export type Company = {
+  id: string; name: string; type: string; industry: boolean; spellings: string[];
+  trial_ids: string[]; collab_trial_ids: string[]; active: number;
+  drugs: Array<{ id: string; name: string; trials: number }>; phases: Record<string, number>; countries: string[];
+  first_year: string | null; last_update: string | null; website: string; press_pages: string[]; investor_pages: string[];
+  note: string; in_sheet: boolean;
+};
+
+export function useCompanies() {
+  const [companies, setCompanies] = useState<Company[] | null>(null);
+  useEffect(() => { loadJson<Company[]>('companies').then(setCompanies).catch(() => setCompanies([])); }, []);
+  return companies;
+}
+
+export const companyHref = (id: string) => `/company/?id=${encodeURIComponent(id)}`;
+
+/* ---------- Saved searches (trials page filters) ---------- */
+export type SearchSpec = { query?: string; registry?: string; sponsorType?: string; status?: string; phase?: string; sponsor?: string; drug?: string };
+
+/** Same filters as the trials page, for the watchlist and the weekly digest. */
+export function matchesSearch(t: Trial, s: SearchSpec, drugNames: Map<string, string>): boolean {
+  const regs = registrationsOf(t);
+  if (s.registry && !regs.some(r => r.registry === s.registry)) return false;
+  if (s.sponsorType && sponsorGroup(t.sponsor_type) !== s.sponsorType) return false;
+  if (s.status && t.status !== s.status) return false;
+  if (s.phase && !(t.phase || []).includes(s.phase)) return false;
+  if (s.sponsor && t.sponsor !== s.sponsor) return false;
+  if (s.drug && !(t.drug_ids || []).includes(s.drug)) return false;
+  if (s.query) {
+    const q = s.query.trim().toLowerCase();
+    const text = [...regs.map(r => r.id), t.title, t.sponsor, ...t.conditions, ...t.interventions.map(i => str(i.name)), ...(t.drug_ids || []).map(id => drugNames.get(id) || '')].join(' ').toLowerCase();
+    if (!text.includes(q)) return false;
+  }
+  return true;
+}
+
+/** Put a saved search back into the trials page filters (stored in this browser). */
+export function restoreSearch(s: SearchSpec) {
+  const keys = ['query', 'registry', 'sponsorType', 'status', 'phase', 'sponsor', 'drug'] as const;
+  try {
+    for (const k of keys) window.localStorage.setItem(`ftt:trials.${k}`, JSON.stringify(s[k] || ''));
+    window.localStorage.setItem('ftt:trials.page', '0');
+  } catch { /* storage unavailable */ }
 }

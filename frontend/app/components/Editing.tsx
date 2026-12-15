@@ -3,8 +3,9 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { fmtIST } from '../lib/data';
+import Link from 'next/link';
 import { REMOVED, checkOf, isRemoved, useEditing, valueText } from '../lib/editing';
-import type { Edit, Item, ItemKind } from '../lib/editing';
+import type { Edit, FollowKind, Item, ItemKind } from '../lib/editing';
 import { CloseIcon } from './ui';
 
 export function Modal({ title, onClose, children, wide = false }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
@@ -17,27 +18,60 @@ export function Modal({ title, onClose, children, wide = false }: { title: strin
   </>;
 }
 
-/** "Editor sign-in" in the top bar; hidden when editing is not set up. */
+/** "Sign in" in the top bar (editors and clients who follow items); hidden when Supabase is not set up. */
 export function SignInControl() {
   const ed = useEditing();
   const [open, setOpen] = useState(false);
+  if (!ed.configured) return null;
+  if (ed.email) return <span className="signin">
+    <Link href="/watchlist/" className="watch-link">Watchlist{ed.follows.length ? ` (${ed.follows.length})` : ''}</Link>
+    {' · '}{ed.email}{ed.isEditor && <span className="tag plain" style={{ marginLeft: 4 }}>Editor</span>}
+    {' '}<button className="linklike" onClick={() => ed.signOut()}>Sign out</button>
+  </span>;
+  return <>
+    <button className="btn" style={{ height: 30 }} onClick={() => setOpen(true)}>Sign in</button>
+    {open && <SignInModal onClose={() => setOpen(false)} />}
+  </>;
+}
+
+export function SignInModal({ onClose, reason }: { onClose: () => void; reason?: string }) {
+  const ed = useEditing();
   const [mail, setMail] = useState('');
   const [pw, setPw] = useState('');
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
+  return <Modal title="Sign in" onClose={onClose}>
+    <form onSubmit={async e => { e.preventDefault(); setBusy(true); const err = await ed.signIn(mail, pw); setBusy(false); if (err) setMsg(err); else { onClose(); setPw(''); } }}>
+      {reason && <p style={{ marginTop: 0 }}>{reason}</p>}
+      <label className="form-row"><span>Email</span><input className="field" type="email" autoComplete="username" value={mail} onChange={e => setMail(e.target.value)} required /></label>
+      <label className="form-row"><span>Password</span><input className="field" type="password" autoComplete="current-password" value={pw} onChange={e => setPw(e.target.value)} required /></label>
+      {msg && <div className="form-error">{msg}</div>}
+      <div className="form-actions"><button className="btn primary" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button></div>
+      <p className="t-meta">Accounts are created by the site owner. Signed-in users can follow trials, drugs, companies and searches and get a weekly email; editors can also change drug profiles. Viewing the site needs no account.</p>
+    </form>
+  </Modal>;
+}
+
+/** Follow / Following toggle for a trial, drug, company or saved search. */
+export function FollowButton({ kind, target, label, small }: { kind: FollowKind; target: string; label: string; small?: boolean }) {
+  const ed = useEditing();
+  const [signIn, setSignIn] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
   if (!ed.configured) return null;
-  if (ed.email) return <span className="signin">{ed.email} <button className="linklike" onClick={() => ed.signOut()}>Sign out</button></span>;
+  const f = ed.following(kind, target);
+  async function toggle() {
+    if (!ed.email) { setSignIn(true); return; }
+    setBusy(true);
+    const err = f ? await ed.unfollow(f.id) : await ed.follow(kind, target, label);
+    setBusy(false); setMsg(err || '');
+  }
   return <>
-    <button className="btn" style={{ height: 30 }} onClick={() => setOpen(true)}>Editor sign-in</button>
-    {open && <Modal title="Editor sign-in" onClose={() => setOpen(false)}>
-      <form onSubmit={async e => { e.preventDefault(); setBusy(true); const err = await ed.signIn(mail, pw); setBusy(false); if (err) setMsg(err); else { setOpen(false); setPw(''); } }}>
-        <label className="form-row"><span>Email</span><input className="field" type="email" autoComplete="username" value={mail} onChange={e => setMail(e.target.value)} required /></label>
-        <label className="form-row"><span>Password</span><input className="field" type="password" autoComplete="current-password" value={pw} onChange={e => setPw(e.target.value)} required /></label>
-        {msg && <div className="form-error">{msg}</div>}
-        <div className="form-actions"><button className="btn primary" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button></div>
-        <p className="t-meta">Editor accounts are created by the site owner in Supabase. Viewing the site needs no account.</p>
-      </form>
-    </Modal>}
+    <button className={`btn follow-btn ${f ? 'on' : ''}`} style={small ? { height: 28 } : undefined} disabled={busy} onClick={toggle}
+      title={f ? 'You get this in your weekly digest. Click to stop following.' : 'Get changes and news about this in your weekly digest'}>
+      {f ? '★ Following' : '☆ Follow'}</button>
+    {msg && <span className="form-error" style={{ marginLeft: 6 }}>{msg}</span>}
+    {signIn && <SignInModal onClose={() => setSignIn(false)} reason="Sign in to follow and get a weekly digest of changes and news." />}
   </>;
 }
 

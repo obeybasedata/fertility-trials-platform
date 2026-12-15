@@ -24,8 +24,16 @@ export type Edit = { id: number; drug_id: string; field: string; value: unknown;
 export type ItemKind = 'milestone' | 'result' | 'trial' | 'news' | 'upcoming';
 export type Item = { id: number; drug_id: string; kind: ItemKind; data: Record<string, unknown>; hidden: boolean; editor: string; created_at: string };
 
+export type FollowKind = 'trial' | 'drug' | 'company' | 'search';
+export type Follow = { id: number; kind: FollowKind; target: string; label: string; created_at: string };
 type Ctx = {
   configured: boolean; ready: boolean; email: string | null; error: string;
+  /** Signed in and listed in the editors table: may change drug profiles. */
+  isEditor: boolean;
+  follows: Follow[];
+  following: (kind: FollowKind, target: string) => Follow | undefined;
+  follow: (kind: FollowKind, target: string, label: string) => Promise<string | null>;
+  unfollow: (id: number) => Promise<string | null>;
   editsFor: (drugId: string) => Edit[];
   latest: (drugId: string, field: string) => Edit | undefined;
   itemsFor: (drugId: string, kind: ItemKind) => Item[];
@@ -44,6 +52,8 @@ export function EditingProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<Item[]>([]);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState('');
+  const [isEditor, setIsEditor] = useState(false);
+  const [follows, setFollows] = useState<Follow[]>([]);
   const configured = CONFIGURED;
 
   const load = useCallback(async () => {
@@ -59,6 +69,20 @@ export function EditingProvider({ children }: { children: ReactNode }) {
     setItems((i.data as Item[]) || []);
     setReady(true);
   }, []);
+
+  const loadMine = useCallback(async (mail: string | null) => {
+    const p = sb();
+    if (!p || !mail) { setIsEditor(false); setFollows([]); return; }
+    const c = await p;
+    const [ed, fo] = await Promise.all([
+      c.from('editors').select('email').limit(1),
+      c.from('follows').select('id,kind,target,label,created_at').order('created_at', { ascending: false }),
+    ]);
+    // Older databases have no editors table yet: everyone signed in may edit, as before.
+    setIsEditor(ed.error ? true : (ed.data || []).length > 0);
+    setFollows(fo.error ? [] : (fo.data as Follow[]) || []);
+  }, []);
+  useEffect(() => { loadMine(email); }, [email, loadMine]);
 
   useEffect(() => {
     load();
@@ -77,7 +101,20 @@ export function EditingProvider({ children }: { children: ReactNode }) {
     const byDrug = new Map<string, Edit[]>();
     edits.forEach(e => { if (!byDrug.has(e.drug_id)) byDrug.set(e.drug_id, []); byDrug.get(e.drug_id)!.push(e); });
     return {
-      configured, ready, email, error,
+      configured, ready, email, error, isEditor, follows,
+      following: (kind, target) => follows.find(f => f.kind === kind && f.target === target),
+      async follow(kind, target, label) {
+        const p = sb(); if (!p) return 'Following is not set up.'; const c = await p;
+        const { error: err } = await c.from('follows').insert({ kind, target, label });
+        if (!err) await loadMine(email);
+        return err ? err.message : null;
+      },
+      async unfollow(id) {
+        const p = sb(); if (!p) return 'Following is not set up.'; const c = await p;
+        const { error: err } = await c.from('follows').delete().eq('id', id);
+        if (!err) await loadMine(email);
+        return err ? err.message : null;
+      },
       editsFor: id => byDrug.get(id) || [],
       latest: (id, field) => (byDrug.get(id) || []).find(e => e.field === field),
       itemsFor: (id, kind) => items.filter(i => i.drug_id === id && i.kind === kind && !i.hidden),
@@ -107,7 +144,7 @@ export function EditingProvider({ children }: { children: ReactNode }) {
         return err ? err.message : null;
       },
     };
-  }, [configured, ready, email, error, edits, items, load]);
+  }, [configured, ready, email, error, isEditor, follows, edits, items, load, loadMine]);
 
   return <EditingContext.Provider value={value}>{children}</EditingContext.Provider>;
 }

@@ -1,0 +1,309 @@
+{
+ "_about": "Registry sponsor spellings mapped to one company, with its organisation type. Add a line when a new spelling of a known company appears.",
+ "aliases": {
+  "AB-BIOTICS": {
+   "company": "AB-Biotics",
+   "type": "Pharma / biotech"
+  },
+  "AbbVie": {
+   "company": "AbbVie",
+   "type": "Pharma / biotech"
+  },
+  "Abbott": {
+   "company": "Abbott",
+   "type": "Pharma / biotech"
+  },
+  "Abbott Laboratories GmbH": {
+   "company": "Abbott",
+   "type": "Pharma / biotech"
+  },
+  "Alphamab Jilin Co., Ltd.": {
+   "company": "Alphamab (Jilin)",
+   "type": "Pharma / biotech"
+  },
+  "Bharat Serums and Vaccines Limited": {
+   "company": "Bharat Serums and Vaccines",
+   "type": "Pharma / biotech"
+  },
+  "Bio Genuine (Shanghai) Biotech Co., Ltd.": {
+   "company": "Bio Genuine (Shanghai) Biotech",
+   "type": "Pharma / biotech"
+  },
+  "Biosearch S.A.": {
+   "company": "Biosearch S.A.",
+   "type": "Pharma / biotech"
+  },
+  "Centre Oscar Lambret": {
+   "company": "Centre Oscar Lambret",
+   "type": "Clinic / hospital"
+  },
+  "Changchun GeneScience Pharmaceutical Co., Ltd.": {
+   "company": "Changchun GeneScience Pharmaceutical (GenSci)",
+   "type": "Pharma / biotech"
+  },
+  "Clinique Ovo": {
+   "company": "Clinique Ovo",
+   "type": "Clinic / hospital"
+  },
+  "Datamap": {
+   "company": "Datamap",
+   "type": "CRO / research services"
+  },
+  "Dexa Medica Group": {
+   "company": "Dexa Medica",
+   "type": "Pharma / biotech"
+  },
+  "Diurnal Ltd": {
+   "company": "Diurnal",
+   "type": "Pharma / biotech"
+  },
+  "Egymedicalpedia": {
+   "company": "Egymedicalpedia",
+   "type": "CRO / research services"
+  },
+  "Fairhaven Health": {
+   "company": "Fairhaven Health",
+   "type": "Pharma / biotech"
+  },
+  "Ferring Pharmaceuticals": {
+   "company": "Ferring Pharmaceuticals",
+   "type": "Pharma / biotech"
+  },
+  "Ferring Pharmaceuticals A/S": {
+   "company": "Ferring Pharmaceuticals",
+   "type": "Pharma / biotech"
+  },
+  "Fertility Center of Las Vegas": {
+   "company": "Fertility Center of Las Vegas",
+   "type": "Clinic / hospital"
+  },
+  "Finox AG": {
+   "company": "Finox AG",
+   "type": "Pharma / biotech"
+  },
+  "Flinders Fertility": {
+   "company": "Flinders Fertility",
+   "type": "Clinic / hospital"
+  },
+  "Gedeon Richter Ltd.": {
+   "company": "Gedeon Richter",
+   "type": "Pharma / biotech"
+  },
+  "Gedeon Richter Plc.": {
+   "company": "Gedeon Richter",
+   "type": "Pharma / biotech"
+  },
+  "Gema Biotech S.A.": {
+   "company": "Gema Biotech",
+   "type": "Pharma / biotech"
+  },
+  "Genuine Research Center, Egypt": {
+   "company": "Genuine Research Center (Egypt)",
+   "type": "CRO / research services"
+  },
+  "Granata Bio Corporation": {
+   "company": "Granata Bio",
+   "type": "Pharma / biotech"
+  },
+  "Guerbet": {
+   "company": "Guerbet",
+   "type": "Pharma / biotech"
+  },
+  "Halim Fertility Center": {
+   "company": "Halim Fertility Center",
+   "type": "Clinic / hospital"
+  },
+  "Hamad Medical Corporation": {
+   "company": "Hamad Medical Corporation",
+   "type": "Clinic / hospital"
+  },
+  "Herbarium Laboratorio Botanico Ltda": {
+   "company": "Herbarium Laboratório Botânico",
+   "type": "Pharma / biotech"
+  },
+  "IBSA Institut Biochimique SA": {
+   "company": "IBSA Institut Biochimique",
+   "type": "Pharma / biotech"
+  },
+  "IBSA, Institut Biochimique, S.A.": {
+   "company": "IBSA Institut Biochimique",
+   "type": "Pharma / biotech"
+  },
+  "IVFarma LLC": {
+   "company": "IVFarma",
+   "type": "Pharma / biotech"
+  },
+  "Igenomix": {
+   "company": "Igenomix",
+   "type": "Diagnostics / lab services"
+  },
+  "Isifer AB": {
+   "company": "Isifer AB",
+   "type": "Pharma / biotech"
+  },
+  "Jiangsu Hansoh Pharmaceutical Co., Ltd.": {
+   "company": "Jiangsu Hansoh Pharmaceutical",
+   "type": "Pharma / biotech"
+  },
+  "Jiangsu HengRui Medicine Co., Ltd.": {
+   "company": "Jiangsu Hengrui Medicine",
+   "type": "Pharma / biotech"
+  },
+  "LG Chem": {
+   "company": "LG Chem (incl. LG Life Sciences)",
+   "type": "Pharma / biotech"
+  },
+  "LG Life Sciences": {
+   "company": "LG Chem (incl. LG Life Sciences)",
+   "type": "Pharma / biotech"
+  },
+  "Liliana Berenice Ramírez Domínguez": {
+   "company": "Liliana Berenice Ramírez Domínguez",
+   "type": "Individual"
+  },
+  "Livio Falun": {
+   "company": "Livio Falun",
+   "type": "Clinic / hospital"
+  },
+  "Lo.Li.Pharma s.r.l": {
+   "company": "Lo.Li. Pharma",
+   "type": "Pharma / biotech"
+  },
+  "Luye Pharma Group Ltd.": {
+   "company": "Luye Pharma Group",
+   "type": "Pharma / biotech"
+  },
+  "Merck Healthcare KGaA, Darmstadt, Germany, an affiliate of Merck KGaA, Darmstadt, Germany": {
+   "company": "Merck KGaA, Darmstadt (EMD Serono)",
+   "type": "Pharma / biotech"
+  },
+  "Merck KGaA, Darmstadt, Germany": {
+   "company": "Merck KGaA, Darmstadt (EMD Serono)",
+   "type": "Pharma / biotech"
+  },
+  "Merck Sharp & Dohme LLC": {
+   "company": "Merck Sharp & Dohme (MSD)",
+   "type": "Pharma / biotech"
+  },
+  "Merck, S.L., Spain": {
+   "company": "Merck KGaA, Darmstadt (EMD Serono)",
+   "type": "Pharma / biotech"
+  },
+  "Mereo BioPharma 2 Limited": {
+   "company": "Mereo BioPharma",
+   "type": "Pharma / biotech"
+  },
+  "MinaPharm Pharmaceuticals": {
+   "company": "Minapharm Pharmaceuticals",
+   "type": "Pharma / biotech"
+  },
+  "Myovant Sciences GmbH": {
+   "company": "Myovant Sciences",
+   "type": "Pharma / biotech"
+  },
+  "Newlife Fertility Centre": {
+   "company": "Newlife Fertility Centre",
+   "type": "Clinic / hospital"
+  },
+  "NextFertility": {
+   "company": "NextFertility",
+   "type": "Clinic / hospital"
+  },
+  "Novartis": {
+   "company": "Novartis",
+   "type": "Pharma / biotech"
+  },
+  "OXOLIFE": {
+   "company": "Oxolife",
+   "type": "Pharma / biotech"
+  },
+  "ObsEva S.A.": {
+   "company": "ObsEva",
+   "type": "Pharma / biotech"
+  },
+  "ObsEva SA": {
+   "company": "ObsEva",
+   "type": "Pharma / biotech"
+  },
+  "Organon and Co": {
+   "company": "Organon",
+   "type": "Pharma / biotech"
+  },
+  "Oxolife S.L.": {
+   "company": "Oxolife",
+   "type": "Pharma / biotech"
+  },
+  "PRA Health Sciences": {
+   "company": "PRA Health Sciences",
+   "type": "CRO / research services"
+  },
+  "PT. Prodia Stem Cell Indonesia": {
+   "company": "Prodia Stem Cell Indonesia",
+   "type": "Pharma / biotech"
+  },
+  "Pacira Pharmaceuticals, Inc": {
+   "company": "Pacira Pharmaceuticals",
+   "type": "Pharma / biotech"
+  },
+  "PharmEvo Pvt Ltd": {
+   "company": "PharmEvo",
+   "type": "Pharma / biotech"
+  },
+  "Prokrea BCN S.L.": {
+   "company": "Prokrea BCN",
+   "type": "Pharma / biotech"
+  },
+  "Prokrea BCN, S.L.": {
+   "company": "Prokrea BCN",
+   "type": "Pharma / biotech"
+  },
+  "Prokrea Bcn S.L.": {
+   "company": "Prokrea BCN",
+   "type": "Pharma / biotech"
+  },
+  "Qilu Pharmaceutical Co., Ltd.": {
+   "company": "Qilu Pharmaceutical",
+   "type": "Pharma / biotech"
+  },
+  "ReproNovo ApS": {
+   "company": "ReproNovo",
+   "type": "Pharma / biotech"
+  },
+  "ReproNovo SA": {
+   "company": "ReproNovo",
+   "type": "Pharma / biotech"
+  },
+  "Roche Pharma AG": {
+   "company": "Roche",
+   "type": "Pharma / biotech"
+  },
+  "Sclnow Biotechnology Co., Ltd.": {
+   "company": "Sclnow Biotechnology",
+   "type": "Pharma / biotech"
+  },
+  "Shandong TheraWisdom Biopharma Co., Ltd.": {
+   "company": "Shandong TheraWisdom Biopharma",
+   "type": "Pharma / biotech"
+  },
+  "Shanghai iCELL Biotechnology Co., Ltd, Shanghai, China": {
+   "company": "Shanghai iCELL Biotechnology",
+   "type": "Pharma / biotech"
+  },
+  "Suzhou Centergene Pharmaceuticals Co.,Ltd.": {
+   "company": "Suzhou Centergene Pharmaceuticals",
+   "type": "Pharma / biotech"
+  },
+  "Syntax for Science, S.L": {
+   "company": "Syntax for Science",
+   "type": "CRO / research services"
+  },
+  "Vida Fertility Institute": {
+   "company": "Vida Fertility Institute",
+   "type": "Clinic / hospital"
+  },
+  "Watson Pharmaceuticals": {
+   "company": "Watson Pharmaceuticals",
+   "type": "Pharma / biotech"
+  }
+ }
+}
