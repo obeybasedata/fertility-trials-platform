@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-15T13:18:11.596914+00:00",
+ "generated_at": "2026-12-15T13:43:26.691384+00:00",
  "overall": "warn",
  "summary": {
   "fail": 0,
@@ -10,9 +10,9 @@
  "counts": {
   "trials": 1244,
   "unique_trials": 1164,
-  "history": 1248,
+  "history": 1252,
   "drugs": 192,
-  "updates": 4
+  "updates": 8
  },
  "file_sizes_mb": {
   "abstracts.json": 0.0,
@@ -20,8 +20,8 @@
   "drug_enrichment.json": 0.28,
   "drug_info.json": 0.2,
   "drugs.json": 0.48,
-  "health.json": 0.05,
-  "history.json": 0.69,
+  "health.json": 0.04,
+  "history.json": 0.7,
   "metadata.json": 0.0,
   "news.json": 0.29,
   "publications.json": 0.18,
