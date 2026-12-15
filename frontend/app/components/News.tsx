@@ -33,6 +33,7 @@ export function NewsList({ items, drugsById, trialIds, drugId, limit = 6, onHide
   items: NewsItem[]; drugsById: Map<string, Drug>; trialIds?: Set<string>; drugId?: string; limit?: number; onHide?: (item: NewsItem) => void;
 }) {
   const [all, setAll] = useState(false);
+  const [reading, setReading] = useState<string | null>(null);
   const shown = all ? items : items.slice(0, limit);
   return <div className="news-list">
     {shown.map(item => <article key={item.id} className="news-item">
@@ -47,8 +48,17 @@ export function NewsList({ items, drugsById, trialIds, drugId, limit = 6, onHide
       {item.brief?.what ? <div className="news-brief">
         <p className="news-what">{item.brief.what}</p>
         {item.brief.points.length > 0 && <ul>{item.brief.points.map((p, i) => <li key={i}>{p}</li>)}</ul>}
-        <a className="news-more" href={item.url} target="_blank" rel="noreferrer">Read full article <ExternalIcon /></a>
       </div> : item.summary && <p className="news-summary">{item.summary.length > 260 ? item.summary.slice(0, 260) + '…' : item.summary}</p>}
+      <div className="news-actions">
+        {item.full?.length
+          ? <button className="news-more linklike" aria-expanded={reading === item.id} onClick={() => setReading(reading === item.id ? null : item.id)}>{reading === item.id ? 'Hide full article' : 'Read full article'}</button>
+          : <a className="news-more" href={item.url} target="_blank" rel="noreferrer">Read full article on {host(item.url)} <ExternalIcon /></a>}
+      </div>
+      {reading === item.id && item.full && <div className="news-full">
+        {item.full.map((p, i) => p.h ? <h4 key={i}>{p.t}</h4> : <p key={i}>{p.t}</p>)}
+        <p className="t-meta news-full-source">Press release published by {item.company}{item.date ? ` on ${fmtDate(item.date)}` : ''}. Original: <a href={item.url} target="_blank" rel="noreferrer">{host(item.url)} <ExternalIcon /></a></p>
+        <button className="linklike news-more" onClick={() => setReading(null)}>Hide full article</button>
+      </div>}
       <div className="news-why">
         <span>{item.impact_reason ? <><strong>Why it matters:</strong> {item.impact_reason}. </> : null}{reason(item, { trialIds, drugId }, drugsById)}</span>
         {!drugId && item.drug_ids.filter(d => drugsById.has(d)).map(d => <Link key={d} href={drugHref(d)} className="drug-chip">{drugsById.get(d)!.name}</Link>)}

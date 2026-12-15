@@ -40,7 +40,7 @@ NEWS_FILE = PUBLIC_DATA / "news.json"
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
       "Chrome/124.0 Safari/537.36 FertilityTrialsNewsAgent/1.0")
-RULES_VERSION = 4  # 4: articles get a short summary (news_summary.py); raise when matching rules change: saved articles are then read again under the new rules
+RULES_VERSION = 5  # 5: companies' own press releases keep their full text; 4: articles get a short summary (news_summary.py); raise when matching rules change: saved articles are then read again under the new rules
 TIMEOUT = httpx.Timeout(25.0, connect=15.0)
 MAX_NEW_ARTICLES_PER_COMPANY = 30   # articles read per company per night (first run reads the newest)
 OLDEST_YEAR = 2015                   # stage-1 scope
@@ -665,12 +665,54 @@ def read_article(html: str, url: str) -> dict:
     for tag in soup(["script", "style", "noscript", "header", "footer", "nav", "form", "aside", "svg"]):
         tag.decompose()
     node = soup.find("article") or soup.find("main") or soup.body or soup
+    paragraphs = article_paragraphs(node)
     text = clean(node.get_text(" "))
     if len(text) < 400 and soup.body:
         text = clean(soup.body.get_text(" "))
     if not published:
         published = parse_date(text[:600])
-    return {"title": title, "summary": summary, "date": published, "text": text[:30000]}
+    return {"title": title, "summary": summary, "date": published, "text": text[:30000], "paragraphs": paragraphs}
+
+
+BLOCK_TAGS = ["h2", "h3", "h4", "p", "li", "blockquote"]
+FULL_TEXT_END = re.compile(r"^(Forward[- ]looking statements?|Cautionary (?:note|statement)|Safe harbou?r|Media (?:contacts?|enquiries|inquiries)|"
+                           r"Investor (?:contacts?|relations contact)|Press contacts?|Contacts?:|For (?:further|more) information|Disclaimer\b|References\b|#{3})", re.I)
+FULL_TEXT_MAX = 15000
+
+
+def article_paragraphs(node) -> list[dict]:
+    """The article's paragraphs and sub-headings, in order: [{"t": text}, {"h": 1, "t": heading}, …]."""
+    out: list[dict] = []
+    seen: set[str] = set()
+    for el in node.find_all(BLOCK_TAGS):
+        if el.find(BLOCK_TAGS):
+            continue  # a block holding other blocks (a list item with paragraphs) is read through them
+        t = clean(el.get_text(" "))
+        heading = el.name in ("h2", "h3", "h4")
+        if not t or t in seen or (len(t) < 25 and not heading) or len(t) > 4000:
+            continue
+        seen.add(t)
+        out.append({"h": 1, "t": t} if heading else {"t": ("• " + t) if el.name == "li" else t})
+    return out
+
+
+def full_article(title: str, paragraphs: list[dict]) -> list[dict] | None:
+    """Readable full text of a press release: its paragraphs up to the disclaimers and media contacts."""
+    out, size = [], 0
+    for p in paragraphs:
+        t = p["t"]
+        if FULL_TEXT_END.match(t.lstrip("• ")):
+            break
+        if not out and clean(t).lower() == clean(title).lower():
+            continue  # the headline repeated as the first block
+        out.append(p)
+        size += len(t)
+        if size > FULL_TEXT_MAX:
+            out.append({"t": "…"})
+            break
+    while out and out[-1].get("h"):
+        out.pop()  # no heading left dangling at the end
+    return out if sum(len(p["t"]) for p in out if not p.get("h")) >= 300 else None
 
 
 # ----------------------------------------------------------------- registry milestones
@@ -932,6 +974,8 @@ async def _company_run(client, company: dict, matchers: dict, checked: dict, ite
             # Short summary for readers: what happened + key facts, from the article's own sentences.
             "brief": summarize_article(title, body, list(hit["drugs"].values()) + list(hit["trials"])
                                        + [h.split("trial name ", 1)[1] for h in hit["trials"].values() if h.startswith("trial name ")]),
+            # The full text is kept only for the company's own press releases; other publishers' articles are linked.
+            "full": full_article(title, art.get("paragraphs") or []) if _own_site(company, c["url"]) else None,
             "found_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         }
         status["matched"] += 1

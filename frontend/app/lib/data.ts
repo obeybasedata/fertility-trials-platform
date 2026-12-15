@@ -305,6 +305,8 @@ export type NewsItem = {
   upcoming: NewsUpcoming[]; found_at: string;
   /** How much the article matters (rule-based, with the reason shown). */ impact?: 'high' | 'medium' | 'low'; impact_reason?: string;
   /** Short summary from the article's own sentences: what happened + up to 3 key facts. */ brief?: { what: string; points: string[] };
+  /** Full text, kept only for the company's own press releases (other publishers are linked). */
+  full?: Array<{ h?: number; t: string }> | null;
 };
 export type RegistryMilestone = {
   trial_id: string; group_id: string; title: string; sponsor: string; sponsor_type?: string; drug_ids: string[];

@@ -296,3 +296,22 @@ def test_articles_get_a_short_summary():
     assert any("31.2%" in p for p in r["points"]) and any("second half of 2026" in p for p in r["points"])
     assert not any("delighted" in p or "leader in" in p for p in [r["what"], *r["points"]])
     assert summarize_article("x", "") == {"what": "", "points": []}
+
+
+def test_full_text_kept_only_for_own_press_releases():
+    from app.news_agent import _own_site, full_article, read_article
+    html = ("<html><body><nav>Menu</nav><article><h1>Example Pharma announces results</h1>"
+            "<p>Geneva, March 12, 2026 – Example Pharma today announced positive topline results from the Phase 3 STAR trial of drug X in women undergoing IVF.</p>"
+            "<h2>About the STAR trial</h2><ul><li>The study enrolled 600 women at 40 sites in Europe, and the primary endpoint was ongoing pregnancy.</li></ul>"
+            "<p>The trial met its primary endpoint, with an ongoing pregnancy rate of 31.2% versus 25.0% with placebo, the company said today.</p>"
+            "<p>Forward-looking statements: this release contains statements about the future.</p><p>Media contacts: press@example.com</p>"
+            "</article></body></html>")
+    art = read_article(html, "https://example.com/news/star")
+    full = full_article(art["title"], art["paragraphs"])
+    texts = [p["t"] for p in full]
+    assert texts[0].startswith("Geneva, March 12, 2026") and {"h": 1, "t": "About the STAR trial"} in full
+    assert any(t.startswith("• The study enrolled 600 women") for t in texts)
+    assert not any("Forward-looking" in t or "press@example.com" in t for t in texts)
+    company = {"website": "https://www.example.com/", "press_pages": ["https://www.example.com/news"]}
+    assert _own_site(company, "https://example.com/news/star") and not _own_site(company, "https://www.hindustantimes.com/x")
+    assert full_article("t", [{"t": "Too short to be an article."}]) is None
