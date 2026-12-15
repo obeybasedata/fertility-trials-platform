@@ -1,11 +1,11 @@
 {
- "generated_at": "2026-12-15T13:43:26.691384+00:00",
+ "generated_at": "2026-12-15T15:57:56.127557+00:00",
  "overall": "warn",
  "summary": {
   "fail": 0,
   "warn": 1,
   "ok": 19,
-  "info": 7
+  "info": 10
  },
  "counts": {
   "trials": 1244,
@@ -19,12 +19,13 @@
   "companies.json": 0.31,
   "drug_enrichment.json": 0.28,
   "drug_info.json": 0.2,
-  "drugs.json": 0.48,
+  "drugs.json": 0.51,
   "health.json": 0.04,
   "history.json": 0.7,
   "metadata.json": 0.0,
   "news.json": 0.29,
   "publications.json": 0.18,
+  "sites.json": 0.42,
   "trials.json": 19.31
  },
  "checks": [
@@ -418,6 +419,60 @@
    "status": "ok",
    "value": "Working",
    "detail": "Probe, last run and data quality all passed.",
+   "examples": []
+  },
+  {
+   "id": "agent_isrctn",
+   "group": "Agents",
+   "label": "ISRCTN agent working properly",
+   "status": "info",
+   "value": "Not run yet",
+   "detail": "No live probe result for this sync. No data collected yet; this agent runs on the next sync.",
+   "examples": []
+  },
+  {
+   "id": "agent_irct",
+   "group": "Agents",
+   "label": "IRCT agent working properly",
+   "status": "info",
+   "value": "Not run yet",
+   "detail": "No live probe result for this sync. No data collected yet; this agent runs on the next sync.",
+   "examples": []
+  },
+  {
+   "id": "agent_anzctr",
+   "group": "Agents",
+   "label": "ANZCTR agent working properly",
+   "status": "info",
+   "value": "Not run yet",
+   "detail": "No live probe result for this sync. No data collected yet; this agent runs on the next sync.",
+   "examples": []
+  },
+  {
+   "id": "agent_chictr",
+   "group": "Agents",
+   "label": "ChiCTR agent working properly",
+   "status": "blocked",
+   "value": "Blocked by the registry",
+   "detail": "Blocked: ChiCTR's firewall (Alibaba Cloud WAF) rejects automated requests. Collection starts once ChiCTR grants data access.",
+   "examples": []
+  },
+  {
+   "id": "agent_ctri",
+   "group": "Agents",
+   "label": "CTRI agent working properly",
+   "status": "blocked",
+   "value": "Blocked by the registry",
+   "detail": "Blocked: every CTRI search needs a captcha, and trial pages open only from a search. Collection starts once ICMR/CTRI grants data access.",
+   "examples": []
+  },
+  {
+   "id": "agent_jrct",
+   "group": "Agents",
+   "label": "jRCT agent working properly",
+   "status": "blocked",
+   "value": "Offline",
+   "detail": "Offline: Japan's ministry shut jRCT down on 4 Dec 2026 after unauthorised access. Checked again every night.",
    "examples": []
   }
  ],
@@ -813,6 +868,276 @@
      "ok": true
     }
    ]
+  },
+  {
+   "key": "isrctn",
+   "name": "ISRCTN",
+   "registry": "ISRCTN",
+   "source": "UK · official ISRCTN API",
+   "status": "info",
+   "headline": "Not run yet",
+   "notes": [
+    "No live probe result for this sync.",
+    "No data collected yet; this agent runs on the next sync."
+   ],
+   "records": 0,
+   "probe": null,
+   "last_run": null,
+   "previous_found": null,
+   "completeness": [
+    {
+     "key": "title",
+     "label": "Title",
+     "pct": null,
+     "expected": 99,
+     "ok": true
+    },
+    {
+     "key": "sponsor",
+     "label": "Sponsor",
+     "pct": null,
+     "expected": 90,
+     "ok": true
+    },
+    {
+     "key": "status",
+     "label": "Known status",
+     "pct": null,
+     "expected": 50,
+     "ok": true
+    },
+    {
+     "key": "phase",
+     "label": "Phase",
+     "pct": null,
+     "expected": 60,
+     "ok": true
+    },
+    {
+     "key": "conditions",
+     "label": "Conditions",
+     "pct": null,
+     "expected": 90,
+     "ok": true
+    },
+    {
+     "key": "medicine",
+     "label": "Named medicine",
+     "pct": null,
+     "expected": 90,
+     "ok": true
+    },
+    {
+     "key": "drug_profile",
+     "label": "Linked drug profile",
+     "pct": null,
+     "expected": 50,
+     "ok": true
+    },
+    {
+     "key": "first_posted",
+     "label": "First-posted date",
+     "pct": null,
+     "expected": 95,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "key": "irct",
+   "name": "IRCT",
+   "registry": "IRCT",
+   "source": "Iran · English registry pages (Persian text translated)",
+   "status": "info",
+   "headline": "Not run yet",
+   "notes": [
+    "No live probe result for this sync.",
+    "No data collected yet; this agent runs on the next sync."
+   ],
+   "records": 0,
+   "probe": null,
+   "last_run": null,
+   "previous_found": null,
+   "completeness": [
+    {
+     "key": "title",
+     "label": "Title",
+     "pct": null,
+     "expected": 99,
+     "ok": true
+    },
+    {
+     "key": "sponsor",
+     "label": "Sponsor",
+     "pct": null,
+     "expected": 90,
+     "ok": true
+    },
+    {
+     "key": "status",
+     "label": "Known status",
+     "pct": null,
+     "expected": 50,
+     "ok": true
+    },
+    {
+     "key": "phase",
+     "label": "Phase",
+     "pct": null,
+     "expected": 60,
+     "ok": true
+    },
+    {
+     "key": "conditions",
+     "label": "Conditions",
+     "pct": null,
+     "expected": 90,
+     "ok": true
+    },
+    {
+     "key": "medicine",
+     "label": "Named medicine",
+     "pct": null,
+     "expected": 90,
+     "ok": true
+    },
+    {
+     "key": "drug_profile",
+     "label": "Linked drug profile",
+     "pct": null,
+     "expected": 50,
+     "ok": true
+    },
+    {
+     "key": "first_posted",
+     "label": "First-posted date",
+     "pct": null,
+     "expected": 95,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "key": "anzctr",
+   "name": "ANZCTR",
+   "registry": "ANZCTR",
+   "source": "Australia & New Zealand · registry search download",
+   "status": "info",
+   "headline": "Not run yet",
+   "notes": [
+    "No live probe result for this sync.",
+    "No data collected yet; this agent runs on the next sync."
+   ],
+   "records": 0,
+   "probe": null,
+   "last_run": null,
+   "previous_found": null,
+   "completeness": [
+    {
+     "key": "title",
+     "label": "Title",
+     "pct": null,
+     "expected": 99,
+     "ok": true
+    },
+    {
+     "key": "sponsor",
+     "label": "Sponsor",
+     "pct": null,
+     "expected": 90,
+     "ok": true
+    },
+    {
+     "key": "status",
+     "label": "Known status",
+     "pct": null,
+     "expected": 50,
+     "ok": true
+    },
+    {
+     "key": "phase",
+     "label": "Phase",
+     "pct": null,
+     "expected": 60,
+     "ok": true
+    },
+    {
+     "key": "conditions",
+     "label": "Conditions",
+     "pct": null,
+     "expected": 90,
+     "ok": true
+    },
+    {
+     "key": "medicine",
+     "label": "Named medicine",
+     "pct": null,
+     "expected": 90,
+     "ok": true
+    },
+    {
+     "key": "drug_profile",
+     "label": "Linked drug profile",
+     "pct": null,
+     "expected": 50,
+     "ok": true
+    },
+    {
+     "key": "first_posted",
+     "label": "First-posted date",
+     "pct": null,
+     "expected": 95,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "key": "chictr",
+   "name": "ChiCTR",
+   "registry": "ChiCTR",
+   "source": "China · blocked for automated reading",
+   "status": "blocked",
+   "headline": "Blocked by the registry",
+   "notes": [
+    "Blocked: ChiCTR's firewall (Alibaba Cloud WAF) rejects automated requests. Collection starts once ChiCTR grants data access."
+   ],
+   "records": 0,
+   "probe": null,
+   "last_run": null,
+   "previous_found": null,
+   "completeness": []
+  },
+  {
+   "key": "ctri",
+   "name": "CTRI",
+   "registry": "CTRI",
+   "source": "India · captcha on every search",
+   "status": "blocked",
+   "headline": "Blocked by the registry",
+   "notes": [
+    "Blocked: every CTRI search needs a captcha, and trial pages open only from a search. Collection starts once ICMR/CTRI grants data access."
+   ],
+   "records": 0,
+   "probe": null,
+   "last_run": null,
+   "previous_found": null,
+   "completeness": []
+  },
+  {
+   "key": "jrct",
+   "name": "jRCT",
+   "registry": "jRCT",
+   "source": "Japan · registry offline since 4 Dec 2026",
+   "status": "blocked",
+   "headline": "Offline",
+   "notes": [
+    "Offline: Japan's ministry shut jRCT down on 4 Dec 2026 after unauthorised access. Checked again every night."
+   ],
+   "records": 0,
+   "probe": null,
+   "last_run": null,
+   "previous_found": null,
+   "completeness": []
   }
  ],
  "runs": [
