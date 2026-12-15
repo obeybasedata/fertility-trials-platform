@@ -12,7 +12,7 @@ import { Abstracts } from './Abstracts';
 import { checkOf, isRemoved, useEditing, valueText } from '../lib/editing';
 import type { Edit, ItemKind } from '../lib/editing';
 import {
-  CLASSIFICATIONS, CONTINENT_NAMES, FIELDS, FIELD_LABELS, STAGES, approvalsOf, continentsOf, defaultClassification,
+  CLASSIFICATIONS, CONTINENT_NAMES, FIELDS, FIELD_LABELS, SECTION_CHECKS, STAGES, approvalsOf, continentsOf, defaultClassification,
   hiddenKeys, isActive, isRecruiting, milestonesOf, nextMilestone, participantsOf, resolveField, resultsOf, stageOf,
 } from '../lib/drugmeta';
 import type { FieldDef, MilestoneRow, Origin, ResultEntry } from '../lib/drugmeta';
@@ -41,7 +41,6 @@ function countBy<T>(items: T[], key: (item: T) => string | string[]): Map<string
 const ranked = (m: Map<string, number>): BarDatum[] => [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([label, value]) => ({ label, value }));
 const ORIGIN_TEXT: Record<Origin, string> = { edited: 'Edited', research: 'Researched', auto: 'Automatic', none: '', removed: 'Removed' };
 /** Parts of a profile an editor can cross-check, besides each field. */
-const SECTION_CHECKS: Array<[string, string]> = [['summary', 'Product summary'], ['section:milestones', 'Milestones'], ['section:news', 'Company news'], ['section:upcoming', 'Coming up'], ['section:efficacy', 'Efficacy results'], ['section:safety', 'Safety results'], ['section:trials', 'Trial list'], ['section:label', 'FDA label information']];
 
 export function StageBar({ index, label }: { index: number; label?: string }) {
   return <div className="stagebar" title={label} aria-label={`Development stage: ${label || 'unknown'}`}>

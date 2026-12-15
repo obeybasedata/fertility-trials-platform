@@ -69,8 +69,10 @@ KEY_FIELDS = [  # normalised fields shown first, in plain words
     ("country_names", "Countries"), ("interventions", "Drugs / interventions"),
 ]
 # Registry fields that only repeat a key field above.
-DUPLICATE_RAW = re.compile(r"(overallStatus|startDateStruct|completionDateStruct|primaryCompletionDateStruct\.type|briefTitle|"
-                           r"conditionsModule\.conditions|designModule\.phases|registry_status|ctStatus|ctPublicStatusCode|trialCountries)", re.I)
+# Matched as whole path parts: "completionDateStruct" must not also hide "primaryCompletionDateStruct"
+# (the primary completion date is not one of the key fields, so its changes are listed).
+DUPLICATE_RAW = re.compile(r"(^|\.)(overallStatus|startDateStruct|completionDateStruct|briefTitle|"
+                           r"conditionsModule\.conditions|designModule\.phases|registry_status|ctStatus|ctPublicStatusCode|trialCountries)(\.|$)", re.I)
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 LONG_TEXT = 140
 
@@ -80,6 +82,8 @@ def _fmt_date(v: str) -> str:
     if not m:
         return v
     y, mo, d = m.groups()
+    if not 1 <= int(mo) <= 12:
+        return v  # registries sometimes hold placeholder dates such as 2019-00: shown as written
     return f"{int(d)} {MONTHS[int(mo) - 1]} {y}" if d else f"{MONTHS[int(mo) - 1]} {y}"
 
 

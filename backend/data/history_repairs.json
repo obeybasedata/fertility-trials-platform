@@ -1,0 +1,120 @@
+[
+ {
+  "registry": "ClinicalTrials.gov",
+  "registry_id": "NCT06635538",
+  "title": "One-shot Ovarian Stimulation Protocol (One-shot)",
+  "sponsor": "Fundación Santiago Dexeus Font",
+  "change_type": "updated",
+  "detected_at": "2026-12-08T17:34:06.936565+00:00",
+  "source_last_updated": null,
+  "changed_fields": [
+   "source.derivedSection.miscInfoModule.versionHolder",
+   "source.protocolSection.referencesModule.references",
+   "source.protocolSection.statusModule.lastUpdatePostDateStruct.date",
+   "source.protocolSection.statusModule.lastUpdateSubmitDate",
+   "source.protocolSection.statusModule.statusVerifiedDate"
+  ],
+  "diff": [
+   {
+    "section": "Registry record",
+    "label": "References › References",
+    "kind": "list",
+    "added": [
+     "Donno V, Grau S, Garcia-Martinez S, Rodriguez I, Polyzos NP. The one-shot protocol: a novel single-injection strategy for ovarian stimulation. A prospective pilot study. Reprod Biomed Online. 2026 Oct 1;54(1):106014. doi: 10.1016/j.rbmo.2026.106014. Online ahead of print. · 43008356 · RESULT"
+    ],
+    "removed": [],
+    "before": "10 items",
+    "after": "11 items"
+   }
+  ],
+  "summary": "References › References: 1 added",
+  "repair_note": "Restored on 2026-12-15 from the saved daily data: this change was detected but later dropped from the log."
+ },
+ {
+  "registry": "EudraCT",
+  "registry_id": "2018-003106-29",
+  "title": "Feasibility and efficacy of a new ovarian stimulation regimen with RANDom start, use of corifollitropin alpha and progestin protocol for Oocyte donorS",
+  "sponsor": "CHI Créteil",
+  "change_type": "updated",
+  "detected_at": "2026-12-09T18:18:16.679306+00:00",
+  "source_last_updated": null,
+  "changed_fields": [
+   "source.fields"
+  ],
+  "diff": [
+   {
+    "section": "Key details",
+    "label": "Start date",
+    "kind": "value",
+    "before": "17 Jan 2019",
+    "after": "20 Jan 2019"
+   },
+   {
+    "section": "Registry record",
+    "label": "Date of Competent Authority Decision",
+    "kind": "value",
+    "before": "17 Jan 2019",
+    "after": "20 Jan 2019"
+   }
+  ],
+  "summary": "Start date: 17 Jan 2019 → 20 Jan 2019 · Date of Competent Authority Decision: 17 Jan 2019 → 20 Jan 2019",
+  "repair_note": "Restored on 2026-12-15 from the saved daily data: this change was detected but later dropped from the log."
+ },
+ {
+  "registry": "EudraCT",
+  "registry_id": "2018-003106-29",
+  "title": "Feasibility and efficacy of a new ovarian stimulation regimen with RANDom start, use of corifollitropin alpha and progestin protocol for Oocyte donorS",
+  "sponsor": "CHI Créteil",
+  "change_type": "updated",
+  "detected_at": "2026-12-10T08:06:42.749100+00:00",
+  "source_last_updated": null,
+  "changed_fields": [
+   "source.fields"
+  ],
+  "diff": [
+   {
+    "section": "Key details",
+    "label": "Start date",
+    "kind": "value",
+    "before": "20 Jan 2019",
+    "after": "17 Jan 2019"
+   },
+   {
+    "section": "Registry record",
+    "label": "Date of Competent Authority Decision",
+    "kind": "value",
+    "before": "20 Jan 2019",
+    "after": "17 Jan 2019"
+   }
+  ],
+  "summary": "Start date: 20 Jan 2019 → 17 Jan 2019 · Date of Competent Authority Decision: 20 Jan 2019 → 17 Jan 2019",
+  "repair_note": "Restored on 2026-12-15 from the saved daily data: this change was detected but later dropped from the log."
+ },
+ {
+  "registry": "ClinicalTrials.gov",
+  "registry_id": "NCT05343572",
+  "title": "Bone Marrow Derived Stem Cells Mobilization for Treatment of Abnormal Endometrium",
+  "sponsor": "Hugh Taylor",
+  "change_type": "updated",
+  "detected_at": "2026-12-11T16:27:03+00:00",
+  "source_last_updated": null,
+  "changed_fields": [
+   "source.derivedSection.miscInfoModule.versionHolder",
+   "source.protocolSection.statusModule.lastUpdatePostDateStruct.date",
+   "source.protocolSection.statusModule.lastUpdateSubmitDate",
+   "source.protocolSection.statusModule.primaryCompletionDateStruct.date",
+   "source.protocolSection.statusModule.statusVerifiedDate"
+  ],
+  "diff": [
+   {
+    "section": "Registry record",
+    "label": "Primary completion date › Date",
+    "kind": "value",
+    "before": "Dec 2026",
+    "after": "Dec 2027"
+   }
+  ],
+  "summary": "Primary completion date › Date: Dec 2026 → Dec 2027",
+  "repair_note": "Added on 2026-12-15: a rule wrongly hid primary completion date changes."
+ }
+]

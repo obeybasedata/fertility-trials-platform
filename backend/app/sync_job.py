@@ -117,7 +117,12 @@ def restore_static_state() -> None:
             for r in conn.execute("SELECT registry,registry_id,change_type,detected_at,changed_fields_json FROM trial_history")
         }
         keep_ids = not existing_history
-        for item in sorted(history, key=lambda h: (h.get("id") or 0, h.get("detected_at") or "")):
+        # Changes that were detected but later lost from the log are added back from a small repair file
+        # (after the published entries, so their new ids never clash with the published ones).
+        repairs_file = Path(__file__).resolve().parents[1] / "data" / "history_repairs.json"
+        repairs = json.loads(repairs_file.read_text(encoding="utf-8")) if repairs_file.exists() else []
+        ordered = sorted(history, key=lambda h: (h.get("id") or 0, h.get("detected_at") or ""))
+        for item in ordered + [{k: v for k, v in r.items() if k not in ("id", "repair_note")} for r in repairs]:
             changed_fields = item.get("changed_fields", [])
             key = history_key(item.get("registry", ""), item.get("registry_id", ""),
                               item.get("change_type", "updated"), item.get("detected_at", ""),
@@ -133,7 +138,7 @@ def restore_static_state() -> None:
                  previous_json,current_json,detected_at,source_last_updated,diff_json)
                 VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
             """, (
-                item.get("id") if keep_ids else None,
+                item.get("id") if keep_ids and item.get("id") else None,
                 item.get("registry", ""), item.get("registry_id", ""), item.get("title", ""),
                 item.get("sponsor", ""), item.get("change_type", "updated"),
                 json.dumps(changed_fields, ensure_ascii=False), None, "{}", item.get("detected_at", ""),

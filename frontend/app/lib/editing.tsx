@@ -178,3 +178,27 @@ export function checkOf(edits: Edit[], key: string): Check | null {
   if (!e || !v || !v.status) return null;
   return { status: v.status, note: v.note || e.note || '', editor: e.editor, at: e.created_at };
 }
+
+/** One row of the manual edit log (Supabase table edit_log, written by database triggers). */
+export type LogEntry = {
+  id: number; at: string; editor: string; source: 'website' | 'database' | string; action: string;
+  drug_id: string; field: string; item_kind: string | null; item_id: number | null;
+  before: unknown; after: unknown; note: string | null;
+};
+
+/** Manual edits by everyone, newest first. Only editors can read the log; others get an empty list. */
+export function useEditLog(enabled: boolean) {
+  const [log, setLog] = useState<LogEntry[] | null>(null);
+  const [error, setError] = useState('');
+  const load = useCallback(async () => {
+    const p = sb();
+    if (!p) { setLog([]); return; }
+    const c = await p;
+    const { data, error: err } = await c.from('edit_log').select('*').order('at', { ascending: false }).order('id', { ascending: false }).limit(5000);
+    if (err) setError(/edit_log|relation|schema cache/i.test(err.message)
+      ? 'The edit log is not set up yet: run supabase/schema.sql again in the Supabase SQL Editor (section 7 adds it).' : err.message);
+    setLog((data as LogEntry[]) || []);
+  }, []);
+  useEffect(() => { if (enabled) load(); }, [enabled, load]);
+  return { log, error, reload: load };
+}

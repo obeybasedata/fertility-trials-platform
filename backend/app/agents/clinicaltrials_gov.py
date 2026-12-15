@@ -53,7 +53,7 @@ class ClinicalTrialsGovAgent(RegistryAgent):
         conditions_mod = p.get("conditionsModule", {})
         arms = p.get("armsInterventionsModule", {})
         dates = status.get("studyFirstPostDateStruct", {})
-        updated = status.get("studyLastUpdatePostDateStruct", {})
+        updated = status.get("lastUpdatePostDateStruct", {})
         interventions = []
         for item in arms.get("interventions", []):
             interventions.append({

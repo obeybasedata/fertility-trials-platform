@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { ChangeDetails, changeSummary } from '../components/ChangeLog';
+import { ManualEdits } from '../components/ManualEdits';
 import { trialHistoryHref, trialHref } from '../components/TrialDetail';
 import { DownloadIcon, Metric, Pager, SearchIcon, TopBar } from '../components/ui';
 import { downloadXlsx } from '../lib/xlsx';
@@ -15,10 +16,10 @@ const PERIODS: Array<[string, string, number]> = [['7', 'Last 7 days', 7], ['30'
 const dayKey = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' });
 
 export default function ChangesPage() {
-  const { trials, metadata, loading, error } = useDataset();
+  const { trials, drugs, metadata, loading, error } = useDataset();
   const history = useHistory(true);
   const [query, setQuery] = usePersistentState('changes.query', '');
-  const [kind, setKind] = usePersistentState<'updated' | 'added'>('changes.kind', 'updated');
+  const [kind, setKind] = usePersistentState<'updated' | 'added' | 'manual'>('changes.kind', 'updated');
   const [period, setPeriod] = usePersistentState('changes.period', '30');
   const [registry, setRegistry] = usePersistentState('changes.registry', '');
   const [field, setField] = usePersistentState('changes.field', '');
@@ -88,7 +89,7 @@ export default function ChangesPage() {
     <main className="wrap">
       <div className="page-head">
         <h2>Change history</h2>
-        <p>Every night the tracker compares each trial with ClinicalTrials.gov, CTIS and EudraCT. When a sponsor changes a record — status, dates, enrolment, design — the change appears here with the old and new value.</p>
+        <p>Every night at 12:00 AM India time, the tracker compares every trial with ClinicalTrials.gov, CTIS and EudraCT. When a sponsor changes a record — status, dates, enrolment, design — the change appears here with the old and new value. Edits made by people on the drug pages are listed under <strong>Manual edits</strong>, with who made them.</p>
       </div>
 
       <section className="metrics">
@@ -105,7 +106,9 @@ export default function ChangesPage() {
           <div className="segmented">
             <button className={kind === 'updated' ? 'on' : ''} onClick={() => { setKind('updated'); reset(); }}>Changes</button>
             <button className={kind === 'added' ? 'on' : ''} onClick={() => { setKind('added'); reset(); }}>New trials</button>
+            <button className={kind === 'manual' ? 'on' : ''} onClick={() => setKind('manual')}>Manual edits</button>
           </div>
+          {kind !== 'manual' && <>
           <label className="search"><SearchIcon /><input className="field" placeholder="Search by trial, trial ID or sponsor" value={query} onChange={e => { setQuery(e.target.value); reset(); }} /></label>
           <select className="field" value={period} onChange={e => { setPeriod(e.target.value); reset(); }} aria-label="Period">
             {PERIODS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
@@ -117,7 +120,9 @@ export default function ChangesPage() {
             <option value="">Any field</option>{fields.map(([l, n]) => <option key={l} value={l}>{l} ({n})</option>)}
           </select>}
           <label className="check"><input type="checkbox" checked={industryOnly} onChange={e => { setIndustryOnly(e.target.checked); reset(); }} /> Industry only</label>
+          </>}
         </div>
+        {kind === 'manual' ? <ManualEdits drugs={drugs} /> : <>
         <div className="resultline">
           <span>{busy ? 'Loading change history…' : `${filtered.length.toLocaleString('en-IN')} ${kind === 'updated' ? 'change' : 'new trial'}${filtered.length === 1 ? '' : 's'}`}
             {filtersOn && <button className="btn ghost" style={{ height: 26, marginLeft: 6 }} onClick={clear}>Clear filters</button>}</span>
@@ -154,8 +159,9 @@ export default function ChangesPage() {
           {!busy && !pageRows.length && <div className="empty"><strong>{kind === 'updated' ? 'No changes in this view' : 'No new trials in this view'}</strong>Try a longer period or <a href="#" onClick={e => { e.preventDefault(); clear(); }}>clear the filters</a>.</div>}
         </div>
         <Pager page={page} total={filtered.length} onChange={setPage} />
+        </>}
       </section>
-      <footer className="footer">Only real edits are listed: nightly refreshes where nothing in the record changed, and one-off changes caused by upgrades to the tracker's own reader, are left out.</footer>
+      <footer className="footer">Only real registry changes are listed under Changes: nightly refreshes where nothing in the record changed, and one-off changes caused by upgrades to the tracker's own reader, are left out.</footer>
     </main>
   </>;
 }

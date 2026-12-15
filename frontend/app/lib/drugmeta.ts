@@ -39,6 +39,9 @@ export const FIELD_LABELS: Record<string, string> = Object.fromEntries([
   ...FIELDS.map(f => [f.key, f.label]), ['summary', 'Product summary'], ['classification', 'Classification'],
 ]);
 
+/** Sections an editor can mark as checked, as check:<key>. */
+export const SECTION_CHECKS: Array<[string, string]> = [['summary', 'Product summary'], ['section:milestones', 'Milestones'], ['section:news', 'Company news'], ['section:upcoming', 'Coming up'], ['section:efficacy', 'Efficacy results'], ['section:safety', 'Safety results'], ['section:trials', 'Trial list'], ['section:label', 'FDA label information']];
+
 export type Origin = 'edited' | 'research' | 'auto' | 'none' | 'removed';
 export type Resolved = { value: unknown; origin: Origin; sources: SourceRef[]; sourceText: string; edit?: Edit };
 

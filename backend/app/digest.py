@@ -174,8 +174,9 @@ def fetch_follows(client: httpx.Client) -> list[dict]:
     url, key = os.getenv("SUPABASE_URL", "").rstrip("/"), os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
     if not url or not key:
         return []
-    r = client.get(f"{url}/rest/v1/follows", params={"select": "email,kind,target,label,created_at"},
-                   headers={"apikey": key, "Authorization": f"Bearer {key}"})
+    # New-style secret keys (sb_secret_…) go in the apikey header only; legacy service_role JWTs also as a Bearer token.
+    headers = {"apikey": key} if key.startswith("sb_secret_") else {"apikey": key, "Authorization": f"Bearer {key}"}
+    r = client.get(f"{url}/rest/v1/follows", params={"select": "email,kind,target,label,created_at"}, headers=headers)
     r.raise_for_status()
     return r.json()
 

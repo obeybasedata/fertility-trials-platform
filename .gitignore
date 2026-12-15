@@ -5,6 +5,7 @@ backend/data/*
 !backend/data/company_sources.json
 !backend/data/conference_abstracts.json
 !backend/data/sponsor_aliases.json
+!backend/data/history_repairs.json
 frontend/node_modules/
 frontend/.next/
 frontend/.env.local

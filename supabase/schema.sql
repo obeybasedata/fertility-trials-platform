@@ -122,3 +122,119 @@ create policy "own follows add" on public.follows for insert to authenticated wi
 drop policy if exists "own follows remove" on public.follows;
 create policy "own follows remove" on public.follows for delete to authenticated using (user_id = auth.uid());
 grant select, insert, delete on public.follows to authenticated;
+
+-- 7. Manual edit log (December 2026): who changed what on the drug pages, with the old and new value.
+--    Run this whole file again in the SQL Editor; it only adds what is missing.
+--    The log is written by the database itself (triggers below), so every change is recorded however it
+--    was made: on the website, or directly in the Supabase dashboard / SQL editor (shown as "database").
+--    Nobody can change or delete log rows from the website, and only editors can read it.
+create table if not exists public.edit_log (
+  id         bigint generated always as identity primary key,
+  at         timestamptz not null default now(),
+  editor     text        not null,
+  source     text        not null default 'website',   -- website | database
+  action     text        not null,   -- edit | remove | reset | hide | restore | verify | needs_fix | clear_check | add | change | delete
+  drug_id    text        not null,
+  field      text        not null default '',          -- profile field, check:<…>, hide:<…>, or the item kind
+  item_kind  text,
+  item_id    bigint,
+  before     jsonb,
+  after      jsonb,
+  note       text
+);
+create index if not exists edit_log_at_idx on public.edit_log (at desc);
+create index if not exists edit_log_drug_idx on public.edit_log (drug_id, at desc);
+alter table public.edit_log enable row level security;
+drop policy if exists "editors read log" on public.edit_log;
+create policy "editors read log" on public.edit_log for select to authenticated using (public.is_editor());
+revoke all on public.edit_log from anon, authenticated;
+grant select on public.edit_log to authenticated;
+
+-- What kind of change a drug_edits row is.
+create or replace function public.edit_action(f text, v jsonb) returns text language sql immutable as $$
+  select case
+    when f like 'check:%' then case when v is null or v = 'null'::jsonb then 'clear_check'
+                                    when v ->> 'status' = 'verified' then 'verify' else 'needs_fix' end
+    when f like 'hide:%'  then case when v = 'true'::jsonb then 'hide' else 'restore' end
+    when v is null or v = 'null'::jsonb then 'reset'
+    when v = '{"removed": true}'::jsonb then 'remove'
+    else 'edit' end;
+$$;
+
+create or replace function public.log_drug_edit() returns trigger
+  language plpgsql security definer set search_path = public as $$
+declare
+  who  text := nullif(auth.jwt() ->> 'email', '');
+  src  text := case when nullif(auth.jwt() ->> 'email', '') is null then 'database' else 'website' end;
+  prev jsonb;
+begin
+  who := coalesce(who, 'Supabase dashboard (' || current_user || ')');
+  if tg_op = 'INSERT' then
+    select e.value into prev from drug_edits e
+      where e.drug_id = new.drug_id and e.field = new.field and e.id < new.id order by e.id desc limit 1;
+    insert into edit_log (at, editor, source, action, drug_id, field, before, after, note)
+      values (new.created_at, who, src, edit_action(new.field, new.value), new.drug_id, new.field, prev, new.value, new.note);
+    return new;
+  elsif tg_op = 'UPDATE' then
+    insert into edit_log (editor, source, action, drug_id, field, before, after, note)
+      values (who, src, 'change', new.drug_id, new.field, old.value, new.value, 'Saved edit changed directly in the database');
+    return new;
+  else
+    insert into edit_log (editor, source, action, drug_id, field, before, after, note)
+      values (who, src, 'delete', old.drug_id, old.field, old.value, null, 'Saved edit deleted directly in the database');
+    return old;
+  end if;
+end $$;
+
+create or replace function public.log_drug_item() returns trigger
+  language plpgsql security definer set search_path = public as $$
+declare
+  who text := nullif(auth.jwt() ->> 'email', '');
+  src text := case when nullif(auth.jwt() ->> 'email', '') is null then 'database' else 'website' end;
+begin
+  who := coalesce(who, 'Supabase dashboard (' || current_user || ')');
+  if tg_op = 'INSERT' then
+    insert into edit_log (at, editor, source, action, drug_id, field, item_kind, item_id, after)
+      values (new.created_at, who, src, 'add', new.drug_id, new.kind, new.kind, new.id, new.data);
+    return new;
+  elsif tg_op = 'UPDATE' then
+    if new.hidden is distinct from old.hidden then
+      insert into edit_log (editor, source, action, drug_id, field, item_kind, item_id, before, after)
+        values (who, src, case when new.hidden then 'hide' else 'restore' end, new.drug_id, new.kind, new.kind, new.id, new.data, new.data);
+    end if;
+    if new.data is distinct from old.data or new.drug_id is distinct from old.drug_id or new.kind is distinct from old.kind then
+      insert into edit_log (editor, source, action, drug_id, field, item_kind, item_id, before, after)
+        values (who, src, 'change', new.drug_id, new.kind, new.kind, new.id, old.data, new.data);
+    end if;
+    return new;
+  else
+    insert into edit_log (editor, source, action, drug_id, field, item_kind, item_id, before, note)
+      values (who, src, 'delete', old.drug_id, old.kind, old.kind, old.id, old.data, 'Item deleted directly in the database');
+    return old;
+  end if;
+end $$;
+
+drop trigger if exists drug_edits_log on public.drug_edits;
+create trigger drug_edits_log after insert or update or delete on public.drug_edits
+  for each row execute function public.log_drug_edit();
+drop trigger if exists drug_items_log on public.drug_items;
+create trigger drug_items_log after insert or update or delete on public.drug_items
+  for each row execute function public.log_drug_item();
+
+-- Fill the log once with the edits made before it existed. Field edits keep their editor and the
+-- previous value; for items hidden earlier, who hid them was not recorded.
+do $$
+begin
+  if not exists (select 1 from public.edit_log) then
+    insert into public.edit_log (at, editor, source, action, drug_id, field, before, after, note)
+      select created_at, editor, 'website', public.edit_action(field, value), drug_id, field,
+             lag(value) over (partition by drug_id, field order by id), value, note
+        from public.drug_edits;
+    insert into public.edit_log (at, editor, source, action, drug_id, field, item_kind, item_id, after)
+      select created_at, editor, 'website', 'add', drug_id, kind, kind, id, data from public.drug_items;
+    insert into public.edit_log (at, editor, source, action, drug_id, field, item_kind, item_id, before, after, note)
+      select updated_at, 'not recorded (before the edit log)', 'website', 'hide', drug_id, kind, kind, id, data, data,
+             'Hidden before the edit log started'
+        from public.drug_items where hidden;
+  end if;
+end $$;
