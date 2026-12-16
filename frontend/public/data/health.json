@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-15T19:21:22.012719+00:00",
+ "generated_at": "2026-12-16T05:42:03.499970+00:00",
  "overall": "fail",
  "summary": {
   "fail": 3,
@@ -21,14 +21,15 @@
   "drug_info.json": 0.2,
   "drugs.json": 0.68,
   "ema_medicines.json": 2.68,
-  "health.json": 0.05,
+  "health.json": 0.09,
   "history.json": 1.04,
   "metadata.json": 0.0,
-  "news.json": 0.24,
+  "news.json": 0.33,
   "orange_book.json": 0.12,
-  "publications.json": 0.18,
+  "publications.json": 0.17,
   "sites.json": 0.42,
   "translation_cache.json": 0.02,
+  "trial_papers.json": 0.02,
   "trials.json": 24.18
  },
  "checks": [
@@ -599,136 +600,6 @@
       "no_drug_type": 2248,
       "no_real_drug": 60,
       "excluded": 9
-     },
-     "examples": {
-      "not_fertility": [
-       [
-        "NCT04242264",
-        "Phase 2 Shigella Vaccine and Challenge",
-        "about vaccine, not fertility treatment"
-       ],
-       [
-        "NCT04238663",
-        "Pharmacokinetic Study Comparing MB02 And US And EU Avastin® In Healthy Male Volunteers",
-        "no fertility treatment in the record"
-       ],
-       [
-        "NCT03794804",
-        "Double-blind, Randomized, Parallel-group, Placebo-controlled Study to Evaluate Efficacy of CMS008618 for Common Cold",
-        "no fertility treatment in the record"
-       ],
-       [
-        "NCT04264533",
-        "Vitamin C Infusion for the Treatment of Severe 2019-nCoV Infected Pneumonia",
-        "about viral, not fertility treatment"
-       ],
-       [
-        "NCT07503652",
-        "Clinical Observation of Xeligekimab in the Treatment of Moderate to Severe Palmoplantar Pustulosis",
-        "no fertility treatment in the record"
-       ],
-       [
-        "NCT06427538",
-        "Chest Drain Regular Flushing in Complicated Parapneumonic Effusions and Empyemas",
-        "no fertility treatment in the record"
-       ]
-      ],
-      "no_drug_type": [
-       [
-        "NCT04776915",
-        "Congenital Uterine Anomalies & Pregnancy in Polycystic Ovarian Syndrome",
-        "Diagnostic_Test"
-       ],
-       [
-        "NCT07894952",
-        "Implementing IVM for Fertility Treatment in Clinical Practice",
-        "Other"
-       ],
-       [
-        "NCT06261658",
-        "Improving the Quality of Cryopreserved Ovarian Tissue Reimplantation Using Platelet-enriched Autologous Plasma",
-        "Procedure"
-       ],
-       [
-        "NCT05438238",
-        "Virtual Reality for Acute Pain and Anxiety During Egg Retrieval for in Vitro Fertility Treatment",
-        "Device"
-       ],
-       [
-        "NCT04166825",
-        "Ovarian Hyperstimulation and Fibrin Clot Properties.",
-        "Diagnostic_Test"
-       ],
-       [
-        "NCT06234540",
-        "a-PRP Intrauterine Instillation in Women With Thin Endometrium",
-        "Other, Procedure"
-       ]
-      ],
-      "excluded": [
-       [
-        "NCT02977234",
-        "Hysteroscopic Tubal Occlusion Using Iso-Amyl 2-Cyano Acrylate (Amcrylate) in Patients With Hydrosalpinx",
-        "Procedure study: hysteroscopic tubal occlusion with tissue glue."
-       ],
-       [
-        "NCT05919186",
-        "Effects of Antioxidant Supplementation of Culture Media on IVF Embryos",
-        "Lab study: antioxidant added to embryo culture media; no drug given to patients."
-       ],
-       [
-        "NCT03370575",
-        "RCT of Ethiodized Poppyseed Oil VS the Second-generation Non-ionic Monomer Contrast in Hysterosalpingography of Infertile Patients.",
-        "Procedure study: contrast agents for HSG."
-       ],
-       [
-        "NCT05608590",
-        "What is the Best Moment for Performing an HSG in Women With a Unfulfilled Childwish",
-        "Procedure study: timing of hysterosalpingography (HSG); contrast agent is a diagnostic, not a fertility drug."
-       ],
-       [
-        "NCT06492785",
-        "Hyaluronic Acid-enriched Transfer Medium in Single Blastocyst Transfer",
-        "Lab study: hyaluronic acid concentration in the embryo transfer medium; no drug given to patients."
-       ],
-       [
-        "NCT03604549",
-        "Sonographic Hysterosalpingography: Oil vs Water Based Media (SHOW Trial)",
-        "Procedure study: oil- vs water-based contrast for sonographic HSG."
-       ]
-      ],
-      "no_real_drug": [
-       [
-        "NCT02732808",
-        "Dual Ovarian Stimulation in the Same IVF/ICSI Cycles for Treatment of Poor Ovarian Responders",
-        "Ovulation stimulation"
-       ],
-       [
-        "NCT02992665",
-        "Can Calcium Ionophore Application Enhance the ICSI Outcomes in Severe Male Factor Infertility?",
-        "Ca Ionophore A23187; Placebo"
-       ],
-       [
-        "NCT04356105",
-        "Protocols of IVF/ICSI in Poor Responders",
-        "Minimal stimulation protocol; Microflare protocol; IVF/ICSI cycle"
-       ],
-       [
-        "NCT05648136",
-        "Immune Profile Analysis and Biomarker Identification in Women With Repeated Implantation Failure or Unexplained Recurrent Spontaneous Miscar",
-        "blood sample"
-       ],
-       [
-        "NCT07641387",
-        "A Large-scale, Prospective Cohort Study Was Conducted to Explore the Association Between Environmental Exposure and Behavioral Factors and I",
-        "Life Style Intervention; Environmental exposure"
-       ],
-       [
-        "NCT03773263",
-        "New Application of Sequential in Vitro Muturation System for Infertility Patients With Polycystic Ovary Syndrome",
-        "sequential IVM system; intracytoplasmic sperm injection (ICSI); Thawed embryo transfer (TET); traditional IVM system"
-       ]
-      ]
      }
     },
     "removed": 0
@@ -861,47 +732,6 @@
      "rejected": {
       "not_fertility": 32,
       "excluded": 1
-     },
-     "examples": {
-      "not_fertility": [
-       [
-        "2025-522812-18-00",
-        "CARESS Study: Cabergoline for the Reduction of Endometriosis Symptoms and Lesion Size",
-        "no fertility treatment in the record"
-       ],
-       [
-        "2024-518159-52-02",
-        "Pharmacodynamics and safety of human recombinant luteinising hormone in hypogonadotropic hypogonadal men",
-        "no fertility treatment in the record"
-       ],
-       [
-        "2024-518022-33-00",
-        "HD21 for advanced stages - Treatment optimization trial in the first-line treatment of advanced stage Hodgkin lymphoma; comparison of 4-6 cy",
-        "about lymphoma, not fertility treatment"
-       ],
-       [
-        "2024-513724-42-00",
-        "An International Prospective Study in Children Older than 3 to 5 Years with Clinically Standard-Risk Medulloblastoma with Low-Risk Biologica",
-        "no fertility treatment in the record"
-       ],
-       [
-        "2025-525136-34-00",
-        "Impact of Opioid-Sparing Anesthesia on Early Postoperative Recovery after Minimally Invasive Endometriosis Surgery: The REVEnROSE Study",
-        "about anesthe, not fertility treatment"
-       ],
-       [
-        "2025-523076-23-00",
-        "Randomized, Double-blind, Placebo-controlled, Proof-of-concept Phase II Trial Investigating the Effect of Valproic Acid in Women with Adenom",
-        "no fertility treatment in the record"
-       ]
-      ],
-      "excluded": [
-       [
-        "2024-513078-23-00",
-        "CHACRY-1501 : RISK OF INFERTILITY RELATED TO ADJUVANT CHEMOTHERAPY IN YOUNG BREAST CANCER PATIENTS: OOCYTE/EMBRYO CRYOPRESERVATION",
-        "CHACRY-1501: fertility-preservation procedure study (oocyte/embryo freezing before chemotherapy); follitropins are only "
-       ]
-      ]
      }
     },
     "removed": 0
@@ -1011,8 +841,7 @@
     "screening": {
      "examined": 0,
      "kept": 0,
-     "rejected": {},
-     "examples": {}
+     "rejected": {}
     },
     "removed": 0
    },
@@ -1130,72 +959,6 @@
      "rejected": {
       "not_fertility": 62,
       "no_drug_type": 60
-     },
-     "examples": {
-      "no_drug_type": [
-       [
-        "ISRCTN11934398",
-        "Factors that influence lifestyle behaviours of persons seeking fertility treatment",
-        "Behavioral"
-       ],
-       [
-        "ISRCTN11635332",
-        "New measurements of human sperm motility as a prediction of fertility",
-        "Other"
-       ],
-       [
-        "ISRCTN32847897",
-        "Comparison of teaching efficacy between laparoscopic intraoperative feedback and supervisor feedback for pelvic examination training in endo",
-        "Behavioral"
-       ],
-       [
-        "ISRCTN48060037",
-        "Mediterranean diet adherence, testicular function and fertility",
-        "Other"
-       ],
-       [
-        "ISRCTN44117747",
-        "Cumulative live birth rate after cleavage-stage versus blastocyst-stage embryo transfer in women with low prognosis",
-        "Procedure"
-       ],
-       [
-        "ISRCTN61188169",
-        "A mix of plant-derived extracellular vesicles significantly improves the outcome of assisted reproductive technologies in over 30s women: th",
-        "Dietary_Supplement"
-       ]
-      ],
-      "not_fertility": [
-       [
-        "ISRCTN91904759",
-        "Weight reduction in asthma programme with tirzepatide",
-        "no fertility treatment in the record"
-       ],
-       [
-        "ISRCTN86996855",
-        "A study to develop a computer model for measuring how a drug is distributed in the lungs",
-        "no fertility treatment in the record"
-       ],
-       [
-        "ISRCTN13210908",
-        "ENDOCAN-1: A study to see if CBD (cannabinoid) can help with endometriosis-related pain",
-        "no fertility treatment in the record"
-       ],
-       [
-        "ISRCTN39441321",
-        "Best practice for hormonal replacement of puberty in adolescent and young adult men with absent or incomplete puberty",
-        "about puberty, not fertility treatment"
-       ],
-       [
-        "ISRCTN10959031",
-        "Study with the IRIS System to investigate intra-uterine temperature and intra-uterine oxygen levels, and the impact of sildenafil",
-        "no fertility treatment in the record"
-       ],
-       [
-        "ISRCTN11711042",
-        "Prospective study to assess the effect of a probiotic on microbiota composition and inflammation in women with endometriosis",
-        "no fertility treatment in the record"
-       ]
-      ]
      }
     },
     "removed": 0
@@ -1325,104 +1088,6 @@
       "not_fertility": 1452,
       "no_drug_type": 394,
       "no_real_drug": 11
-     },
-     "examples": {
-      "no_drug_type": [
-       [
-        "IRCT2016060618655N4",
-        "To Compare Laparoscopic Cystectomy versus IVF forUnilateral Endometrioma on Fertility Out com in Endometriotic Infertile Woman",
-        "Other, Procedure"
-       ],
-       [
-        "IRCT20200705048021N1",
-        "Effects of sperm selection by zona pellucida binding method on fertility outcomes and embryo morphokinitics",
-        "Other"
-       ],
-       [
-        "IRCT20211211053355N1",
-        "Evaluation sperm selection technique on embryo development and pregnancy outcomes",
-        "Other"
-       ],
-       [
-        "IRCT20261006071312N1",
-        "Evaluation of the Effect of the Locally Developed MSS Microfluidic Kit on Embryo Quality in Infertile Couples",
-        "Device, Other"
-       ],
-       [
-        "IRCT201610317223N8",
-        "Comparison of fertilization percentage, embryo quality, implantation and pregnancy rate, between two sperm separation procedures in infertil",
-        "Other"
-       ],
-       [
-        "IRCT20110804007223N9",
-        "Comparison of clinical outcomes in two sperm selection procedures: capillary – cumulus oophorus versus routine method",
-        "Other"
-       ]
-      ],
-      "no_real_drug": [
-       [
-        "IRCT20140707018381N4",
-        "Effects of calcium ionophore on human oocyte in vitro maturation outcome",
-        "Intervention group: Treatment group with calcium ionophore: Each oocyte is placed in a 30-ml droplet of ionophore calciu"
-       ],
-       [
-        "IRCT20220921056008N2",
-        "Investigating the effect of GCSF and HCG on fertility outcome in infertile patients with at least one failure of ICSI treatment at Reyhane i",
-        "Intervention group: Infertile women undergoing frozen embryo transfer cycle; Control group: Infertile women undergoing f"
-       ],
-       [
-        "IRCT2016011022795N2",
-        "evaluation of hysteroscopic effect on endometrial receptivity of the patients in the IVF cycle",
-        "Performing hysteroscopy in the 5-7 days of the IVF cycle treatment and uterine irrigation with normal saline in the pati"
-       ],
-       [
-        "IRCT2015052522409N1",
-        "Consulting enrich relations between spouses and marital satisfaction and intimacy of infertile couples",
-        "Intervention 1: In counseling group, the intervention was done through discussion and consultation, during seven 90-m se"
-       ],
-       [
-        "IRCT20110301005942N7",
-        "Effects of platelet rich plasma on frozen embryo transfer process",
-        "Control group:; Control group:"
-       ],
-       [
-        "IRCT20250223064826N1",
-        "Studying the effect of hydroalcoholic extract of fennel plant on anti-mullerian hormone (AMH) in infertile women",
-        "Eligible infertile women with AMH levels below 1 ng/ml undergo initial testing. Within two weeks of the first test, they"
-       ]
-      ],
-      "not_fertility": [
-       [
-        "IRCT20260514069398N1",
-        "psychotherapy for patients with rheumatoid arthritis",
-        "no fertility treatment in the record"
-       ],
-       [
-        "IRCT20260904070912N1",
-        "The effectiveness of mindfulness-based cognitive behavioral therapy",
-        "no fertility treatment in the record"
-       ],
-       [
-        "IRCT20251220068391N1",
-        "The effectiveness of cognitive therapy on athletes' mental problems after injury",
-        "no fertility treatment in the record"
-       ],
-       [
-        "IRCT20190126042494N1",
-        "hookah smoking quitting program among women in Bandar Abbas",
-        "no fertility treatment in the record"
-       ],
-       [
-        "IRCT20240814062764N1",
-        "The effect of mindfulness on occupational stress among nurses",
-        "no fertility treatment in the record"
-       ],
-       [
-        "IRCT20180408039227N1",
-        "Comparison of the effect of Williams exercises and Transcutaneous Electric Nerve Stimulation (TENS) on the chronic low back pain",
-        "no fertility treatment in the record"
-       ]
-      ]
      }
     },
     "removed": 0
@@ -1531,8 +1196,7 @@
     "screening": {
      "examined": 0,
      "kept": 0,
-     "rejected": {},
-     "examples": {}
+     "rejected": {}
     },
     "removed": 0
    },
@@ -1645,8 +1309,7 @@
     "screening": {
      "examined": 0,
      "kept": 0,
-     "rejected": {},
-     "examples": {}
+     "rejected": {}
     },
     "removed": 0
    },
@@ -1702,8 +1365,7 @@
     "screening": {
      "examined": 0,
      "kept": 0,
-     "rejected": {},
-     "examples": {}
+     "rejected": {}
     },
     "removed": 0
    },
@@ -1759,8 +1421,7 @@
     "screening": {
      "examined": 0,
      "kept": 0,
-     "rejected": {},
-     "examples": {}
+     "rejected": {}
     },
     "removed": 0
    },
@@ -1790,8 +1451,7 @@
    "screening": {
     "examined": 0,
     "kept": 0,
-    "rejected": {},
-    "examples": {}
+    "rejected": {}
    },
    "removed": 0
   },
@@ -1816,8 +1476,7 @@
    "screening": {
     "examined": 0,
     "kept": 0,
-    "rejected": {},
-    "examples": {}
+    "rejected": {}
    },
    "removed": 0
   },
@@ -1842,8 +1501,7 @@
    "screening": {
     "examined": 0,
     "kept": 0,
-    "rejected": {},
-    "examples": {}
+    "rejected": {}
    },
    "removed": 0
   },
@@ -1863,8 +1521,7 @@
    "screening": {
     "examined": 0,
     "kept": 0,
-    "rejected": {},
-    "examples": {}
+    "rejected": {}
    },
    "removed": 0
   },
@@ -1898,104 +1555,6 @@
      "not_fertility": 1452,
      "no_drug_type": 394,
      "no_real_drug": 11
-    },
-    "examples": {
-     "no_drug_type": [
-      [
-       "IRCT2016060618655N4",
-       "To Compare Laparoscopic Cystectomy versus IVF forUnilateral Endometrioma on Fertility Out com in Endometriotic Infertile Woman",
-       "Other, Procedure"
-      ],
-      [
-       "IRCT20200705048021N1",
-       "Effects of sperm selection by zona pellucida binding method on fertility outcomes and embryo morphokinitics",
-       "Other"
-      ],
-      [
-       "IRCT20211211053355N1",
-       "Evaluation sperm selection technique on embryo development and pregnancy outcomes",
-       "Other"
-      ],
-      [
-       "IRCT20261006071312N1",
-       "Evaluation of the Effect of the Locally Developed MSS Microfluidic Kit on Embryo Quality in Infertile Couples",
-       "Device, Other"
-      ],
-      [
-       "IRCT201610317223N8",
-       "Comparison of fertilization percentage, embryo quality, implantation and pregnancy rate, between two sperm separation procedures in infertil",
-       "Other"
-      ],
-      [
-       "IRCT20110804007223N9",
-       "Comparison of clinical outcomes in two sperm selection procedures: capillary – cumulus oophorus versus routine method",
-       "Other"
-      ]
-     ],
-     "no_real_drug": [
-      [
-       "IRCT20140707018381N4",
-       "Effects of calcium ionophore on human oocyte in vitro maturation outcome",
-       "Intervention group: Treatment group with calcium ionophore: Each oocyte is placed in a 30-ml droplet of ionophore calciu"
-      ],
-      [
-       "IRCT20220921056008N2",
-       "Investigating the effect of GCSF and HCG on fertility outcome in infertile patients with at least one failure of ICSI treatment at Reyhane i",
-       "Intervention group: Infertile women undergoing frozen embryo transfer cycle; Control group: Infertile women undergoing f"
-      ],
-      [
-       "IRCT2016011022795N2",
-       "evaluation of hysteroscopic effect on endometrial receptivity of the patients in the IVF cycle",
-       "Performing hysteroscopy in the 5-7 days of the IVF cycle treatment and uterine irrigation with normal saline in the pati"
-      ],
-      [
-       "IRCT2015052522409N1",
-       "Consulting enrich relations between spouses and marital satisfaction and intimacy of infertile couples",
-       "Intervention 1: In counseling group, the intervention was done through discussion and consultation, during seven 90-m se"
-      ],
-      [
-       "IRCT20110301005942N7",
-       "Effects of platelet rich plasma on frozen embryo transfer process",
-       "Control group:; Control group:"
-      ],
-      [
-       "IRCT20250223064826N1",
-       "Studying the effect of hydroalcoholic extract of fennel plant on anti-mullerian hormone (AMH) in infertile women",
-       "Eligible infertile women with AMH levels below 1 ng/ml undergo initial testing. Within two weeks of the first test, they"
-      ]
-     ],
-     "not_fertility": [
-      [
-       "IRCT20260514069398N1",
-       "psychotherapy for patients with rheumatoid arthritis",
-       "no fertility treatment in the record"
-      ],
-      [
-       "IRCT20260904070912N1",
-       "The effectiveness of mindfulness-based cognitive behavioral therapy",
-       "no fertility treatment in the record"
-      ],
-      [
-       "IRCT20251220068391N1",
-       "The effectiveness of cognitive therapy on athletes' mental problems after injury",
-       "no fertility treatment in the record"
-      ],
-      [
-       "IRCT20190126042494N1",
-       "hookah smoking quitting program among women in Bandar Abbas",
-       "no fertility treatment in the record"
-      ],
-      [
-       "IRCT20240814062764N1",
-       "The effect of mindfulness on occupational stress among nurses",
-       "no fertility treatment in the record"
-      ],
-      [
-       "IRCT20180408039227N1",
-       "Comparison of the effect of Williams exercises and Transcutaneous Electric Nerve Stimulation (TENS) on the chronic low back pain",
-       "no fertility treatment in the record"
-      ]
-     ]
     }
    },
    "removed": 0
@@ -2021,72 +1580,6 @@
     "rejected": {
      "not_fertility": 62,
      "no_drug_type": 60
-    },
-    "examples": {
-     "no_drug_type": [
-      [
-       "ISRCTN11934398",
-       "Factors that influence lifestyle behaviours of persons seeking fertility treatment",
-       "Behavioral"
-      ],
-      [
-       "ISRCTN11635332",
-       "New measurements of human sperm motility as a prediction of fertility",
-       "Other"
-      ],
-      [
-       "ISRCTN32847897",
-       "Comparison of teaching efficacy between laparoscopic intraoperative feedback and supervisor feedback for pelvic examination training in endo",
-       "Behavioral"
-      ],
-      [
-       "ISRCTN48060037",
-       "Mediterranean diet adherence, testicular function and fertility",
-       "Other"
-      ],
-      [
-       "ISRCTN44117747",
-       "Cumulative live birth rate after cleavage-stage versus blastocyst-stage embryo transfer in women with low prognosis",
-       "Procedure"
-      ],
-      [
-       "ISRCTN61188169",
-       "A mix of plant-derived extracellular vesicles significantly improves the outcome of assisted reproductive technologies in over 30s women: th",
-       "Dietary_Supplement"
-      ]
-     ],
-     "not_fertility": [
-      [
-       "ISRCTN91904759",
-       "Weight reduction in asthma programme with tirzepatide",
-       "no fertility treatment in the record"
-      ],
-      [
-       "ISRCTN86996855",
-       "A study to develop a computer model for measuring how a drug is distributed in the lungs",
-       "no fertility treatment in the record"
-      ],
-      [
-       "ISRCTN13210908",
-       "ENDOCAN-1: A study to see if CBD (cannabinoid) can help with endometriosis-related pain",
-       "no fertility treatment in the record"
-      ],
-      [
-       "ISRCTN39441321",
-       "Best practice for hormonal replacement of puberty in adolescent and young adult men with absent or incomplete puberty",
-       "about puberty, not fertility treatment"
-      ],
-      [
-       "ISRCTN10959031",
-       "Study with the IRIS System to investigate intra-uterine temperature and intra-uterine oxygen levels, and the impact of sildenafil",
-       "no fertility treatment in the record"
-      ],
-      [
-       "ISRCTN11711042",
-       "Prospective study to assess the effect of a probiotic on microbiota composition and inflammation in women with endometriosis",
-       "no fertility treatment in the record"
-      ]
-     ]
     }
    },
    "removed": 0
@@ -2107,8 +1600,7 @@
    "screening": {
     "examined": 0,
     "kept": 0,
-    "rejected": {},
-    "examples": {}
+    "rejected": {}
    },
    "removed": 0
   },
@@ -2133,47 +1625,6 @@
     "rejected": {
      "not_fertility": 32,
      "excluded": 1
-    },
-    "examples": {
-     "not_fertility": [
-      [
-       "2025-522812-18-00",
-       "CARESS Study: Cabergoline for the Reduction of Endometriosis Symptoms and Lesion Size",
-       "no fertility treatment in the record"
-      ],
-      [
-       "2024-518159-52-02",
-       "Pharmacodynamics and safety of human recombinant luteinising hormone in hypogonadotropic hypogonadal men",
-       "no fertility treatment in the record"
-      ],
-      [
-       "2024-518022-33-00",
-       "HD21 for advanced stages - Treatment optimization trial in the first-line treatment of advanced stage Hodgkin lymphoma; comparison of 4-6 cy",
-       "about lymphoma, not fertility treatment"
-      ],
-      [
-       "2024-513724-42-00",
-       "An International Prospective Study in Children Older than 3 to 5 Years with Clinically Standard-Risk Medulloblastoma with Low-Risk Biologica",
-       "no fertility treatment in the record"
-      ],
-      [
-       "2025-525136-34-00",
-       "Impact of Opioid-Sparing Anesthesia on Early Postoperative Recovery after Minimally Invasive Endometriosis Surgery: The REVEnROSE Study",
-       "about anesthe, not fertility treatment"
-      ],
-      [
-       "2025-523076-23-00",
-       "Randomized, Double-blind, Placebo-controlled, Proof-of-concept Phase II Trial Investigating the Effect of Valproic Acid in Women with Adenom",
-       "no fertility treatment in the record"
-      ]
-     ],
-     "excluded": [
-      [
-       "2024-513078-23-00",
-       "CHACRY-1501 : RISK OF INFERTILITY RELATED TO ADJUVANT CHEMOTHERAPY IN YOUNG BREAST CANCER PATIENTS: OOCYTE/EMBRYO CRYOPRESERVATION",
-       "CHACRY-1501: fertility-preservation procedure study (oocyte/embryo freezing before chemotherapy); follitropins are only "
-      ]
-     ]
     }
    },
    "removed": 0
@@ -2201,136 +1652,6 @@
      "no_drug_type": 2248,
      "no_real_drug": 60,
      "excluded": 9
-    },
-    "examples": {
-     "not_fertility": [
-      [
-       "NCT04242264",
-       "Phase 2 Shigella Vaccine and Challenge",
-       "about vaccine, not fertility treatment"
-      ],
-      [
-       "NCT04238663",
-       "Pharmacokinetic Study Comparing MB02 And US And EU Avastin® In Healthy Male Volunteers",
-       "no fertility treatment in the record"
-      ],
-      [
-       "NCT03794804",
-       "Double-blind, Randomized, Parallel-group, Placebo-controlled Study to Evaluate Efficacy of CMS008618 for Common Cold",
-       "no fertility treatment in the record"
-      ],
-      [
-       "NCT04264533",
-       "Vitamin C Infusion for the Treatment of Severe 2019-nCoV Infected Pneumonia",
-       "about viral, not fertility treatment"
-      ],
-      [
-       "NCT07503652",
-       "Clinical Observation of Xeligekimab in the Treatment of Moderate to Severe Palmoplantar Pustulosis",
-       "no fertility treatment in the record"
-      ],
-      [
-       "NCT06427538",
-       "Chest Drain Regular Flushing in Complicated Parapneumonic Effusions and Empyemas",
-       "no fertility treatment in the record"
-      ]
-     ],
-     "no_drug_type": [
-      [
-       "NCT04776915",
-       "Congenital Uterine Anomalies & Pregnancy in Polycystic Ovarian Syndrome",
-       "Diagnostic_Test"
-      ],
-      [
-       "NCT07894952",
-       "Implementing IVM for Fertility Treatment in Clinical Practice",
-       "Other"
-      ],
-      [
-       "NCT06261658",
-       "Improving the Quality of Cryopreserved Ovarian Tissue Reimplantation Using Platelet-enriched Autologous Plasma",
-       "Procedure"
-      ],
-      [
-       "NCT05438238",
-       "Virtual Reality for Acute Pain and Anxiety During Egg Retrieval for in Vitro Fertility Treatment",
-       "Device"
-      ],
-      [
-       "NCT04166825",
-       "Ovarian Hyperstimulation and Fibrin Clot Properties.",
-       "Diagnostic_Test"
-      ],
-      [
-       "NCT06234540",
-       "a-PRP Intrauterine Instillation in Women With Thin Endometrium",
-       "Other, Procedure"
-      ]
-     ],
-     "excluded": [
-      [
-       "NCT02977234",
-       "Hysteroscopic Tubal Occlusion Using Iso-Amyl 2-Cyano Acrylate (Amcrylate) in Patients With Hydrosalpinx",
-       "Procedure study: hysteroscopic tubal occlusion with tissue glue."
-      ],
-      [
-       "NCT05919186",
-       "Effects of Antioxidant Supplementation of Culture Media on IVF Embryos",
-       "Lab study: antioxidant added to embryo culture media; no drug given to patients."
-      ],
-      [
-       "NCT03370575",
-       "RCT of Ethiodized Poppyseed Oil VS the Second-generation Non-ionic Monomer Contrast in Hysterosalpingography of Infertile Patients.",
-       "Procedure study: contrast agents for HSG."
-      ],
-      [
-       "NCT05608590",
-       "What is the Best Moment for Performing an HSG in Women With a Unfulfilled Childwish",
-       "Procedure study: timing of hysterosalpingography (HSG); contrast agent is a diagnostic, not a fertility drug."
-      ],
-      [
-       "NCT06492785",
-       "Hyaluronic Acid-enriched Transfer Medium in Single Blastocyst Transfer",
-       "Lab study: hyaluronic acid concentration in the embryo transfer medium; no drug given to patients."
-      ],
-      [
-       "NCT03604549",
-       "Sonographic Hysterosalpingography: Oil vs Water Based Media (SHOW Trial)",
-       "Procedure study: oil- vs water-based contrast for sonographic HSG."
-      ]
-     ],
-     "no_real_drug": [
-      [
-       "NCT02732808",
-       "Dual Ovarian Stimulation in the Same IVF/ICSI Cycles for Treatment of Poor Ovarian Responders",
-       "Ovulation stimulation"
-      ],
-      [
-       "NCT02992665",
-       "Can Calcium Ionophore Application Enhance the ICSI Outcomes in Severe Male Factor Infertility?",
-       "Ca Ionophore A23187; Placebo"
-      ],
-      [
-       "NCT04356105",
-       "Protocols of IVF/ICSI in Poor Responders",
-       "Minimal stimulation protocol; Microflare protocol; IVF/ICSI cycle"
-      ],
-      [
-       "NCT05648136",
-       "Immune Profile Analysis and Biomarker Identification in Women With Repeated Implantation Failure or Unexplained Recurrent Spontaneous Miscar",
-       "blood sample"
-      ],
-      [
-       "NCT07641387",
-       "A Large-scale, Prospective Cohort Study Was Conducted to Explore the Association Between Environmental Exposure and Behavioral Factors and I",
-       "Life Style Intervention; Environmental exposure"
-      ],
-      [
-       "NCT03773263",
-       "New Application of Sequential in Vitro Muturation System for Infertility Patients With Polycystic Ovary Syndrome",
-       "sequential IVM system; intracytoplasmic sperm injection (ICSI); Thawed embryo transfer (TET); traditional IVM system"
-      ]
-     ]
     }
    },
    "removed": 0
