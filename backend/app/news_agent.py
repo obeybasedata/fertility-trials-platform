@@ -40,7 +40,7 @@ NEWS_FILE = PUBLIC_DATA / "news.json"
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
       "Chrome/124.0 Safari/537.36 FertilityTrialsNewsAgent/1.0")
-RULES_VERSION = 5  # 5: companies' own press releases keep their full text; 4: articles get a short summary (news_summary.py); raise when matching rules change: saved articles are then read again under the new rules
+RULES_VERSION = 6  # 6: only product news (no awards, appointments, financials: SCOPE RULE), summary fixes; 5: companies' own press releases keep their full text; 4: articles get a short summary (news_summary.py); raise when matching rules change: saved articles are then read again under the new rules
 TIMEOUT = httpx.Timeout(25.0, connect=15.0)
 MAX_NEW_ARTICLES_PER_COMPANY = 30   # articles read per company per night (first run reads the newest)
 OLDEST_YEAR = 2015                   # stage-1 scope
@@ -78,6 +78,12 @@ KIND_RULES = [
     ("business", r"\b(financial results|quarter|revenue|earnings|fiscal|annual report|financing|funding|raises|ipo)\b"),
 ]
 KIND_RES = [(k, re.compile(p, re.I)) for k, p in KIND_RULES]
+# Awards, rankings, appointments and similar company news. When the headline is one of these (and names no
+# result, approval, launch, trial step or deal), the article is about the company, not a trial: trials it
+# mentions in passing are kept as "related", not filed under the trial.
+CORPORATE_TITLE = re.compile(r"\b(names?|named|awards?|awarded|recogni[sz]\w*|honou?r\w*|ranked|ranking|wins?|winner|finalist|"
+                             r"fierce 15|top \d+|list of|appoint\w*|joins?|board of directors|chief \w+ officer|ceo|cfo|cmo|"
+                             r"anniversary|new (?:headquarters|office|website)|rebrand\w*)\b", re.I)
 
 # ---------------------------------------------------------------------------------------------------
 # Impact score: how much an article matters to someone watching these fertility drugs and trials.
@@ -106,6 +112,8 @@ def score_news(item: dict, trials_by_id: dict[str, dict]) -> dict:
         return {"impact": "high", "impact_reason": f"{what} news about {about}"}
     if trial_ids and late:
         return {"impact": "high", "impact_reason": f"Names Phase {phase} trial {names}"}
+    if "business" in kinds and (trial_ids or drugs):
+        return {"impact": "medium", "impact_reason": f"Funding or investor news about {('trial ' + names) if trial_ids else drug_txt}"}
     if kinds & {"trial", "launch", "partnership", "conference"} and (trial_ids or drugs):
         k = next(k for k in ("launch", "partnership", "trial", "conference") if k in kinds)
         label = {"launch": "Launch", "partnership": "Deal or partnership", "trial": "Trial progress", "conference": "Conference data"}[k]
@@ -277,8 +285,71 @@ def main_body(text: str) -> str:
     return text
 
 
+# ---------------------------------------------------------------------------------------------------
+# SCOPE RULE (client, 16 Dec 2026): capture only product news, i.e. press releases about a drug,
+# product or trial. An article is kept when its headline names a tracked drug or trial, or reports a
+# product / trial event (results, approval or filing, launch, trial step, conference data, a licensing or
+# commercialisation deal). Funding, investor events and financial results are captured when they are
+# about a tracked drug or trial (named in the headline, near the top, or more than once), not otherwise.
+# NOT captured, even when a drug or trial is mentioned in the text: awards and rankings, CEO / board /
+# management changes, blog posts and patient education, interviews and opinion pieces, trade-show visits,
+# company takeovers.
+# ---------------------------------------------------------------------------------------------------
+NOT_PRODUCT_TITLE = re.compile(
+    r"\b(financial results|(?:quarter|half[- ]year|full[- ]year|annual)(?:ly)? (?:results|report)|results for the (?:quarter|year|period)|"
+    r"earnings|interim report|annual report|general meeting|agm\b|shareholders?|dividend|share (?:buyback|repurchase)|"
+    r"financing|funding|funded|series [a-e]\b|raises|raised|private placement|ipo\b|capital increase|grants?\b|investment\b|secures?\b|"
+    r"investor (?:conference|day|update|presentation)|corporate presentation|r&d day|webcast|fireside chat|conference call|"
+    r"to (?:present|participate) at (?:the )?[\w&.'’ -]{0,60}(?:investor|healthcare|securities|capital|bank|equity))", re.I)
+
+
+PRODUCT_DEAL = re.compile(r"\b(licen[cs]\w*|commerciali[sz]\w*|distribut\w*|co-?develop\w*|rights|supply|marketing|collaborat\w*|partnership for|to develop)\b", re.I)
+
+
+def _about_product(text: str, drug_names: list[str], trial_how: dict[str, str]) -> bool:
+    """Is the article really about a tracked drug or trial (not just a mention in passing)?
+    Yes when a trial is named by number or name, or a drug is named near the top or more than once."""
+    if any(how == "trial number" or how.startswith("trial name ") for how in trial_how.values()):
+        return True
+    lead = (text or "")[:1500]
+    for n in drug_names:
+        if not n or len(n) < 3:
+            continue
+        rx = re.compile(r"(?<![\w-])" + re.escape(n) + r"(?![\w-])", re.I)
+        if rx.search(lead) or len(rx.findall(text or "")) >= 2:
+            return True
+    return False
+
+
+def is_product_news(title: str, kinds: list[str], drug_names: list[str], trial_how: dict[str, str], text: str = "") -> bool:
+    """The scope rule above: True for news about a drug, product or trial."""
+    t = title or ""
+    if any(re.search(r"(?<![\w-])" + re.escape(n) + r"(?![\w-])", t, re.I) for n in drug_names if n and len(n) >= 3):
+        return True  # the headline names a tracked drug or product
+    if any(tid.upper()[:14] in t.upper() or (how.startswith("trial name ") and how[11:] in t) for tid, how in trial_how.items()):
+        return True  # the headline names a tracked trial
+    money_or_investor = "business" in kinds or bool(NOT_PRODUCT_TITLE.search(t))
+    if trial_how and re.search(r"\b(trials?|stud(?:y|ies))\b", t, re.I) and not money_or_investor:
+        return True  # "… Initial Pregnancies in GRACE Study": about a trial the article is linked to
+    if money_or_investor:
+        # Funding (also grants), investor events, financial results: kept when they are about a tracked drug
+        # or trial ("proceeds will advance RPN-002 into Phase 3"), left out when they are only company business.
+        return _about_product(text, drug_names, trial_how)
+    if kinds == ["corporate"]:
+        return False  # awards, rankings, appointments: out of scope unless the headline names the drug or trial
+    # Otherwise the headline must report a product or trial event. Blog posts, patient education,
+    # interviews, opinion pieces, trade-show visits and company takeovers are left out.
+    if set(kinds) & {"results", "regulatory", "launch", "trial", "conference"}:
+        return True
+    if "partnership" in kinds:  # a deal about a product, not buying a company
+        return bool(PRODUCT_DEAL.search(t))
+    return False
+
+
 def classify(title: str, text: str) -> list[str]:
     kinds = [k for k, rx in KIND_RES if rx.search(title)]
+    if not kinds and CORPORATE_TITLE.search(title):
+        return ["corporate"]
     if not kinds:
         kinds = [k for k, rx in KIND_RES if len(rx.findall(text[:4000])) >= 2][:2]
     return kinds[:3] or ["news"]
@@ -815,16 +886,92 @@ def _slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
 
 
+# ---------------------------------------------------------------------------------------------------
+# Newswires (checked 16 Dec 2026)
+# - GlobeNewswire: read through its public news sitemaps, which its robots.txt lists, and the release
+#   pages (/news-release/, allowed). Its /search pages are disallowed by robots.txt and are not used.
+# - PR Newswire: its terms of use forbid robots and data mining and commercial use: not read.
+# - Business Wire: its terms allow reading and RSS but forbid commercial use without written consent:
+#   not read until Business Wire agrees.
+# ---------------------------------------------------------------------------------------------------
+NOT_ALLOWED_SOURCE = re.compile(r"prnewswire\.com|businesswire\.com|globenewswire\.com/(?:\w{2}/)?search", re.I)
+GNW_INDEX = "https://sitemaps.globenewswire.com/news-en.xml"
+GNW_RELEASE = re.compile(r"^https://www\.globenewswire\.com/news-release/(\d{4})/(\d{2})/(\d{2})/\d+/\d+/en/([a-z0-9-]+)\.html$")
+GNW_BACKFILL_PER_NIGHT = 12          # past monthly sitemaps read per night until all are done
+LEGAL_WORDS = (r"inc|ltd|limited|gmbh|ag|sa|s\.a|nv|n\.v|ab|aps|a/s|s\.l|sl|llc|plc|co|corp|corporation|coporation|srl|s\.r\.l|"
+               r"ltda|pvt|pt|kg|group|holdings?|international|pharmaceuticals?|pharma|the")
+AMBIGUOUS_KEYS = {"merck", "bio", "genuine", "pharmevo-pvt"}  # "Merck" alone is also Merck & Co (MSD), a different company
+
+
+def wire_keys(company: dict) -> list[str]:
+    """Headline slugs that mean this company on a newswire: "ferring", "emd-serono", "granata-bio" …"""
+    # wire_names in the sheet: names the company publishes under on newswires (e.g. a parent company)
+    names = [company["company"], *(company.get("sponsor_names") or []), *(company.get("wire_names") or [])]
+    acronyms: list[str] = []
+    for n in list(names):  # names in brackets: "Changchun GeneScience Pharmaceutical (GenSci)" -> "GenSci"
+        for inner in re.findall(r"\((.*?)\)", n):
+            inner = re.sub(r"(?i)^(incl\.?|including|rebranded as|formerly)\s+", "", inner.strip())
+            if re.fullmatch(r"[A-Z]{3}", inner):
+                acronyms.append(inner.lower())  # "GSK"
+            elif not re.fullmatch(r"(?i)beijing|shanghai|jilin|johnson & johnson", inner):
+                names.append(inner)
+    keys: list[str] = []
+    for n in names:
+        n = re.sub(r"\(.*?\)", " ", n).split(",")[0]
+        stripped = _slug(re.sub(rf"(?i)\b(?:{LEGAL_WORDS})\b\.?", " ", n.replace("&", " ")))
+        key = stripped if len(stripped) >= 4 else _slug(n)
+        if len(key) >= 4 and key not in AMBIGUOUS_KEYS and key not in keys:
+            keys.append(key)
+    return keys + [a for a in acronyms if a not in keys]
+
+
+async def globenewswire_candidates(client, companies: list[dict], state: dict, sem) -> tuple[dict[str, list[dict]], dict]:
+    """GlobeNewswire releases whose headline names one of the companies, from the monthly news sitemaps.
+    The release pages are then read like any other article. `state` remembers finished months."""
+    async with sem:
+        r = await _get(client, GNW_INDEX)
+    children = re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", r.text)
+    this_month = date.today().strftime("%Y-%m")
+    done = set(state.get("months_done") or [])
+    month_of = lambda u: (re.search(r"/(\d{4}-\d{2})\.xml$", u) or [None, None])[1]  # noqa: E731
+    current = [u for u in children if u.endswith("/latest.xml") or month_of(u) == this_month]
+    backfill = sorted((u for u in children if month_of(u) and month_of(u) < this_month and month_of(u) not in done),
+                      key=month_of, reverse=True)[:GNW_BACKFILL_PER_NIGHT]
+    keys = {c["company"]: wire_keys(c) for c in companies}
+    matched: dict[str, list[dict]] = {k: list(v) for k, v in (state.get("matched") or {}).items()}
+    seen = {norm_url(c["url"]) for v in matched.values() for c in v}
+    urls_scanned = 0
+    for m in current + backfill:
+        async with sem:
+            sm = await _get(client, m)
+        for u in re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", sm.text):
+            hit = GNW_RELEASE.match(u)
+            if not hit:
+                continue
+            urls_scanned += 1
+            y, mo, d, slug = hit.groups()
+            if int(y) < OLDEST_YEAR or norm_url(u) in seen:
+                continue
+            bounded = f"-{slug}-"
+            for name, ks in keys.items():
+                if any(f"-{k}-" in bounded for k in ks):
+                    matched.setdefault(name, []).append({"url": u, "title": slug.replace("-", " ").capitalize(),
+                                                         "date": f"{y}-{mo}-{d}", "page_kind": "newswire"})
+                    seen.add(norm_url(u))
+                    break
+        if month_of(m) and month_of(m) < this_month:
+            done.add(month_of(m))
+    for name in matched:  # newest first, at most 200 remembered per company
+        matched[name] = sorted(matched[name], key=lambda c: c["date"], reverse=True)[:200]
+    new_state = {"months_done": sorted(done), "matched": matched, "read_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                 "scanned": urls_scanned, "error": None}
+    return matched, new_state
+
+
 def alternative_sources(company: dict) -> list[tuple[str, str, bool]]:
-    """(url, kind, automatic?) to try when the company's own pages give nothing."""
-    out = [(u, "alternative", False) for u in company.get("alt_sources") or []]
-    names = [re.sub(r"\(.*?\)", "", company["company"]).split(",")[0].strip()]
-    for name in names:
-        if not name:
-            continue
-        out.append((f"https://www.prnewswire.com/news/{_slug(name)}/", "newswire", True))
-        out.append((f"https://www.globenewswire.com/search/keyword/{quote(name)}", "newswire", True))
-    return out
+    """(url, kind, automatic?) to try when the company's own pages give nothing: the sources named in the
+    sheet, except newswire pages the newswire does not allow automated readers to use (see above)."""
+    return [(u, "alternative", False) for u in company.get("alt_sources") or [] if not NOT_ALLOWED_SOURCE.search(u)]
 
 
 async def _list_page(client, url: str, sem, use_sitemap: bool = True) -> tuple[list[dict], str]:
@@ -872,14 +1019,21 @@ async def _list_page(client, url: str, sem, use_sitemap: bool = True) -> tuple[l
 
 
 async def _company_run(client, company: dict, matchers: dict, checked: dict, items: dict,
-                       deadline: float, sem: asyncio.Semaphore) -> dict:
+                       deadline: float, sem: asyncio.Semaphore, wire: list[dict] | None = None) -> dict:
     name = company["company"]
-    pages = [(u, "press") for u in company.get("press_pages") or []] + [(u, "investor") for u in company.get("investor_pages") or []]
+    pages = [(u, "press") for u in company.get("press_pages") or [] if not NOT_ALLOWED_SOURCE.search(u)] + \
+            [(u, "investor") for u in company.get("investor_pages") or [] if not NOT_ALLOWED_SOURCE.search(u)]
     status = {"company": name, "pages": [], "listed": 0, "read": 0, "matched": 0, "status": "ok", "note": company.get("note")}
-    if not pages:
+    wire = wire or []
+    if not pages and not wire:
         status["status"] = "no news page"
         return status
     candidates: dict[str, dict] = {}
+    if wire:  # releases on GlobeNewswire whose headline names the company
+        status["pages"].append({"url": "https://www.globenewswire.com/", "kind": "newswire", "method": "news sitemap",
+                                "found": len(wire), "error": None, "status": "ok"})
+        for it in wire:
+            candidates.setdefault(norm_url(it["url"]), dict(it))
     for url, kind in pages:
         page = {"url": url, "kind": kind, "method": None, "found": 0, "error": None, "status": "ok"}
         try:
@@ -897,7 +1051,7 @@ async def _company_run(client, company: dict, matchers: dict, checked: dict, ite
             page["status"], page["error"] = describe_error(exc)
         status["pages"].append(page)
     own_found = len(candidates)
-    if own_found < 3:
+    if own_found < 3 and pages:
         # The company's own pages are blocked, unreachable or empty: read its releases where it also
         # publishes them (sources named in the sheet, then the PR Newswire / GlobeNewswire company pages).
         for url, kind, auto in alternative_sources(company):
@@ -963,10 +1117,15 @@ async def _company_run(client, company: dict, matchers: dict, checked: dict, ite
         existing = items.get(item_id(c["url"]))
         if existing and existing["company"] != name and not _own_site(company, c["url"]):
             return  # the same article listed on two companies' pages stays with its publisher
+        kinds = classify(title, body)
+        if not is_product_news(title, kinds, list(hit["drugs"].values()), hit["trials"], body):
+            checked[key] = {"d": date.today().isoformat(), "m": False, "x": "not product news"}
+            status["not_product"] = status.get("not_product", 0) + 1
+            return  # awards, appointments, financials …: out of scope (see SCOPE RULE)
         items[item_id(c["url"])] = {
             "id": item_id(c["url"]), "company": name, "title": title, "url": c["url"], "date": when,
             "source": c.get("page_kind", "press"), "summary": art.get("summary") or c.get("summary") or "",
-            "kinds": classify(title, body),
+            "kinds": kinds,
             "trial_ids": sorted(hit["trials"]), "trial_how": hit["trials"],
             "related_trial_ids": sorted(hit["related_trials"]),
             "drug_ids": sorted(hit["drugs"]), "drug_terms": hit["drugs"],
@@ -975,7 +1134,8 @@ async def _company_run(client, company: dict, matchers: dict, checked: dict, ite
             "brief": summarize_article(title, body, list(hit["drugs"].values()) + list(hit["trials"])
                                        + [h.split("trial name ", 1)[1] for h in hit["trials"].values() if h.startswith("trial name ")]),
             # The full text is kept only for the company's own press releases; other publishers' articles are linked.
-            "full": full_article(title, art.get("paragraphs") or []) if _own_site(company, c["url"]) else None,
+            # (and for its releases on GlobeNewswire, the same press release distributed by the wire)
+            "full": full_article(title, art.get("paragraphs") or []) if _own_site(company, c["url"]) or GNW_RELEASE.match(c["url"]) else None,
             "found_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         }
         status["matched"] += 1
@@ -995,6 +1155,7 @@ async def run_news_agent(trials: list[dict], drugs: list[dict], fetch: bool = Tr
     if fetch and previous.get("rules_version") != RULES_VERSION:
         carried, checked, items = items, {}, {}  # re-read everything under the new rules
     matchers = build_matchers(trials, drugs, companies)
+    gnw_state: dict = dict(previous.get("globenewswire") or {})
     started = datetime.now(timezone.utc)
     statuses: list[dict] = []
     if fetch:
@@ -1003,7 +1164,12 @@ async def run_news_agent(trials: list[dict], drugs: list[dict], fetch: bool = Tr
         headers = {"User-Agent": UA, "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
                    "Accept-Language": "en-GB,en;q=0.9"}
         async with httpx.AsyncClient(headers=headers, timeout=TIMEOUT, follow_redirects=True, transport=transport) as client:
-            statuses = await asyncio.gather(*(_company_run(client, c, matchers, checked, items, deadline, sem)
+            try:
+                wire, gnw_state = await globenewswire_candidates(client, companies, gnw_state, sem)
+            except Exception as exc:  # the wire is extra: a bad night keeps last night's list
+                wire = {k: list(v) for k, v in (gnw_state.get("matched") or {}).items()}
+                gnw_state = {**gnw_state, "error": describe_error(exc)[1]}
+            statuses = await asyncio.gather(*(_company_run(client, c, matchers, checked, items, deadline, sem, wire.get(c["company"]))
                                               for c in companies))
     else:
         statuses = previous.get("companies") or []
@@ -1019,6 +1185,12 @@ async def run_news_agent(trials: list[dict], drugs: list[dict], fetch: bool = Tr
     today = date.today().isoformat()
     kept = []
     for it in items.values():
+        # Saved articles follow the scope rule too (e.g. carried over from a night when the site was down).
+        kept_text = " ".join([p.get("t", "") for p in it.get("full") or []] + [it.get("summary") or "", (it.get("brief") or {}).get("what") or ""]
+                             + list((it.get("brief") or {}).get("points") or []))
+        if not is_product_news(it.get("title", ""), classify(it.get("title", ""), ""),  # headline decides, as for new articles
+                               list((it.get("drug_terms") or {}).values()), it.get("trial_how") or {}, kept_text):
+            continue
         it["trial_ids"] = [t for t in it.get("trial_ids", []) if t in valid_trials]
         it["related_trial_ids"] = [t for t in it.get("related_trial_ids", []) if t in valid_trials]
         it["drug_ids"] = [d for d in it.get("drug_ids", []) if d in valid_drugs]
@@ -1053,6 +1225,8 @@ async def run_news_agent(trials: list[dict], drugs: list[dict], fetch: bool = Tr
         "items": kept,
         "registry_upcoming": registry_upcoming(trials, today),
         "checked": checked,
+        # GlobeNewswire: months already scanned and the releases matched to each company (see wire_keys)
+        "globenewswire": gnw_state,
     }
     NEWS_FILE.parent.mkdir(parents=True, exist_ok=True)
     NEWS_FILE.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

@@ -36,18 +36,25 @@ FLUFF = re.compile(r"\b(milestone|builds? on|pipeline|committed to|mission|we be
                    r"innovative|transform\w*|unmet need|potential to)\b", re.I)
 QUOTE = re.compile(r"[“\"].{20,}[”\"]|\b(?:said|says|commented|added|stated)\b", re.I)
 DATELINE = re.compile(r"^\s*(?:[A-Z][A-Za-z.\- ]{2,40},\s*)*(?:[A-Z][a-z]+\.?\s+\d{1,2},?\s+20\d{2}|\d{1,2}\s+[A-Z][a-z]+\s+20\d{2})\s*[-–—/:]+\s*"
-                      r"|^\s*\(?[A-Z][A-Za-z. ]{2,30}\)?\s*[-–—]\s*")
+                      r"|^\s*\(?[A-Z][A-Za-z. ]{2,30}\)?\s*[–—]\s*|^\s*\(?[A-Z][A-Za-z. ]{2,30}\)?\s+-\s+")  # "LONDON – ", not "RPN-002"
 
 
+ANNOUNCED = re.compile(r"\b(?:today|yesterday)\s+(?:announced|reported|said|confirmed|unveiled)\b|\bannounced today\b", re.I)
 APPOSITIVE = re.compile(r"^([A-Z][\w&.’'\- ]{1,50}?),\s+(?:a|an|the|one of)\s.{5,260}?,\s+(?=(?:today|yesterday|on\s+\w+|has|have|announced|reported|will|is|was)\b)")
+
+
+# Full stops that do not end a sentence ("in a U.S. Phase 2 trial", "Ferring Pharmaceuticals Inc. today").
+ABBREV = re.compile(r"\b(U\.S|U\.K|E\.U|Inc|Ltd|Co|Corp|Dr|Prof|No|vs|approx|e\.g|i\.e|St|Jr|Sr|Mr|Mrs|Ms)\.(?=\s)")
+DOT = "\u2024"  # one-dot leader, put back as "." after splitting
 
 
 def _sentences(text: str) -> list[str]:
     text = re.sub(r"[ \t\r\f\v]+", " ", text)
+    text = ABBREV.sub(lambda m: m.group(1).replace(".", DOT) + DOT, text)
     parts = re.split(r"(?<=[.!?])\s+(?=[A-Z“\"(])|\n{1,}", text)
     out = []
     for p in parts:
-        s = p.strip(" -•*·•")
+        s = p.replace(DOT, ".").strip(" -•*·•")
         letters = re.findall(r"[A-Za-z]", s)
         shouting = letters and sum(c.isupper() for c in letters) / len(letters) > 0.6  # headings in capitals
         if 40 <= len(s) and not shouting and not SKIP_SENTENCE.search(s) and len(re.findall(r"[A-Za-z]{3,}", s)) >= 6:
@@ -60,7 +67,7 @@ def _shorten(s: str) -> str:
     s = re.sub(r"\s*\((?:the\s+)?[\"“][^)]{1,40}[\"”]\)", "", s)  # ("the Company")
     # "ReproNovo, a clinical-stage company committed to …, today announced" → "ReproNovo today announced"
     s = APPOSITIVE.sub(r"\1 ", s, count=1)
-    s = re.sub(r"\b(?:the )?Company's\b", "its", s)
+    s = re.sub(r"\b(?:[Tt]he )?Company[’']s\b", "its", s)
     s = re.sub(r"\s{2,}", " ", s)
     if len(s) <= MAX_SENTENCE:
         return s
@@ -99,6 +106,7 @@ def summarize_article(title: str, text: str, terms: list[str] | None = None) -> 
         sc -= 2.5 * min(2, len(FLUFF.findall(s)))  # marketing language carries no news
         sc += 1.5 if WHEN.search(s) else 0
         sc += 0.4 * min(3, len(title_words & {w.lower() for w in re.findall(r"[A-Za-z]{4,}", s)}))
+        sc += 4 if ANNOUNCED.search(s) else 0  # "X today announced …" states the news itself
         sc += max(0.0, 3 - i * 0.5)  # press releases put the news first
         sc -= 2 if QUOTE.search(s) else 0  # executive quotes repeat the news in softer words
         return sc

@@ -186,6 +186,25 @@ GitHub Pages" → Run workflow (the *agents* box takes `all` or a list such as `
 
 ## Company news agent
 
+**Newswires (checked 16 Dec 2026).** GlobeNewswire is read for every company: the agent scans its public
+news sitemaps (listed in its robots.txt) for release headlines that name a company in the sheet (its name, the
+names the registries use, a short name in brackets such as "GSK", or `wire_names` in
+`company_sources.json`, e.g. Antev → Medicus Pharma), then reads those release pages under the same
+product-news rule. GlobeNewswire's search pages are not used (robots.txt disallows them).
+PR Newswire is not read: its terms of use forbid robots, data mining and commercial use. Business Wire is not
+read: its terms allow reading and RSS feeds but forbid commercial use without its written consent. Either can
+be added once the newswire gives written permission or a licensed feed.
+
+**Scope rule (client decision, 16 Dec 2026): only product news is captured.** An article is kept when its
+headline names a tracked drug or trial, or reports a product or trial event: results, an approval or filing,
+a launch, a trial step, conference data, or a licensing / commercialisation deal for a product. Funding
+(including grants), investor events and financial results are captured when they are about a tracked drug or
+trial (named in the headline, near the top of the release, or more than once), for example "proceeds will
+advance nolasiban into Phase 3"; not when they are only company business. Not captured, even when a drug or
+trial is mentioned in the text: awards and rankings, CEO / board / management changes, blog posts and patient
+education, interviews and opinion pieces, trade-show visits, and company takeovers. The rule lives in `is_product_news()` in
+`backend/app/news_agent.py` and applies to saved articles too.
+
 `backend/app/news_agent.py` reads the press-release and investor pages listed in
 `backend/data/company_sources.json` (built from the "Fertility industries QC" sheet) after each
 nightly sync. It keeps an article only when it names one of our trials (NCT / EudraCT / CTIS

@@ -119,7 +119,7 @@ def test_full_run_with_fake_sites(tmp_path, monkeypatch):
     monkeypatch.setattr(na, "SOURCES_FILE", src)
     monkeypatch.setattr(na, "NEWS_FILE", tmp_path / "news.json")
     article = ("<html><head><meta property='article:published_time' content='2026-10-27T12:00:00+00:00'></head><body><article>"
-               "<h1>Gameto deal</h1><p>" + "Ferring will combine Rekovelle expertise in IVF with Gameto. " * 3 +
+               "<h1>Ferring and Gameto sign partnership to combine Rekovelle with Fertilo</h1><p>" + "Ferring will combine Rekovelle expertise in IVF with Gameto. " * 3 +
                "Topline results from the Rekovelle study are expected in H2 2027.</p></article></body></html>")
     calls = []
 
@@ -247,28 +247,44 @@ def test_fallback_chain_linked_list_then_sitemap():
     assert how_b == "sitemap" and b[0]["url"].endswith("new-ivf-data-released")
 
 
-def test_blocked_company_is_read_from_newswire():
-    import asyncio, json
+def test_blocked_company_is_read_from_globenewswire_sitemap(monkeypatch):
+    import asyncio
     import httpx
+    from app.news_agent import alternative_sources, globenewswire_candidates, wire_keys
     company = {"company": "Alphamab (Jilin)", "sponsor_names": [], "trial_ids": [], "press_pages": ["https://www.alphamab.example/news"],
-               "investor_pages": [], "alt_sources": []}
-    listing = "".join(f'<div class="row"><a href="/apac/news-releases/alphamab-oncology-news-{i}-30272{i}.html">Apr 0{i}, 2026, 22:19 ET Alphamab Oncology Announces Result Number {i} Of Its Study</a></div>' for i in range(1, 4))
-    other = '<div><a href="/news-releases/someone-else-1.html">Apr 01, 2026, 10:00 ET Another Company Announces Something Unrelated Today</a></div>'
+               "investor_pages": [], "alt_sources": ["https://www.prnewswire.com/news/alphamab-oncology/"]}
+    # PR Newswire (terms forbid robots), Business Wire (commercial use needs consent) and GlobeNewswire search
+    # (robots.txt) are never used, even when named in the sheet
+    assert alternative_sources(company) == []
+    assert wire_keys({"company": "GlaxoSmithKline (GSK)", "sponsor_names": []}) == ["glaxosmithkline", "gsk"]
+    assert "merck" not in wire_keys({"company": "Merck KGaA, Darmstadt (EMD Serono)", "sponsor_names": ["Merck, S.L., Spain"]})
+    assert "medicus" in wire_keys({"company": "Antev", "sponsor_names": [], "wire_names": ["Medicus Pharma"]})
+    index = ("<sitemapindex><sitemap><loc>https://sitemaps.globenewswire.com/news/en/latest.xml</loc></sitemap>"
+             "<sitemap><loc>https://sitemaps.globenewswire.com/news/en/2024-01.xml</loc></sitemap></sitemapindex>")
+    month = ("<urlset>"
+             "<url><loc>https://www.globenewswire.com/news-release/2024/01/10/1/0/en/alphamab-oncology-announces-phase-3-results.html</loc></url>"
+             "<url><loc>https://www.globenewswire.com/news-release/2024/01/11/2/0/en/another-company-launches-something.html</loc></url>"
+             "</urlset>")
+    latest = ("<urlset><url><loc>https://www.globenewswire.com/news-release/2026/12/14/3/0/en/alphamab-receives-approval.html</loc></url></urlset>")
+    asked = []
 
     def handler(request):
-        if "alphamab.example" in request.url.host:
-            return httpx.Response(403)
-        if request.url.path == "/news/alphamab/":
-            return httpx.Response(200, text=listing + other, headers={"content-type": "text/html"})
+        asked.append(str(request.url))
+        if request.url.host == "sitemaps.globenewswire.com":
+            body = {"/news-en.xml": index, "/news/en/latest.xml": latest, "/news/en/2024-01.xml": month}.get(request.url.path)
+            return httpx.Response(200, text=body) if body else httpx.Response(404)
         return httpx.Response(404)
 
-    async def go():
+    async def go(state):
         async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
-            return await na._company_run(client, company, {"trial_index": {}, "acronyms": {}, "drug_terms": {}, "by_company": {}, "own_only": set()},
-                                         {}, {}, 1e18, asyncio.Semaphore(2))
-    st = asyncio.run(go())
-    assert st["status"] == "ok" and st["via"] == "alternative" and st["listed"] == 3
-    assert st["pages"][0]["status"] == "blocked" and st["pages"][1]["url"] == "https://www.prnewswire.com/news/alphamab/"
+            return await globenewswire_candidates(client, [company], state, asyncio.Semaphore(2))
+    wire, state = asyncio.run(go({}))
+    assert [c["url"].split("/")[-1] for c in wire["Alphamab (Jilin)"]] == ["alphamab-receives-approval.html", "alphamab-oncology-announces-phase-3-results.html"]
+    assert wire["Alphamab (Jilin)"][0]["date"] == "2026-12-14" and state["months_done"] == ["2024-01"]
+    asked.clear()
+    wire2, _ = asyncio.run(go(state))  # second night: the finished month is not downloaded again
+    assert not any("2024-01" in u for u in asked) and len(wire2["Alphamab (Jilin)"]) == 2
+    assert not any("search" in u or "prnewswire" in u for u in asked)
     assert na.clean_title("Apr 22, 2026, 22:19 ET Alphamab Oncology Announces Result") == "Alphamab Oncology Announces Result"
 
 
@@ -315,3 +331,44 @@ def test_full_text_kept_only_for_own_press_releases():
     company = {"website": "https://www.example.com/", "press_pages": ["https://www.example.com/news"]}
     assert _own_site(company, "https://example.com/news/star") and not _own_site(company, "https://www.hindustantimes.com/x")
     assert full_article("t", [{"t": "Too short to be an article."}]) is None
+
+
+def test_only_product_news_is_captured():
+    from app.news_agent import classify, is_product_news
+    from app.news_summary import summarize_article
+    title = "FIERCE BIOTECH NAMES REPRONOVO A “FIERCE 15” BIOTECH COMPANY OF 2026"
+    body = ("Lausanne, Switzerland, October 05, 2026 – ReproNovo today announced that Fierce Biotech has named it as one of 2026’s "
+            "Fierce 15 biotechnology companies. The Company’s lead clinical programs include RPN-001 (leflutrozole), an oral aromatase "
+            "inhibitor for male infertility, and RPN-002 (nolasiban), an oxytocin receptor antagonist for embryo transfer. "
+            "RPN-001 is being evaluated in a U.S. Phase 2 trial in men with low sperm count (NCT06993155). "
+            "RPN-002 (nolasiban) is being evaluated in an EU Phase 2 trial for embryo implantation and also for adenomyosis.")
+    drugs, trials = ["leflutrozole", "nolasiban"], {"NCT06993155": "trial number"}
+    # Out of scope: awards, management changes, financials, investor events (even when they name drugs in the text)
+    assert classify(title, body) == ["corporate"] and not is_product_news(title, classify(title, body), drugs, trials)
+    for t in ["Ferring appoints new Chief Executive Officer", "ReproNovo named one of the best places to work"]:
+        assert not is_product_news(t, classify(t, ""), drugs, trials, "ReproNovo develops nolasiban. " * 3), t  # never
+    # Funding and investor events: kept when about a tracked drug or trial, not when only company business
+    money = ["ReproNovo raises CHF 65 million Series B financing", "Organon to present at the J.P. Morgan Healthcare Conference",
+             "ReproNovo awarded EUR 2 million EU grant", "ReproNovo reports third quarter 2026 financial results"]
+    about = "Geneva – ReproNovo today announced the financing. Proceeds will advance nolasiban into Phase 3 in IVF."
+    business = "Geneva – ReproNovo today announced the financing. Proceeds are for general corporate purposes and new offices."
+    for t in money:
+        assert is_product_news(t, classify(t, about), ["nolasiban"], {}, about), t
+        assert not is_product_news(t, classify(t, business), ["nolasiban"], {}, business), t
+    assert not is_product_news("Notice of Annual General Meeting of Shareholders", ["news"], drugs, {}, "Agenda and voting."), "AGM"
+    # In scope: news about a drug, product or trial
+    for t in ["ReproNovo announces first participant dosed in EU Phase 2 trial of RPN-002",
+              "Positive topline results for nolasiban in IVF", "FDA approves new follitropin delta pen",
+              "Ferring and X sign licensing agreement for leflutrozole",
+              "ReproNovo raises funding to advance nolasiban into Phase 3",  # the headline names the drug
+              "Granata Bio Announces Initial Pregnancies in GRACE Study",  # trial linked by number
+              "Granata Bio and Amphastar enter into an agreement for the commercialization of GB-hMG"]:
+        assert is_product_news(t, classify(t, ""), drugs, trials), t
+    for t in ["How to improve sperm motility: myths and facts", "Rusty Pool speaks with Inside Reproductive Health on embryology",
+              "GenSci Showcases Innovation at CPHI Korea 2026", "Bharat Serums and Vaccines will acquire Firstline Pharma"]:
+        assert not is_product_news(t, classify(t, ""), drugs, trials), t  # blogs, interviews, trade shows, takeovers
+    # Summary fixes found on this article
+    s = summarize_article(title, body, ["leflutrozole", "nolasiban", "NCT06993155"])
+    assert s["what"].startswith("ReproNovo today announced that Fierce Biotech has named it")
+    assert any(p.startswith("RPN-002 (nolasiban)") for p in s["points"])  # not "002 (nolasiban)"
+    assert any("U.S. Phase 2 trial" in p for p in s["points"])  # "U.S." does not end the sentence

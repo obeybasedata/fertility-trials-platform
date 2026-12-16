@@ -43,6 +43,7 @@ export function NewsList({ items, drugsById, trialIds, drugId, limit = 6, onHide
         {item.impact && <span className={`impact i-${item.impact}`} title={item.impact_reason}>{item.impact === 'high' ? 'High impact' : item.impact === 'medium' ? 'Medium impact' : 'Low impact'}</span>}
         {item.kinds.map(k => <span key={k} className={`tag news-kind k-${k}`}>{KIND_LABEL[k] || k}</span>)}
         {item.source === 'investor' && <span className="tag plain">Investor page</span>}
+        {item.source === 'newswire' && <span className="tag plain">{/globenewswire\.com/.test(item.url) ? 'via GlobeNewswire' : 'Newswire'}</span>}
       </div>
       <a className="news-title" href={item.url} target="_blank" rel="noreferrer">{item.title} <ExternalIcon /></a>
       {item.brief?.what ? <div className="news-brief">
@@ -56,7 +57,7 @@ export function NewsList({ items, drugsById, trialIds, drugId, limit = 6, onHide
       </div>
       {reading === item.id && item.full && <div className="news-full">
         {item.full.map((p, i) => p.h ? <h4 key={i}>{p.t}</h4> : <p key={i}>{p.t}</p>)}
-        <p className="t-meta news-full-source">Press release published by {item.company}{item.date ? ` on ${fmtDate(item.date)}` : ''}. Original: <a href={item.url} target="_blank" rel="noreferrer">{host(item.url)} <ExternalIcon /></a></p>
+        <p className="t-meta news-full-source">Press release published by {item.company}{item.date ? ` on ${fmtDate(item.date)}` : ''}{/globenewswire\.com/.test(item.url) ? ', distributed by GlobeNewswire' : ''}. Original: <a href={item.url} target="_blank" rel="noreferrer">{host(item.url)} <ExternalIcon /></a></p>
         <button className="linklike news-more" onClick={() => setReading(null)}>Hide full article</button>
       </div>}
       <div className="news-why">

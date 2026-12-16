@@ -297,7 +297,7 @@ export function usePersistentState<T>(key: string, initial: T): [T, (v: T | ((pr
 /* ---------- Company news (news.json, written by the news agent) ---------- */
 export type NewsUpcoming = { when: string; by: string; text: string; past?: boolean };
 export type NewsItem = {
-  id: string; company: string; title: string; url: string; date: string | null; source: 'press' | 'investor';
+  id: string; company: string; title: string; url: string; date: string | null; source: 'press' | 'investor' | 'newswire' | 'alternative';
   summary: string; kinds: string[];
   /** Trials named in the article (by number or acronym) and how. */ trial_ids: string[]; trial_how?: Record<string, string>;
   /** The company's own trials of a drug the article names. */ related_trial_ids: string[];
