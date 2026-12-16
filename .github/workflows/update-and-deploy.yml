@@ -1,6 +1,6 @@
 name: Update trials and deploy GitHub Pages
 # Manual syncs started from the website's Agents page are named after their agents (the page reads this).
-run-name: ${{ github.event_name == 'workflow_dispatch' && format('Manual sync: {0}', inputs.agents || 'all') || '' }}
+run-name: "${{ github.event_name == 'workflow_dispatch' && format('Manual sync: {0}', inputs.agents || 'all') || '' }}"
 
 on:
   push:
