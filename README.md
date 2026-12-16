@@ -142,6 +142,33 @@ workflow therefore has three safety layers:
 When code is pushed on a day that was already synced, the run re-publishes the saved data with the new
 code (`python -m app.sync_job --export-only`, about 2 minutes) instead of syncing again.
 
+## Manual sync from the website
+
+Editors can start a sync on the **Agents** page: *Sync everything now*, or *Sync now* on one agent
+(each registry, the news agent, PubMed papers, drug information). The page shows the waiting and running
+syncs, who started each, and offers a reload when one finishes. Under the hood the site asks the Supabase
+Edge Function `run-sync` (`supabase/functions/run-sync/index.ts`), which checks that the person is an
+editor, records the request in `public.sync_requests` and starts the GitHub workflow with
+`agents=ctis,news` (or `all`). The workflow runs `python -m app.sync_job --only <agents>`; agents not
+named keep their saved data and last results. Free on Supabase's and GitHub's free plans; at most
+6 manual syncs an hour.
+
+One-time setup (about 10 minutes):
+
+1. **Database table.** Supabase → SQL Editor → run `supabase/schema.sql` again (section 8 adds
+   `sync_requests`; the rest is left as it is).
+2. **GitHub token.** GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token:
+   *Only select repositories* → `fertility-trials-platform`, permission **Actions: Read and write**,
+   nothing else. (The token from "Exact daily start" can be reused.)
+3. **Store it in Supabase, never on the site.** Supabase → Edge Functions → Secrets → add
+   `GH_SYNC_TOKEN` = the token. Only the function can read it.
+4. **Deploy the function.** Supabase → Edge Functions → *Deploy a new function* → *Via editor* →
+   name `run-sync` → paste `supabase/functions/run-sync/index.ts` → Deploy. Keep *Verify JWT* on.
+
+Without these steps the Agents page says that manual sync is not switched on yet; the nightly sync is
+not affected. Syncs can always be started by hand on GitHub too: Actions → "Update trials and deploy
+GitHub Pages" → Run workflow (the *agents* box takes `all` or a list such as `ctis,news`).
+
 ## Companies, follow, weekly digest, Excel (Phase 1)
 
 - **Companies** (`/companies/`, `/company/?id=`): every sponsor becomes one company, however the

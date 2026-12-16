@@ -243,9 +243,9 @@ def build_agent_health(trials: list[dict], runs: list[dict], probes: list[dict])
             completeness.append({"key": fkey, "label": label, "pct": pct, "expected": expected,
                                  "ok": pct is None or pct >= expected})
         notes, status = [], "ok"
-        if key in UNAVAILABLE:
+        if key in UNAVAILABLE or (last_run and last_run.get("unavailable") and not last_run.get("error")):
             from app.agents.national import NATIONAL_AGENTS
-            reason = NATIONAL_AGENTS[key].unavailable_reason
+            reason = NATIONAL_AGENTS[key].unavailable_reason if key in UNAVAILABLE else last_run["unavailable"]
             out.append({"key": key, "name": name, "registry": registry, "source": source, "status": "blocked",
                         "headline": "Offline" if reason.startswith("Offline") else "Blocked by the registry",
                         "notes": [reason], "records": len(records), "probe": probe, "last_run": last_run,

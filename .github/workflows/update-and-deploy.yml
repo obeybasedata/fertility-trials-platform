@@ -1,4 +1,6 @@
 name: Update trials and deploy GitHub Pages
+# Manual syncs started from the website's Agents page are named after their agents (the page reads this).
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('Manual sync: {0}', inputs.agents || 'all') || '' }}
 
 on:
   push:
@@ -18,6 +20,10 @@ on:
         description: 'Sync the registries even if they were already synced today'
         type: boolean
         default: true
+      agents:
+        description: 'Which agents: all, or a list such as ctis,news (registries, news, papers, drugs)'
+        type: string
+        default: 'all'
 
 permissions:
   contents: write
@@ -97,7 +103,9 @@ jobs:
         env:
           SYNC_TRIGGER: ${{ github.event_name }}
           SYNC_FAILED_MARKER: ${{ runner.temp }}/sync_failed
-        run: python -m app.sync_job
+          # Checked against the known agent names by the sync job; scheduled and pushed runs sync everything.
+          SYNC_ONLY: ${{ github.event.inputs.agents || 'all' }}
+        run: python -m app.sync_job --only "$SYNC_ONLY"
 
       - name: Re-publish today's data with the pushed code (no registry calls)
         if: steps.mode.outputs.mode == 'export'

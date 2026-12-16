@@ -9,7 +9,7 @@ from pathlib import Path
 
 from app import database
 from app.agents import AGENTS
-from app.agents.base import FERTILITY_TERMS
+from app.agents.base import FERTILITY_TERMS, SourceBlocked
 from app.drugs import build_drug_data
 from app.linking import build_trial_groups
 from app.agents.base import matches_fertility_terms, scope_problem, screening_summary, start_screening
@@ -23,6 +23,32 @@ from app.companies import build_companies
 
 # Each registry runs as its own agent so the health page can report on each one.
 SYNC_AGENTS = ("clinicaltrials.gov", "ctis", "eudract", "isrctn", "irct", "anzctr", "chictr", "ctri", "jrct")
+# Everything a manual sync can be asked for: each registry, the news agent, PubMed papers and drug
+# information (FDA labels, EMA, Orange Book). "all" or nothing = the full nightly sync.
+SYNC_TARGETS = SYNC_AGENTS + ("news", "papers", "drugs")
+
+
+def parse_only(argv: list[str]) -> set[str] | None:
+    """--only ctis,news (or --only=ctis,news): the agents to run; None = all of them."""
+    for i, arg in enumerate(argv):
+        if arg == "--only" or arg.startswith("--only="):
+            value = arg.split("=", 1)[1] if "=" in arg else (argv[i + 1] if i + 1 < len(argv) else "")
+            keys = {k.strip().lower() for k in value.split(",") if k.strip()}
+            if not keys or "all" in keys:
+                return None
+            unknown = keys - set(SYNC_TARGETS)
+            if unknown:
+                raise SystemExit(f"Unknown agent(s): {', '.join(sorted(unknown))}. Choose from: all, {', '.join(SYNC_TARGETS)}")
+            return keys
+    return None
+
+
+def _saved_probes() -> list[dict]:
+    """Live-check results from the last published health file."""
+    try:
+        return [a["probe"] for a in json.loads((PUBLIC_DATA / "health.json").read_text(encoding="utf-8")).get("agents", []) if a.get("probe")]
+    except (OSError, ValueError, KeyError):
+        return []
 
 
 PUBLIC_DATA = Path(__file__).resolve().parents[2] / "frontend" / "public" / "data"
@@ -230,19 +256,25 @@ def export_static_data(fetch_drug_info: bool = True, run: dict | list[dict] | No
     return health
 
 
-async def sync_and_export() -> None:
-    """Probe each agent, sync ClinicalTrials.gov, CTIS and EudraCT one by one, then publish."""
+async def sync_and_export(only: set[str] | None = None) -> None:
+    """Probe each agent, sync the registries one by one, then publish. `only` limits a manual sync to
+    some agents (see SYNC_TARGETS); the others keep their saved data and last results."""
     restore_static_state()
     current_runs: list[dict] = []
     batch = datetime.now(timezone.utc).isoformat()
+    registries = [k for k in SYNC_AGENTS if only is None or k in only]
+    if only is not None:
+        print("Manual sync of: " + ", ".join(sorted(only)))
     try:
-        probes = await probe_all(list(SYNC_AGENTS))
+        probes = await probe_all(registries) if registries else []
     except Exception as exc:  # a probe bug must never stop the sync
         probes = []
         print(f"Agent probes could not run: {exc}")
     for p in probes:
         print(f"Probe {p['registry']}: {p['status']} - {p['summary']}")
-    for agent_key in SYNC_AGENTS:
+    if only is not None:  # keep the last live checks of the agents not run now
+        probes = probes + [p for p in _saved_probes() if p.get("agent") not in registries]
+    for agent_key in registries:
         agent_type = AGENTS[agent_key]
         agent = agent_type()
         started = datetime.now(timezone.utc)
@@ -272,6 +304,10 @@ async def sync_and_export() -> None:
                   f"{run['new']} new, {run['updated']} updated.")
             if run["warnings"]:
                 print("Partial source warnings: " + " | ".join(run["warnings"]))
+        except SourceBlocked as exc:  # the registry refuses automated access: reported as blocked, records kept
+            run["unavailable"] = str(exc)
+            run["warnings"] = [str(exc)]
+            print(f"{agent_type.registry_name} BLOCKED: {exc}")
         except Exception as exc:  # retain last published state and report source failure
             run["error"] = f"{type(exc).__name__}: {exc}"[:500]
             print(f"{agent_type.registry_name} sync FAILED: {run['error']}")
@@ -294,9 +330,13 @@ async def sync_and_export() -> None:
         run["completed_at"] = finished.isoformat()
         run["duration_s"] = round((finished - started).total_seconds(), 1)
         current_runs.append(run)
-    export_static_data(fetch_drug_info=os.getenv("SKIP_DRUG_INFO") != "1", run=list(reversed(current_runs)), probes=probes)
-    await run_news(fetch=os.getenv("SKIP_NEWS") != "1")
-    await run_pubs()
+    wanted = lambda key: only is None or key in only  # noqa: E731
+    export_static_data(fetch_drug_info=os.getenv("SKIP_DRUG_INFO") != "1" and wanted("drugs"),
+                       run=list(reversed(current_runs)), probes=probes)
+    # News not asked for is still re-checked against the new data (no sites contacted).
+    await run_news(fetch=os.getenv("SKIP_NEWS") != "1" and wanted("news"))
+    if wanted("papers"):
+        await run_pubs()
 
 
 async def run_pubs() -> None:
@@ -356,4 +396,4 @@ if __name__ == "__main__":
     if "--export-only" in sys.argv:
         export_only()
     else:
-        asyncio.run(sync_and_export())
+        asyncio.run(sync_and_export(parse_only(sys.argv)))

@@ -17,7 +17,7 @@ from typing import Any
 
 import httpx
 
-from app.agents.base import RegistryAgent, FERTILITY_TERMS, EUDRACT_SEARCH_TERMS, is_fertility_drug_trial
+from app.agents.base import RegistryAgent, FERTILITY_TERMS, EUDRACT_SEARCH_TERMS, get_with_retry, is_fertility_drug_trial
 from app.models import TrialRecord
 
 BASE = "https://www.clinicaltrialsregister.eu"
@@ -280,7 +280,7 @@ class EudraCTAgent(RegistryAgent):
             for term in terms:
                 for page in range(1, MAX_PAGES_PER_TERM + 1):
                     params = {"query": term, "dateFrom": f"{start_year}-01-01", "page": page}
-                    response = await client.get(SEARCH_URL, params=params)
+                    response = await get_with_retry(client, SEARCH_URL, params=params)
                     response.raise_for_status()
                     parser = _parse_page(response.text)
                     links = [(m.group(1), m.group(2).upper()) for href, _ in parser.links if (m := LINK_RE.search(href or ""))]
@@ -303,7 +303,7 @@ class EudraCTAgent(RegistryAgent):
                 async with sem:
                     try:
                         url_country = "3rd" if country == "3RD" else country
-                        response = await client.get(TRIAL_URL.format(eudract=trial_id, country=url_country))
+                        response = await get_with_retry(client, TRIAL_URL.format(eudract=trial_id, country=url_country), tries=2)
                         response.raise_for_status()
                         await asyncio.sleep(0.2)
                     except httpx.HTTPError as exc:

@@ -29,7 +29,7 @@ from xml.etree import ElementTree as ET
 
 import httpx
 
-from app.agents.base import FERTILITY_TERMS, RegistryAgent, is_fertility_drug_trial
+from app.agents.base import FERTILITY_TERMS, RegistryAgent, SourceBlocked, get_with_retry, is_fertility_drug_trial
 from app.models import TrialRecord
 from app.translate import Translator, english_record
 
@@ -266,7 +266,7 @@ class ISRCTNAgent(NationalAgent):
             for term in keywords:
                 query = f'"{term}"' if " " in term else term
                 try:
-                    r = await client.get(ISRCTN_API, params={"q": query, "limit": limit})
+                    r = await get_with_retry(client, ISRCTN_API, params={"q": query, "limit": limit})
                     r.raise_for_status()
                     root = ET.fromstring(r.content)
                 except (httpx.HTTPError, ET.ParseError) as exc:
@@ -366,7 +366,7 @@ class IRCTAgent(NationalAgent):
             for term in keywords:
                 for page in range(1, self.max_pages + 1):
                     try:
-                        r = await client.get(f"{IRCT_BASE}/search/result", params={"query": term, "page": page})
+                        r = await get_with_retry(client, f"{IRCT_BASE}/search/result", params={"query": term, "page": page})
                         r.raise_for_status()
                     except httpx.HTTPError as exc:
                         self.last_errors.append(f"search '{term}' page {page}: {type(exc).__name__}")
@@ -385,7 +385,7 @@ class IRCTAgent(NationalAgent):
             async def fetch(path: str) -> TrialRecord | None:
                 async with sem:
                     try:
-                        r = await client.get(f"{IRCT_BASE}{path}")
+                        r = await get_with_retry(client, f"{IRCT_BASE}{path}", tries=3, delay=5)
                         r.raise_for_status()
                         await asyncio.sleep(0.3)
                     except httpx.HTTPError as exc:
@@ -526,11 +526,20 @@ class ANZCTRAgent(NationalAgent):
     registry_name = "ANZCTR"
     home_url = "https://www.anzctr.org.au/"
 
+    @staticmethod
+    def _check_blocked(r: httpx.Response) -> None:
+        """ANZCTR sits behind the University of Sydney's Cloudflare protection. Since December 2026 it
+        answers automated requests with 403 (a "Managed Challenge / I'm Under Attack Mode" page)."""
+        if r.status_code == 403:
+            raise SourceBlocked("Blocked: ANZCTR's bot protection (Cloudflare, run by the University of Sydney) refuses "
+                                "automated requests (HTTP 403). Checked again every night; ANZCTR also supplies data on request.")
+
     async def _export(self, client: httpx.AsyncClient, term: str) -> bytes:
         """Search with the public form (the page's own AJAX request), then press its Download button.
         The server keeps the search in the visitor's session, so the download holds only the matching
         trials. Checked in a browser in December 2026: about 0.4 MB per search word."""
-        r = await client.get(ANZCTR_SEARCH)
+        r = await get_with_retry(client, ANZCTR_SEARCH)
+        self._check_blocked(r)
         r.raise_for_status()
         form = _form_fields(r.text)
         if "__VIEWSTATE" not in form:
@@ -538,12 +547,14 @@ class ANZCTRAgent(NationalAgent):
         form.update({"ctl00$body$tsmAJAXScriptManager": "ctl00$body$tsmAJAXScriptManager|ctl00$body$SearchSubmit",
                      "ctl00$body$searchTxtBx": term, "__ASYNCPOST": "true", "ctl00$body$SearchSubmit": "SEARCH"})
         r = await client.post(ANZCTR_SEARCH, data=form, headers={"X-MicrosoftAjax": "Delta=true", "X-Requested-With": "XMLHttpRequest"})
+        self._check_blocked(r)
         r.raise_for_status()
         form.update(ajax_hidden_fields(r.text))
         for k in ("__ASYNCPOST", "ctl00$body$SearchSubmit", "ctl00$body$tsmAJAXScriptManager"):
             form.pop(k, None)
         form.update({"ctl00$body$drpDwnLstDownload": "all.xls", "ctl00$body$btnDownload": "DOWNLOAD"})
         r = await client.post(ANZCTR_SEARCH, data=form)
+        self._check_blocked(r)
         r.raise_for_status()
         if not r.content.startswith(b"PK"):
             raise RuntimeError("the download returned a web page, not the trial file")
@@ -559,6 +570,8 @@ class ANZCTRAgent(NationalAgent):
                     blob = await self._export(client, term)
                     for rec in parse_anzctr(read_anzctr_workbook(blob), start_year):
                         found.setdefault(rec.registry_id, rec)
+                except SourceBlocked:
+                    raise  # no point trying the other search words
                 except Exception as exc:  # noqa: BLE001
                     self.last_errors.append(f"'{term}': {type(exc).__name__}: {str(exc)[:120]}")
                 await asyncio.sleep(1)

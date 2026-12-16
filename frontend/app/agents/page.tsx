@@ -4,6 +4,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { Metric, TopBar } from '../components/ui';
 import { ACTIONS_URL, fmtIST, loadJson, useDataset, useNews, usePersistentState } from '../lib/data';
 import type { NewsData } from '../lib/data';
+import { SYNC_EXTRA, runAgents, useManualSync } from '../lib/sync';
+
+type Sync = ReturnType<typeof useManualSync>;
 
 type Screening = { examined: number; kept: number; rejected: Record<string, number>; examples?: Record<string, Array<[string, string, string]>> };
 type Run = {
@@ -60,6 +63,7 @@ export default function AgentsPage() {
   const totalTime = batchRuns.reduce((a, r) => a + (r.duration_s || 0), 0);
   const collecting = agents.filter(a => a.status !== 'blocked');
   const working = collecting.filter(a => a.status === 'ok').length;
+  const sync = useManualSync();
 
   return <>
     <TopBar active="agents" lastSync={metadata?.last_sync?.completed_at} loading={loading} error={error} />
@@ -77,6 +81,8 @@ export default function AgentsPage() {
         <Metric label="Next run" value={fmtIST(nextRun().toISOString()).split(',')[0]} sub={`12:00 AM IST daily${ACTIONS_URL ? ' · or start one from GitHub Actions' : ''}`} />
       </section>
 
+      <ManualSyncCard sync={sync} />
+
       <section className="card pad pipeline">
         {[
           ['Search', 'Queries the registry with the Stage 1 keywords plus fertility-treatment terms, trials from 2015 on.'],
@@ -88,8 +94,8 @@ export default function AgentsPage() {
       </section>
 
       {!health && !failed && <div className="card empty">Loading agent data…</div>}
-      {agents.map(a => <AgentPanel key={a.key} agent={a} runs={runs.filter(r => r.registry === a.registry)} />)}
-      <NewsAgentPanel />
+      {agents.map(a => <AgentPanel key={a.key} agent={a} runs={runs.filter(r => r.registry === a.registry)} sync={sync} />)}
+      <NewsAgentPanel sync={sync} />
 
       {runs.length > 0 && <section className="card" style={{ marginTop: 16 }}>
         <div className="toolbar">
@@ -122,7 +128,7 @@ export default function AgentsPage() {
   </>;
 }
 
-function BlockedPanel({ agent }: { agent: Agent }) {
+function BlockedPanel({ agent, sync }: { agent: Agent; sync: Sync }) {
   const check = agent.probe?.steps?.[0];
   return <section className="card agent-panel blocked">
     <header className="ap-head">
@@ -130,7 +136,7 @@ function BlockedPanel({ agent }: { agent: Agent }) {
         <div className="ap-name">{agent.name}</div>
         <div className="t-meta">{agent.source}</div>
       </div>
-      <span className="hbadge blocked"><span className="hicon">–</span>{agent.headline || STATUS_TEXT.blocked}</span>
+      <div className="ap-actions"><SyncButton sync={sync} target={agent.key} label={agent.name} /><span className="hbadge blocked"><span className="hicon">–</span>{agent.headline || STATUS_TEXT.blocked}</span></div>
     </header>
     <p style={{ margin: '4px 0 8px' }}>{agent.notes[0]}</p>
     <div className="t-meta">The tracker does not work around firewalls or captchas. {check ? `Tonight's check: the site answered ${check.ok ? check.detail : 'no response'}.` : 'The site is checked every night.'}
@@ -138,8 +144,8 @@ function BlockedPanel({ agent }: { agent: Agent }) {
   </section>;
 }
 
-function AgentPanel({ agent, runs }: { agent: Agent; runs: Run[] }) {
-  if (agent.status === 'blocked') return <BlockedPanel agent={agent} />;
+function AgentPanel({ agent, runs, sync }: { agent: Agent; runs: Run[]; sync: Sync }) {
+  if (agent.status === 'blocked') return <BlockedPanel agent={agent} sync={sync} />;
   const run = agent.last_run;
   const sc = run?.screening;
   const [showExamples, setShowExamples] = useState(false);
@@ -153,7 +159,7 @@ function AgentPanel({ agent, runs }: { agent: Agent; runs: Run[] }) {
         <div className="ap-name">{agent.name}</div>
         <div className="t-meta">{agent.source}</div>
       </div>
-      <span className={`hbadge ${agent.status}`}><span className="hicon">{agent.status === 'ok' ? '✓' : agent.status === 'fail' ? '✕' : '!'}</span>{STATUS_TEXT[agent.status]}</span>
+      <div className="ap-actions"><SyncButton sync={sync} target={agent.key} label={agent.name} /><span className={`hbadge ${agent.status}`}><span className="hicon">{agent.status === 'ok' ? '✓' : agent.status === 'fail' ? '✕' : '!'}</span>{STATUS_TEXT[agent.status]}</span></div>
     </header>
 
     <div className="ap-grid">
@@ -230,7 +236,7 @@ const NEWS_STATUS: Record<string, [string, string]> = {
 };
 const METHOD_TEXT: Record<string, string> = { page: 'article list', feed: 'news feed', 'linked page': 'linked news list', 'page code': 'links in page code', sitemap: 'site map' };
 
-function NewsAgentPanel() {
+function NewsAgentPanel({ sync }: { sync: Sync }) {
   const news = useNews();
   const [show, setShow] = usePersistentState<'problems' | 'all'>('agents.news.show', 'problems');
   if (!news) return <section className="card agent-panel info"><div className="ap-head"><div><h3>News agent</h3>
@@ -243,7 +249,7 @@ function NewsAgentPanel() {
     <div className="ap-head"><div>
       <h3>News agent <span className="t-meta">· company press &amp; investor pages</span></h3>
       <p className="t-meta" style={{ margin: '4px 0 0' }}>Last run {fmtIST(r.completed_at)} IST{r.fetched ? '' : ' (saved news re-checked; sites not contacted)'} · {secs(r.duration_s)}</p>
-    </div></div>
+    </div><div className="ap-actions"><SyncButton sync={sync} target="news" label="News agent" /></div></div>
     <section className="metrics" style={{ margin: '14px 0' }}>
       <Metric label="Companies read" value={`${r.ok} of ${r.with_pages}`} sub={`${r.companies - r.with_pages} companies have no news page in the sheet`} />
       <Metric label="Articles listed" value={num(r.listed)} sub={`${num(r.read)} new ones read this run`} />
@@ -269,5 +275,55 @@ function NewsAgentPanel() {
       <li>For each page the agent tries, in order: the article list on the page, the site’s news feed, a “Press releases” or “News” link on the page, article links written into the page’s code, and the site map. “Opened, no articles found” means none of these worked; put the company’s news feed or a plain press-release list in the sheet.</li>
       <li>When a company’s own site blocks automated visits (HTTP 403) or cannot be reached, the agent does not try to get around it. It reads the same press releases where the company also publishes them: pages named in <code>alt_sources</code> in <code>company_sources.json</code>, then the company’s PR Newswire and GlobeNewswire pages. Such companies show “Read from another source”.</li>
     </ul>
+  </section>;
+}
+
+
+const RUN_STATE: Record<string, string> = { queued: 'Waiting to start', waiting: 'Waiting to start', pending: 'Waiting to start', requested: 'Waiting to start', in_progress: 'Running' };
+
+/** "Sync now" for one agent; shown only to editors. */
+function SyncButton({ sync, target, label }: { sync: Sync; target: string; label: string }) {
+  if (!sync.canSync || sync.notSetUp) return null;
+  const run = sync.runFor(target);
+  if (run) return <a className="sync-state" href={run.url} target="_blank" rel="noreferrer">{RUN_STATE[run.status] || 'Running'}…</a>;
+  return <button className="btn sm" disabled={sync.starting !== null} onClick={() => sync.start([target], label)}>{sync.starting === target ? 'Starting…' : 'Sync now'}</button>;
+}
+
+function ManualSyncCard({ sync }: { sync: Sync }) {
+  const [loadedAt] = useState(() => Date.now());
+  const finishedSince = sync.runs.find(r => r.status === 'completed' && new Date(r.updated_at).getTime() > loadedAt);
+  const title = (t: string) => t?.startsWith('Manual sync: ') ? `Manual: ${runAgents({ title: t } as never).map(k => k === 'all' ? 'everything' : k).join(', ')}` : t;
+  return <section className="card pad manual-sync">
+    <div className="ms-head">
+      <div>
+        <strong>Manual sync</strong>
+        <p className="t-meta" style={{ margin: '2px 0 0' }}>Every agent runs on its own at 12:00 AM IST. Editors can also start a sync now, for everything or for one agent; the site updates itself when it finishes (usually 5–25 minutes).</p>
+      </div>
+      {sync.canSync && !sync.notSetUp && <div className="ms-buttons">
+        <button className="btn primary" disabled={sync.starting !== null || Boolean(sync.runFor('all'))} onClick={() => sync.start(['all'], 'Everything')}>{sync.starting === 'all' ? 'Starting…' : 'Sync everything now'}</button>
+        {SYNC_EXTRA.map(x => { const run = sync.runFor(x.key); return run
+          ? <a key={x.key} className="sync-state" href={run.url} target="_blank" rel="noreferrer">{x.label}: {RUN_STATE[run.status] || 'Running'}…</a>
+          : <button key={x.key} className="btn" title={x.detail} disabled={sync.starting !== null} onClick={() => sync.start([x.key], x.label)}>{sync.starting === x.key ? 'Starting…' : `Sync ${x.label.charAt(0).toLowerCase() === 'p' ? x.label : x.label.toLowerCase()}`}</button>; })}
+      </div>}
+    </div>
+    {!sync.configured ? <p className="t-meta">Sign-in is not set up on this site, so syncs can be started only from GitHub Actions.</p>
+      : !sync.signedIn ? <p className="t-meta">Sign in as an editor to start a sync by hand.</p>
+        : !sync.canSync ? <p className="t-meta">Your account can follow trials but cannot start syncs. An administrator can add you as an editor.</p>
+          : sync.notSetUp ? <p className="note">Manual sync is not switched on yet: {sync.error} (one-time setup, see README “Manual sync”).</p> : null}
+    {sync.message && <p className="ms-msg">{sync.message}</p>}
+    {sync.error && !sync.notSetUp && <p className="ms-err">{sync.error}</p>}
+    {finishedSince && <p className="ms-msg">A sync finished at {fmtIST(finishedSince.updated_at)} IST{finishedSince.conclusion !== 'success' ? ' with problems' : ''}. <button className="linklike" onClick={() => location.reload()}>Reload to see the new data</button> (the site can take a minute more to update).</p>}
+    {sync.canSync && sync.runs.length > 0 && <div style={{ overflowX: 'auto' }}><table className="table runlog">
+      <thead><tr><th>Started (IST)</th><th>What</th><th>Started by</th><th>Status</th><th></th></tr></thead>
+      <tbody>{sync.runs.slice(0, 6).map(r => <tr key={r.id} className="static">
+        <td className="nowrap">{fmtIST(r.created_at)}</td>
+        <td>{r.event === 'schedule' ? 'Nightly sync (everything)' : title(r.title)}</td>
+        <td>{sync.who(r)}</td>
+        <td>{r.status !== 'completed' ? <span className="hbadge info"><span className="hicon">…</span>{RUN_STATE[r.status] || 'Running'}</span>
+          : r.conclusion === 'success' ? <span className="hbadge ok"><span className="hicon">✓</span>Finished</span>
+            : <span className="hbadge fail"><span className="hicon">✕</span>{r.conclusion === 'cancelled' ? 'Cancelled' : 'Failed'}</span>}</td>
+        <td><a href={r.url} target="_blank" rel="noreferrer">Details ↗</a></td>
+      </tr>)}</tbody>
+    </table></div>}
   </section>;
 }

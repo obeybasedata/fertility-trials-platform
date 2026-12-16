@@ -202,3 +202,20 @@ export function useEditLog(enabled: boolean) {
   useEffect(() => { if (enabled) load(); }, [enabled, load]);
   return { log, error, reload: load };
 }
+
+/** Call a Supabase Edge Function as the signed-in user. Returns the JSON answer, or the function's own error text. */
+export async function invokeFunction<T>(name: string, body: Record<string, unknown>): Promise<{ data: T | null; error: string; status: number }> {
+  const p = sb();
+  if (!p) return { data: null, error: 'Sign-in is not set up on this site.', status: 0 };
+  const client = await p;
+  const { data, error } = await client.functions.invoke(name, { body });
+  if (!error) return { data: data as T, error: '', status: 200 };
+  const res = (error as { context?: Response }).context;
+  let status = 0, text = error.message || 'The request failed.', extra: T | null = null;
+  if (res && typeof res.json === 'function') {
+    status = res.status;
+    try { const j = await res.json(); text = j.error || text; extra = j as T; } catch { /* not JSON */ }
+  }
+  if (status === 404) text = 'Manual sync is not set up yet (the run-sync function is not deployed in Supabase).';
+  return { data: extra, error: text, status };
+}

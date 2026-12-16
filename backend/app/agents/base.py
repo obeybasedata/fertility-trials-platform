@@ -1,9 +1,39 @@
+import asyncio
 import contextvars
 import json
 import re
 from pathlib import Path
 from abc import ABC, abstractmethod
+
+import httpx
+
 from app.models import TrialRecord
+
+
+class SourceBlocked(RuntimeError):
+    """The registry refuses automated access (bot protection, firewall). Reported as "Blocked by the
+    registry", not as a broken agent; we never try to get around such protection."""
+
+
+RETRY_STATUS = {429, 500, 502, 503, 504}
+
+
+async def get_with_retry(client: httpx.AsyncClient, url: str, *, tries: int = 3, delay: float = 8.0, **kw) -> httpx.Response:
+    """GET that tries again after a dropped connection, a timeout or a "busy" answer (429/5xx),
+    waiting longer each time (8 s, 24 s …, or what the site's Retry-After asks, up to 2 minutes)."""
+    for attempt in range(1, tries + 1):
+        try:
+            r = await client.get(url, **kw)
+            if r.status_code not in RETRY_STATUS or attempt == tries:
+                return r
+            wait = r.headers.get("retry-after", "")
+            pause = min(120.0, float(wait)) if wait.isdigit() else delay * 3 ** (attempt - 1)
+        except httpx.TransportError:
+            if attempt == tries:
+                raise
+            pause = delay * 3 ** (attempt - 1)
+        await asyncio.sleep(pause)
+    raise RuntimeError("unreachable")
 
 class RegistryAgent(ABC):
     registry_name: str

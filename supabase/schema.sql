@@ -238,3 +238,21 @@ begin
         from public.drug_items where hidden;
   end if;
 end $$;
+
+-- 8. Manual sync (December 2026): who started a sync from the website, and for which agents.
+--    Run this whole file again in the SQL Editor; it only adds what is missing.
+--    Rows are added by the "run-sync" Edge Function on behalf of the signed-in editor; nobody can
+--    change or delete them from the website.
+create table if not exists public.sync_requests (
+  id      bigint generated always as identity primary key,
+  at      timestamptz not null default now(),
+  email   text        not null default (auth.jwt() ->> 'email'),
+  agents  text        not null   -- 'all' or a comma-separated list, e.g. 'ctis,news'
+);
+alter table public.sync_requests enable row level security;
+drop policy if exists "editors read sync requests" on public.sync_requests;
+create policy "editors read sync requests" on public.sync_requests for select to authenticated using (public.is_editor());
+drop policy if exists "editors add sync requests" on public.sync_requests;
+create policy "editors add sync requests" on public.sync_requests for insert to authenticated
+  with check (public.is_editor() and email = auth.jwt() ->> 'email');
+grant select, insert on public.sync_requests to authenticated;
