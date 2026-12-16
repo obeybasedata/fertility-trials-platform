@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-16T07:27:08.380838+00:00",
+ "generated_at": "2026-12-16T11:19:42.981049+00:00",
  "overall": "fail",
  "summary": {
   "fail": 1,
@@ -21,7 +21,7 @@
   "drug_info.json": 0.2,
   "drugs.json": 0.68,
   "ema_medicines.json": 2.68,
-  "health.json": 0.06,
+  "health.json": 0.07,
   "history.json": 1.04,
   "metadata.json": 0.0,
   "news.json": 0.33,
@@ -811,54 +811,6 @@
       "not_fertility": 754,
       "no_real_drug": 1,
       "excluded": 1
-     },
-     "examples": {
-      "no_real_drug": [
-       [
-        "2016-004114-99",
-        "USE OF P.N680S POLYMORPHISM TO CHOOSE THE EXOGEN FSH DOSE IN CONTROLLED OVARIAN HYPERSTIMULATION: A PROSPECTIVE TRIAL",
-        "FERTYPHARM TEST"
-       ]
-      ],
-      "not_fertility": [
-       [
-        "2020-004682-39",
-        "Pilot, open-label, monocentric study evaluating safety and clinical effect of application of NORMOSANG® in patients with COVID-19 disease",
-        "about covid, not fertility treatment"
-       ],
-       [
-        "2019-004871-38",
-        "Phase IV, single-center, open study to assess the benefits of the start of immediate treatment without immunovirological data (“Same Day Tre",
-        "about hiv, not fertility treatment"
-       ],
-       [
-        "2019-000199-41",
-        "A phase IV, multicenter, open and randomized study to evaluate the impact of the change of antiretroviral treatment from dual therapy to tri",
-        "about hiv, not fertility treatment"
-       ],
-       [
-        "2015-004455-52",
-        "An open label, prospective, randomized, parallel group, multicenter 4-week study to evaluate the efficacy and safety of salmeterol/ fluticas",
-        "no fertility treatment in the record"
-       ],
-       [
-        "2019-001160-29",
-        "A single blind, placebo controlled, three period, chronic dosing (6 weeks), multicentre, exploratory study to evaluate the effects of Nacyst",
-        "no fertility treatment in the record"
-       ],
-       [
-        "2016-002498-36",
-        "Clinical Evaluation of Daily Application of Nestorone® (NES) and Testosterone (T) Combination Gel for Male Contraception",
-        "about contracepti, not fertility treatment"
-       ]
-      ],
-      "excluded": [
-       [
-        "2016-000808-28",
-        "Risk of infertility related to adjuvant chemotherapy in young breast cancer patients: Oocyte/embryo cryopreservation",
-        "CHACRY-1501 (EudraCT registration of 2024-513078-23-00 / NCT02871167): fertility-preservation procedure study."
-       ]
-      ]
      }
     },
     "removed": 0
@@ -1096,104 +1048,6 @@
       "not_fertility": 1454,
       "no_drug_type": 395,
       "no_real_drug": 11
-     },
-     "examples": {
-      "no_drug_type": [
-       [
-        "IRCT2016060618655N4",
-        "To Compare Laparoscopic Cystectomy versus IVF forUnilateral Endometrioma on Fertility Out com in Endometriotic Infertile Woman",
-        "Other, Procedure"
-       ],
-       [
-        "IRCT20200705048021N1",
-        "Effects of sperm selection by zona pellucida binding method on fertility outcomes and embryo morphokinitics",
-        "Other"
-       ],
-       [
-        "IRCT20211211053355N1",
-        "Evaluation sperm selection technique on embryo development and pregnancy outcomes",
-        "Other"
-       ],
-       [
-        "IRCT20261006071312N1",
-        "Evaluation of the Effect of the Locally Developed MSS Microfluidic Kit on Embryo Quality in Infertile Couples",
-        "Device, Other"
-       ],
-       [
-        "IRCT201610317223N8",
-        "Comparison of fertilization percentage, embryo quality, implantation and pregnancy rate, between two sperm separation procedures in infertil",
-        "Other"
-       ],
-       [
-        "IRCT20110804007223N9",
-        "Comparison of clinical outcomes in two sperm selection procedures: capillary – cumulus oophorus versus routine method",
-        "Other"
-       ]
-      ],
-      "no_real_drug": [
-       [
-        "IRCT20140707018381N4",
-        "Effects of calcium ionophore on human oocyte in vitro maturation outcome",
-        "Intervention group: Treatment group with calcium ionophore: Each oocyte is placed in a 30-ml droplet of ionophore calciu"
-       ],
-       [
-        "IRCT20220921056008N2",
-        "Investigating the effect of GCSF and HCG on fertility outcome in infertile patients with at least one failure of ICSI treatment at Reyhane i",
-        "Intervention group: Infertile women undergoing frozen embryo transfer cycle; Control group: Infertile women undergoing f"
-       ],
-       [
-        "IRCT2016011022795N2",
-        "evaluation of hysteroscopic effect on endometrial receptivity of the patients in the IVF cycle",
-        "Performing hysteroscopy in the 5-7 days of the IVF cycle treatment and uterine irrigation with normal saline in the pati"
-       ],
-       [
-        "IRCT2015052522409N1",
-        "Consulting enrich relations between spouses and marital satisfaction and intimacy of infertile couples",
-        "Intervention 1: In counseling group, the intervention was done through discussion and consultation, during seven 90-m se"
-       ],
-       [
-        "IRCT20110301005942N7",
-        "Effects of platelet rich plasma on frozen embryo transfer process",
-        "Control group:; Control group:"
-       ],
-       [
-        "IRCT20250223064826N1",
-        "Studying the effect of hydroalcoholic extract of fennel plant on anti-mullerian hormone (AMH) in infertile women",
-        "Eligible infertile women with AMH levels below 1 ng/ml undergo initial testing. Within two weeks of the first test, they"
-       ]
-      ],
-      "not_fertility": [
-       [
-        "IRCT20260514069398N1",
-        "psychotherapy for patients with rheumatoid arthritis",
-        "no fertility treatment in the record"
-       ],
-       [
-        "IRCT20260904070912N1",
-        "The effectiveness of mindfulness-based cognitive behavioral therapy",
-        "no fertility treatment in the record"
-       ],
-       [
-        "IRCT20251220068391N1",
-        "The effectiveness of cognitive therapy on athletes' mental problems after injury",
-        "no fertility treatment in the record"
-       ],
-       [
-        "IRCT20190126042494N1",
-        "hookah smoking quitting program among women in Bandar Abbas",
-        "no fertility treatment in the record"
-       ],
-       [
-        "IRCT20240814062764N1",
-        "The effect of mindfulness on occupational stress among nurses",
-        "no fertility treatment in the record"
-       ],
-       [
-        "IRCT20180408039227N1",
-        "Comparison of the effect of Williams exercises and Transcutaneous Electric Nerve Stimulation (TENS) on the chronic low back pain",
-        "no fertility treatment in the record"
-       ]
-      ]
      }
     },
     "removed": 0
@@ -1305,8 +1159,7 @@
     "screening": {
      "examined": 0,
      "kept": 0,
-     "rejected": {},
-     "examples": {}
+     "rejected": {}
     },
     "removed": 0
    },
@@ -1502,8 +1355,7 @@
    "screening": {
     "examined": 0,
     "kept": 0,
-    "rejected": {},
-    "examples": {}
+    "rejected": {}
    },
    "removed": 0
   },
@@ -1529,104 +1381,6 @@
      "not_fertility": 1454,
      "no_drug_type": 395,
      "no_real_drug": 11
-    },
-    "examples": {
-     "no_drug_type": [
-      [
-       "IRCT2016060618655N4",
-       "To Compare Laparoscopic Cystectomy versus IVF forUnilateral Endometrioma on Fertility Out com in Endometriotic Infertile Woman",
-       "Other, Procedure"
-      ],
-      [
-       "IRCT20200705048021N1",
-       "Effects of sperm selection by zona pellucida binding method on fertility outcomes and embryo morphokinitics",
-       "Other"
-      ],
-      [
-       "IRCT20211211053355N1",
-       "Evaluation sperm selection technique on embryo development and pregnancy outcomes",
-       "Other"
-      ],
-      [
-       "IRCT20261006071312N1",
-       "Evaluation of the Effect of the Locally Developed MSS Microfluidic Kit on Embryo Quality in Infertile Couples",
-       "Device, Other"
-      ],
-      [
-       "IRCT201610317223N8",
-       "Comparison of fertilization percentage, embryo quality, implantation and pregnancy rate, between two sperm separation procedures in infertil",
-       "Other"
-      ],
-      [
-       "IRCT20110804007223N9",
-       "Comparison of clinical outcomes in two sperm selection procedures: capillary – cumulus oophorus versus routine method",
-       "Other"
-      ]
-     ],
-     "no_real_drug": [
-      [
-       "IRCT20140707018381N4",
-       "Effects of calcium ionophore on human oocyte in vitro maturation outcome",
-       "Intervention group: Treatment group with calcium ionophore: Each oocyte is placed in a 30-ml droplet of ionophore calciu"
-      ],
-      [
-       "IRCT20220921056008N2",
-       "Investigating the effect of GCSF and HCG on fertility outcome in infertile patients with at least one failure of ICSI treatment at Reyhane i",
-       "Intervention group: Infertile women undergoing frozen embryo transfer cycle; Control group: Infertile women undergoing f"
-      ],
-      [
-       "IRCT2016011022795N2",
-       "evaluation of hysteroscopic effect on endometrial receptivity of the patients in the IVF cycle",
-       "Performing hysteroscopy in the 5-7 days of the IVF cycle treatment and uterine irrigation with normal saline in the pati"
-      ],
-      [
-       "IRCT2015052522409N1",
-       "Consulting enrich relations between spouses and marital satisfaction and intimacy of infertile couples",
-       "Intervention 1: In counseling group, the intervention was done through discussion and consultation, during seven 90-m se"
-      ],
-      [
-       "IRCT20110301005942N7",
-       "Effects of platelet rich plasma on frozen embryo transfer process",
-       "Control group:; Control group:"
-      ],
-      [
-       "IRCT20250223064826N1",
-       "Studying the effect of hydroalcoholic extract of fennel plant on anti-mullerian hormone (AMH) in infertile women",
-       "Eligible infertile women with AMH levels below 1 ng/ml undergo initial testing. Within two weeks of the first test, they"
-      ]
-     ],
-     "not_fertility": [
-      [
-       "IRCT20260514069398N1",
-       "psychotherapy for patients with rheumatoid arthritis",
-       "no fertility treatment in the record"
-      ],
-      [
-       "IRCT20260904070912N1",
-       "The effectiveness of mindfulness-based cognitive behavioral therapy",
-       "no fertility treatment in the record"
-      ],
-      [
-       "IRCT20251220068391N1",
-       "The effectiveness of cognitive therapy on athletes' mental problems after injury",
-       "no fertility treatment in the record"
-      ],
-      [
-       "IRCT20190126042494N1",
-       "hookah smoking quitting program among women in Bandar Abbas",
-       "no fertility treatment in the record"
-      ],
-      [
-       "IRCT20240814062764N1",
-       "The effect of mindfulness on occupational stress among nurses",
-       "no fertility treatment in the record"
-      ],
-      [
-       "IRCT20180408039227N1",
-       "Comparison of the effect of Williams exercises and Transcutaneous Electric Nerve Stimulation (TENS) on the chronic low back pain",
-       "no fertility treatment in the record"
-      ]
-     ]
     }
    },
    "removed": 0
@@ -1653,54 +1407,6 @@
      "not_fertility": 754,
      "no_real_drug": 1,
      "excluded": 1
-    },
-    "examples": {
-     "no_real_drug": [
-      [
-       "2016-004114-99",
-       "USE OF P.N680S POLYMORPHISM TO CHOOSE THE EXOGEN FSH DOSE IN CONTROLLED OVARIAN HYPERSTIMULATION: A PROSPECTIVE TRIAL",
-       "FERTYPHARM TEST"
-      ]
-     ],
-     "not_fertility": [
-      [
-       "2020-004682-39",
-       "Pilot, open-label, monocentric study evaluating safety and clinical effect of application of NORMOSANG® in patients with COVID-19 disease",
-       "about covid, not fertility treatment"
-      ],
-      [
-       "2019-004871-38",
-       "Phase IV, single-center, open study to assess the benefits of the start of immediate treatment without immunovirological data (“Same Day Tre",
-       "about hiv, not fertility treatment"
-      ],
-      [
-       "2019-000199-41",
-       "A phase IV, multicenter, open and randomized study to evaluate the impact of the change of antiretroviral treatment from dual therapy to tri",
-       "about hiv, not fertility treatment"
-      ],
-      [
-       "2015-004455-52",
-       "An open label, prospective, randomized, parallel group, multicenter 4-week study to evaluate the efficacy and safety of salmeterol/ fluticas",
-       "no fertility treatment in the record"
-      ],
-      [
-       "2019-001160-29",
-       "A single blind, placebo controlled, three period, chronic dosing (6 weeks), multicentre, exploratory study to evaluate the effects of Nacyst",
-       "no fertility treatment in the record"
-      ],
-      [
-       "2016-002498-36",
-       "Clinical Evaluation of Daily Application of Nestorone® (NES) and Testosterone (T) Combination Gel for Male Contraception",
-       "about contracepti, not fertility treatment"
-      ]
-     ],
-     "excluded": [
-      [
-       "2016-000808-28",
-       "Risk of infertility related to adjuvant chemotherapy in young breast cancer patients: Oocyte/embryo cryopreservation",
-       "CHACRY-1501 (EudraCT registration of 2024-513078-23-00 / NCT02871167): fertility-preservation procedure study."
-      ]
-     ]
     }
    },
    "removed": 0
