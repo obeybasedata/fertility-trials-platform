@@ -216,6 +216,10 @@ export async function invokeFunction<T>(name: string, body: Record<string, unkno
     status = res.status;
     try { const j = await res.json(); text = j.error || text; extra = j as T; } catch { /* not JSON */ }
   }
-  if (status === 404) text = 'Manual sync is not set up yet (the run-sync function is not deployed in Supabase).';
+  // Not deployed: Supabase answers 404 without the CORS headers, so the browser only sees "Failed to send a request".
+  if (status === 404 || (!status && /Failed to send a request/i.test(text))) {
+    status = 404;
+    text = 'the run-sync function is not deployed in Supabase yet';
+  }
   return { data: extra, error: text, status };
 }
