@@ -314,7 +314,7 @@ export type RegistryMilestone = {
 };
 export type NewsPage = { url: string; kind: string; method: string | null; found: number; error: string | null; status?: string; alternative?: boolean };
 export type NewsCompany = { company: string; pages: NewsPage[]; listed: number; read: number; matched: number; unread?: number; status: string; note?: string | null; via?: string };
-export type NewsRun = { started_at: string; completed_at: string; duration_s: number; fetched: boolean; companies: number; with_pages: number; ok: number; failed: number; listed: number; read: number; new_matches: number; items: number };
+export type NewsRun = { started_at: string; completed_at: string; duration_s: number; fetched: boolean; sites_read_at?: string | null; companies: number; with_pages: number; ok: number; failed: number; listed: number; read: number; new_matches: number; items: number };
 export type NewsData = { generated_at: string; run: NewsRun; runs: NewsRun[]; companies: NewsCompany[]; items: NewsItem[]; registry_upcoming: RegistryMilestone[] };
 
 export function useNews() {

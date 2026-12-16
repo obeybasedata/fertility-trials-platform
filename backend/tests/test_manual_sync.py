@@ -63,7 +63,7 @@ def test_anzctr_bot_protection_is_reported_as_blocked(monkeypatch):
     monkeypatch.setattr("app.agents.national.httpx.AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **{k: v for k, v in kw.items() if k != "transport"}))
     with pytest.raises(SourceBlocked) as err:
         asyncio.run(ANZCTRAgent().search(["infertility", "subfertility"]))
-    assert "Blocked" in str(err.value) and "403" in str(err.value)
+    assert "Blocked" in str(err.value) and "403" in str(err.value) and "search page" in str(err.value)
 
 
 def test_a_registry_that_blocks_us_shows_as_blocked_not_broken():

@@ -10,6 +10,7 @@ type Sync = ReturnType<typeof useManualSync>;
 
 type Screening = { examined: number; kept: number; rejected: Record<string, number>; examples?: Record<string, Array<[string, string, string]>> };
 type Run = {
+  unavailable?: string;
   registry: string; trigger_type: string; started_at: string; completed_at: string | null; batch?: string;
   found: number; saved?: number; new: number | null; updated: number | null; unchanged?: number; removed?: number;
   duration_s: number; search_s?: number; error: string | null; warnings?: string[]; screening?: Screening;
@@ -111,7 +112,7 @@ export default function AgentsPage() {
             <tbody>{runs.filter(r => !agentFilter || r.registry === agentFilter).map((r, i) => <tr key={i} className="static">
               <td className="nowrap">{fmtIST(r.completed_at || r.started_at)}</td>
               <td>{r.registry}</td>
-              <td>{r.error ? <span className="hbadge fail"><span className="hicon">✕</span>Failed</span> : r.warnings?.length ? <span className="hbadge warn"><span className="hicon">!</span>Partial</span> : <span className="hbadge ok"><span className="hicon">✓</span>OK</span>}
+              <td>{r.unavailable && !r.error ? <span className="hbadge blocked"><span className="hicon">–</span>{/^Offline/.test(r.unavailable) ? 'Offline' : 'No access'}</span> : r.error ? <span className="hbadge fail"><span className="hicon">✕</span>Failed</span> : r.warnings?.length ? <span className="hbadge warn"><span className="hicon">!</span>Partial</span> : <span className="hbadge ok"><span className="hicon">✓</span>OK</span>}
                 {r.error && <div className="t-meta" style={{ maxWidth: 360 }}>{r.error}</div>}</td>
               <td className="num">{secs(r.duration_s)}</td>
               <td className="num">{num(r.screening?.examined)}</td>
@@ -136,7 +137,7 @@ function BlockedPanel({ agent, sync }: { agent: Agent; sync: Sync }) {
         <div className="ap-name">{agent.name}</div>
         <div className="t-meta">{agent.source}</div>
       </div>
-      <div className="ap-actions"><SyncButton sync={sync} target={agent.key} label={agent.name} /><span className="hbadge blocked"><span className="hicon">–</span>{agent.headline || STATUS_TEXT.blocked}</span></div>
+      <div className="ap-actions"><SyncButton sync={sync} target={agent.key} label={agent.name} blocked /><span className="hbadge blocked"><span className="hicon">–</span>{agent.headline || STATUS_TEXT.blocked}</span></div>
     </header>
     <p style={{ margin: '4px 0 8px' }}>{agent.notes[0]}</p>
     <div className="t-meta">The tracker does not work around firewalls or captchas. {check ? `Tonight's check: the site answered ${check.ok ? check.detail : 'no response'}.` : 'The site is checked every night.'}
@@ -248,7 +249,8 @@ function NewsAgentPanel({ sync }: { sync: Sync }) {
   return <section className={`card agent-panel ${level}`}>
     <div className="ap-head"><div>
       <h3>News agent <span className="t-meta">· company press &amp; investor pages</span></h3>
-      <p className="t-meta" style={{ margin: '4px 0 0' }}>Last run {fmtIST(r.completed_at)} IST{r.fetched ? '' : ' (saved news re-checked; sites not contacted)'} · {secs(r.duration_s)}</p>
+      <p className="t-meta" style={{ margin: '4px 0 0' }}>{r.fetched ? <>Sites read {fmtIST(r.completed_at)} IST · {secs(r.duration_s)}</>
+        : <>Sites last read {r.sites_read_at ? `${fmtIST(r.sites_read_at)} IST` : 'at the last nightly run'} · saved news re-checked against new data {fmtIST(r.completed_at)} IST</>}</p>
     </div><div className="ap-actions"><SyncButton sync={sync} target="news" label="News agent" /></div></div>
     <section className="metrics" style={{ margin: '14px 0' }}>
       <Metric label="Companies read" value={`${r.ok} of ${r.with_pages}`} sub={`${r.companies - r.with_pages} companies have no news page in the sheet`} />
@@ -282,11 +284,11 @@ function NewsAgentPanel({ sync }: { sync: Sync }) {
 const RUN_STATE: Record<string, string> = { queued: 'Waiting to start', waiting: 'Waiting to start', pending: 'Waiting to start', requested: 'Waiting to start', in_progress: 'Running' };
 
 /** "Sync now" for one agent; shown only to editors. */
-function SyncButton({ sync, target, label }: { sync: Sync; target: string; label: string }) {
+function SyncButton({ sync, target, label, blocked = false }: { sync: Sync; target: string; label: string; blocked?: boolean }) {
   if (!sync.canSync || sync.notSetUp) return null;
   const run = sync.runFor(target);
   if (run) return <a className="sync-state" href={run.url} target="_blank" rel="noreferrer">{RUN_STATE[run.status] || 'Running'}…</a>;
-  return <button className="btn sm" disabled={sync.starting !== null} onClick={() => sync.start([target], label)}>{sync.starting === target ? 'Starting…' : 'Sync now'}</button>;
+  return <button className="btn sm" disabled={sync.starting !== null} onClick={() => sync.start([target], label)}>{sync.starting === target ? 'Starting…' : blocked ? 'Check now' : 'Sync now'}</button>;
 }
 
 function ManualSyncCard({ sync }: { sync: Sync }) {

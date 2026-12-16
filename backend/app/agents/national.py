@@ -527,19 +527,22 @@ class ANZCTRAgent(NationalAgent):
     home_url = "https://www.anzctr.org.au/"
 
     @staticmethod
-    def _check_blocked(r: httpx.Response) -> None:
-        """ANZCTR sits behind the University of Sydney's Cloudflare protection. Since December 2026 it
-        answers automated requests with 403 (a "Managed Challenge / I'm Under Attack Mode" page)."""
+    def _check_blocked(r: httpx.Response, step: str = "search") -> None:
+        """ANZCTR refuses our automated reader: since December 2026 its search answers requests from the
+        nightly agent with its own error page and HTTP 403, while the identical request from a browser works
+        (checked 16 Dec 2026, also without cookies or referrer). That is a rule against automated or cloud
+        visitors, so it is reported as blocked; we do not disguise the agent as a browser."""
         if r.status_code == 403:
-            raise SourceBlocked("Blocked: ANZCTR's bot protection (Cloudflare, run by the University of Sydney) refuses "
-                                "automated requests (HTTP 403). Checked again every night; ANZCTR also supplies data on request.")
+            raise SourceBlocked(f"Blocked: ANZCTR refuses automated requests (HTTP 403 at the {step} step, from its own "
+                                "error page). The same search works in a browser, so the registry is turning away "
+                                "automated visitors. Checked again every night; ANZCTR (info@anzctr.org.au) can supply data on request.")
 
     async def _export(self, client: httpx.AsyncClient, term: str) -> bytes:
         """Search with the public form (the page's own AJAX request), then press its Download button.
         The server keeps the search in the visitor's session, so the download holds only the matching
         trials. Checked in a browser in December 2026: about 0.4 MB per search word."""
         r = await get_with_retry(client, ANZCTR_SEARCH)
-        self._check_blocked(r)
+        self._check_blocked(r, "search page")
         r.raise_for_status()
         form = _form_fields(r.text)
         if "__VIEWSTATE" not in form:
@@ -547,14 +550,14 @@ class ANZCTRAgent(NationalAgent):
         form.update({"ctl00$body$tsmAJAXScriptManager": "ctl00$body$tsmAJAXScriptManager|ctl00$body$SearchSubmit",
                      "ctl00$body$searchTxtBx": term, "__ASYNCPOST": "true", "ctl00$body$SearchSubmit": "SEARCH"})
         r = await client.post(ANZCTR_SEARCH, data=form, headers={"X-MicrosoftAjax": "Delta=true", "X-Requested-With": "XMLHttpRequest"})
-        self._check_blocked(r)
+        self._check_blocked(r, "search")
         r.raise_for_status()
         form.update(ajax_hidden_fields(r.text))
         for k in ("__ASYNCPOST", "ctl00$body$SearchSubmit", "ctl00$body$tsmAJAXScriptManager"):
             form.pop(k, None)
         form.update({"ctl00$body$drpDwnLstDownload": "all.xls", "ctl00$body$btnDownload": "DOWNLOAD"})
         r = await client.post(ANZCTR_SEARCH, data=form)
-        self._check_blocked(r)
+        self._check_blocked(r, "download")
         r.raise_for_status()
         if not r.content.startswith(b"PK"):
             raise RuntimeError("the download returned a web page, not the trial file")

@@ -1035,6 +1035,9 @@ async def run_news_agent(trials: list[dict], drugs: list[dict], fetch: bool = Tr
     finished = datetime.now(timezone.utc)
     run = {"started_at": started.isoformat(), "completed_at": finished.isoformat(),
            "duration_s": round((finished - started).total_seconds(), 1), "fetched": fetch,
+           # A re-check (code pushed, sites not contacted) keeps showing when the sites were last read.
+           "sites_read_at": finished.isoformat() if fetch else ((previous.get("run") or {}).get("sites_read_at")
+                                                                 or ((previous.get("run") or {}).get("completed_at") if (previous.get("run") or {}).get("fetched") else None)),
            "companies": len(companies), "with_pages": sum(1 for c in companies if c.get("press_pages") or c.get("investor_pages")),
            "ok": sum(1 for s in statuses if s.get("status") == "ok"),
            "failed": sum(1 for s in statuses if s.get("status") in ("failed", "blocked", "unreachable")),
