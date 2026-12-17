@@ -4745,6 +4745,11 @@
 "label": null,
 "query": "v2:phytoestrogen"
 },
+"x-placabo": {
+"fetched_at": "2026-12-17T22:59:53.769808+00:00",
+"label": null,
+"query": "v2:placabo"
+},
 "x-placebos": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,

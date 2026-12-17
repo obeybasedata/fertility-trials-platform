@@ -9082,6 +9082,12 @@
 "fetched_at": "2026-12-09T04:11:44.959834+00:00",
 "query": "v2::phytoestrogen"
 },
+"x-placabo": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-17T22:59:55.815800+00:00",
+"query": "v2::placabo"
+},
 "x-placebos": {
 "chembl": {},
 "drugsfda": {},
