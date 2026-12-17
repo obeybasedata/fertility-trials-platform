@@ -1,11 +1,11 @@
 {
- "generated_at": "2026-12-16T16:38:37.209803+00:00",
- "overall": "fail",
+ "generated_at": "2026-12-17T01:05:39.215503+00:00",
+ "overall": "warn",
  "summary": {
-  "fail": 1,
+  "fail": 0,
   "warn": 1,
-  "ok": 18,
-  "info": 8
+  "ok": 25,
+  "info": 11
  },
  "counts": {
   "trials": 1850,
@@ -24,7 +24,7 @@
   "health.json": 0.06,
   "history.json": 1.04,
   "metadata.json": 0.0,
-  "news.json": 0.38,
+  "news.json": 0.49,
   "orange_book.json": 0.12,
   "publications.json": 0.17,
   "sites.json": 0.42,
@@ -33,6 +33,33 @@
   "trials.json": 24.2
  },
  "checks": [
+  {
+   "id": "last_run_jRCT",
+   "group": "Sync",
+   "label": "Last jRCT sync finished without errors",
+   "status": "info",
+   "value": "No access",
+   "detail": "Offline: Japan's ministry shut jRCT down on 4 Dec 2026 after unauthorised access. Checked again every night.",
+   "examples": []
+  },
+  {
+   "id": "last_run_CTRI",
+   "group": "Sync",
+   "label": "Last CTRI sync finished without errors",
+   "status": "info",
+   "value": "No access",
+   "detail": "Blocked: every CTRI search needs a captcha, and trial pages open only from a search. Collection starts once ICMR/CTRI grants data access.",
+   "examples": []
+  },
+  {
+   "id": "last_run_ChiCTR",
+   "group": "Sync",
+   "label": "Last ChiCTR sync finished without errors",
+   "status": "info",
+   "value": "No access",
+   "detail": "Blocked: ChiCTR's firewall (Alibaba Cloud WAF) rejects automated requests. Collection starts once ChiCTR grants data access.",
+   "examples": []
+  },
   {
    "id": "last_run_ANZCTR",
    "group": "Sync",
@@ -56,8 +83,26 @@
    "group": "Sync",
    "label": "IRCT trial count stable since previous sync",
    "status": "ok",
-   "value": "+0.3%",
-   "detail": "611 → 613 trials. A sudden drop usually means the registry changed its website/API or failed part-way.",
+   "value": "+0.0%",
+   "detail": "613 → 613 trials. A sudden drop usually means the registry changed its website/API or failed part-way.",
+   "examples": []
+  },
+  {
+   "id": "last_run_ISRCTN",
+   "group": "Sync",
+   "label": "Last ISRCTN sync finished without errors",
+   "status": "ok",
+   "value": "OK",
+   "detail": "Fetched 9 qualifying trials.",
+   "examples": []
+  },
+  {
+   "id": "count_change_ISRCTN",
+   "group": "Sync",
+   "label": "ISRCTN trial count stable since previous sync",
+   "status": "ok",
+   "value": "+0.0%",
+   "detail": "9 → 9 trials. A sudden drop usually means the registry changed its website/API or failed part-way.",
    "examples": []
   },
   {
@@ -73,9 +118,45 @@
    "id": "count_change_EudraCT",
    "group": "Sync",
    "label": "EudraCT trial count stable since previous sync",
-   "status": "fail",
-   "value": "-12.3%",
-   "detail": "130 → 114 trials. A sudden drop usually means the registry changed its website/API or failed part-way.",
+   "status": "ok",
+   "value": "+0.0%",
+   "detail": "114 → 114 trials. A sudden drop usually means the registry changed its website/API or failed part-way.",
+   "examples": []
+  },
+  {
+   "id": "last_run_CTIS",
+   "group": "Sync",
+   "label": "Last CTIS sync finished without errors",
+   "status": "ok",
+   "value": "OK",
+   "detail": "Fetched 60 qualifying trials.",
+   "examples": []
+  },
+  {
+   "id": "count_change_CTIS",
+   "group": "Sync",
+   "label": "CTIS trial count stable since previous sync",
+   "status": "ok",
+   "value": "+0.0%",
+   "detail": "60 → 60 trials. A sudden drop usually means the registry changed its website/API or failed part-way.",
+   "examples": []
+  },
+  {
+   "id": "last_run_ClinicalTrials.gov",
+   "group": "Sync",
+   "label": "Last ClinicalTrials.gov sync finished without errors",
+   "status": "ok",
+   "value": "OK",
+   "detail": "Fetched 1054 qualifying trials.",
+   "examples": []
+  },
+  {
+   "id": "count_change_ClinicalTrials.gov",
+   "group": "Sync",
+   "label": "ClinicalTrials.gov trial count stable since previous sync",
+   "status": "ok",
+   "value": "+0.0%",
+   "detail": "1054 → 1054 trials. A sudden drop usually means the registry changed its website/API or failed part-way.",
    "examples": []
   },
   {
@@ -497,55 +578,185 @@
     "registry": "ClinicalTrials.gov",
     "status": "ok",
     "summary": "Reachable and parsing correctly",
-    "checked_at": "2026-12-15T18:57:38.908061+00:00",
-    "duration_ms": 153,
+    "checked_at": "2026-12-17T00:31:30.965556+00:00",
+    "duration_ms": 88,
     "steps": [
      {
       "name": "Reach ClinicalTrials.gov API",
       "kind": "reach",
       "ok": true,
-      "detail": "HTTP 200, 11365 matching studies",
-      "ms": 153
+      "detail": "HTTP 200, 11370 matching studies",
+      "ms": 88
      },
      {
       "name": "Response format",
       "kind": "parse",
       "ok": true,
-      "detail": "API v2 format OK (sample NCT04242264)",
+      "detail": "API v2 format OK (sample NCT06133764)",
       "ms": 0
      },
      {
       "name": "Parse a sample trial",
       "kind": "parse",
       "ok": true,
-      "detail": "Parsed 'Phase 2 Shigella Vaccine and Challenge'",
+      "detail": "Parsed 'Risk-Adapted Treatment Strategies for Odontogenic Keratocyst'",
       "ms": 0
      }
     ]
    },
    "last_run": {
     "registry": "ClinicalTrials.gov",
-    "trigger_type": "push",
-    "started_at": "2026-12-15T18:58:08.801525+00:00",
-    "completed_at": "2026-12-15T18:59:41.128983+00:00",
+    "trigger_type": "schedule",
+    "started_at": "2026-12-17T00:31:35.569467+00:00",
+    "completed_at": "2026-12-17T00:33:42.606319+00:00",
     "found": 1054,
     "saved": 1054,
     "new": 0,
     "updated": 0,
-    "duration_s": 92.3,
+    "duration_s": 127.0,
     "error": null,
     "warnings": [],
-    "batch": "2026-12-15T18:57:38.736854+00:00",
-    "search_s": 89.4,
+    "batch": "2026-12-17T00:31:30.848872+00:00",
+    "search_s": 122.7,
     "unchanged": 1054,
     "screening": {
-     "examined": 17301,
+     "examined": 17308,
      "kept": 1054,
      "rejected": {
-      "not_fertility": 13930,
-      "no_drug_type": 2248,
+      "not_fertility": 13936,
+      "no_drug_type": 2249,
       "no_real_drug": 60,
       "excluded": 9
+     },
+     "examples": {
+      "not_fertility": [
+       [
+        "NCT06133764",
+        "Risk-Adapted Treatment Strategies for Odontogenic Keratocysts: A Long-Term Randomized Clinical Trial Quantifying Recurrence Reduction",
+        "no fertility treatment in the record"
+       ],
+       [
+        "NCT02612909",
+        "A Safety and Immunogenicity Study of IVACFLU-A/H5N1",
+        "about vaccine, not fertility treatment"
+       ],
+       [
+        "NCT06811909",
+        "Non-healing Venous Leg Ulcers Treated With Standard Care With or Without BR-AC",
+        "no fertility treatment in the record"
+       ],
+       [
+        "NCT06214728",
+        "Use of Hyaluronic Acid Gel in Intraosseous Defects",
+        "no fertility treatment in the record"
+       ],
+       [
+        "NCT06867328",
+        "Comparison of Platelet-Rich Plasma Dressing and Normal Saline Dressing for Wound Healing in Patients With Chronic Diabetic Wounds",
+        "no fertility treatment in the record"
+       ],
+       [
+        "NCT07951164",
+        "The Effect of Acupuncture on Brain-Derived Exosomal Load, Cognitive Function, and Sleep Disturbances in Patients With Fibromyalgia.",
+        "about sleep disturbance, not fertility treatment"
+       ]
+      ],
+      "no_drug_type": [
+       [
+        "NCT03161119",
+        "Comparing Two Different Embryo Transfer Catheters",
+        "Device"
+       ],
+       [
+        "NCT07848399",
+        "Endometrial Immune Profile in Recurrent Implantation Failure",
+        "no interventions listed"
+       ],
+       [
+        "NCT04743167",
+        "IVF Versus Surgery for Endometriosis Related Infertility",
+        "Procedure"
+       ],
+       [
+        "NCT05404464",
+        "Construction of CITIC Xiangya Assisted Reproduction Data Repository",
+        "Other"
+       ],
+       [
+        "NCT07836400",
+        "Half-dose vs Conventional-dose Cetrorelix in ICSI Cycles",
+        "no interventions listed"
+       ],
+       [
+        "NCT03147144",
+        "Ultrasonographic Measurements of Uterine Junctional Zone and Association With In Vitro Fertilization Treatment Outcome",
+        "Other"
+       ]
+      ],
+      "no_real_drug": [
+       [
+        "NCT07901218",
+        "Application of Autologous Adipose Stromal Vascular Fraction in the Treatment of Diminished Ovarian Reserve",
+        "Lower abdominal liposuction and preparation of SVF; Ovarian injection; Conventional ART treatment; Hormone Replacement T"
+       ],
+       [
+        "NCT06106412",
+        "Efficacy of Oocyte Activation With Two Types of Ca2+ Ionophore.",
+        "Ionomycin SIGMA; A23187"
+       ],
+       [
+        "NCT02575924",
+        "Influence of Culture Media on Clinical Outcomes in Poor Responders or Severe Male Infertility",
+        "sequential medium; 1-step medium"
+       ],
+       [
+        "NCT03999372",
+        "Evaluation of Sperm Selection Technique Using Hyaluronic Acid Binding in Intra-cytoplasmic Sperm Injection (ICSI)",
+        "Hyaluronan binding system; ICSI"
+       ],
+       [
+        "NCT07226310",
+        "The Hysterosalpingogram (HSG) Experience And Tubal Spasm (HEAT) Study",
+        "Warmed HSG"
+       ],
+       [
+        "NCT02992665",
+        "Can Calcium Ionophore Application Enhance the ICSI Outcomes in Severe Male Factor Infertility?",
+        "Ca Ionophore A23187; Placebo"
+       ]
+      ],
+      "excluded": [
+       [
+        "NCT02977234",
+        "Hysteroscopic Tubal Occlusion Using Iso-Amyl 2-Cyano Acrylate (Amcrylate) in Patients With Hydrosalpinx",
+        "Procedure study: hysteroscopic tubal occlusion with tissue glue."
+       ],
+       [
+        "NCT03604549",
+        "Sonographic Hysterosalpingography: Oil vs Water Based Media (SHOW Trial)",
+        "Procedure study: oil- vs water-based contrast for sonographic HSG."
+       ],
+       [
+        "NCT05608590",
+        "What is the Best Moment for Performing an HSG in Women With a Unfulfilled Childwish",
+        "Procedure study: timing of hysterosalpingography (HSG); contrast agent is a diagnostic, not a fertility drug."
+       ],
+       [
+        "NCT02516020",
+        "Effectiveness of Single Step Culture Media and Sequential Culture Media on Blastulation Rate",
+        "Lab study: comparison of embryo culture media."
+       ],
+       [
+        "NCT03370575",
+        "RCT of Ethiodized Poppyseed Oil VS the Second-generation Non-ionic Monomer Contrast in Hysterosalpingography of Infertile Patients.",
+        "Procedure study: contrast agents for HSG."
+       ],
+       [
+        "NCT05919186",
+        "Effects of Antioxidant Supplementation of Culture Media on IVF Embryos",
+        "Lab study: antioxidant added to embryo culture media; no drug given to patients."
+       ]
+      ]
      }
     },
     "removed": 0
@@ -624,15 +835,15 @@
     "registry": "CTIS",
     "status": "ok",
     "summary": "Reachable and parsing correctly",
-    "checked_at": "2026-12-15T18:57:40.105402+00:00",
-    "duration_ms": 1337,
+    "checked_at": "2026-12-17T00:31:32.038368+00:00",
+    "duration_ms": 1138,
     "steps": [
      {
       "name": "Reach CTIS search API",
       "kind": "reach",
       "ok": true,
       "detail": "HTTP 200, 51 matching trials",
-      "ms": 876
+      "ms": 899
      },
      {
       "name": "Search response format",
@@ -646,30 +857,30 @@
       "kind": "parse",
       "ok": true,
       "detail": "Trial record retrieved (41 KB)",
-      "ms": 384
+      "ms": 221
      },
      {
       "name": "Parse a sample trial",
       "kind": "parse",
       "ok": true,
       "detail": "Parsed 'A feasibility randomised controlled trial of a wei' — Tirzepatide, Authorised",
-      "ms": 77
+      "ms": 18
      }
     ]
    },
    "last_run": {
     "registry": "CTIS",
-    "trigger_type": "push",
-    "started_at": "2026-12-15T18:59:41.129009+00:00",
-    "completed_at": "2026-12-15T19:00:02.656420+00:00",
+    "trigger_type": "schedule",
+    "started_at": "2026-12-17T00:33:42.606353+00:00",
+    "completed_at": "2026-12-17T00:34:04.157652+00:00",
     "found": 60,
     "saved": 60,
     "new": 0,
     "updated": 0,
-    "duration_s": 21.5,
+    "duration_s": 21.6,
     "error": null,
     "warnings": [],
-    "batch": "2026-12-15T18:57:38.736854+00:00",
+    "batch": "2026-12-17T00:31:30.848872+00:00",
     "search_s": 21.3,
     "unchanged": 60,
     "screening": {
@@ -678,6 +889,47 @@
      "rejected": {
       "not_fertility": 32,
       "excluded": 1
+     },
+     "examples": {
+      "not_fertility": [
+       [
+        "2025-522812-18-00",
+        "CARESS Study: Cabergoline for the Reduction of Endometriosis Symptoms and Lesion Size",
+        "no fertility treatment in the record"
+       ],
+       [
+        "2024-518159-52-02",
+        "Pharmacodynamics and safety of human recombinant luteinising hormone in hypogonadotropic hypogonadal men",
+        "no fertility treatment in the record"
+       ],
+       [
+        "2024-518022-33-00",
+        "HD21 for advanced stages - Treatment optimization trial in the first-line treatment of advanced stage Hodgkin lymphoma; comparison of 4-6 cy",
+        "about lymphoma, not fertility treatment"
+       ],
+       [
+        "2024-513724-42-00",
+        "An International Prospective Study in Children Older than 3 to 5 Years with Clinically Standard-Risk Medulloblastoma with Low-Risk Biologica",
+        "no fertility treatment in the record"
+       ],
+       [
+        "2025-525136-34-00",
+        "Impact of Opioid-Sparing Anesthesia on Early Postoperative Recovery after Minimally Invasive Endometriosis Surgery: The REVEnROSE Study",
+        "about anesthe, not fertility treatment"
+       ],
+       [
+        "2025-523076-23-00",
+        "Randomized, Double-blind, Placebo-controlled, Proof-of-concept Phase II Trial Investigating the Effect of Valproic Acid in Women with Adenom",
+        "no fertility treatment in the record"
+       ]
+      ],
+      "excluded": [
+       [
+        "2024-513078-23-00",
+        "CHACRY-1501 : RISK OF INFERTILITY RELATED TO ADJUVANT CHEMOTHERAPY IN YOUNG BREAST CANCER PATIENTS: OOCYTE/EMBRYO CRYOPRESERVATION",
+        "CHACRY-1501: fertility-preservation procedure study (oocyte/embryo freezing before chemotherapy); follitropins are only "
+       ]
+      ]
      }
     },
     "removed": 0
@@ -756,53 +1008,53 @@
     "registry": "EudraCT",
     "status": "ok",
     "summary": "Reachable and parsing correctly",
-    "checked_at": "2026-12-16T06:47:30.956380+00:00",
-    "duration_ms": 5742,
+    "checked_at": "2026-12-17T00:31:35.568519+00:00",
+    "duration_ms": 4667,
     "steps": [
      {
       "name": "Reach EU Clinical Trials Register",
       "kind": "reach",
       "ok": true,
       "detail": "HTTP 200",
-      "ms": 4215
+      "ms": 3595
      },
      {
       "name": "Search page format",
       "kind": "parse",
       "ok": true,
       "detail": "Search page OK (20 trials on page 1)",
-      "ms": 13
+      "ms": 17
      },
      {
       "name": "Open a protocol page",
       "kind": "parse",
       "ok": true,
       "detail": "Protocol page retrieved (2015-000655-24/DK)",
-      "ms": 1470
+      "ms": 1039
      },
      {
       "name": "Parse a sample trial",
       "kind": "parse",
       "ok": true,
       "detail": "Parsed 'Denosumab and male infertility: a prospective inte' — rigshospitalet, PHASE1, PHASE2",
-      "ms": 44
+      "ms": 16
      }
     ]
    },
    "last_run": {
     "registry": "EudraCT",
-    "trigger_type": "workflow_dispatch",
-    "started_at": "2026-12-16T06:47:30.958387+00:00",
-    "completed_at": "2026-12-16T07:10:02.646075+00:00",
+    "trigger_type": "schedule",
+    "started_at": "2026-12-17T00:34:04.157672+00:00",
+    "completed_at": "2026-12-17T00:50:25.446673+00:00",
     "found": 114,
     "saved": 114,
     "new": 0,
     "updated": 0,
-    "duration_s": 1351.7,
+    "duration_s": 981.3,
     "error": null,
     "warnings": [],
-    "batch": "2026-12-16T06:47:25.190354+00:00",
-    "search_s": 1351.5,
+    "batch": "2026-12-17T00:31:30.848872+00:00",
+    "search_s": 981.1,
     "unchanged": 114,
     "screening": {
      "examined": 870,
@@ -811,11 +1063,59 @@
       "not_fertility": 754,
       "no_real_drug": 1,
       "excluded": 1
+     },
+     "examples": {
+      "no_real_drug": [
+       [
+        "2016-004114-99",
+        "USE OF P.N680S POLYMORPHISM TO CHOOSE THE EXOGEN FSH DOSE IN CONTROLLED OVARIAN HYPERSTIMULATION: A PROSPECTIVE TRIAL",
+        "FERTYPHARM TEST"
+       ]
+      ],
+      "not_fertility": [
+       [
+        "2020-004682-39",
+        "Pilot, open-label, monocentric study evaluating safety and clinical effect of application of NORMOSANG® in patients with COVID-19 disease",
+        "about covid, not fertility treatment"
+       ],
+       [
+        "2019-004871-38",
+        "Phase IV, single-center, open study to assess the benefits of the start of immediate treatment without immunovirological data (“Same Day Tre",
+        "about hiv, not fertility treatment"
+       ],
+       [
+        "2019-000199-41",
+        "A phase IV, multicenter, open and randomized study to evaluate the impact of the change of antiretroviral treatment from dual therapy to tri",
+        "about hiv, not fertility treatment"
+       ],
+       [
+        "2015-004455-52",
+        "An open label, prospective, randomized, parallel group, multicenter 4-week study to evaluate the efficacy and safety of salmeterol/ fluticas",
+        "no fertility treatment in the record"
+       ],
+       [
+        "2019-001160-29",
+        "A single blind, placebo controlled, three period, chronic dosing (6 weeks), multicentre, exploratory study to evaluate the effects of Nacyst",
+        "no fertility treatment in the record"
+       ],
+       [
+        "2016-002498-36",
+        "Clinical Evaluation of Daily Application of Nestorone® (NES) and Testosterone (T) Combination Gel for Male Contraception",
+        "about contracepti, not fertility treatment"
+       ]
+      ],
+      "excluded": [
+       [
+        "2016-000808-28",
+        "Risk of infertility related to adjuvant chemotherapy in young breast cancer patients: Oocyte/embryo cryopreservation",
+        "CHACRY-1501 (EudraCT registration of 2024-513078-23-00 / NCT02871167): fertility-preservation procedure study."
+       ]
+      ]
      }
     },
     "removed": 0
    },
-   "previous_found": 130,
+   "previous_found": 114,
    "completeness": [
     {
      "key": "title",
@@ -889,51 +1189,117 @@
     "registry": "ISRCTN",
     "status": "ok",
     "summary": "Reachable and parsing correctly",
-    "checked_at": "2026-12-15T18:57:39.229641+00:00",
-    "duration_ms": 461,
+    "checked_at": "2026-12-17T00:31:31.218888+00:00",
+    "duration_ms": 317,
     "steps": [
      {
       "name": "Reach ISRCTN API",
       "kind": "reach",
       "ok": true,
       "detail": "HTTP 200, 166 matching trials",
-      "ms": 458
+      "ms": 313
      },
      {
       "name": "Parse a sample trial",
       "kind": "parse",
       "ok": true,
       "detail": "Parsed ISRCTN11934398",
-      "ms": 3
+      "ms": 4
      }
     ]
    },
    "last_run": {
     "registry": "ISRCTN",
-    "trigger_type": "push",
-    "started_at": "2026-12-15T19:00:42.702410+00:00",
-    "completed_at": "2026-12-15T19:01:03.677635+00:00",
+    "trigger_type": "schedule",
+    "started_at": "2026-12-17T00:50:25.446986+00:00",
+    "completed_at": "2026-12-17T00:50:44.716499+00:00",
     "found": 9,
     "saved": 9,
-    "new": 9,
+    "new": 0,
     "updated": 0,
-    "duration_s": 21.0,
+    "duration_s": 19.3,
     "error": null,
     "warnings": [],
-    "batch": "2026-12-15T18:57:38.736854+00:00",
-    "search_s": 21.0,
-    "unchanged": 0,
+    "batch": "2026-12-17T00:31:30.848872+00:00",
+    "search_s": 19.3,
+    "unchanged": 9,
     "screening": {
-     "examined": 131,
+     "examined": 132,
      "kept": 9,
      "rejected": {
-      "not_fertility": 62,
+      "not_fertility": 63,
       "no_drug_type": 60
+     },
+     "examples": {
+      "no_drug_type": [
+       [
+        "ISRCTN11934398",
+        "Factors that influence lifestyle behaviours of persons seeking fertility treatment",
+        "Behavioral"
+       ],
+       [
+        "ISRCTN11635332",
+        "New measurements of human sperm motility as a prediction of fertility",
+        "Other"
+       ],
+       [
+        "ISRCTN32847897",
+        "Comparison of teaching efficacy between laparoscopic intraoperative feedback and supervisor feedback for pelvic examination training in endo",
+        "Behavioral"
+       ],
+       [
+        "ISRCTN48060037",
+        "Mediterranean diet adherence, testicular function and fertility",
+        "Other"
+       ],
+       [
+        "ISRCTN44117747",
+        "Cumulative live birth rate after cleavage-stage versus blastocyst-stage embryo transfer in women with low prognosis",
+        "Procedure"
+       ],
+       [
+        "ISRCTN61188169",
+        "A mix of plant-derived extracellular vesicles significantly improves the outcome of assisted reproductive technologies in over 30s women: th",
+        "Dietary_Supplement"
+       ]
+      ],
+      "not_fertility": [
+       [
+        "ISRCTN91904759",
+        "Weight reduction in asthma programme with tirzepatide",
+        "no fertility treatment in the record"
+       ],
+       [
+        "ISRCTN86996855",
+        "A study to develop a computer model for measuring how a drug is distributed in the lungs",
+        "no fertility treatment in the record"
+       ],
+       [
+        "ISRCTN13210908",
+        "ENDOCAN-1: A study to see if CBD (cannabinoid) can help with endometriosis-related pain",
+        "no fertility treatment in the record"
+       ],
+       [
+        "ISRCTN39441321",
+        "Best practice for hormonal replacement of puberty in adolescent and young adult men with absent or incomplete puberty",
+        "about puberty, not fertility treatment"
+       ],
+       [
+        "ISRCTN10959031",
+        "Study with the IRIS System to investigate intra-uterine temperature and intra-uterine oxygen levels, and the impact of sildenafil",
+        "no fertility treatment in the record"
+       ],
+       [
+        "ISRCTN11711042",
+        "Prospective study to assess the effect of a probiotic on microbiota composition and inflammation in women with endometriosis",
+        "no fertility treatment in the record"
+       ]
+      ]
      }
     },
     "removed": 0
    },
-   "previous_found": null,
+   "previous_found": 9,
    "completeness": [
     {
      "key": "title",
@@ -1007,40 +1373,40 @@
     "registry": "IRCT",
     "status": "ok",
     "summary": "Reachable and parsing correctly",
-    "checked_at": "2026-12-16T06:47:28.498846+00:00",
-    "duration_ms": 3266,
+    "checked_at": "2026-12-17T00:31:33.866192+00:00",
+    "duration_ms": 2964,
     "steps": [
      {
       "name": "Reach IRCT search",
       "kind": "reach",
       "ok": true,
       "detail": "HTTP 200, results listed",
-      "ms": 2897
+      "ms": 2523
      },
      {
       "name": "Parse a sample trial",
       "kind": "parse",
       "ok": true,
       "detail": "Parsed IRCT2013063011653N2",
-      "ms": 369
+      "ms": 441
      }
     ]
    },
    "last_run": {
     "registry": "IRCT",
-    "trigger_type": "workflow_dispatch",
-    "started_at": "2026-12-16T07:10:02.646294+00:00",
-    "completed_at": "2026-12-16T07:26:55.086630+00:00",
+    "trigger_type": "schedule",
+    "started_at": "2026-12-17T00:50:44.716753+00:00",
+    "completed_at": "2026-12-17T01:05:24.117800+00:00",
     "found": 613,
     "saved": 613,
-    "new": 2,
-    "updated": 2,
-    "duration_s": 1012.4,
+    "new": 0,
+    "updated": 0,
+    "duration_s": 879.4,
     "error": null,
     "warnings": [],
-    "batch": "2026-12-16T06:47:25.190354+00:00",
-    "search_s": 1012.0,
-    "unchanged": 609,
+    "batch": "2026-12-17T00:31:30.848872+00:00",
+    "search_s": 879.0,
+    "unchanged": 613,
     "screening": {
      "examined": 2473,
      "kept": 613,
@@ -1048,11 +1414,109 @@
       "not_fertility": 1454,
       "no_drug_type": 395,
       "no_real_drug": 11
+     },
+     "examples": {
+      "no_drug_type": [
+       [
+        "IRCT2016060618655N4",
+        "To Compare Laparoscopic Cystectomy versus IVF forUnilateral Endometrioma on Fertility Out com in Endometriotic Infertile Woman",
+        "Other, Procedure"
+       ],
+       [
+        "IRCT20200705048021N1",
+        "Effects of sperm selection by zona pellucida binding method on fertility outcomes and embryo morphokinitics",
+        "Other"
+       ],
+       [
+        "IRCT20211211053355N1",
+        "Evaluation sperm selection technique on embryo development and pregnancy outcomes",
+        "Other"
+       ],
+       [
+        "IRCT20261006071312N1",
+        "Evaluation of the Effect of the Locally Developed MSS Microfluidic Kit on Embryo Quality in Infertile Couples",
+        "Device, Other"
+       ],
+       [
+        "IRCT201610317223N8",
+        "Comparison of fertilization percentage, embryo quality, implantation and pregnancy rate, between two sperm separation procedures in infertil",
+        "Other"
+       ],
+       [
+        "IRCT20110804007223N9",
+        "Comparison of clinical outcomes in two sperm selection procedures: capillary – cumulus oophorus versus routine method",
+        "Other"
+       ]
+      ],
+      "no_real_drug": [
+       [
+        "IRCT20140707018381N4",
+        "Effects of calcium ionophore on human oocyte in vitro maturation outcome",
+        "Intervention group: Treatment group with calcium ionophore: Each oocyte is placed in a 30-ml droplet of ionophore calciu"
+       ],
+       [
+        "IRCT20220921056008N2",
+        "Investigating the effect of GCSF and HCG on fertility outcome in infertile patients with at least one failure of ICSI treatment at Reyhane i",
+        "Intervention group: Infertile women undergoing frozen embryo transfer cycle; Control group: Infertile women undergoing f"
+       ],
+       [
+        "IRCT2016011022795N2",
+        "evaluation of hysteroscopic effect on endometrial receptivity of the patients in the IVF cycle",
+        "Performing hysteroscopy in the 5-7 days of the IVF cycle treatment and uterine irrigation with normal saline in the pati"
+       ],
+       [
+        "IRCT2015052522409N1",
+        "Consulting enrich relations between spouses and marital satisfaction and intimacy of infertile couples",
+        "Intervention 1: In counseling group, the intervention was done through discussion and consultation, during seven 90-m se"
+       ],
+       [
+        "IRCT20110301005942N7",
+        "Effects of platelet rich plasma on frozen embryo transfer process",
+        "Control group:; Control group:"
+       ],
+       [
+        "IRCT20250223064826N1",
+        "Studying the effect of hydroalcoholic extract of fennel plant on anti-mullerian hormone (AMH) in infertile women",
+        "Eligible infertile women with AMH levels below 1 ng/ml undergo initial testing. Within two weeks of the first test, they"
+       ]
+      ],
+      "not_fertility": [
+       [
+        "IRCT20260514069398N1",
+        "psychotherapy for patients with rheumatoid arthritis",
+        "no fertility treatment in the record"
+       ],
+       [
+        "IRCT20260904070912N1",
+        "The effectiveness of mindfulness-based cognitive behavioral therapy",
+        "no fertility treatment in the record"
+       ],
+       [
+        "IRCT20251220068391N1",
+        "The effectiveness of cognitive therapy on athletes' mental problems after injury",
+        "no fertility treatment in the record"
+       ],
+       [
+        "IRCT20190126042494N1",
+        "hookah smoking quitting program among women in Bandar Abbas",
+        "no fertility treatment in the record"
+       ],
+       [
+        "IRCT20240814062764N1",
+        "The effect of mindfulness on occupational stress among nurses",
+        "no fertility treatment in the record"
+       ],
+       [
+        "IRCT20180408039227N1",
+        "Comparison of the effect of Williams exercises and Transcutaneous Electric Nerve Stimulation (TENS) on the chronic low back pain",
+        "no fertility treatment in the record"
+       ]
+      ]
      }
     },
     "removed": 0
    },
-   "previous_found": 611,
+   "previous_found": 613,
    "completeness": [
     {
      "key": "title",
@@ -1128,38 +1592,39 @@
     "registry": "ANZCTR",
     "status": "ok",
     "summary": "Reachable and parsing correctly",
-    "checked_at": "2026-12-16T06:47:25.607884+00:00",
-    "duration_ms": 375,
+    "checked_at": "2026-12-17T00:31:31.235724+00:00",
+    "duration_ms": 333,
     "steps": [
      {
       "name": "Reach ANZCTR search form",
       "kind": "reach",
       "ok": true,
       "detail": "HTTP 200, search form available",
-      "ms": 375
+      "ms": 333
      }
     ]
    },
    "last_run": {
     "registry": "ANZCTR",
-    "trigger_type": "workflow_dispatch",
-    "started_at": "2026-12-16T07:26:55.086839+00:00",
-    "completed_at": "2026-12-16T07:26:58.707353+00:00",
+    "trigger_type": "schedule",
+    "started_at": "2026-12-17T01:05:24.118014+00:00",
+    "completed_at": "2026-12-17T01:05:27.376310+00:00",
     "found": 0,
     "saved": 0,
     "new": 0,
     "updated": 0,
-    "duration_s": 3.6,
+    "duration_s": 3.3,
     "error": null,
     "warnings": [
      "Blocked: ANZCTR refuses automated requests (HTTP 403 at the download step, from its own error page). The same search works in a browser, so the registry is turning away automated visitors. Checked again every night; ANZCTR (info@anzctr.org.au) can supply data on request."
     ],
-    "batch": "2026-12-16T06:47:25.190354+00:00",
+    "batch": "2026-12-17T00:31:30.848872+00:00",
     "unavailable": "Blocked: ANZCTR refuses automated requests (HTTP 403 at the download step, from its own error page). The same search works in a browser, so the registry is turning away automated visitors. Checked again every night; ANZCTR (info@anzctr.org.au) can supply data on request.",
     "screening": {
      "examined": 0,
      "kept": 0,
-     "rejected": {}
+     "rejected": {},
+     "examples": {}
     },
     "removed": 0
    },
@@ -1182,23 +1647,23 @@
     "registry": "ChiCTR",
     "status": "blocked",
     "summary": "Not collected automatically (see the reason on the Agents page)",
-    "checked_at": "2026-12-15T18:57:40.120061+00:00",
-    "duration_ms": 1350,
+    "checked_at": "2026-12-17T00:31:33.534038+00:00",
+    "duration_ms": 2631,
     "steps": [
      {
       "name": "Check ChiCTR",
       "kind": "reach",
       "ok": true,
       "detail": "HTTP 405",
-      "ms": 1350
+      "ms": 2631
      }
     ]
    },
    "last_run": {
     "registry": "ChiCTR",
-    "trigger_type": "push",
-    "started_at": "2026-12-15T19:20:22.588655+00:00",
-    "completed_at": "2026-12-15T19:20:22.598238+00:00",
+    "trigger_type": "schedule",
+    "started_at": "2026-12-17T01:05:27.376513+00:00",
+    "completed_at": "2026-12-17T01:05:27.398083+00:00",
     "found": 0,
     "saved": 0,
     "new": 0,
@@ -1208,14 +1673,15 @@
     "warnings": [
      "Blocked: ChiCTR's firewall (Alibaba Cloud WAF) rejects automated requests. Collection starts once ChiCTR grants data access."
     ],
-    "batch": "2026-12-15T18:57:38.736854+00:00",
+    "batch": "2026-12-17T00:31:30.848872+00:00",
     "search_s": 0.0,
     "unchanged": 0,
     "unavailable": "Blocked: ChiCTR's firewall (Alibaba Cloud WAF) rejects automated requests. Collection starts once ChiCTR grants data access.",
     "screening": {
      "examined": 0,
      "kept": 0,
-     "rejected": {}
+     "rejected": {},
+     "examples": {}
     },
     "removed": 0
    },
@@ -1238,23 +1704,23 @@
     "registry": "CTRI",
     "status": "blocked",
     "summary": "Not collected automatically (see the reason on the Agents page)",
-    "checked_at": "2026-12-15T18:57:40.238563+00:00",
-    "duration_ms": 1469,
+    "checked_at": "2026-12-17T00:31:32.188319+00:00",
+    "duration_ms": 1285,
     "steps": [
      {
       "name": "Check CTRI",
       "kind": "reach",
       "ok": true,
       "detail": "HTTP 200",
-      "ms": 1469
+      "ms": 1285
      }
     ]
    },
    "last_run": {
     "registry": "CTRI",
-    "trigger_type": "push",
-    "started_at": "2026-12-15T19:20:22.598344+00:00",
-    "completed_at": "2026-12-15T19:20:22.598821+00:00",
+    "trigger_type": "schedule",
+    "started_at": "2026-12-17T01:05:27.398245+00:00",
+    "completed_at": "2026-12-17T01:05:27.399220+00:00",
     "found": 0,
     "saved": 0,
     "new": 0,
@@ -1264,14 +1730,15 @@
     "warnings": [
      "Blocked: every CTRI search needs a captcha, and trial pages open only from a search. Collection starts once ICMR/CTRI grants data access."
     ],
-    "batch": "2026-12-15T18:57:38.736854+00:00",
+    "batch": "2026-12-17T00:31:30.848872+00:00",
     "search_s": 0.0,
     "unchanged": 0,
     "unavailable": "Blocked: every CTRI search needs a captcha, and trial pages open only from a search. Collection starts once ICMR/CTRI grants data access.",
     "screening": {
      "examined": 0,
      "kept": 0,
-     "rejected": {}
+     "rejected": {},
+     "examples": {}
     },
     "removed": 0
    },
@@ -1294,23 +1761,23 @@
     "registry": "jRCT",
     "status": "blocked",
     "summary": "Not collected automatically (see the reason on the Agents page)",
-    "checked_at": "2026-12-15T18:57:38.839568+00:00",
-    "duration_ms": 69,
+    "checked_at": "2026-12-17T00:31:31.085604+00:00",
+    "duration_ms": 182,
     "steps": [
      {
       "name": "Check jRCT",
       "kind": "reach",
       "ok": true,
       "detail": "HTTP 503",
-      "ms": 69
+      "ms": 182
      }
     ]
    },
    "last_run": {
     "registry": "jRCT",
-    "trigger_type": "push",
-    "started_at": "2026-12-15T19:20:22.598902+00:00",
-    "completed_at": "2026-12-15T19:20:22.599413+00:00",
+    "trigger_type": "schedule",
+    "started_at": "2026-12-17T01:05:27.399446+00:00",
+    "completed_at": "2026-12-17T01:05:27.400430+00:00",
     "found": 0,
     "saved": 0,
     "new": 0,
@@ -1320,14 +1787,15 @@
     "warnings": [
      "Offline: Japan's ministry shut jRCT down on 4 Dec 2026 after unauthorised access. Checked again every night."
     ],
-    "batch": "2026-12-15T18:57:38.736854+00:00",
+    "batch": "2026-12-17T00:31:30.848872+00:00",
     "search_s": 0.0,
     "unchanged": 0,
     "unavailable": "Offline: Japan's ministry shut jRCT down on 4 Dec 2026 after unauthorised access. Checked again every night.",
     "screening": {
      "examined": 0,
      "kept": 0,
-     "rejected": {}
+     "rejected": {},
+     "examples": {}
     },
     "removed": 0
    },
@@ -1336,6 +1804,620 @@
   }
  ],
  "runs": [
+  {
+   "registry": "jRCT",
+   "trigger_type": "schedule",
+   "started_at": "2026-12-17T01:05:27.399446+00:00",
+   "completed_at": "2026-12-17T01:05:27.400430+00:00",
+   "found": 0,
+   "saved": 0,
+   "new": 0,
+   "updated": 0,
+   "duration_s": 0.0,
+   "error": null,
+   "warnings": [
+    "Offline: Japan's ministry shut jRCT down on 4 Dec 2026 after unauthorised access. Checked again every night."
+   ],
+   "batch": "2026-12-17T00:31:30.848872+00:00",
+   "search_s": 0.0,
+   "unchanged": 0,
+   "unavailable": "Offline: Japan's ministry shut jRCT down on 4 Dec 2026 after unauthorised access. Checked again every night.",
+   "screening": {
+    "examined": 0,
+    "kept": 0,
+    "rejected": {},
+    "examples": {}
+   },
+   "removed": 0
+  },
+  {
+   "registry": "CTRI",
+   "trigger_type": "schedule",
+   "started_at": "2026-12-17T01:05:27.398245+00:00",
+   "completed_at": "2026-12-17T01:05:27.399220+00:00",
+   "found": 0,
+   "saved": 0,
+   "new": 0,
+   "updated": 0,
+   "duration_s": 0.0,
+   "error": null,
+   "warnings": [
+    "Blocked: every CTRI search needs a captcha, and trial pages open only from a search. Collection starts once ICMR/CTRI grants data access."
+   ],
+   "batch": "2026-12-17T00:31:30.848872+00:00",
+   "search_s": 0.0,
+   "unchanged": 0,
+   "unavailable": "Blocked: every CTRI search needs a captcha, and trial pages open only from a search. Collection starts once ICMR/CTRI grants data access.",
+   "screening": {
+    "examined": 0,
+    "kept": 0,
+    "rejected": {},
+    "examples": {}
+   },
+   "removed": 0
+  },
+  {
+   "registry": "ChiCTR",
+   "trigger_type": "schedule",
+   "started_at": "2026-12-17T01:05:27.376513+00:00",
+   "completed_at": "2026-12-17T01:05:27.398083+00:00",
+   "found": 0,
+   "saved": 0,
+   "new": 0,
+   "updated": 0,
+   "duration_s": 0.0,
+   "error": null,
+   "warnings": [
+    "Blocked: ChiCTR's firewall (Alibaba Cloud WAF) rejects automated requests. Collection starts once ChiCTR grants data access."
+   ],
+   "batch": "2026-12-17T00:31:30.848872+00:00",
+   "search_s": 0.0,
+   "unchanged": 0,
+   "unavailable": "Blocked: ChiCTR's firewall (Alibaba Cloud WAF) rejects automated requests. Collection starts once ChiCTR grants data access.",
+   "screening": {
+    "examined": 0,
+    "kept": 0,
+    "rejected": {},
+    "examples": {}
+   },
+   "removed": 0
+  },
+  {
+   "registry": "ANZCTR",
+   "trigger_type": "schedule",
+   "started_at": "2026-12-17T01:05:24.118014+00:00",
+   "completed_at": "2026-12-17T01:05:27.376310+00:00",
+   "found": 0,
+   "saved": 0,
+   "new": 0,
+   "updated": 0,
+   "duration_s": 3.3,
+   "error": null,
+   "warnings": [
+    "Blocked: ANZCTR refuses automated requests (HTTP 403 at the download step, from its own error page). The same search works in a browser, so the registry is turning away automated visitors. Checked again every night; ANZCTR (info@anzctr.org.au) can supply data on request."
+   ],
+   "batch": "2026-12-17T00:31:30.848872+00:00",
+   "unavailable": "Blocked: ANZCTR refuses automated requests (HTTP 403 at the download step, from its own error page). The same search works in a browser, so the registry is turning away automated visitors. Checked again every night; ANZCTR (info@anzctr.org.au) can supply data on request.",
+   "screening": {
+    "examined": 0,
+    "kept": 0,
+    "rejected": {},
+    "examples": {}
+   },
+   "removed": 0
+  },
+  {
+   "registry": "IRCT",
+   "trigger_type": "schedule",
+   "started_at": "2026-12-17T00:50:44.716753+00:00",
+   "completed_at": "2026-12-17T01:05:24.117800+00:00",
+   "found": 613,
+   "saved": 613,
+   "new": 0,
+   "updated": 0,
+   "duration_s": 879.4,
+   "error": null,
+   "warnings": [],
+   "batch": "2026-12-17T00:31:30.848872+00:00",
+   "search_s": 879.0,
+   "unchanged": 613,
+   "screening": {
+    "examined": 2473,
+    "kept": 613,
+    "rejected": {
+     "not_fertility": 1454,
+     "no_drug_type": 395,
+     "no_real_drug": 11
+    },
+    "examples": {
+     "no_drug_type": [
+      [
+       "IRCT2016060618655N4",
+       "To Compare Laparoscopic Cystectomy versus IVF forUnilateral Endometrioma on Fertility Out com in Endometriotic Infertile Woman",
+       "Other, Procedure"
+      ],
+      [
+       "IRCT20200705048021N1",
+       "Effects of sperm selection by zona pellucida binding method on fertility outcomes and embryo morphokinitics",
+       "Other"
+      ],
+      [
+       "IRCT20211211053355N1",
+       "Evaluation sperm selection technique on embryo development and pregnancy outcomes",
+       "Other"
+      ],
+      [
+       "IRCT20261006071312N1",
+       "Evaluation of the Effect of the Locally Developed MSS Microfluidic Kit on Embryo Quality in Infertile Couples",
+       "Device, Other"
+      ],
+      [
+       "IRCT201610317223N8",
+       "Comparison of fertilization percentage, embryo quality, implantation and pregnancy rate, between two sperm separation procedures in infertil",
+       "Other"
+      ],
+      [
+       "IRCT20110804007223N9",
+       "Comparison of clinical outcomes in two sperm selection procedures: capillary – cumulus oophorus versus routine method",
+       "Other"
+      ]
+     ],
+     "no_real_drug": [
+      [
+       "IRCT20140707018381N4",
+       "Effects of calcium ionophore on human oocyte in vitro maturation outcome",
+       "Intervention group: Treatment group with calcium ionophore: Each oocyte is placed in a 30-ml droplet of ionophore calciu"
+      ],
+      [
+       "IRCT20220921056008N2",
+       "Investigating the effect of GCSF and HCG on fertility outcome in infertile patients with at least one failure of ICSI treatment at Reyhane i",
+       "Intervention group: Infertile women undergoing frozen embryo transfer cycle; Control group: Infertile women undergoing f"
+      ],
+      [
+       "IRCT2016011022795N2",
+       "evaluation of hysteroscopic effect on endometrial receptivity of the patients in the IVF cycle",
+       "Performing hysteroscopy in the 5-7 days of the IVF cycle treatment and uterine irrigation with normal saline in the pati"
+      ],
+      [
+       "IRCT2015052522409N1",
+       "Consulting enrich relations between spouses and marital satisfaction and intimacy of infertile couples",
+       "Intervention 1: In counseling group, the intervention was done through discussion and consultation, during seven 90-m se"
+      ],
+      [
+       "IRCT20110301005942N7",
+       "Effects of platelet rich plasma on frozen embryo transfer process",
+       "Control group:; Control group:"
+      ],
+      [
+       "IRCT20250223064826N1",
+       "Studying the effect of hydroalcoholic extract of fennel plant on anti-mullerian hormone (AMH) in infertile women",
+       "Eligible infertile women with AMH levels below 1 ng/ml undergo initial testing. Within two weeks of the first test, they"
+      ]
+     ],
+     "not_fertility": [
+      [
+       "IRCT20260514069398N1",
+       "psychotherapy for patients with rheumatoid arthritis",
+       "no fertility treatment in the record"
+      ],
+      [
+       "IRCT20260904070912N1",
+       "The effectiveness of mindfulness-based cognitive behavioral therapy",
+       "no fertility treatment in the record"
+      ],
+      [
+       "IRCT20251220068391N1",
+       "The effectiveness of cognitive therapy on athletes' mental problems after injury",
+       "no fertility treatment in the record"
+      ],
+      [
+       "IRCT20190126042494N1",
+       "hookah smoking quitting program among women in Bandar Abbas",
+       "no fertility treatment in the record"
+      ],
+      [
+       "IRCT20240814062764N1",
+       "The effect of mindfulness on occupational stress among nurses",
+       "no fertility treatment in the record"
+      ],
+      [
+       "IRCT20180408039227N1",
+       "Comparison of the effect of Williams exercises and Transcutaneous Electric Nerve Stimulation (TENS) on the chronic low back pain",
+       "no fertility treatment in the record"
+      ]
+     ]
+    }
+   },
+   "removed": 0
+  },
+  {
+   "registry": "ISRCTN",
+   "trigger_type": "schedule",
+   "started_at": "2026-12-17T00:50:25.446986+00:00",
+   "completed_at": "2026-12-17T00:50:44.716499+00:00",
+   "found": 9,
+   "saved": 9,
+   "new": 0,
+   "updated": 0,
+   "duration_s": 19.3,
+   "error": null,
+   "warnings": [],
+   "batch": "2026-12-17T00:31:30.848872+00:00",
+   "search_s": 19.3,
+   "unchanged": 9,
+   "screening": {
+    "examined": 132,
+    "kept": 9,
+    "rejected": {
+     "not_fertility": 63,
+     "no_drug_type": 60
+    },
+    "examples": {
+     "no_drug_type": [
+      [
+       "ISRCTN11934398",
+       "Factors that influence lifestyle behaviours of persons seeking fertility treatment",
+       "Behavioral"
+      ],
+      [
+       "ISRCTN11635332",
+       "New measurements of human sperm motility as a prediction of fertility",
+       "Other"
+      ],
+      [
+       "ISRCTN32847897",
+       "Comparison of teaching efficacy between laparoscopic intraoperative feedback and supervisor feedback for pelvic examination training in endo",
+       "Behavioral"
+      ],
+      [
+       "ISRCTN48060037",
+       "Mediterranean diet adherence, testicular function and fertility",
+       "Other"
+      ],
+      [
+       "ISRCTN44117747",
+       "Cumulative live birth rate after cleavage-stage versus blastocyst-stage embryo transfer in women with low prognosis",
+       "Procedure"
+      ],
+      [
+       "ISRCTN61188169",
+       "A mix of plant-derived extracellular vesicles significantly improves the outcome of assisted reproductive technologies in over 30s women: th",
+       "Dietary_Supplement"
+      ]
+     ],
+     "not_fertility": [
+      [
+       "ISRCTN91904759",
+       "Weight reduction in asthma programme with tirzepatide",
+       "no fertility treatment in the record"
+      ],
+      [
+       "ISRCTN86996855",
+       "A study to develop a computer model for measuring how a drug is distributed in the lungs",
+       "no fertility treatment in the record"
+      ],
+      [
+       "ISRCTN13210908",
+       "ENDOCAN-1: A study to see if CBD (cannabinoid) can help with endometriosis-related pain",
+       "no fertility treatment in the record"
+      ],
+      [
+       "ISRCTN39441321",
+       "Best practice for hormonal replacement of puberty in adolescent and young adult men with absent or incomplete puberty",
+       "about puberty, not fertility treatment"
+      ],
+      [
+       "ISRCTN10959031",
+       "Study with the IRIS System to investigate intra-uterine temperature and intra-uterine oxygen levels, and the impact of sildenafil",
+       "no fertility treatment in the record"
+      ],
+      [
+       "ISRCTN11711042",
+       "Prospective study to assess the effect of a probiotic on microbiota composition and inflammation in women with endometriosis",
+       "no fertility treatment in the record"
+      ]
+     ]
+    }
+   },
+   "removed": 0
+  },
+  {
+   "registry": "EudraCT",
+   "trigger_type": "schedule",
+   "started_at": "2026-12-17T00:34:04.157672+00:00",
+   "completed_at": "2026-12-17T00:50:25.446673+00:00",
+   "found": 114,
+   "saved": 114,
+   "new": 0,
+   "updated": 0,
+   "duration_s": 981.3,
+   "error": null,
+   "warnings": [],
+   "batch": "2026-12-17T00:31:30.848872+00:00",
+   "search_s": 981.1,
+   "unchanged": 114,
+   "screening": {
+    "examined": 870,
+    "kept": 114,
+    "rejected": {
+     "not_fertility": 754,
+     "no_real_drug": 1,
+     "excluded": 1
+    },
+    "examples": {
+     "no_real_drug": [
+      [
+       "2016-004114-99",
+       "USE OF P.N680S POLYMORPHISM TO CHOOSE THE EXOGEN FSH DOSE IN CONTROLLED OVARIAN HYPERSTIMULATION: A PROSPECTIVE TRIAL",
+       "FERTYPHARM TEST"
+      ]
+     ],
+     "not_fertility": [
+      [
+       "2020-004682-39",
+       "Pilot, open-label, monocentric study evaluating safety and clinical effect of application of NORMOSANG® in patients with COVID-19 disease",
+       "about covid, not fertility treatment"
+      ],
+      [
+       "2019-004871-38",
+       "Phase IV, single-center, open study to assess the benefits of the start of immediate treatment without immunovirological data (“Same Day Tre",
+       "about hiv, not fertility treatment"
+      ],
+      [
+       "2019-000199-41",
+       "A phase IV, multicenter, open and randomized study to evaluate the impact of the change of antiretroviral treatment from dual therapy to tri",
+       "about hiv, not fertility treatment"
+      ],
+      [
+       "2015-004455-52",
+       "An open label, prospective, randomized, parallel group, multicenter 4-week study to evaluate the efficacy and safety of salmeterol/ fluticas",
+       "no fertility treatment in the record"
+      ],
+      [
+       "2019-001160-29",
+       "A single blind, placebo controlled, three period, chronic dosing (6 weeks), multicentre, exploratory study to evaluate the effects of Nacyst",
+       "no fertility treatment in the record"
+      ],
+      [
+       "2016-002498-36",
+       "Clinical Evaluation of Daily Application of Nestorone® (NES) and Testosterone (T) Combination Gel for Male Contraception",
+       "about contracepti, not fertility treatment"
+      ]
+     ],
+     "excluded": [
+      [
+       "2016-000808-28",
+       "Risk of infertility related to adjuvant chemotherapy in young breast cancer patients: Oocyte/embryo cryopreservation",
+       "CHACRY-1501 (EudraCT registration of 2024-513078-23-00 / NCT02871167): fertility-preservation procedure study."
+      ]
+     ]
+    }
+   },
+   "removed": 0
+  },
+  {
+   "registry": "CTIS",
+   "trigger_type": "schedule",
+   "started_at": "2026-12-17T00:33:42.606353+00:00",
+   "completed_at": "2026-12-17T00:34:04.157652+00:00",
+   "found": 60,
+   "saved": 60,
+   "new": 0,
+   "updated": 0,
+   "duration_s": 21.6,
+   "error": null,
+   "warnings": [],
+   "batch": "2026-12-17T00:31:30.848872+00:00",
+   "search_s": 21.3,
+   "unchanged": 60,
+   "screening": {
+    "examined": 93,
+    "kept": 60,
+    "rejected": {
+     "not_fertility": 32,
+     "excluded": 1
+    },
+    "examples": {
+     "not_fertility": [
+      [
+       "2025-522812-18-00",
+       "CARESS Study: Cabergoline for the Reduction of Endometriosis Symptoms and Lesion Size",
+       "no fertility treatment in the record"
+      ],
+      [
+       "2024-518159-52-02",
+       "Pharmacodynamics and safety of human recombinant luteinising hormone in hypogonadotropic hypogonadal men",
+       "no fertility treatment in the record"
+      ],
+      [
+       "2024-518022-33-00",
+       "HD21 for advanced stages - Treatment optimization trial in the first-line treatment of advanced stage Hodgkin lymphoma; comparison of 4-6 cy",
+       "about lymphoma, not fertility treatment"
+      ],
+      [
+       "2024-513724-42-00",
+       "An International Prospective Study in Children Older than 3 to 5 Years with Clinically Standard-Risk Medulloblastoma with Low-Risk Biologica",
+       "no fertility treatment in the record"
+      ],
+      [
+       "2025-525136-34-00",
+       "Impact of Opioid-Sparing Anesthesia on Early Postoperative Recovery after Minimally Invasive Endometriosis Surgery: The REVEnROSE Study",
+       "about anesthe, not fertility treatment"
+      ],
+      [
+       "2025-523076-23-00",
+       "Randomized, Double-blind, Placebo-controlled, Proof-of-concept Phase II Trial Investigating the Effect of Valproic Acid in Women with Adenom",
+       "no fertility treatment in the record"
+      ]
+     ],
+     "excluded": [
+      [
+       "2024-513078-23-00",
+       "CHACRY-1501 : RISK OF INFERTILITY RELATED TO ADJUVANT CHEMOTHERAPY IN YOUNG BREAST CANCER PATIENTS: OOCYTE/EMBRYO CRYOPRESERVATION",
+       "CHACRY-1501: fertility-preservation procedure study (oocyte/embryo freezing before chemotherapy); follitropins are only "
+      ]
+     ]
+    }
+   },
+   "removed": 0
+  },
+  {
+   "registry": "ClinicalTrials.gov",
+   "trigger_type": "schedule",
+   "started_at": "2026-12-17T00:31:35.569467+00:00",
+   "completed_at": "2026-12-17T00:33:42.606319+00:00",
+   "found": 1054,
+   "saved": 1054,
+   "new": 0,
+   "updated": 0,
+   "duration_s": 127.0,
+   "error": null,
+   "warnings": [],
+   "batch": "2026-12-17T00:31:30.848872+00:00",
+   "search_s": 122.7,
+   "unchanged": 1054,
+   "screening": {
+    "examined": 17308,
+    "kept": 1054,
+    "rejected": {
+     "not_fertility": 13936,
+     "no_drug_type": 2249,
+     "no_real_drug": 60,
+     "excluded": 9
+    },
+    "examples": {
+     "not_fertility": [
+      [
+       "NCT06133764",
+       "Risk-Adapted Treatment Strategies for Odontogenic Keratocysts: A Long-Term Randomized Clinical Trial Quantifying Recurrence Reduction",
+       "no fertility treatment in the record"
+      ],
+      [
+       "NCT02612909",
+       "A Safety and Immunogenicity Study of IVACFLU-A/H5N1",
+       "about vaccine, not fertility treatment"
+      ],
+      [
+       "NCT06811909",
+       "Non-healing Venous Leg Ulcers Treated With Standard Care With or Without BR-AC",
+       "no fertility treatment in the record"
+      ],
+      [
+       "NCT06214728",
+       "Use of Hyaluronic Acid Gel in Intraosseous Defects",
+       "no fertility treatment in the record"
+      ],
+      [
+       "NCT06867328",
+       "Comparison of Platelet-Rich Plasma Dressing and Normal Saline Dressing for Wound Healing in Patients With Chronic Diabetic Wounds",
+       "no fertility treatment in the record"
+      ],
+      [
+       "NCT07951164",
+       "The Effect of Acupuncture on Brain-Derived Exosomal Load, Cognitive Function, and Sleep Disturbances in Patients With Fibromyalgia.",
+       "about sleep disturbance, not fertility treatment"
+      ]
+     ],
+     "no_drug_type": [
+      [
+       "NCT03161119",
+       "Comparing Two Different Embryo Transfer Catheters",
+       "Device"
+      ],
+      [
+       "NCT07848399",
+       "Endometrial Immune Profile in Recurrent Implantation Failure",
+       "no interventions listed"
+      ],
+      [
+       "NCT04743167",
+       "IVF Versus Surgery for Endometriosis Related Infertility",
+       "Procedure"
+      ],
+      [
+       "NCT05404464",
+       "Construction of CITIC Xiangya Assisted Reproduction Data Repository",
+       "Other"
+      ],
+      [
+       "NCT07836400",
+       "Half-dose vs Conventional-dose Cetrorelix in ICSI Cycles",
+       "no interventions listed"
+      ],
+      [
+       "NCT03147144",
+       "Ultrasonographic Measurements of Uterine Junctional Zone and Association With In Vitro Fertilization Treatment Outcome",
+       "Other"
+      ]
+     ],
+     "no_real_drug": [
+      [
+       "NCT07901218",
+       "Application of Autologous Adipose Stromal Vascular Fraction in the Treatment of Diminished Ovarian Reserve",
+       "Lower abdominal liposuction and preparation of SVF; Ovarian injection; Conventional ART treatment; Hormone Replacement T"
+      ],
+      [
+       "NCT06106412",
+       "Efficacy of Oocyte Activation With Two Types of Ca2+ Ionophore.",
+       "Ionomycin SIGMA; A23187"
+      ],
+      [
+       "NCT02575924",
+       "Influence of Culture Media on Clinical Outcomes in Poor Responders or Severe Male Infertility",
+       "sequential medium; 1-step medium"
+      ],
+      [
+       "NCT03999372",
+       "Evaluation of Sperm Selection Technique Using Hyaluronic Acid Binding in Intra-cytoplasmic Sperm Injection (ICSI)",
+       "Hyaluronan binding system; ICSI"
+      ],
+      [
+       "NCT07226310",
+       "The Hysterosalpingogram (HSG) Experience And Tubal Spasm (HEAT) Study",
+       "Warmed HSG"
+      ],
+      [
+       "NCT02992665",
+       "Can Calcium Ionophore Application Enhance the ICSI Outcomes in Severe Male Factor Infertility?",
+       "Ca Ionophore A23187; Placebo"
+      ]
+     ],
+     "excluded": [
+      [
+       "NCT02977234",
+       "Hysteroscopic Tubal Occlusion Using Iso-Amyl 2-Cyano Acrylate (Amcrylate) in Patients With Hydrosalpinx",
+       "Procedure study: hysteroscopic tubal occlusion with tissue glue."
+      ],
+      [
+       "NCT03604549",
+       "Sonographic Hysterosalpingography: Oil vs Water Based Media (SHOW Trial)",
+       "Procedure study: oil- vs water-based contrast for sonographic HSG."
+      ],
+      [
+       "NCT05608590",
+       "What is the Best Moment for Performing an HSG in Women With a Unfulfilled Childwish",
+       "Procedure study: timing of hysterosalpingography (HSG); contrast agent is a diagnostic, not a fertility drug."
+      ],
+      [
+       "NCT02516020",
+       "Effectiveness of Single Step Culture Media and Sequential Culture Media on Blastulation Rate",
+       "Lab study: comparison of embryo culture media."
+      ],
+      [
+       "NCT03370575",
+       "RCT of Ethiodized Poppyseed Oil VS the Second-generation Non-ionic Monomer Contrast in Hysterosalpingography of Infertile Patients.",
+       "Procedure study: contrast agents for HSG."
+      ],
+      [
+       "NCT05919186",
+       "Effects of Antioxidant Supplementation of Culture Media on IVF Embryos",
+       "Lab study: antioxidant added to embryo culture media; no drug given to patients."
+      ]
+     ]
+    }
+   },
+   "removed": 0
+  },
   {
    "registry": "ANZCTR",
    "trigger_type": "workflow_dispatch",
