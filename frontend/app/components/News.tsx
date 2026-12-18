@@ -21,6 +21,8 @@ function host(url: string): string {
 function reason(item: NewsItem, context: { trialIds?: Set<string>; drugId?: string }, drugsById: Map<string, Drug>): string {
   const how = item.trial_how || {};
   const named = item.trial_ids.filter(t => !context.trialIds || context.trialIds.has(t));
+  const viaDrug = named.filter(t => how[t]?.startsWith('trial drug '));
+  if (viaDrug.length && viaDrug.length === named.length) return `About ${how[viaDrug[0]].replace('trial drug ', '')}, the drug studied in ${context.trialIds ? 'this trial' : viaDrug.join(', ')}`;
   if (named.length) return `Names this trial (${named.map(t => how[t]?.startsWith('trial name') ? how[t].replace('trial name ', '') : t).join(', ')})`;
   const terms = item.drug_terms || {};
   const drugs = context.drugId ? [context.drugId] : item.drug_ids;
@@ -43,6 +45,7 @@ export function NewsList({ items, drugsById, trialIds, drugId, limit = 6, onHide
         {item.impact && <span className={`impact i-${item.impact}`} title={item.impact_reason}>{item.impact === 'high' ? 'High impact' : item.impact === 'medium' ? 'Medium impact' : 'Low impact'}</span>}
         {item.kinds.map(k => <span key={k} className={`tag news-kind k-${k}`}>{KIND_LABEL[k] || k}</span>)}
         {item.source === 'investor' && <span className="tag plain">Investor page</span>}
+        {item.headline_only && <span className="tag plain" title={`The release page could not be read (${item.headline_only}); it is tried again on the next runs`}>Headline only</span>}
         {item.source === 'newswire' && <span className="tag plain">{/globenewswire\.com/.test(item.url) ? 'via GlobeNewswire' : 'Newswire'}</span>}
       </div>
       <a className="news-title" href={item.url} target="_blank" rel="noreferrer">{item.title} <ExternalIcon /></a>

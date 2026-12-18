@@ -372,3 +372,55 @@ def test_only_product_news_is_captured():
     assert s["what"].startswith("ReproNovo today announced that Fierce Biotech has named it")
     assert any(p.startswith("RPN-002 (nolasiban)") for p in s["points"])  # not "002 (nolasiban)"
     assert any("U.S. Phase 2 trial" in p for p in s["points"])  # "U.S." does not end the sentence
+
+
+def _antev():
+    trials = [{"registry_id": "NCT07914062", "registry": "ClinicalTrials.gov", "sponsor": "Antev Ltd.", "drug_ids": [],
+               "title": "PRECISION-E2: Teverelix in Women With Endometriosis - Pharmacodynamics, Safety and Precision Medicine Correlates",
+               "interventions": [{"name": "Teverelix DP"}, {"name": "Teverelix DP Placebo"}], "raw": {}}]
+    companies = [{"company": "Antev", "sponsor_names": ["Antev Ltd."], "trial_ids": ["NCT07914062"]}]
+    return na.build_matchers(trials, [], companies)
+
+
+def test_own_uncatalogued_trial_drug_and_trial_name_from_title():
+    assert na.own_drug_terms("Teverelix DP") == ["Teverelix"]
+    assert na.own_drug_terms("Epelsiban (GSK557296)") == ["Epelsiban", "GSK557296"]
+    assert na.own_drug_terms("Investigational product") == [] and na.own_drug_terms("Teverelix DP Placebo") == []
+    m = _antev()
+    assert m["acronyms"] == {"PRECISION-E2": ["NCT07914062"]}
+    hit = na.match_article("Antev", "Medicus Pharma Initiates PRECISION-E2 Phase 2a Study of Teverelix in Endometriosis", "", m)
+    assert hit["trials"]["NCT07914062"] == "trial name PRECISION-E2"
+    hit = na.match_article("Antev", "Medicus Pharma doses first woman with endometriosis with teverelix", "", m)
+    assert hit["trials"]["NCT07914062"] == "trial drug Teverelix"
+    # the same drug in prostate cancer news is not news about the endometriosis trial
+    assert na.match_article("Antev", "Medicus Pharma submits teverelix protocol in advanced prostate cancer", "", m) is None
+    # only in this company's own news
+    assert na.match_article("Other Co", "Teverelix study in endometriosis", "", m) is None
+    # a headline rebuilt from the URL (lower case, no hyphen) still names the trial
+    slug = "Medicus pharma initiates groundbreaking precision e2 phase 2a study of teverelix in endometriosis"
+    assert na.match_article("Antev", slug, "", m, loose_title=True)["trials"]["NCT07914062"] == "trial name PRECISION-E2"
+
+
+def test_globenewswire_release_refused_is_kept_on_its_headline(tmp_path, monkeypatch):
+    import asyncio
+    import json as _json
+    import httpx
+    url = ("https://www.globenewswire.com/news-release/2026/06/11/3310354/0/en/"
+           "medicus-pharma-initiates-groundbreaking-precision-e2-phase-2a-study-of-teverelix-in-endometriosis.html")
+    company = {"company": "Antev", "sponsor_names": ["Antev Ltd."], "trial_ids": ["NCT07914062"], "press_pages": [], "investor_pages": []}
+    wire = [{"url": url, "title": "Medicus pharma initiates groundbreaking precision e2 phase 2a study of teverelix in endometriosis",
+             "date": "2026-06-11", "page_kind": "newswire"}]
+    checked, items = {}, {}
+
+    def handler(request):
+        return httpx.Response(403)
+
+    async def go():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return await na._company_run(client, company, _antev(), checked, items, 1e12, asyncio.Semaphore(2), wire)
+    status = asyncio.run(go())
+    item = next(iter(items.values()))
+    assert item["trial_ids"] == ["NCT07914062"] and item["headline_only"] == "HTTP 403" and item["full"] is None
+    assert status["headline_only"] == 1
+    key = na.norm_url(url)
+    assert checked[key]["e"] == "HTTP 403" and checked[key]["n"] == 1  # the page is tried again next night

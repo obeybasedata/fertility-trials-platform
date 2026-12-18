@@ -41,7 +41,7 @@ NEWS_FILE = PUBLIC_DATA / "news.json"
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
       "Chrome/124.0 Safari/537.36 FertilityTrialsNewsAgent/1.0")
-RULES_VERSION = 6  # 6: only product news (no awards, appointments, financials: SCOPE RULE), summary fixes; 5: companies' own press releases keep their full text; 4: articles get a short summary (news_summary.py); raise when matching rules change: saved articles are then read again under the new rules
+RULES_VERSION = 7  # 7: companies' own uncatalogued trial drugs and trial names from titles; GlobeNewswire headline when its page is refused; PDF releases read; 6: only product news (no awards, appointments, financials: SCOPE RULE), summary fixes; 5: companies' own press releases keep their full text; 4: articles get a short summary (news_summary.py); raise when matching rules change: saved articles are then read again under the new rules
 TIMEOUT = httpx.Timeout(25.0, connect=15.0)
 MAX_NEW_ARTICLES_PER_COMPANY = 30   # articles read per company per night (first run reads the newest)
 OLDEST_YEAR = 2015                   # stage-1 scope
@@ -391,6 +391,9 @@ def build_matchers(trials: list[dict], drugs: list[dict], companies: list[dict])
     for t in trials:
         ident = ((t.get("raw") or {}).get("protocolSection") or {}).get("identificationModule") or {}
         acr = clean(ident.get("acronym") or "")
+        if not acr:  # no acronym field, but a title such as "PRECISION-E2: Teverelix in Women With Endometriosis"
+            m_t = re.match(r"^\s*([A-Z][A-Z0-9]*(?:[-‐][A-Z0-9]+)+|[A-Z]{2,}[0-9]*)\s*:\s", t.get("title") or ident.get("briefTitle") or "")
+            acr = m_t.group(1) if m_t else ""
         if 4 <= len(acr) <= 20 and not acr.isdigit() and acr.lower() not in GENERIC_WORDS:
             acronyms.setdefault(acr, []).append(t["registry_id"])
 
@@ -445,8 +448,51 @@ def build_matchers(trials: list[dict], drugs: list[dict], companies: list[dict])
         info["trials"].add(t["registry_id"])
         for did in t.get("drug_ids") or []:
             info["drugs"].setdefault(did, set()).add(t["registry_id"])
+    # The company's own trial drugs that are not in the drug catalogue (a research code such as FB-301 or a
+    # new name such as Teverelix, studied in one trial): matched only in that company's news, as news about
+    # the trial that studies it.
+    known = [rx for pats in drug_terms.values() for rx, _, _ in pats]
+    for t in trials:
+        comp = next((c["company"] for c in companies if t["registry_id"] in (c.get("trial_ids") or [])), None) \
+            or sponsor_to_company.get((t.get("sponsor") or "").lower())
+        if not comp:
+            continue
+        info = by_company.setdefault(comp, {"trials": set(), "drugs": {}})
+        terms = info.setdefault("trial_drugs", {})
+        for iv in t.get("interventions") or []:
+            names = [iv.get("name"), *(iv.get("other_names") or [])] if isinstance(iv, dict) else [iv]
+            for n in names:
+                for term in own_drug_terms(str(n or "")):
+                    if not any(rx.search(term) for rx in known):
+                        terms.setdefault(term, set()).add(t["registry_id"])
     return {"trial_index": trial_index, "acronyms": acronyms, "drug_terms": drug_terms, "by_company": by_company,
             "own_only": own_only}
+
+
+NOT_A_DRUG = re.compile(r"placebo|sham|control|saline|buffer|vehicle|not established|no inn|not assigned|test[- ]reference|"
+                        r"reference drug|cleanse|standard|usual care|no treatment|procedure|protocol|\bivm\b|culture|medium|"
+                        r"^(?:the )?products?$|antagonist|agonist|intrauterine|biosimilar|generic|"
+                        # hormones and supplements the catalogue already knows under their own names
+                        r"fsh|\blh\b|hcg|progester|dydrogester|estradiol|oestradiol|cysteine|inositol|hexol|coenzyme", re.I)
+DOSE_WORDS = re.compile(r"\b(dp|er|xr|sr|tablets?|capsules?|oral|liquid|solution|injection|injectable|gel|cream|vaginal|"
+                        r"intravaginal|suppositor\w*|pessar\w*|ring|patch|spray|mg|µg|mcg|iu|ml|\d+(?:\.\d+)?\s*(?:mg|%))\b", re.I)
+
+
+def own_drug_terms(name: str) -> list[str]:
+    """Terms for an uncatalogued trial drug: "Teverelix DP" → Teverelix; "Epelsiban (GSK557296)" → Epelsiban, GSK557296."""
+    if not name or NOT_A_DRUG.search(name):
+        return []
+    parts = [re.sub(r"\(.*?\)|\[.*?\]|®|™", " ", name)] + re.findall(r"\(([^)]*)\)", name)
+    out = []
+    for part in parts:
+        part = clean(DOSE_WORDS.sub(" ", part)).strip(" +-,;")
+        if not part or NOT_A_DRUG.search(part) or part.lower() in {"drug", "investigational", "study drug", "medication"}:
+            continue
+        is_code = bool(re.fullmatch(r"[A-Za-z]{1,6}[\s-]?[A-Za-z]{0,3}-?\d{2,}[A-Za-z]?", part))
+        words = part.split()
+        if is_code or (len(words) == 1 and len(part) >= 6 and part.lower() not in GENERIC_WORDS):
+            out.append(part)
+    return out
 
 
 CLASS_WORDS = {"estrogen", "estrogens", "oestrogen", "stem cell", "stem cells", "growth hormone", "vitamin d",
@@ -454,7 +500,9 @@ CLASS_WORDS = {"estrogen", "estrogens", "oestrogen", "stem cell", "stem cells", 
                "corticosteroids", "steroids", "heparin", "insulin", "omega-3", "probiotics", "probiotic"}
 
 
-def match_article(company: str, title: str, text: str, m: dict) -> dict | None:
+def match_article(company: str, title: str, text: str, m: dict, loose_title: bool = False) -> dict | None:
+    """loose_title: the headline was rebuilt from a URL (lower case, hyphens lost), so a distinctive trial name
+    such as PRECISION-E2 is also recognised as "precision e2"."""
     full = f"{title}\n{text}"
     found_trials: dict[str, str] = {}
     for rx in (NCT_RE, EU_RE):
@@ -469,7 +517,11 @@ def match_article(company: str, title: str, text: str, m: dict) -> dict | None:
     company_info = m["by_company"].get(company) or {"trials": set(), "drugs": {}}
     for acr, ids in m["acronyms"].items():
         own = [i for i in ids if i in company_info["trials"]]
-        if own and re.search(r"(?<![\w-])" + re.escape(acr) + r"(?![\w-])", full):  # case-sensitive on purpose
+        hit_acr = own and re.search(r"(?<![\w-])" + re.escape(acr) + r"(?![\w-])", full)  # case-sensitive on purpose
+        if own and not hit_acr and loose_title and re.search(r"[-\d]", acr):
+            loose = r"[-\s]?".join(re.escape(p) for p in re.split(r"[-‐]", acr))
+            hit_acr = re.search(r"(?<![\w-])" + loose + r"(?![\w-])", title, re.I)
+        if hit_acr:
             for i in own:
                 found_trials.setdefault(i, f"trial name {acr}")
 
@@ -492,6 +544,16 @@ def match_article(company: str, title: str, text: str, m: dict) -> dict | None:
             if strong:
                 found_drugs[did] = name
                 break
+    # The company's own uncatalogued trial drugs (Teverelix, FB-301 …): news about the trial that studies it.
+    for term, tids in (company_info.get("trial_drugs") or {}).items():
+        rx = _term_regex(term)
+        if not rx:
+            continue
+        hits = len(rx.findall(full))
+        is_code = bool(re.search(r"\d", term))
+        if hits and (fertility or is_code) and (rx.search(title) or rx.search(lead) or hits >= 2):
+            for tid in tids:
+                found_trials.setdefault(tid, f"trial drug {term}")
     if not found_trials and not found_drugs:
         return None
     # The company's own trials of a named drug (not named by number in the article).
@@ -1094,17 +1156,31 @@ async def _company_run(client, company: dict, matchers: dict, checked: dict, ite
         if time.monotonic() > deadline:
             return
         key = norm_url(c["url"])
+        headline_only = None
         try:
             if re.search(r"\.pdf(\?|$)", c["url"], re.I):
+                # A release published as a PDF: read its text (deck_reader's PDF reader), else its listed title.
                 art = {"title": c["title"], "summary": c.get("summary", ""), "date": c.get("date"), "text": c.get("summary", "")}
+                try:
+                    pages, _meta = await asyncio.to_thread(deck_reader.pdf_text, await deck_reader._download(client, c["url"], sem))
+                    art["text"] = "\n".join(pages) or art["text"]
+                except Exception:
+                    pass
             else:
                 async with sem:
                     r = await _get(client, c["url"])
                 art = read_article(r.text, str(r.url))
         except Exception as exc:
             tries = (checked.get(key) or {}).get("n", 0) + 1
-            checked[key] = {"d": date.today().isoformat(), "e": type(exc).__name__, "n": tries}
-            return
+            err = f"HTTP {exc.response.status_code}" if isinstance(exc, httpx.HTTPStatusError) else type(exc).__name__
+            checked[key] = {"d": date.today().isoformat(), "e": err, "n": tries}
+            if not GNW_RELEASE.match(c["url"]):
+                return
+            # GlobeNewswire's release pages can refuse the nightly runner while its sitemap (with the headline)
+            # is readable: judge the release on its headline and link to it; the page is tried again next night.
+            headline_only = err
+            art = {"title": c["title"], "summary": "", "date": c.get("date"), "text": ""}
+            status["headline_only"] = status.get("headline_only", 0) + 1
         status["read"] += 1
         title = art["title"] if len(art["title"]) >= 20 else c["title"]  # the article's own headline beats the list's text
         when = c.get("date") or art.get("date")
@@ -1112,8 +1188,11 @@ async def _company_run(client, company: dict, matchers: dict, checked: dict, ite
             checked[key] = {"d": date.today().isoformat(), "m": False}
             return
         body = main_body(art["text"])
-        hit = match_article(name, title, body, matchers)
-        checked[key] = {"d": date.today().isoformat(), "m": bool(hit)}
+        hit = match_article(name, title, body, matchers, loose_title=bool(headline_only))
+        if headline_only:
+            checked[key]["m"] = bool(hit)  # keeps "e": the full page is tried again (up to 3 nights)
+        else:
+            checked[key] = {"d": date.today().isoformat(), "m": bool(hit)}
         if not hit:
             return
         terms = [_term_regex(n) for n in list(hit["drugs"].values()) + list(hit["trials"])]
@@ -1122,7 +1201,7 @@ async def _company_run(client, company: dict, matchers: dict, checked: dict, ite
             return  # the same article listed on two companies' pages stays with its publisher
         kinds = classify(title, body)
         if not is_product_news(title, kinds, list(hit["drugs"].values()), hit["trials"], body):
-            checked[key] = {"d": date.today().isoformat(), "m": False, "x": "not product news"}
+            checked[key] = {**(checked[key] if headline_only else {}), "d": date.today().isoformat(), "m": False, "x": "not product news"}
             status["not_product"] = status.get("not_product", 0) + 1
             return  # awards, appointments, financials …: out of scope (see SCOPE RULE)
         items[item_id(c["url"])] = {
@@ -1140,6 +1219,8 @@ async def _company_run(client, company: dict, matchers: dict, checked: dict, ite
             # (and for its releases on GlobeNewswire, the same press release distributed by the wire)
             "full": full_article(title, art.get("paragraphs") or []) if _own_site(company, c["url"]) or GNW_RELEASE.match(c["url"]) else None,
             "found_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            # The release page could not be read (e.g. "HTTP 403"): headline and link only, no summary yet.
+            **({"headline_only": headline_only} if headline_only else {}),
         }
         status["matched"] += 1
 

@@ -191,6 +191,12 @@ news sitemaps (listed in its robots.txt) for release headlines that name a compa
 names the registries use, a short name in brackets such as "GSK", or `wire_names` in
 `company_sources.json`, e.g. Antev → Medicus Pharma), then reads those release pages under the same
 product-news rule. GlobeNewswire's search pages are not used (robots.txt disallows them).
+When a GlobeNewswire release page cannot be read from the nightly runner (e.g. HTTP 403) the release is
+judged on its headline from the sitemap, kept with its link and marked "Headline only"; the page is tried
+again on the next nights and the summary is added once it can be read.
+A company's own trial drugs that are not in the drug catalogue (e.g. Teverelix, FB-301, LY01021) and trial
+names written at the start of the registry title ("PRECISION-E2: …") are matched too, in that company's own
+news only. Press releases published as PDF files are read in full.
 PR Newswire is not read: its terms of use forbid robots, data mining and commercial use. Business Wire is not
 read: its terms allow reading and RSS feeds but forbid commercial use without its written consent. Either can
 be added once the newswire gives written permission or a licensed feed.
