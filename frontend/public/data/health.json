@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-18T16:03:00.727288+00:00",
+ "generated_at": "2026-12-18T16:21:46.233311+00:00",
  "overall": "warn",
  "summary": {
   "fail": 0,
@@ -24,7 +24,7 @@
   "health.json": 0.07,
   "history.json": 1.05,
   "metadata.json": 0.0,
-  "news.json": 0.59,
+  "news.json": 0.55,
   "orange_book.json": 0.12,
   "publications.json": 0.17,
   "sites.json": 0.42,
