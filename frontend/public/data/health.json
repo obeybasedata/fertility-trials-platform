@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-18T15:44:07.680291+00:00",
+ "generated_at": "2026-12-18T16:03:00.727288+00:00",
  "overall": "warn",
  "summary": {
   "fail": 0,
@@ -21,7 +21,7 @@
   "drug_info.json": 0.2,
   "drugs.json": 0.68,
   "ema_medicines.json": 2.68,
-  "health.json": 0.1,
+  "health.json": 0.07,
   "history.json": 1.05,
   "metadata.json": 0.0,
   "news.json": 0.59,
