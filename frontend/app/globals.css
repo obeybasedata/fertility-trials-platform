@@ -588,6 +588,10 @@ a.reg-chip:hover { border-color: var(--accent); color: var(--accent); text-decor
 .news-why { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 8px; font-size: 12.5px; color: var(--muted); }
 .news-why .news-host { margin-left: auto; font-size: 12px; }
 .news-trial { font-size: 12px; padding: 1px 6px; border: 1px solid var(--line); border-radius: 6px; text-decoration: none; }
+.deck-facts { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.deck-facts li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: 13.5px; line-height: 1.45; }
+.deck-facts .deck-page { flex: none; min-width: 52px; text-decoration: none; }
+.deck-when { background: #fff6e5; border-color: #f2d9a6; color: #7a5300; }
 .news-ahead { list-style: none; margin: 10px 0 0; padding: 8px 12px; background: #fffbeb; border-radius: 8px; font-size: 13px; }
 .news-ahead li { display: flex; gap: 10px; line-height: 1.45; }
 .news-ahead li + li { margin-top: 6px; }

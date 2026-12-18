@@ -4,10 +4,10 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Drug, Trial } from '../lib/data';
-import { NATIONAL_REGISTRIES, arr, loadJson, cleanText, companyHref, diffOf, drugHref, registrationsOf, fmtDate, fmtIST, humanize, obj, path, newsForTrial, phaseLabel, sponsorGroup, sponsorTypeLabel, str, useHistory, useNews } from '../lib/data';
+import { NATIONAL_REGISTRIES, arr, loadJson, cleanText, companyHref, diffOf, drugHref, registrationsOf, fmtDate, fmtIST, humanize, obj, path, newsForTrial, decksForTrial, phaseLabel, sponsorGroup, sponsorTypeLabel, str, useHistory, useNews } from '../lib/data';
 import { ChangeDetails, changeSummary } from './ChangeLog';
 import { FollowButton } from './Editing';
-import { NewsList, UpcomingList } from './News';
+import { DeckList, NewsList, UpcomingList } from './News';
 import { Criteria, ExternalIcon, Facts, StatusPill } from './ui';
 import { TrialSitesBlock } from './SitesMap';
 
@@ -59,7 +59,8 @@ export function TrialDetail({ trial, drugsById, titles }: { trial: Trial; drugsB
   const [showAllLocations, setShowAllLocations] = useState(false);
   const news = useNews();
   const trialNews = newsForTrial(news, trial);
-  const hasNews = trialNews.direct.length + trialNews.related.length + trialNews.upcoming.length > 0;
+  const trialDecks = decksForTrial(news, trial);
+  const hasNews = trialNews.direct.length + trialNews.related.length + trialNews.upcoming.length + trialDecks.length > 0;
   const trialIdSet = new Set([trial.registry_id, ...(trial.registrations || []).map(r => r.id)]);
   const [active, setActive] = useState('interventions');
   const papers = useTrialPapers(trial.group_id || trial.registry_id);
@@ -305,7 +306,10 @@ export function TrialDetail({ trial, drugsById, titles }: { trial: Trial; drugsB
           {trialNews.related.length > 0 && <Sub title={`Sponsor news about the drug${trialNews.related.some(i => i.drug_ids.length > 1) ? 's' : ''} in this trial`}>
             <NewsList items={trialNews.related} drugsById={drugsById} trialIds={trialIdSet} limit={4} />
           </Sub>}
-          {trialNews.direct.length + trialNews.related.length === 0 && <p className="t-meta">No company press release about this trial has been found yet. The news agent reads the sponsors’ press and investor pages every night.</p>}
+          {trialDecks.length > 0 && <Sub title="From the sponsor’s investor presentations">
+            <DeckList views={trialDecks} drugsById={drugsById} limit={3} />
+          </Sub>}
+          {trialNews.direct.length + trialNews.related.length + trialDecks.length === 0 && <p className="t-meta">No company press release about this trial has been found yet. The news agent reads the sponsors’ press and investor pages every night.</p>}
         </Block>}
 
       </div>

@@ -5,8 +5,8 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Approvals, Drug, NewsItem, SourceRef, Trial, UpcomingRow } from '../lib/data';
-import { PAGE_SIZE, TRIAL_EXPORT_HEADERS, trialExportRows, drugHref, fmtDate, humanize, newsForDrug, phaseLabel, primaryOf, sponsorGroup, sponsorTypeLabel, str, useNews, usePersistentState } from '../lib/data';
-import { NewsList, UpcomingList } from './News';
+import { PAGE_SIZE, TRIAL_EXPORT_HEADERS, trialExportRows, drugHref, fmtDate, humanize, newsForDrug, decksForDrug, phaseLabel, primaryOf, sponsorGroup, sponsorTypeLabel, str, useNews, usePersistentState } from '../lib/data';
+import { DeckList, NewsList, UpcomingList } from './News';
 import { Publications } from './Publications';
 import { Abstracts } from './Abstracts';
 import { checkOf, isRemoved, useEditing, valueText } from '../lib/editing';
@@ -71,6 +71,7 @@ export function DrugProfile({ drug, trialsById, drugsById }: { drug: Drug; trial
   const [showFullLabel, setShowFullLabel] = useState(false);
   const news = useNews();
   const rawNews = newsForDrug(news, drug.id);
+  const drugDecks = decksForDrug(news, drug.id);
   useEffect(() => { window.scrollTo(0, 0); }, [drug.id]);
 
   // One entry per combined trial (a trial registered on CT.gov and CTIS counts once).
@@ -251,11 +252,15 @@ export function DrugProfile({ drug, trialsById, drugsById }: { drug: Drug; trial
     </section>
 
     {/* ---------- Company news & what is coming (news agent + registry dates) ---------- */}
-    {(newsItems.length > 0 || upcomingRows.length > 0 || canEdit) && <div className="grid2" style={{ marginTop: 16 }} id="drug-news">
+    {(newsItems.length > 0 || upcomingRows.length > 0 || drugDecks.length > 0 || canEdit) && <div className="grid2" style={{ marginTop: 16 }} id="drug-news">
       <section className="card pad">
         <Section title={`Company news${newsItems.length ? ` (${newsItems.length})` : ''}`} aside={<span className="sec-tools">{verify('section:news', 'Company news')}{canEdit && <button className="btn" onClick={() => setAdding('news')}>+ Add news</button>}</span>}>
           {newsItems.length ? <NewsList items={newsItems} drugsById={drugsById} drugId={drug.id} limit={5} onHide={canEdit ? hideNews : undefined} />
             : <div className="note">No company press release naming {drug.name} has been found yet. The news agent reads the sponsors’ press and investor pages every night.</div>}
+          {drugDecks.length > 0 && <div style={{ marginTop: 16 }}>
+            <h4 style={{ margin: '0 0 4px', fontSize: 14 }}>From investor presentations ({drugDecks.length})</h4>
+            <DeckList views={drugDecks} drugsById={drugsById} limit={3} />
+          </div>}
         </Section>
       </section>
       <section className="card pad">

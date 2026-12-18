@@ -256,6 +256,7 @@ function NewsAgentPanel({ sync }: { sync: Sync }) {
       <Metric label="Companies read" value={`${r.ok} of ${r.with_pages}`} sub={`${r.companies - r.with_pages} companies have no news page in the sheet`} />
       <Metric label="Articles listed" value={num(r.listed)} sub={`${num(r.read)} new ones read this run`} />
       <Metric label="Matched to our data" value={num(r.items)} sub={`${num(r.new_matches)} new this run`} />
+      <Metric label="Investor decks" value={num(r.decks ?? 0)} sub={`${num(r.deck_facts ?? 0)} slide lines kept · ${num(r.decks_read ?? 0)} read this run`} />
       <Metric label="Upcoming dates" value={num(news.items.reduce((a, i) => a + i.upcoming.filter(u => !u.past).length, 0) + news.registry_upcoming.length)} sub={`${num(news.registry_upcoming.length)} from registry estimates`} />
     </section>
     <div className="toolbar" style={{ padding: 0, border: 0 }}>
@@ -263,18 +264,20 @@ function NewsAgentPanel({ sync }: { sync: Sync }) {
       <div className="segmented">{(['problems', 'all'] as const).map(k => <button key={k} className={show === k ? 'on' : ''} onClick={() => setShow(k)}>{k === 'all' ? `All (${news.companies.length})` : `Needs a look (${news.companies.filter(c => c.status !== 'ok' || c.via === 'alternative').length})`}</button>)}</div>
     </div>
     <div style={{ overflowX: 'auto' }}><table className="table runlog">
-      <thead><tr><th>Company</th><th>Result</th><th>Pages</th><th className="num">Listed</th><th className="num">Read</th><th className="num">Matched</th></tr></thead>
+      <thead><tr><th>Company</th><th>Result</th><th>Pages</th><th className="num">Listed</th><th className="num">Read</th><th className="num">Matched</th><th className="num">Decks</th></tr></thead>
       <tbody>{rows.map(c => { const [cls, label] = c.status === 'ok' && c.via === 'alternative' ? ['ok', 'Read from another source'] : NEWS_STATUS[c.status] || ['info', c.status]; return <tr key={c.company} className="static">
         <td>{c.company}{c.note && <div className="t-meta">Sheet note: {c.note}</div>}</td>
         <td><span className={`hbadge ${cls}`}><span className="hicon">{cls === 'ok' ? '✓' : cls === 'fail' ? '✕' : '!'}</span>{label}</span></td>
         <td>{c.pages.map((p, i) => <div key={i} className="t-meta"><a href={p.url} target="_blank" rel="noreferrer">{p.alternative ? (/prnewswire|globenewswire/.test(p.url) ? 'Newswire page' : 'Other company page') : p.kind === 'investor' ? 'Investor page' : 'Press page'}</a>{p.method && p.found ? ` · ${p.found} via ${METHOD_TEXT[p.method] || p.method}` : ''}{p.error && <span className="news-err"> · {p.error}</span>}</div>)}</td>
         <td className="num">{num(c.listed)}</td><td className="num">{num(c.read)}{c.unread ? <div className="t-meta">+{c.unread} next run</div> : null}</td><td className="num">{num(c.matched)}</td>
+        <td className="num">{c.decks ? <>{num(c.decks.found)}{c.decks.read ? <div className="t-meta">{c.decks.read} read · {c.decks.facts} lines</div> : null}{c.decks.error || c.decks.skipped?.length ? <div className="t-meta news-err">{c.decks.error || c.decks.skipped!.map(x => x.why).join('; ')}</div> : null}</> : '–'}</td>
       </tr>; })}</tbody>
     </table></div>
     {rows.length === 0 && <div className="note">Every company page was read on the last run.</div>}
     <ul className="agent-notes">
       <li>An article is kept only when it names one of our trials (NCT, EudraCT or CTIS number, or the trial’s acronym in the sponsor’s own news) or one of our drugs (name, brand or research code) in a fertility context. The company profile at the end of a press release is ignored, so a release is not tagged with every product the company sells.</li>
       <li>For each page the agent tries, in order: the article list on the page, the site’s news feed, a “Press releases” or “News” link on the page, article links written into the page’s code, and the site map. “Opened, no articles found” means none of these worked; put the company’s news feed or a plain press-release list in the sheet.</li>
+      <li>Investor presentations: on each investor page (and the “Presentations” page it links to) the agent finds the PDF slide decks, reads the newest three it has not read yet (decks from the last two years, up to 40 MB), and keeps the lines that name one of our drugs or trials together with a phase, a milestone or a date. Each line shows its slide number and links to the deck. Slides that are only pictures have no text to read; their number is shown on the deck.</li>
       <li>When a company’s own site blocks automated visits (HTTP 403) or cannot be reached, the agent does not try to get around it. It reads the same press releases where the company also publishes them: pages named in <code>alt_sources</code> in <code>company_sources.json</code>, then the company’s PR Newswire and GlobeNewswire pages. Such companies show “Read from another source”.</li>
     </ul>
   </section>;

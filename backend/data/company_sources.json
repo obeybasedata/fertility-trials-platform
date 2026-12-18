@@ -280,9 +280,13 @@
         "NCT02942849"
       ],
       "website": "https://www.gedeonrichter.com/en",
-      "press_pages": [],
-      "investor_pages": [],
-      "note": null,
+      "press_pages": [
+        "https://www.gedeonrichter.com/en/news"
+      ],
+      "investor_pages": [
+        "https://www.gedeonrichter.com/en/investors/company-reports"
+      ],
+      "note": "Finox and its Bemfola were acquired by Gedeon Richter in 2016: Richter's news and investor reports are read; only items naming Bemfola or Finox's trials are kept.",
       "alt_sources": []
     },
     {
@@ -590,8 +594,12 @@
         "NCT07236476"
       ],
       "website": "https://www.luye.cn/lvye_en/",
-      "press_pages": [],
-      "investor_pages": [],
+      "press_pages": [
+        "https://www.luye.cn/lvye_en/news.php"
+      ],
+      "investor_pages": [
+        "https://www.luye.cn/lvye_en/InvestorServices.php"
+      ],
       "note": null,
       "alt_sources": []
     },
@@ -948,8 +956,12 @@
         "NCT02999958"
       ],
       "website": "https://www.vitrolife.com/",
-      "press_pages": [],
-      "investor_pages": [],
+      "press_pages": [
+        "https://www.vitrolifegroup.com/en/investor-relations/press-releases"
+      ],
+      "investor_pages": [
+        "https://www.vitrolifegroup.com/en/investor-relations/presentations"
+      ],
       "note": null,
       "alt_sources": []
     },

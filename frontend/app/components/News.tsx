@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import type { Drug, NewsItem, UpcomingRow } from '../lib/data';
+import type { DeckView, Drug, NewsItem, UpcomingRow } from '../lib/data';
 import { drugHref, fmtDate } from '../lib/data';
 import { ExternalIcon } from './ui';
 
@@ -84,7 +84,10 @@ export function UpcomingList({ rows, showTrial = false, limit = 8, onHide }: { r
       {shown.map(r => <li key={r.key}>
         <span className="when">{r.when}</span>
         <span className="what">
-          {r.source === 'editor' ? <>
+          {r.source === 'company' && r.deck ? <>
+            <span className="src company">{r.deck.company} investor slides</span>{r.text}{' '}
+            <a href={`${r.deck.url}#page=${r.deck.page}`} target="_blank" rel="noreferrer" className="t-meta">slide {r.deck.page}</a>
+          </> : r.source === 'editor' ? <>
             <span className="src editor">Added by editor</span>{r.text}{' '}
             {r.link?.url && <a href={r.link.url} target="_blank" rel="noreferrer" className="t-meta">{r.link.label || 'source'}</a>}
           </> : r.source === 'company' && r.item ? <>
@@ -100,4 +103,33 @@ export function UpcomingList({ rows, showTrial = false, limit = 8, onHide }: { r
     </ol>
     {rows.length > limit && <button className="btn" style={{ marginTop: 8 }} onClick={() => setAll(v => !v)}>{all ? 'Show fewer' : `Show all ${rows.length}`}</button>}
   </>;
+}
+
+/** Lines from companies' investor presentations: the slide's own words, its number and a link to the deck. */
+export function DeckList({ views, drugsById, showLinks = true, limit = 4 }: { views: DeckView[]; drugsById: Map<string, Drug>; showLinks?: boolean; limit?: number }) {
+  const [all, setAll] = useState(false);
+  if (!views.length) return null;
+  const shown = all ? views : views.slice(0, limit);
+  return <div className="news-list">
+    {shown.map(({ deck, facts }) => <article key={deck.id} className="news-item">
+      <div className="news-meta">
+        <span className="news-date">{deck.date ? fmtDate(deck.date) : 'Date not given'}</span>
+        <span className="news-company">{deck.company}</span>
+        <span className="tag plain">Investor presentation</span>
+      </div>
+      <a className="news-title" href={deck.url} target="_blank" rel="noreferrer">{deck.title} <ExternalIcon /></a>
+      <ul className="deck-facts">
+        {facts.map((f, i) => <li key={i}>
+          <a className="t-meta mono deck-page" href={`${deck.url}#page=${f.page}`} target="_blank" rel="noreferrer" title="Open the deck at this slide">Slide {f.page}</a>
+          <span>{f.text}</span>
+          {f.phase && <span className="tag plain">{f.phase}</span>}
+          {(f.upcoming || []).map((u, n) => <span key={n} className="tag deck-when">{u.when}</span>)}
+          {showLinks && f.drug_ids.filter(d => drugsById.has(d)).map(d => <Link key={d} href={drugHref(d)} className="drug-chip">{drugsById.get(d)!.name}</Link>)}
+          {showLinks && f.trial_ids.map(t => <Link key={t} href={trialHref(t)} className="mono news-trial">{t}</Link>)}
+        </li>)}
+      </ul>
+      <div className="news-why"><span className="t-meta">Read from the deck’s text ({deck.pages} slides{deck.image_pages ? `, ${deck.image_pages} with no text that could not be read` : ''}). Only lines naming a tracked drug or trial are shown; open the deck for the full slide.</span></div>
+    </article>)}
+    {views.length > limit && <button className="btn" onClick={() => setAll(v => !v)}>{all ? 'Show fewer' : `Show all ${views.length} presentations`}</button>}
+  </div>;
 }

@@ -224,6 +224,27 @@ pages, drug profiles, the News page and the Agents page.
   A page built entirely by JavaScript shows "No articles found" on the Agents page; give the
   company's RSS feed URL or a plain press-release list instead.
 
+**Investor presentations (slide decks).** After the news pages, `backend/app/deck_reader.py` looks on each
+company's `investor_pages` (and the "Presentations" page they link to) for PDF decks: links whose text or file
+name says presentation, slides, deck, R&D day, corporate overview, pipeline …; annual reports, governance
+documents and similar PDFs are skipped. Each night it downloads the newest three decks per company that it
+has not read yet (decks from the last two years, at most 40 MB each), extracts the text of every slide
+(`pypdf`) and keeps the lines that name one of our drugs (name, brand, research code) or trials (number or
+acronym) together with a phase, a milestone or a date, e.g. "FE 999049 · Phase 3 RAINBOW · Topline data
+expected H2 2027". Each line is stored with its slide number and the deck's link, shown on the trial and drug
+pages and on the News page, and its dates are added to "Coming up". Only these short lines are kept; the
+deck itself stays on the company's site. Slides that are only pictures (no text layer) cannot be read
+without OCR; their count is shown on each deck. Decks already read are not downloaded again (raise
+`DECK_RULES_VERSION` to re-read them after changing the rules).
+
+Companies with no news page in the sheet (checked 18 Dec 2026): Diurnal (part of Neurocrine Biosciences since
+2022; its trials were removed), Janssen-Cilag (trials removed), Dong-E-E-Jiao (only Chinese stock-exchange
+announcements), Egymedicalpedia (a sponsor name used for Egyptian academic trials, not a company), Gema
+Biotech (AMEGA Biotech group; no news page), Immunitor (last releases 2010–2011), Oxolife (no news page; its
+news comes through ESHRE and the trade press), PharmEvo (a staff newsletter only), Shandong TheraWisdom (no
+English site found), Vitti Labs (publishes through PR Newswire only, which is not read). Their trials are
+still updated from the registries every night.
+
 ## API endpoints
 
 - `GET /health`

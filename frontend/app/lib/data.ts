@@ -313,9 +313,13 @@ export type RegistryMilestone = {
   event: string; date: string; estimated: boolean; source: string;
 };
 export type NewsPage = { url: string; kind: string; method: string | null; found: number; error: string | null; status?: string; alternative?: boolean };
-export type NewsCompany = { company: string; pages: NewsPage[]; listed: number; read: number; matched: number; unread?: number; status: string; note?: string | null; via?: string };
-export type NewsRun = { started_at: string; completed_at: string; duration_s: number; fetched: boolean; sites_read_at?: string | null; companies: number; with_pages: number; ok: number; failed: number; listed: number; read: number; new_matches: number; items: number };
-export type NewsData = { generated_at: string; run: NewsRun; runs: NewsRun[]; companies: NewsCompany[]; items: NewsItem[]; registry_upcoming: RegistryMilestone[] };
+export type NewsCompany = { company: string; pages: NewsPage[]; listed: number; read: number; matched: number; unread?: number; status: string; note?: string | null; via?: string;
+  /** Investor decks found on its investor pages, read tonight, and lines kept. */ decks?: { found: number; read: number; facts: number; error?: string; skipped?: { url: string; why: string }[] } };
+export type NewsRun = { started_at: string; completed_at: string; duration_s: number; fetched: boolean; sites_read_at?: string | null; companies: number; with_pages: number; ok: number; failed: number; listed: number; read: number; new_matches: number; items: number; decks_read?: number; decks?: number; deck_facts?: number };
+/** A line from an investor presentation that names a tracked drug or trial (slide number + the deck's link). */
+export type DeckFact = { page: number; text: string; drug_ids: string[]; trial_ids: string[]; related_trial_ids: string[]; phase?: string; upcoming?: NewsUpcoming[] };
+export type Deck = { id: string; company: string; title: string; url: string; date: string | null; pages: number; image_pages: number; drug_ids: string[]; trial_ids: string[]; facts: DeckFact[]; read_at: string };
+export type NewsData = { generated_at: string; run: NewsRun; runs: NewsRun[]; companies: NewsCompany[]; items: NewsItem[]; registry_upcoming: RegistryMilestone[]; decks?: Deck[] };
 
 export function useNews() {
   const [news, setNews] = useState<NewsData | null>(null);
@@ -324,7 +328,29 @@ export function useNews() {
 }
 
 /** One forward-looking line: from a company article or from a registry date. */
-export type UpcomingRow = { key: string; when: string; sort: string; text: string; source: 'company' | 'registry' | 'editor'; trialId?: string; item?: NewsItem; estimated?: boolean; link?: { label: string; url: string } | null; addedId?: number };
+export type UpcomingRow = { key: string; when: string; sort: string; text: string; source: 'company' | 'registry' | 'editor'; trialId?: string; item?: NewsItem; estimated?: boolean; link?: { label: string; url: string } | null; addedId?: number;
+  /** A date said on an investor slide. */ deck?: { company: string; url: string; page: number } };
+
+/** One deck with only the lines that concern the trial or drug being viewed. */
+export type DeckView = { deck: Deck; facts: DeckFact[] };
+
+function deckViews(news: NewsData | null, keep: (f: DeckFact) => boolean): DeckView[] {
+  return (news?.decks || []).map(deck => ({ deck, facts: deck.facts.filter(keep) })).filter(v => v.facts.length);
+}
+
+function deckAhead(views: DeckView[]): UpcomingRow[] {
+  return views.flatMap(v => v.facts.flatMap(f => (f.upcoming || []).filter(u => !u.past && u.by >= new Date().toISOString().slice(0, 10)).map((u, n) => ({
+    key: `${v.deck.id}-${f.page}-${n}`, when: u.when, sort: u.by, text: f.text, source: 'company' as const, deck: { company: v.deck.company, url: v.deck.url, page: f.page } }))));
+}
+
+export function decksForTrial(news: NewsData | null, trial: Trial): DeckView[] {
+  const ids = new Set([trial.registry_id, ...(trial.registrations || []).map(r => r.id)]);
+  return deckViews(news, f => f.trial_ids.some(t => ids.has(t)) || f.related_trial_ids.some(t => ids.has(t)));
+}
+
+export function decksForDrug(news: NewsData | null, drugId: string): DeckView[] {
+  return deckViews(news, f => f.drug_ids.includes(drugId));
+}
 
 export function newsForTrial(news: NewsData | null, trial: Trial) {
   if (!news) return { direct: [] as NewsItem[], related: [] as NewsItem[], upcoming: [] as UpcomingRow[] };
@@ -335,6 +361,7 @@ export function newsForTrial(news: NewsData | null, trial: Trial) {
   const upcoming: UpcomingRow[] = [
     ...[...direct, ...related].flatMap(i => i.upcoming.filter(u => !u.past).map((u, n) => ({ key: `${i.id}-${n}`, when: u.when, sort: u.by, text: u.text, source: 'company' as const, item: i }))),
     ...news.registry_upcoming.filter(m => m.group_id === group || ids.has(m.trial_id)).map(m => ({ key: `${m.trial_id}-${m.event}`, when: fmtMonth(m.date), sort: m.date, text: m.event, source: 'registry' as const, trialId: m.trial_id, estimated: m.estimated })),
+    ...deckAhead(decksForTrial(news, trial)),
   ].sort((a, b) => a.sort.localeCompare(b.sort));
   return { direct, related, upcoming };
 }
@@ -345,6 +372,7 @@ export function newsForDrug(news: NewsData | null, drugId: string) {
   const upcoming: UpcomingRow[] = [
     ...items.flatMap(i => i.upcoming.filter(u => !u.past).map((u, n) => ({ key: `${i.id}-${n}`, when: u.when, sort: u.by, text: u.text, source: 'company' as const, item: i }))),
     ...oneMilestonePerTrial(news.registry_upcoming.filter(m => m.drug_ids.includes(drugId))).map(m => ({ key: `${m.trial_id}-${m.event}`, when: fmtMonth(m.date), sort: m.date, text: `${m.event} · ${m.title}`, source: 'registry' as const, trialId: m.trial_id, estimated: m.estimated })),
+    ...deckAhead(decksForDrug(news, drugId)),
   ].sort((a, b) => a.sort.localeCompare(b.sort));
   return { items, upcoming };
 }

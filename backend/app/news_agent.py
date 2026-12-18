@@ -28,6 +28,7 @@ import time
 import xml.etree.ElementTree as ET
 from datetime import date, datetime, timezone
 from pathlib import Path
+from types import SimpleNamespace
 from urllib.parse import quote, urljoin, urlparse
 
 import httpx
@@ -46,6 +47,7 @@ MAX_NEW_ARTICLES_PER_COMPANY = 30   # articles read per company per night (first
 OLDEST_YEAR = 2015                   # stage-1 scope
 MAX_CHECKED = 8000                   # remembered article URLs
 TIME_BUDGET_S = 15 * 60              # the whole agent stops reading new articles after this
+DECK_TIME_BUDGET_S = 8 * 60          # then investor decks (deck_reader.py) get this long
 
 MONTHS = {m: i for i, m in enumerate(
     ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], start=1)}
@@ -126,6 +128,7 @@ def score_news(item: dict, trials_by_id: dict[str, dict]) -> dict:
 
 
 from app.news_summary import summarize_article  # noqa: E402
+from app import deck_reader  # noqa: E402
 
 FUTURE_CUE = re.compile(r"\b(expect\w*|anticipat\w*|plan(?:s|ned|ning)?|will|on track|schedul\w*|upcoming|due|intend\w*|aim\w* to|target\w*|forthcoming|projected)\b", re.I)
 EVENT_WORDS = re.compile(r"\b(data|results?|topline|top-line|readout|read-out|approv\w*|launch\w*|submission|submit|filing|file|pdufa|decision|enrol\w*|enroll\w*|recruit\w*|initiat\w*|start|complet\w*|phase|trial|study|present\w*|meeting|congress|eshre|asrm|interim|analysis)\b", re.I)
@@ -1156,6 +1159,11 @@ async def run_news_agent(trials: list[dict], drugs: list[dict], fetch: bool = Tr
         carried, checked, items = items, {}, {}  # re-read everything under the new rules
     matchers = build_matchers(trials, drugs, companies)
     gnw_state: dict = dict(previous.get("globenewswire") or {})
+    # Investor decks (deck_reader.py): decks already read are not downloaded again.
+    deck_checked: dict = dict(previous.get("deck_checked") or {})
+    if fetch and previous.get("deck_rules_version") != deck_reader.DECK_RULES_VERSION:
+        deck_checked = {}
+    new_decks: list[dict] = []
     started = datetime.now(timezone.utc)
     statuses: list[dict] = []
     if fetch:
@@ -1171,6 +1179,21 @@ async def run_news_agent(trials: list[dict], drugs: list[dict], fetch: bool = Tr
                 gnw_state = {**gnw_state, "error": describe_error(exc)[1]}
             statuses = await asyncio.gather(*(_company_run(client, c, matchers, checked, items, deadline, sem, wire.get(c["company"]))
                                               for c in companies))
+            deck_deadline = time.monotonic() + DECK_TIME_BUDGET_S
+            helpers = SimpleNamespace(get=_get, parse_date=parse_date, describe=describe_error, not_allowed=NOT_ALLOWED_SOURCE.search,
+                                      fertility_re=FERTILITY_CONTEXT, upcoming_from_text=upcoming_from_text)
+            results = await asyncio.gather(*(deck_reader.read_company_decks(client, c, matchers, deck_checked, sem, deck_deadline, helpers)
+                                             for c in companies), return_exceptions=True)
+            deck_status = {}
+            for c, res in zip(companies, results):
+                if isinstance(res, Exception):  # decks are extra: one company's bad deck never stops the news
+                    deck_status[c["company"]] = {"found": 0, "read": 0, "facts": 0, "error": describe_error(res)[1]}
+                    continue
+                new_decks.extend(res[0])
+                deck_status[c["company"]] = res[1]
+            for st in statuses:
+                if deck_status.get(st["company"], {}).get("found") or deck_status.get(st["company"], {}).get("error"):
+                    st["decks"] = deck_status[st["company"]]
     else:
         statuses = previous.get("companies") or []
     # Articles saved before a rules change whose page could not be read again tonight (site down or
@@ -1199,6 +1222,9 @@ async def run_news_agent(trials: list[dict], drugs: list[dict], fetch: bool = Tr
                 u["past"] = u["by"] < today
             kept.append(it)
     kept.sort(key=lambda i: i.get("date") or "0000", reverse=True)
+    decks = deck_reader.keep_decks(previous.get("decks") or [], new_decks, valid_trials, valid_drugs)
+    if len(deck_checked) > 2000:
+        deck_checked = dict(sorted(deck_checked.items(), key=lambda kv: kv[1].get("d", ""))[-2000:])
     trials_by_id = {t["registry_id"]: t for t in trials}
     for item in kept:
         item.update(score_news(item, trials_by_id))
@@ -1216,7 +1242,8 @@ async def run_news_agent(trials: list[dict], drugs: list[dict], fetch: bool = Tr
            "no_articles": sum(1 for s in statuses if s.get("status") == "no articles"),
            "listed": sum(s.get("listed", 0) for s in statuses), "read": sum(s.get("read", 0) for s in statuses),
            "new_matches": sum(s.get("matched", 0) for s in statuses) if fetch else 0,
-           "items": len(kept)}
+           "items": len(kept),
+           "decks_read": len(new_decks), "decks": len(decks), "deck_facts": sum(len(d["facts"]) for d in decks)}
     payload = {
         "generated_at": finished.isoformat(timespec="seconds"),
         "rules_version": RULES_VERSION if fetch else previous.get("rules_version"),
@@ -1227,11 +1254,16 @@ async def run_news_agent(trials: list[dict], drugs: list[dict], fetch: bool = Tr
         "checked": checked,
         # GlobeNewswire: months already scanned and the releases matched to each company (see wire_keys)
         "globenewswire": gnw_state,
+        # Investor presentations: short lines about tracked drugs and trials, with the slide number and the deck's link.
+        "decks": decks,
+        "deck_checked": deck_checked,
+        "deck_rules_version": deck_reader.DECK_RULES_VERSION if fetch else previous.get("deck_rules_version"),
     }
     NEWS_FILE.parent.mkdir(parents=True, exist_ok=True)
     NEWS_FILE.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"News agent: {run['ok']}/{run['with_pages']} companies read, {run['listed']} articles listed, "
-          f"{run['read']} read, {run['new_matches']} new matches, {run['items']} articles kept.")
+          f"{run['read']} read, {run['new_matches']} new matches, {run['items']} articles kept; "
+          f"{run['decks_read']} investor decks read, {run['decks']} kept ({run['deck_facts']} lines).")
     return payload
 
 

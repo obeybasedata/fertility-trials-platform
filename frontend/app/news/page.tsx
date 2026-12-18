@@ -2,10 +2,10 @@
 
 import { useMemo } from 'react';
 import { Abstracts } from '../components/Abstracts';
-import { NewsList, UpcomingList, KIND_LABEL } from '../components/News';
+import { DeckList, NewsList, UpcomingList, KIND_LABEL } from '../components/News';
 import { DownloadIcon, Metric, Section, TopBar } from '../components/ui';
 import { downloadXlsx } from '../lib/xlsx';
-import type { UpcomingRow } from '../lib/data';
+import type { DeckView, UpcomingRow } from '../lib/data';
 import { fmtIST, fmtMonth, useDataset, useNews, usePersistentState } from '../lib/data';
 
 export default function NewsPage() {
@@ -20,9 +20,14 @@ export default function NewsPage() {
   const items = useMemo(() => (news?.items || []).filter(i =>
     (!company || i.company === company) && (!kind || i.kinds.includes(kind)) && (!impact || i.impact === impact) &&
     (!q || `${i.title} ${i.summary} ${i.trial_ids.join(' ')} ${i.drug_ids.map(d => drugsById.get(d)?.name || d).join(' ')}`.toLowerCase().includes(q.toLowerCase()))), [news, company, kind, impact, q, drugsById]);
-  const companies = [...new Set((news?.items || []).map(i => i.company))].sort();
+  const deckViews: DeckView[] = useMemo(() => (news?.decks || []).filter(d => !company || d.company === company)
+    .map(deck => ({ deck, facts: deck.facts.filter(f => !q || `${deck.title} ${f.text} ${f.trial_ids.join(' ')} ${f.drug_ids.map(d => drugsById.get(d)?.name || d).join(' ')}`.toLowerCase().includes(q.toLowerCase())) }))
+    .filter(v => v.facts.length), [news, company, q, drugsById]);
+  const companies = [...new Set([...(news?.items || []).map(i => i.company), ...(news?.decks || []).map(d => d.company)])].sort();
   const kinds = [...new Set((news?.items || []).flatMap(i => i.kinds))];
-  const companyAhead: UpcomingRow[] = items.flatMap(i => i.upcoming.filter(u => !u.past).map((u, n) => ({ key: `${i.id}-${n}`, when: u.when, sort: u.by, text: u.text, source: 'company' as const, item: i })))
+  const today = new Date().toISOString().slice(0, 10);
+  const companyAhead: UpcomingRow[] = [...items.flatMap(i => i.upcoming.filter(u => !u.past).map((u, n) => ({ key: `${i.id}-${n}`, when: u.when, sort: u.by, text: u.text, source: 'company' as const, item: i }))),
+    ...deckViews.flatMap(v => v.facts.flatMap(f => (f.upcoming || []).filter(u => u.by >= today).map((u, n) => ({ key: `${v.deck.id}-${f.page}-${n}`, when: u.when, sort: u.by, text: f.text, source: 'company' as const, deck: { company: v.deck.company, url: v.deck.url, page: f.page } }))))]
     .sort((a, b) => a.sort.localeCompare(b.sort));
   const registryAhead: UpcomingRow[] = (news?.registry_upcoming || []).filter(m => m.event.startsWith('Primary') && (who === 'all' || /industry/i.test(m.sponsor_type || '')))
     .filter(m => m.date <= `${new Date().getFullYear() + 1}-12-31`)
@@ -56,6 +61,12 @@ export default function NewsPage() {
           </div>
           <div style={{ padding: '4px 20px 16px' }}>{items.length ? <NewsList items={items} drugsById={drugsById} limit={20} /> : <div className="note">No articles match.</div>}</div>
         </section>
+        {(news.decks || []).length > 0 && <section className="card pad" style={{ marginTop: 16 }}>
+          <Section title={`From investor presentations (${deckViews.length})`}>
+            <p className="t-meta" style={{ marginTop: 0 }}>Slide decks found on the companies’ investor pages. Only the lines that name a drug or trial in this database are shown, with the slide number; each links to the company’s own PDF.</p>
+            {deckViews.length ? <DeckList views={deckViews} drugsById={drugsById} limit={6} /> : <div className="note">No presentation lines match.</div>}
+          </Section>
+        </section>}
         <div className="grid2" style={{ marginTop: 16 }}>
           <section className="card pad"><Section title="Coming up (company news)"><UpcomingList rows={companyAhead} /></Section></section>
           <section className="card pad"><Section title="Expected readouts (registries)" aside={<div className="segmented">{(['industry', 'all'] as const).map(k => <button key={k} className={who === k ? 'on' : ''} onClick={() => setWho(k)}>{k === 'industry' ? 'Industry' : 'All sponsors'}</button>)}</div>}><UpcomingList rows={registryAhead} showTrial /></Section>
