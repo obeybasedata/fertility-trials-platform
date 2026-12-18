@@ -97,6 +97,10 @@ def restore_static_state() -> None:
     for trial in trials:
         for website_field in ("drug_ids", "intervention_drug_ids", "group_id", "is_primary", "registrations", "link_reasons"):
             trial.pop(website_field, None)
+        if trial.get("status_registry"):  # the database keeps the registry's own status (STATUS RULE is re-applied on export)
+            trial["status"] = trial["status_registry"]
+        trial.pop("status_registry", None)
+        trial.pop("status_source", None)
 
     columns = [
         "registry", "registry_id", "title", "status", "sponsor", "sponsor_type",
@@ -229,6 +233,7 @@ def export_static_data(fetch_drug_info: bool = True, run: dict | list[dict] | No
     except Exception as exc:  # noqa: BLE001
         print(f"Sites could not be built: {type(exc).__name__}: {exc}")
     _write_json(PUBLIC_DATA / "abstracts.json", build_abstracts(drugs, trials))
+    _apply_news_status(trials)
     _write_json(PUBLIC_DATA / "trials.json", trials)
     # Drop before/after snapshots (keeps the file small) and nightly "updates" in which nothing a reader
     # cares about changed: only real modifications are published.
@@ -358,8 +363,25 @@ async def run_news(fetch: bool) -> None:
         trials = json.loads((PUBLIC_DATA / "trials.json").read_text(encoding="utf-8"))
         drugs = json.loads((PUBLIC_DATA / "drugs.json").read_text(encoding="utf-8"))
         await run_news_agent(trials, drugs, fetch=fetch)
+        if _apply_news_status(trials):  # tonight's news may change a trial's status (STATUS RULE)
+            _write_json(PUBLIC_DATA / "trials.json", trials)
     except Exception as exc:
         print(f"News agent could not run: {type(exc).__name__}: {exc}")
+
+
+def _apply_news_status(trials: list[dict]) -> bool:
+    """STATUS RULE (status_rules.py): "Not yet recruiting" in the registry, first patient dosed/enrolled in the
+    sponsor's news → shown as Recruiting, with the registry's value and the release kept on the trial."""
+    from app.status_rules import apply_status_updates
+    try:
+        updates = json.loads((PUBLIC_DATA / "news.json").read_text(encoding="utf-8")).get("status_updates") or []
+    except (OSError, ValueError):
+        updates = []
+    before = [(t.get("status"), t.get("status_source")) for t in trials]
+    n = apply_status_updates(trials, updates)
+    if n:
+        print(f"Status rule: {n} trial(s) shown as Recruiting from the sponsor's news (first patient dosed/enrolled).")
+    return before != [(t.get("status"), t.get("status_source")) for t in trials]
 
 
 def export_only() -> None:

@@ -164,6 +164,7 @@ export function TrialDetail({ trial, drugsById, titles }: { trial: Trial; drugsB
         <div className="hero-tags">
           <span className="hero-id mono">{trial.registry_id}</span>
           <StatusPill status={trial.status} />
+          {trial.status_source && <span className="tag plain" title={`Registry: ${humanize(trial.status_registry || '')}`}>From company news</span>}
           {sponsorGroup(trial.sponsor_type) === 'industry' && <span className="tag">Industry</span>}
           {(Boolean(trial.raw.hasResults) || Boolean(trial.raw.results_posted)) && <span className="tag plain">Results posted</span>}
           {arr(trial.raw.translated).length > 0 && <span className="tag plain" title="Some fields were translated automatically into English">Translated</span>}
@@ -176,6 +177,11 @@ export function TrialDetail({ trial, drugsById, titles }: { trial: Trial; drugsB
         </div>
       </div>
       <h1>{trial.title}</h1>
+      {trial.status_source && <p className="status-note">
+        <strong>Shown as {humanize(trial.status)}</strong> because {trial.status_source.company} reported the first patient{trial.status_source.date ? ` on ${fmtDate(trial.status_source.date)}` : ''}: “{trial.status_source.sentence}”{' '}
+        <a href={trial.status_source.url} target="_blank" rel="noreferrer">source <ExternalIcon /></a>
+        <span className="t-meta"> · {trial.registry} still says {humanize(trial.status_registry || '')}.</span>
+      </p>}
       {str(ident.officialTitle) && str(ident.officialTitle) !== trial.title && <p className="official">{str(ident.officialTitle)}</p>}
       <div className="hero-meta">
         <span><em>Sponsor</em>{trial.company_id ? <Link href={companyHref(trial.company_id)}>{trial.sponsor}</Link> : trial.sponsor}</span>

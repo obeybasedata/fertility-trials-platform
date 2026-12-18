@@ -201,6 +201,15 @@ PR Newswire is not read: its terms of use forbid robots, data mining and commerc
 read: its terms allow reading and RSS feeds but forbid commercial use without its written consent. Either can
 be added once the newswire gives written permission or a licensed feed.
 
+**Status rule (client decision, 18 Dec 2026).** When the registry still shows a trial as "Not yet recruiting"
+but the sponsor's news says the first patient was enrolled or dosed ("first patient dosed", "enrolled its first
+patient", "first participants randomised", "first-patient-in"), the site shows the trial as Recruiting. The
+trial page says so, quotes the sentence, links the release and gives the registry's own status, which the
+database keeps. Plans ("expects to dose the first patient in Q2"), "initiates", "launches" and authorisations
+to proceed do not count. The news must name the trial (number or name), or the company's own trial drug when
+that drug is studied in only this trial and the news is not older than the trial's registration. When the
+registry itself changes status, its value is shown again. Code: `backend/app/status_rules.py`.
+
 **Scope rule (client decision, 16 Dec 2026): only product news is captured.** An article is kept when its
 headline names a tracked drug or trial, or reports a product or trial event: results, an approval or filing,
 a launch, a trial step, conference data, or a licensing / commercialisation deal for a product. Funding

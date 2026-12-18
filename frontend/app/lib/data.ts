@@ -16,6 +16,8 @@ export type Trial = {
   first_posted?: string | null; last_updated?: string | null;
   country_names: string[]; source_url: string; retrieved_at?: string; raw: Obj;
   drug_ids?: string[]; intervention_drug_ids?: string[][];
+  /** STATUS RULE: the registry still says Not yet recruiting, the sponsor's news says the first patient was dosed/enrolled. */
+  status_registry?: string; status_source?: { date: string | null; url: string; title: string; company: string; sentence: string; rule: string };
   // Cross-registry linking (same trial on ClinicalTrials.gov / CTIS / EudraCT)
   group_id?: string; is_primary?: boolean; registrations?: Registration[];
   link_reasons?: Array<{ method: 'id' | 'ctis' | 'title'; records: string[]; detail: string }>;

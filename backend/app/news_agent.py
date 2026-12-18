@@ -129,6 +129,7 @@ def score_news(item: dict, trials_by_id: dict[str, dict]) -> dict:
 
 from app.news_summary import summarize_article  # noqa: E402
 from app import deck_reader  # noqa: E402
+from app import status_rules  # noqa: E402
 
 FUTURE_CUE = re.compile(r"\b(expect\w*|anticipat\w*|plan(?:s|ned|ning)?|will|on track|schedul\w*|upcoming|due|intend\w*|aim\w* to|target\w*|forthcoming|projected)\b", re.I)
 EVENT_WORDS = re.compile(r"\b(data|results?|topline|top-line|readout|read-out|approv\w*|launch\w*|submission|submit|filing|file|pdufa|decision|enrol\w*|enroll\w*|recruit\w*|initiat\w*|start|complet\w*|phase|trial|study|present\w*|meeting|congress|eshre|asrm|interim|analysis)\b", re.I)
@@ -1219,6 +1220,8 @@ async def _company_run(client, company: dict, matchers: dict, checked: dict, ite
             # (and for its releases on GlobeNewswire, the same press release distributed by the wire)
             "full": full_article(title, art.get("paragraphs") or []) if _own_site(company, c["url"]) or GNW_RELEASE.match(c["url"]) else None,
             "found_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            # STATUS RULE: the sentence saying the first patient was enrolled/dosed (status_rules.py)
+            "first_patient": status_rules.first_patient_sentence(f"{title}.\n{body}"),
             # The release page could not be read (e.g. "HTTP 403"): headline and link only, no summary yet.
             **({"headline_only": headline_only} if headline_only else {}),
         }
@@ -1298,6 +1301,8 @@ async def run_news_agent(trials: list[dict], drugs: list[dict], fetch: bool = Tr
         it["trial_ids"] = [t for t in it.get("trial_ids", []) if t in valid_trials]
         it["related_trial_ids"] = [t for t in it.get("related_trial_ids", []) if t in valid_trials]
         it["drug_ids"] = [d for d in it.get("drug_ids", []) if d in valid_drugs]
+        if "first_patient" not in it:  # saved before the status rule
+            it["first_patient"] = status_rules.first_patient_sentence(f"{it.get('title', '')}.\n{kept_text}")
         if it["trial_ids"] or it["drug_ids"]:
             for u in it.get("upcoming", []):
                 u["past"] = u["by"] < today
@@ -1332,6 +1337,8 @@ async def run_news_agent(trials: list[dict], drugs: list[dict], fetch: bool = Tr
         "companies": sorted(statuses, key=lambda s: s["company"].lower()),
         "items": kept,
         "registry_upcoming": registry_upcoming(trials, today),
+        # STATUS RULE: trials shown as Recruiting because the sponsor's news says the first patient was dosed/enrolled
+        "status_updates": status_rules.news_status_updates(kept, trials),
         "checked": checked,
         # GlobeNewswire: months already scanned and the releases matched to each company (see wire_keys)
         "globenewswire": gnw_state,
