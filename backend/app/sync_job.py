@@ -232,7 +232,7 @@ def export_static_data(fetch_drug_info: bool = True, run: dict | list[dict] | No
         _write_json(PUBLIC_DATA / "sites.json", build_sites(trials))
     except Exception as exc:  # noqa: BLE001
         print(f"Sites could not be built: {type(exc).__name__}: {exc}")
-    _write_json(PUBLIC_DATA / "abstracts.json", build_abstracts(drugs, trials))
+    _write_json(PUBLIC_DATA / "abstracts.json", build_abstracts(drugs, trials, fetch=fetch_drug_info))
     _apply_news_status(trials)
     _write_json(PUBLIC_DATA / "trials.json", trials)
     # Drop before/after snapshots (keeps the file small) and nightly "updates" in which nothing a reader

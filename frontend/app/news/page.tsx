@@ -62,8 +62,8 @@ export default function NewsPage() {
           <div style={{ padding: '4px 20px 16px' }}>{items.length ? <NewsList items={items} drugsById={drugsById} limit={20} /> : <div className="note">No articles match.</div>}</div>
         </section>
         {(news.decks || []).length > 0 && <section className="card pad" style={{ marginTop: 16 }}>
-          <Section title={`From investor presentations (${deckViews.length})`}>
-            <p className="t-meta" style={{ marginTop: 0 }}>Slide decks found on the companies’ investor pages. Only the lines that name a drug or trial in this database are shown, with the slide number; each links to the company’s own PDF.</p>
+          <Section title={`From investor presentations and reports (${deckViews.length})`}>
+            <p className="t-meta" style={{ marginTop: 0 }}>Slide decks and annual or interim reports found on the companies’ investor pages. Only the lines that name a drug or trial in this database are shown, with the slide number; each links to the company’s own PDF.</p>
             {deckViews.length ? <DeckList views={deckViews} drugsById={drugsById} limit={6} /> : <div className="note">No presentation lines match.</div>}
           </Section>
         </section>}

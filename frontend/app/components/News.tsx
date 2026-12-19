@@ -118,12 +118,12 @@ export function DeckList({ views, drugsById, showLinks = true, limit = 4 }: { vi
       <div className="news-meta">
         <span className="news-date">{deck.date ? fmtDate(deck.date) : 'Date not given'}</span>
         <span className="news-company">{deck.company}</span>
-        <span className="tag plain">Investor presentation</span>
+        <span className="tag plain">{deck.kind === 'report' ? 'Company report' : 'Investor presentation'}</span>
       </div>
       <a className="news-title" href={deck.url} target="_blank" rel="noreferrer">{deck.title} <ExternalIcon /></a>
       <ul className="deck-facts">
         {facts.map((f, i) => <li key={i}>
-          <a className="t-meta mono deck-page" href={`${deck.url}#page=${f.page}`} target="_blank" rel="noreferrer" title="Open the deck at this slide">Slide {f.page}</a>
+          <a className="t-meta mono deck-page" href={`${deck.url}#page=${f.page}`} target="_blank" rel="noreferrer" title="Open the PDF at this page">{deck.kind === 'report' ? 'Page' : 'Slide'} {f.page}</a>
           <span>{f.text}</span>
           {f.phase && <span className="tag plain">{f.phase}</span>}
           {(f.upcoming || []).map((u, n) => <span key={n} className="tag deck-when">{u.when}</span>)}
@@ -131,8 +131,8 @@ export function DeckList({ views, drugsById, showLinks = true, limit = 4 }: { vi
           {showLinks && f.trial_ids.map(t => <Link key={t} href={trialHref(t)} className="mono news-trial">{t}</Link>)}
         </li>)}
       </ul>
-      <div className="news-why"><span className="t-meta">Read from the deck’s text ({deck.pages} slides{deck.image_pages ? `, ${deck.image_pages} with no text that could not be read` : ''}). Only lines naming a tracked drug or trial are shown; open the deck for the full slide.</span></div>
+      <div className="news-why"><span className="t-meta">Read from the {deck.kind === 'report' ? 'report' : 'deck'}’s text ({deck.pages} {deck.kind === 'report' ? 'pages' : 'slides'}{deck.image_pages ? `, ${deck.image_pages} with no text that could not be read` : ''}). Only lines naming a tracked drug or trial are shown; open the PDF for the full page.</span></div>
     </article>)}
-    {views.length > limit && <button className="btn" onClick={() => setAll(v => !v)}>{all ? 'Show fewer' : `Show all ${views.length} presentations`}</button>}
+    {views.length > limit && <button className="btn" onClick={() => setAll(v => !v)}>{all ? 'Show fewer' : `Show all ${views.length} documents`}</button>}
   </div>;
 }

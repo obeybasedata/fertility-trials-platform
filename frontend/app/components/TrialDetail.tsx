@@ -312,7 +312,7 @@ export function TrialDetail({ trial, drugsById, titles }: { trial: Trial; drugsB
           {trialNews.related.length > 0 && <Sub title={`Sponsor news about the drug${trialNews.related.some(i => i.drug_ids.length > 1) ? 's' : ''} in this trial`}>
             <NewsList items={trialNews.related} drugsById={drugsById} trialIds={trialIdSet} limit={4} />
           </Sub>}
-          {trialDecks.length > 0 && <Sub title="From the sponsor’s investor presentations">
+          {trialDecks.length > 0 && <Sub title="From the sponsor’s investor presentations and reports">
             <DeckList views={trialDecks} drugsById={drugsById} limit={3} />
           </Sub>}
           {trialNews.direct.length + trialNews.related.length + trialDecks.length === 0 && <p className="t-meta">No company press release about this trial has been found yet. The news agent reads the sponsors’ press and investor pages every night.</p>}

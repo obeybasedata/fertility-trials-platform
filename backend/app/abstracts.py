@@ -13,7 +13,7 @@ from pathlib import Path
 
 BACKEND = Path(__file__).resolve().parents[1]
 SOURCE = BACKEND / "data" / "conference_abstracts.json"
-FIELDS = ["meeting", "code", "title", "stage", "trial", "program", "sponsor", "population", "finding", "drugs", "url"]
+FIELDS = ["meeting", "code", "title", "stage", "trial", "program", "sponsor", "population", "finding", "drugs", "url", "source"]
 TRIAL_ID = re.compile(r"\bNCT\d{8}\b|\b(?:19|20)\d{2}-\d{6}-\d{2}(?:-\d{2})?\b|\bISRCTN\d{8}\b|\bACTRN\d{14}\b|"
                       r"\bIRCT\d{8,}N\d+\b|\bChiCTR[-A-Z]*\d{6,}\b|\bCTRI/\d{4}/\d{2,3}/\d{6}\b", re.I)
 
@@ -28,11 +28,18 @@ def _names(d: dict) -> set[str]:
     return names
 
 
-def build_abstracts(drugs: list[dict], trials: list[dict]) -> dict:
+def build_abstracts(drugs: list[dict], trials: list[dict], fetch: bool = False) -> dict:
     try:
         rows = json.loads(SOURCE.read_text(encoding="utf-8")).get("abstracts", [])
     except (OSError, ValueError):
         rows = []
+    try:  # abstracts found in conference abstract books (PDF), see abstract_books.py
+        from app.abstract_books import book_rows, read_listed_books
+        sheet = {(str(r.get("meeting", "")).lower(), str(r.get("code", "")).upper()) for r in rows}
+        rows = rows + [r for r in book_rows(read_listed_books(drugs, trials, fetch))
+                       if (r["meeting"].lower(), r["code"].upper()) not in sheet]  # a hand-filled row wins
+    except Exception as exc:  # noqa: BLE001 - the books never stop the export
+        print(f"Abstract books could not be read: {type(exc).__name__}: {exc}")
     by_name: dict[str, str] = {}
     for d in drugs:
         if d.get("generic"):

@@ -59,7 +59,7 @@ export type Drug = {
 };
 export type UsApproval = { date: string; application: string; holder: string; brands: string[]; url: string };
 export type EuApproval = { name: string; holder: string; status: string; date: string | null; ended: string | null; url: string; substance: string; indication: string; generic: boolean; biosimilar: boolean; orphan: boolean };
-export type UsPatent = { patent: string; expires: string | null; trade_name: string; holder: string; application: string; covers: string[]; use_code: string; url: string };
+export type UsPatent = { patent: string; expires: string | null; trade_name: string; holder: string; application: string; covers: string[]; use_code: string; use_meaning?: string; url: string };
 export type UsExclusivity = { code: string; meaning: string; expires: string | null; trade_name: string };
 /** A US product listed in the FDA Orange Book (openFDA Orange Book API). */
 export type UsProduct = { brand: string; holder: string; application: string; product_no?: string; ingredients: string; dosage_form: string; route: string; status: string; reference_listed_drug: boolean; te_codes: string[]; approved: string | null; url: string };
@@ -324,7 +324,7 @@ export type NewsCompany = { company: string; pages: NewsPage[]; listed: number; 
 export type NewsRun = { started_at: string; completed_at: string; duration_s: number; fetched: boolean; sites_read_at?: string | null; companies: number; with_pages: number; ok: number; failed: number; listed: number; read: number; new_matches: number; items: number; decks_read?: number; decks?: number; deck_facts?: number };
 /** A line from an investor presentation that names a tracked drug or trial (slide number + the deck's link). */
 export type DeckFact = { page: number; text: string; drug_ids: string[]; trial_ids: string[]; related_trial_ids: string[]; phase?: string; upcoming?: NewsUpcoming[] };
-export type Deck = { id: string; company: string; title: string; url: string; date: string | null; pages: number; image_pages: number; drug_ids: string[]; trial_ids: string[]; facts: DeckFact[]; read_at: string };
+export type Deck = { id: string; company: string; title: string; kind?: 'presentation' | 'report'; url: string; date: string | null; pages: number; image_pages: number; drug_ids: string[]; trial_ids: string[]; facts: DeckFact[]; read_at: string };
 export type NewsData = { generated_at: string; run: NewsRun; runs: NewsRun[]; companies: NewsCompany[]; items: NewsItem[]; registry_upcoming: RegistryMilestone[]; decks?: Deck[] };
 
 export function useNews() {

@@ -252,6 +252,23 @@ deck itself stays on the company's site. Slides that are only pictures (no text 
 without OCR; their count is shown on each deck. Decks already read are not downloaded again (raise
 `DECK_RULES_VERSION` to re-read them after changing the rules).
 
+**Annual and interim reports.** The same reader also reads company reports (annual, interim, quarterly,
+10-K/20-F as PDF) found on the investor pages: one new report per company per night (up to 80 MB and 400
+pages), keeping the same kind of lines about our drugs and trials with their page numbers. Governance,
+sustainability and similar PDFs are skipped. On the site these show as "Company report".
+
+**Conference abstract books.** `backend/app/abstract_books.py` reads an abstract book (PDF), splits it into
+abstracts by their codes (O-001, P-123 …) and keeps those naming a tracked drug or trial: meeting, code, title,
+page, one sentence of the results and a link to the page. Books the publisher allows to be read automatically
+are listed in `backend/data/abstract_books.json` and read once by the nightly job. A book downloaded under the
+team's own access is read on a computer with
+`python -m app.abstract_books <book.pdf> --meeting "ESHRE 2026" --link <where it is published>`;
+commit `frontend/public/data/abstract_book_extracts.json`, never the PDF.
+
+**Patent use codes.** Patents listed for a method of use carry FDA's use code (e.g. U-2360); its meaning
+("Management of moderate to severe pain associated with endometriosis") is shown beside it. The meanings come
+from FDA's Patent Use Codes table, refreshed weekly, with a stored copy in `backend/data/patent_use_codes.json`.
+
 Companies with no news page in the sheet (checked 18 Dec 2026): Diurnal (part of Neurocrine Biosciences since
 2022; its trials were removed), Janssen-Cilag (trials removed), Dong-E-E-Jiao (only Chinese stock-exchange
 announcements), Egymedicalpedia (a sponsor name used for Egyptian academic trials, not a company), Gema

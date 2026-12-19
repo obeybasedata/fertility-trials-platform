@@ -1,0 +1,4 @@
+{
+  "about": "Conference abstract books (PDF) the nightly job may read. Add one entry per book: the meeting, a direct link to the PDF, and optionally the page where it is published. Only add books whose publisher allows them to be read automatically (for example an open-access abstract book on the society's own site). For a book downloaded under your own access, run on your computer: python -m app.abstract_books <file.pdf> --meeting \"ESHRE 2026\" --link <where it is published>, then commit frontend/public/data/abstract_book_extracts.json (never the PDF).",
+  "books": []
+}

@@ -6,6 +6,8 @@ backend/data/*
 !backend/data/conference_abstracts.json
 !backend/data/sponsor_aliases.json
 !backend/data/history_repairs.json
+!backend/data/patent_use_codes.json
+!backend/data/abstract_books.json
 frontend/node_modules/
 frontend/.next/
 frontend/.env.local

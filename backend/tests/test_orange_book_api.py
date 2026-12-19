@@ -78,3 +78,15 @@ def test_ethinyl_estradiol_is_not_estradiol():
                            "brand_name": "ORIAHNN", "application_type": "N", "application_number": "213388", "marketing_status": "HUMAN PRESCRIPTION DRUG"}]}
     out = ap.parse_orange_book_api([pill, combo])
     assert "estradiol" in out and [p["brand"] for p in out["estradiol"]["products"]] == ["Oriahnn"]
+
+
+def test_use_code_meanings_from_fda_table_and_stored_copy():
+    html = '<table id="example"><tr><td>U-2360</td><td>MANAGEMENT OF MODERATE TO SEVERE PAIN ASSOCIATED WITH ENDOMETRIOSIS</td></tr><tr><td>U-1</td><td>PREVENTION &amp; MORE</td></tr></table>'
+    assert ap.parse_use_codes(html) == {"U-2360": "MANAGEMENT OF MODERATE TO SEVERE PAIN ASSOCIATED WITH ENDOMETRIOSIS", "U-1": "PREVENTION & MORE"}
+    stored = ap.load_use_codes(fetch=False)
+    assert stored["U-2810"].startswith("METHOD OF SUPPORTING EMBRYO IMPLANTATION")
+    drugs = [{"id": "elagolix"}]
+    ap.attach_patents(drugs, ap.parse_orange_book_api([ORILISSA]), stored)
+    pats = drugs[0]["approvals"]["us_patents"]
+    assert pats[0]["use_meaning"] == "MANAGEMENT OF MODERATE TO SEVERE PAIN ASSOCIATED WITH ENDOMETRIOSIS"
+    assert "use_meaning" not in pats[1]  # a substance patent has no use code

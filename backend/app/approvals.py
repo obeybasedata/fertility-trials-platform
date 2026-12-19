@@ -364,14 +364,48 @@ def load_orange_book(cache_path: Path, fetch: bool = True, drugs: list[dict] | N
     return cached.get("drugs") or {}
 
 
-def attach_patents(drugs: list[dict], orange: dict[str, dict]) -> None:
+USE_CODES_FILE = Path(__file__).resolve().parents[1] / "data" / "patent_use_codes.json"
+USE_CODES_PAGE = "https://www.accessdata.fda.gov/scripts/cder/ob/results_patent.cfm"
+
+
+def parse_use_codes(html: str) -> dict[str, str]:
+    """FDA's "Patent Use Codes and Definitions" table: {"U-2360": "MANAGEMENT OF MODERATE TO SEVERE PAIN …"}."""
+    out = {}
+    for code, text in re.findall(r"<td[^>]*>\s*(U-\d+)\s*</td>\s*<td[^>]*>(.*?)</td>", html, re.S | re.I):
+        text = " ".join(re.sub(r"<[^>]+>", " ", text).split())
+        text = text.replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">").replace("&#39;", "'").replace("&quot;", '"')
+        if text:
+            out[code.upper()] = text
+    return out
+
+
+def load_use_codes(fetch: bool = False) -> dict[str, str]:
+    """Use-code meanings: the stored copy (backend/data/patent_use_codes.json), refreshed from FDA's page when it can be read."""
+    try:
+        codes = json.loads(USE_CODES_FILE.read_text(encoding="utf-8")).get("codes") or {}
+    except (OSError, ValueError):
+        codes = {}
+    if fetch:
+        try:
+            r = httpx.get(USE_CODES_PAGE, headers=HEADERS, timeout=60, follow_redirects=True)
+            r.raise_for_status()
+            fresh = parse_use_codes(r.text)
+            if len(fresh) > 1000:  # the whole table came back (about 4,700 codes), not an error page
+                codes = {**codes, **fresh}
+        except httpx.HTTPError as exc:
+            print(f"Patent use codes page could not be read ({type(exc).__name__}); using the stored copy")
+    return codes
+
+
+def attach_patents(drugs: list[dict], orange: dict[str, dict], use_codes: dict[str, str] | None = None) -> None:
     today = datetime.now(timezone.utc).date().isoformat()
     for d in drugs:
         ob = orange.get(d["id"])
         if not ob:
             continue
         ap = d.setdefault("approvals", {"us": None, "eu": []})
-        ap["us_patents"] = ob["patents"][:40]
+        ap["us_patents"] = [{**p, "use_meaning": (use_codes or {}).get(p.get("use_code") or "", "")} if p.get("use_code") else p
+                            for p in ob["patents"][:40]]
         ap["us_exclusivity"] = ob["exclusivity"][:20]
         if ob.get("products"):
             ap["us_products"] = ob["products"][:40]

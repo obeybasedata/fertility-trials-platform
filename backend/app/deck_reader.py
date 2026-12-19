@@ -24,11 +24,15 @@ from urllib.parse import urljoin, urlparse
 import httpx
 from bs4 import BeautifulSoup
 
-DECK_RULES_VERSION = 2           # raise when the extraction rules change: decks are then read again
+DECK_RULES_VERSION = 3           # raise when the extraction rules change: decks are then read again
 MAX_DECKS_PER_COMPANY = 3        # new decks read per company per night (newest first)
 KEEP_DECKS_PER_COMPANY = 6       # decks kept on the site per company (newest)
 MAX_PDF_BYTES = 40 * 1024 * 1024  # bigger files are skipped (and the skip is reported)
 MAX_PAGES = 120
+# Annual and interim reports: long PDFs whose pipeline pages name the drugs and their next steps.
+MAX_REPORTS_PER_COMPANY = 1      # new reports read per company per night (newest first)
+MAX_REPORT_BYTES = 80 * 1024 * 1024
+MAX_REPORT_PAGES = 400
 OLDEST_DECK_YEAR = date.today().year - 2   # older decks describe a pipeline that has moved on
 MAX_FACTS_PER_DECK = 16
 MAX_FACTS_PER_TERM = 4
@@ -39,15 +43,20 @@ DECK_WORD = re.compile(
     r"presentation|\bdeck\b|slides?\b|corporate overview|company overview|investor (?:day|update|overview)|"
     r"r&d day|r ?& ?d update|capital markets? day|cmd\b|jp ?morgan|jpm\b|healthcare conference|pipeline|"
     r"webcast slides|earnings (?:call|slides)|results (?:presentation|slides)", re.I)
-# … and the PDFs on the same pages that are not (reports, governance documents).
+# Company reports (annual, interim, quarterly): read too, one a night, for their pipeline pages …
+REPORT_WORD = re.compile(
+    r"annual report|integrated report|annual review|interim report|half[- ]year(?:ly)? report|semi-annual report|"
+    r"quarterly report|q[1-4] report|year[- ]end report|\b10-?k\b|\b20-?f\b|\b10-?q\b|\bar ?20\d{2}\b", re.I)
+# … and the PDFs on the same pages that are neither (governance and other documents).
 NOT_DECK = re.compile(
-    r"annual report|sustainability|esg\b|proxy|10-?k\b|20-?f\b|governance|code of conduct|policy|charter|"
-    r"articles of association|remuneration|financial statements?|interim report|quarterly report|half[- ]year report|"
-    r"prospectus|notice of (?:agm|meeting)|minutes|factsheet|fact sheet|dividend|tax", re.I)
+    r"sustainability|esg\b|proxy|governance|code of conduct|policy|charter|articles of association|remuneration|"
+    r"prospectus|notice of (?:agm|meeting)|minutes|factsheet|fact sheet|dividend|tax|modern slavery|gender pay|"
+    r"esef|xbrl|financial statements? only|summary financial", re.I)
 # Links to the page that lists the presentations.
 PRESENTATIONS_PAGE = re.compile(
     r"^(?:events?\s*(?:and|&)\s*)?presentations?$|^investor presentations?$|^reports?\s*(?:and|&)\s*presentations?$|"
-    r"^presentations?\s*(?:and|&)\s*(?:events?|webcasts?|reports?)$|^corporate presentations?$|^webcasts?\s*(?:and|&)\s*presentations?$", re.I)
+    r"^presentations?\s*(?:and|&)\s*(?:events?|webcasts?|reports?)$|^corporate presentations?$|^webcasts?\s*(?:and|&)\s*presentations?$|"
+    r"^(?:annual|financial|quarterly|interim)\s+reports?(?:\s*(?:and|&)\s*\w+)?$|^reports?$|^quarterly results$|^results (?:and|&) reports$", re.I)
 PDF_HREF = re.compile(r"\.pdf(?:\?|#|$)|/static-files/|/download/|/files/.*\d{4}", re.I)
 
 # Fertility words that must be on the same slide line for a drug that is not a research code: big-company decks
@@ -119,7 +128,8 @@ def deck_links(html: str, base: str, parse_date) -> tuple[list[dict], list[str]]
                 break
             el = el.parent
         name = f"{context} {urlparse(url).path.rsplit('/', 1)[-1]}"
-        if not DECK_WORD.search(name) or NOT_DECK.search(name):
+        kind = "report" if REPORT_WORD.search(name) else "presentation" if DECK_WORD.search(name) else None
+        if not kind or NOT_DECK.search(name):
             continue
         if url in seen:
             continue
@@ -132,16 +142,17 @@ def deck_links(html: str, base: str, parse_date) -> tuple[list[dict], list[str]]
         title = re.sub(r"\s+", " ", context).strip(" -–|:")
         if title[:1].islower():  # a sentence fragment from the page, not a name: the PDF's own title is used later
             title = ""
-        decks.append({"url": url, "title": title or "Investor presentation", "date": when})
+        decks.append({"url": url, "title": title or ("Company report" if kind == "report" else "Investor presentation"),
+                      "date": when, "kind": kind})
     return decks, pages[:2]
 
 
-def pdf_text(data: bytes) -> tuple[list[str], dict]:
+def pdf_text(data: bytes, max_pages: int = MAX_PAGES) -> tuple[list[str], dict]:
     """Text of each page (slide) and the file's own metadata (title, creation date)."""
     from pypdf import PdfReader  # imported here so the rest of the site never needs it
     reader = PdfReader(io.BytesIO(data))
     pages = []
-    for page in reader.pages[:MAX_PAGES]:
+    for page in reader.pages[:max_pages]:
         try:
             pages.append(page.extract_text() or "")
         except Exception:
@@ -260,18 +271,18 @@ def deck_facts(company: str, pages: list[str], m: dict, deck_date: str | None, f
     return out
 
 
-async def _download(client: httpx.AsyncClient, url: str, sem: asyncio.Semaphore) -> bytes:
+async def _download(client: httpx.AsyncClient, url: str, sem: asyncio.Semaphore, limit: int = MAX_PDF_BYTES) -> bytes:
     async with sem:
-        async with client.stream("GET", url, timeout=httpx.Timeout(60.0, connect=20.0)) as r:
+        async with client.stream("GET", url, timeout=httpx.Timeout(90.0, connect=20.0)) as r:
             r.raise_for_status()
             size = int(r.headers.get("content-length") or 0)
-            if size > MAX_PDF_BYTES:
+            if size > limit:
                 raise ValueError(f"too large ({size // 1048576} MB)")
             chunks, total = [], 0
             async for chunk in r.aiter_bytes():
                 total += len(chunk)
-                if total > MAX_PDF_BYTES:
-                    raise ValueError(f"too large (over {MAX_PDF_BYTES // 1048576} MB)")
+                if total > limit:
+                    raise ValueError(f"too large (over {limit // 1048576} MB)")
                 chunks.append(chunk)
     data = b"".join(chunks)
     if not data.lstrip()[:5].startswith(b"%PDF"):
@@ -313,14 +324,17 @@ async def read_company_decks(client, company: dict, m: dict, checked: dict, sem,
              if (not d.get("date") or d["date"][:4] >= str(OLDEST_DECK_YEAR))
              and (u not in checked or ("e" in checked[u] and checked[u].get("n", 1) < 3))]
     fresh.sort(key=lambda d: d.get("date") or "0000", reverse=True)
+    todo = [d for d in fresh if d.get("kind") != "report"][:MAX_DECKS_PER_COMPANY] + \
+        [d for d in fresh if d.get("kind") == "report"][:MAX_REPORTS_PER_COMPANY]
     records = []
-    for d in fresh[:MAX_DECKS_PER_COMPANY]:
+    for d in todo:
         if time.monotonic() > deadline:
             break
         url = d["url"].split("#")[0]
+        report = d.get("kind") == "report"
         try:
-            data = await _download(client, url, sem)
-            pages, meta = await asyncio.to_thread(pdf_text, data)
+            data = await _download(client, url, sem, MAX_REPORT_BYTES if report else MAX_PDF_BYTES)
+            pages, meta = await asyncio.to_thread(pdf_text, data, MAX_REPORT_PAGES if report else MAX_PAGES)
         except Exception as exc:
             tries = (checked.get(url) or {}).get("n", 0) + 1
             checked[url] = {"d": date.today().isoformat(), "e": str(exc)[:80] or type(exc).__name__, "n": tries}
@@ -342,7 +356,8 @@ async def read_company_decks(client, company: dict, m: dict, checked: dict, sem,
         if len(title) < 8 and len(meta.get("title") or "") >= 8:
             title = meta["title"]
         records.append({
-            "id": deck_id(url), "company": name, "title": title or "Investor presentation", "url": url, "date": when,
+            "id": deck_id(url), "company": name, "title": title or ("Company report" if report else "Investor presentation"),
+            "kind": "report" if report else "presentation", "url": url, "date": when,
             "pages": meta.get("total_pages", len(pages)),
             "image_pages": sum(1 for p in pages if len(p.strip()) < 15),  # slides with no text layer (pictures)
             "drug_ids": sorted({x for f in facts for x in f["drug_ids"]}),

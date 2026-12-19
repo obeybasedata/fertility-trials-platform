@@ -258,7 +258,7 @@ export function DrugProfile({ drug, trialsById, drugsById }: { drug: Drug; trial
           {newsItems.length ? <NewsList items={newsItems} drugsById={drugsById} drugId={drug.id} limit={5} onHide={canEdit ? hideNews : undefined} />
             : <div className="note">No company press release naming {drug.name} has been found yet. The news agent reads the sponsors’ press and investor pages every night.</div>}
           {drugDecks.length > 0 && <div style={{ marginTop: 16 }}>
-            <h4 style={{ margin: '0 0 4px', fontSize: 14 }}>From investor presentations ({drugDecks.length})</h4>
+            <h4 style={{ margin: '0 0 4px', fontSize: 14 }}>From investor presentations and reports ({drugDecks.length})</h4>
             <DeckList views={drugDecks} drugsById={drugsById} limit={3} />
           </div>}
         </Section>
@@ -538,7 +538,8 @@ function ApprovalsSection({ approvals }: { approvals: Approvals }) {
             {(approvals.us_patents || []).map(p => <tr key={p.patent + p.application}>
               <td><a href={p.url} target="_blank" rel="noreferrer" className="mono">US {p.patent}</a>{p.use_code && <span className="t-meta"> · use {p.use_code}</span>}</td>
               <td>{p.trade_name}<div className="t-meta">{p.application}{p.holder ? ` · ${p.holder}` : ''}</div></td>
-              <td>{p.covers.length ? p.covers.map(c => c === 'substance' ? 'Drug substance' : 'Drug product').join(', ') : 'Method of use'}</td>
+              <td>{p.covers.length ? p.covers.map(c => c === 'substance' ? 'Drug substance' : 'Drug product').join(', ') : 'Method of use'}
+                {p.use_meaning && <div className="t-meta" title={p.use_meaning}>{sentenceCase(p.use_meaning).slice(0, 140)}{p.use_meaning.length > 140 ? '…' : ''}</div>}</td>
               <td className="nowrap">{fmtDate(p.expires)}{p.expires && p.expires < new Date().toISOString().slice(0, 10) && <div className="t-meta">expired</div>}</td>
             </tr>)}
             {(approvals.us_exclusivity || []).map((x, i) => <tr key={`x${i}`}>
@@ -575,4 +576,10 @@ function UsProducts({ approvals }: { approvals: Approvals }) {
       {list.length > marketed.length && <button className="linklike" onClick={() => setAll(v => !v)}>{all ? 'Hide discontinued' : 'Show discontinued'}</button>}
     </p>
   </div>;
+}
+
+/** FDA writes use-code meanings in capitals: show them as a sentence. */
+function sentenceCase(t: string) {
+  const s = t.toLowerCase();
+  return s.charAt(0).toUpperCase() + s.slice(1);
 }

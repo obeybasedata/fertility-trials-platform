@@ -47,6 +47,7 @@ INVESTOR_PAGE = """<html><body><nav><a href="/investors/presentations/">Presenta
 <div class="card"><h3>Corporate presentation November 2026</h3><span>4 November 2026</span>
   <a href="/files/2026/ferring-corporate-presentation-nov-2026.pdf">Download PDF</a></div>
 <div class="card"><h3>Annual Report 2025</h3><a href="/files/2026/annual-report-2025.pdf">Download PDF</a></div>
+<div class="card"><h3>Sustainability Report 2025</h3><a href="/files/2026/sustainability-report-2025.pdf">Download PDF</a></div>
 <div class="card"><h3>Investor presentation 2019</h3><span>10 May 2019</span><a href="/files/2019/investor-presentation.pdf">PDF</a></div>
 </body></html>"""
 
@@ -69,11 +70,13 @@ def _helpers():
                            upcoming_from_text=na.upcoming_from_text)
 
 
-def test_deck_links_pick_presentations_not_reports():
+def test_deck_links_pick_presentations_and_reports_not_other_documents():
     decks, pages = dr.deck_links(INVESTOR_PAGE, "https://ferring.example/investors/", na.parse_date)
     urls = [d["url"] for d in decks]
     assert "https://ferring.example/files/2026/ferring-corporate-presentation-nov-2026.pdf" in urls
-    assert not any("annual-report" in u for u in urls)
+    kinds = {d["url"].rsplit("/", 1)[-1]: d["kind"] for d in decks}
+    assert kinds["annual-report-2025.pdf"] == "report" and kinds["ferring-corporate-presentation-nov-2026.pdf"] == "presentation"
+    assert not any("sustainability" in u for u in urls)
     first = decks[0]
     assert first["date"] == "2026-11-04" and "Corporate presentation" in first["title"] and "PDF" not in first["title"]
     assert pages == ["https://ferring.example/investors/presentations/"]
@@ -120,7 +123,7 @@ def test_company_decks_read_once_and_old_or_large_skipped(monkeypatch):
                                                time.monotonic() + 60, _helpers())
 
     records, status = asyncio.run(go())
-    assert status["found"] == 3 and status["read"] == 1
+    assert status["found"] == 4 and status["read"] == 1  # the annual report link answers 404 here: skipped, tried again later
     assert any("too large" in s["why"] for s in status["skipped"])
     assert not any("2019" in c for c in calls)  # decks older than two years are not downloaded
     deck = records[0]
@@ -158,3 +161,22 @@ def test_number_in_file_name_is_not_a_date():
     html = '<a href="/app/uploads/1_13_63750920876af_en.pdf">Corporate presentation</a>'
     decks, _ = dr.deck_links(html, "https://x.example/investors/", na.parse_date)
     assert decks[0]["date"] is None
+
+
+def test_annual_report_is_read_for_pipeline_lines(monkeypatch):
+    report = make_pdf([["Annual Report 2025"], ["Chairman's letter", "Revenue grew 8% in 2025"],
+                       ["Research and development", "FE 999049 (follitropin delta): Phase 3 RAINBOW results expected 2027"]])
+    page = '<a href="/files/2026/annual-report-2025.pdf">Annual Report 2025 (PDF, 6 MB)</a>'
+
+    def handler(request):
+        if request.url.path == "/investors/":
+            return httpx.Response(200, text=page)
+        return httpx.Response(200, content=report)
+
+    async def go():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return await dr.read_company_decks(client, {"company": "Ferring", "investor_pages": ["https://ferring.example/investors/"]},
+                                               _matchers(), {}, asyncio.Semaphore(2), time.monotonic() + 60, _helpers())
+    records, status = asyncio.run(go())
+    assert status["read"] == 1 and records[0]["kind"] == "report" and records[0]["title"] == "Annual Report 2025"
+    assert [f["page"] for f in records[0]["facts"]] == [3]
