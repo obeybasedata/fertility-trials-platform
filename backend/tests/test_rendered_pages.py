@@ -60,3 +60,36 @@ def test_renderer_without_playwright_returns_none(monkeypatch):
     r = page_renderer.PageRenderer()
     assert asyncio.run(r.html("https://example.com/")) is None
     assert asyncio.run(r.html("https://example.com/other")) is None  # gives up for the run after the first try
+
+
+EIPICO = """<div><a href="NWSDetails.aspx?id=267"><img src=x.jpg></a>
+<a href="NWSDetails.aspx?id=267">EIPICO has been selected as one of 34 international pharmaceutical companies</a></div>
+<div><a href="NWSDetails.aspx?id=266">EIPICO opens its new production line for sterile products this year</a></div>
+<div><a href="NWSDetails.aspx?id=265">EIPICO receives approval from the Egyptian Drug Authority for a medicine</a></div>
+<a href="HTML.aspx?name=about">About EIPICO and its long history in the Egyptian market</a>"""
+
+
+def test_undated_links_sharing_one_pattern_are_a_list():
+    items = na.parse_listing(EIPICO, "https://www.eipico.com.eg/NWS.aspx?name=Eipico2_news")[0]
+    assert [i["url"].rsplit("=", 1)[1] for i in items] == ["267", "266", "265"]
+
+
+def test_spaced_and_chinese_dates():
+    assert na.parse_date("18 12 2026 康宁杰瑞") == "2026-12-18"
+    assert na.parse_date("发布于2026年3月5日") == "2026-03-05"
+    assert na.parse_date("12 18 2026") is None
+
+
+def test_foreign_text_is_translated_or_held(monkeypatch):
+    from app import translate
+    monkeypatch.setattr(na, "NEWS_TRANSLATOR", None)
+    assert na._to_english("康宁杰瑞新闻", "正文", [])[3] is False
+    monkeypatch.setattr(na, "NEWS_TRANSLATOR", translate.Translator(engine=lambda code, t: "EN:" + str(len(t)), cache_file=None))
+    title, body, paras, ok = na._to_english("康宁杰瑞新闻", "", [{"t": "第一段"}, {"t": "KN046 phase 2"}])
+    assert ok and title == "EN:6" and paras[0]["t"] == "EN:3" and paras[1]["t"] == "KN046 phase 2"
+
+
+def test_deck_pages_count_as_read():
+    st = {"status": "no articles", "pages": [{"url": "u1", "kind": "investor", "status": "empty", "error": "x", "found": 0}]}
+    na._credit_deck_pages(st, {"pages": [{"url": "u1", "decks": 12}]})
+    assert st["status"] == "ok" and st["pages"][0]["method"] == "slide decks" and st["pages"][0]["error"] is None

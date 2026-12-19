@@ -313,12 +313,13 @@ export type NewsItem = {
   full?: Array<{ h?: number; t: string }> | null;
   /** The release page could not be read (e.g. "HTTP 403"): matched on its headline only, summary added when it can be read. */
   headline_only?: string;
+  translated?: boolean; original_title?: string;
 };
 export type RegistryMilestone = {
   trial_id: string; group_id: string; title: string; sponsor: string; sponsor_type?: string; drug_ids: string[];
   event: string; date: string; estimated: boolean; source: string;
 };
-export type NewsPage = { url: string; kind: string; method: string | null; found: number; error: string | null; status?: string; alternative?: boolean };
+export type NewsPage = { url: string; kind: string; method: string | null; found: number; error: string | null; status?: string; alternative?: boolean; note?: string };
 export type NewsCompany = { company: string; pages: NewsPage[]; listed: number; read: number; matched: number; unread?: number; status: string; note?: string | null; via?: string;
   /** Investor decks found on its investor pages, read tonight, and lines kept. */ decks?: { found: number; read: number; facts: number; error?: string; skipped?: { url: string; why: string }[] } };
 export type NewsRun = { started_at: string; completed_at: string; duration_s: number; fetched: boolean; sites_read_at?: string | null; companies: number; with_pages: number; ok: number; failed: number; listed: number; read: number; new_matches: number; items: number; decks_read?: number; decks?: number; deck_facts?: number };

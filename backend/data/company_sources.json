@@ -53,12 +53,10 @@
       ],
       "website": "https://www.alphamabonc.com/",
       "press_pages": [
-        "https://www.alphamabonc.com/en/news/index.html"
+        "https://www.alphamabonc.com/news/press_release.html"
       ],
-      "investor_pages": [
-        "https://www.alphamabonc.com/en/investors/presentation.html"
-      ],
-      "note": null,
+      "investor_pages": [],
+      "note": "The English press and investor lists are empty on the company's own site (also in a normal browser). Its Chinese press list is read and the releases are translated to English.",
       "alt_sources": [
         "https://www.prnewswire.com/news/alphamab-oncology/"
       ]
@@ -106,11 +104,8 @@
       "press_pages": [
         "https://ir.beonemedicines.com/news-events/pressreleases"
       ],
-      "investor_pages": [
-        "https://ir.beonemedicines.com/events-and-presentations",
-        "https://ir.beonemedicines.com/filings-financials/sec-filings"
-      ],
-      "note": "QC Dec 2026: its listed trial (2020-004985-21) is a lung-cancer trial, removed. No fertility trial.",
+      "investor_pages": [],
+      "note": "QC Dec 2026: its listed trial (2020-004985-21) is a lung-cancer trial, removed. No fertility trial. Investor pages hold no slide PDFs (events are webcasts; filings link to the SEC), so only the press list is read.",
       "alt_sources": []
     },
     {
@@ -369,9 +364,9 @@
         "https://www.eipico.com.eg/NWS.aspx?name=Eipico2_news"
       ],
       "investor_pages": [
-        "https://www.eipico.com.eg/HTML.aspx?name=Eipico3_InvestorRelations"
+        "https://www.eipico.com.eg/HTML.aspx?name=Eipico3_AnnualReports"
       ],
-      "note": null,
+      "note": "Its news list is drawn by JavaScript and has no dates (read with the headless browser). The investor page is text only; its annual reports page is read instead.",
       "alt_sources": []
     },
     {

@@ -233,9 +233,9 @@ function AgentPanel({ agent, runs, sync }: { agent: Agent; runs: Run[]; sync: Sy
 
 const NEWS_STATUS: Record<string, [string, string]> = {
   ok: ['ok', 'Read'], 'no articles': ['warn', 'Opened, no articles found'], blocked: ['fail', 'Site blocks automated readers'],
-  unreachable: ['fail', 'Site not reachable'], failed: ['fail', 'Could not open'], 'no news page': ['info', 'No news page in the sheet'],
+  unreachable: ['fail', 'Site not reachable'], failed: ['fail', 'Could not open'], 'no news page': ['info', 'No news page in the sheet'], pending: ['info', 'New pages: read on the next run'],
 };
-const METHOD_TEXT: Record<string, string> = { page: 'article list', feed: 'news feed', 'linked page': 'linked news list', 'page code': 'links in page code', sitemap: 'site map', 'rendered page': 'page opened in a browser' };
+const METHOD_TEXT: Record<string, string> = { page: 'article list', feed: 'news feed', 'linked page': 'linked news list', 'page code': 'links in page code', sitemap: 'site map', 'rendered page': 'page opened in a browser', 'slide decks': 'slide decks and reports' };
 
 function NewsAgentPanel({ sync }: { sync: Sync }) {
   const news = useNews();
@@ -268,7 +268,7 @@ function NewsAgentPanel({ sync }: { sync: Sync }) {
       <tbody>{rows.map(c => { const [cls, label] = c.status === 'ok' && c.via === 'alternative' ? ['ok', 'Read from another source'] : NEWS_STATUS[c.status] || ['info', c.status]; return <tr key={c.company} className="static">
         <td>{c.company}{c.note && <div className="t-meta">Note: {c.note}</div>}</td>
         <td><span className={`hbadge ${cls}`}><span className="hicon">{cls === 'ok' ? '✓' : cls === 'fail' ? '✕' : '!'}</span>{label}</span></td>
-        <td>{c.pages.map((p, i) => <div key={i} className="t-meta"><a href={p.url} target="_blank" rel="noreferrer">{p.alternative ? (/prnewswire|globenewswire/.test(p.url) ? 'Newswire page' : 'Other company page') : p.kind === 'investor' ? 'Investor page' : 'Press page'}</a>{p.method && p.found ? ` · ${p.found} via ${METHOD_TEXT[p.method] || p.method}` : ''}{p.error && <span className="news-err"> · {p.error}</span>}</div>)}</td>
+        <td>{c.pages.map((p, i) => <div key={i} className="t-meta"><a href={p.url} target="_blank" rel="noreferrer">{p.alternative ? (/prnewswire|globenewswire/.test(p.url) ? 'Newswire page' : 'Other company page') : p.kind === 'investor' ? 'Investor page' : 'Press page'}</a>{p.method && p.found ? ` · ${p.found} via ${METHOD_TEXT[p.method] || p.method}` : ''}{p.error && <span className="news-err"> · {p.error}</span>}{p.note && <span> · {p.note}</span>}</div>)}</td>
         <td className="num">{num(c.listed)}</td><td className="num">{num(c.read)}{c.unread ? <div className="t-meta">+{c.unread} next run</div> : c.listed && !c.read ? <div className="t-meta">all read before</div> : null}</td><td className="num">{num(c.matched)}</td>
         <td className="num">{c.decks ? <>{num(c.decks.found)}{c.decks.read ? <div className="t-meta">{c.decks.read} read · {c.decks.facts} lines</div> : null}{c.decks.error || c.decks.skipped?.length ? <div className="t-meta news-err">{c.decks.error || c.decks.skipped!.map(x => x.why).join('; ')}</div> : null}</> : '–'}</td>
       </tr>; })}</tbody>

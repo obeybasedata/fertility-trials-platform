@@ -45,6 +45,7 @@ export function NewsList({ items, drugsById, trialIds, drugId, limit = 6, onHide
         {item.impact && <span className={`impact i-${item.impact}`} title={item.impact_reason}>{item.impact === 'high' ? 'High impact' : item.impact === 'medium' ? 'Medium impact' : 'Low impact'}</span>}
         {item.kinds.map(k => <span key={k} className={`tag news-kind k-${k}`}>{KIND_LABEL[k] || k}</span>)}
         {item.source === 'investor' && <span className="tag plain">Investor page</span>}
+        {item.translated && <span className="tag plain" title={`Translated to English automatically. Original headline: ${item.original_title || ''}`}>Translated</span>}
         {item.headline_only && <span className="tag plain" title={`The release page could not be read (${item.headline_only}); it is tried again on the next runs`}>Headline only</span>}
         {item.source === 'newswire' && <span className="tag plain">{/globenewswire\.com/.test(item.url) ? 'via GlobeNewswire' : 'Newswire'}</span>}
       </div>

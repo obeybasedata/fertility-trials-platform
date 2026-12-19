@@ -131,6 +131,35 @@ def score_news(item: dict, trials_by_id: dict[str, dict]) -> dict:
 from app.news_summary import summarize_article  # noqa: E402
 from app import deck_reader  # noqa: E402
 from app import status_rules  # noqa: E402
+from app import translate  # noqa: E402
+
+# Releases in Chinese, Japanese, … are translated to English before they are matched (the registry
+# agents' offline models). Set for the length of a run; None means foreign-language releases wait.
+NEWS_TRANSLATOR: "translate.Translator | None" = None
+
+
+def _to_english(title: str, body: str, paragraphs: list) -> tuple[str, str, list, bool]:
+    """English title, body and paragraphs; the last value is False when a model was not available."""
+    tr = NEWS_TRANSLATOR
+    if tr is None:
+        return title, body, paragraphs, False
+    ok_all = True
+
+    def en(text: str) -> str:
+        nonlocal ok_all
+        if not text or not translate.needs_translation(text):
+            return text
+        out, ok = tr.to_english(text)
+        ok_all = ok_all and ok
+        return out
+    new_title = en(title)
+    if paragraphs:
+        new_paras = [{**p, "t": en(p.get("t", ""))} if isinstance(p, dict) else en(p) for p in paragraphs[:60]]
+        texts = [p.get("t", "") if isinstance(p, dict) else p for p in new_paras]
+        new_body = "\n".join(texts) if body else body
+    else:
+        new_paras, new_body = paragraphs, "\n".join(en(x) for x in (body or "").split("\n"))
+    return new_title, new_body, new_paras, ok_all
 
 FUTURE_CUE = re.compile(r"\b(expect\w*|anticipat\w*|plan(?:s|ned|ning)?|will|on track|schedul\w*|upcoming|due|intend\w*|aim\w* to|target\w*|forthcoming|projected)\b", re.I)
 EVENT_WORDS = re.compile(r"\b(data|results?|topline|top-line|readout|read-out|approv\w*|launch\w*|submission|submit|filing|file|pdufa|decision|enrol\w*|enroll\w*|recruit\w*|initiat\w*|start|complet\w*|phase|trial|study|present\w*|meeting|congress|eshre|asrm|interim|analysis)\b", re.I)
@@ -176,7 +205,18 @@ def parse_date(text: str) -> str | None:
             return date(y, mo, d).isoformat()
         except (ValueError, KeyError):
             continue
+    for rx, order in ((CJK_DATE, "ymd"), (SPACED_DATE, "dmy")):
+        for m in rx.finditer(text or ""):
+            try:
+                y, mo, d = (int(m[1]), int(m[2]), int(m[3])) if order == "ymd" else (int(m[3]), int(m[2]), int(m[1]))
+                return date(y, mo, d).isoformat()
+            except ValueError:
+                continue
     return None
+
+
+CJK_DATE = re.compile(r"((?:19|20)\d{2})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日")
+SPACED_DATE = re.compile(r"(?<![\d.,])(\d{1,2})\s+(\d{1,2})\s+(20\d{2})(?![\d.,])")  # "18 12 2026" (day month year)
 
 
 def _iso_from_meta(value: str | None) -> str | None:
@@ -675,6 +715,7 @@ def parse_listing(html: str, base: str) -> tuple[list[dict], list[str], list[str
             m = ONCLICK_URL.search(tag["onclick"])
             tag.name, tag["href"] = "a", m.group(1)
     items, seen = [], set()
+    undated: dict[str, list[dict]] = {}  # undated links on the site, by address pattern (see below)
     for a in soup.find_all("a", href=True):
         href = a["href"].strip()
         if SKIP_LINK.match(href) or SKIP_PATH.search(href):
@@ -711,12 +752,30 @@ def parse_listing(html: str, base: str) -> tuple[list[dict], list[str], list[str
             continue
         host = urlparse(url).netloc.lower().removeprefix("www.")
         if not when and not NEWSY_PATH.search(urlparse(url).path):
+            if host == base_host:
+                undated.setdefault(_url_pattern(url), []).append({"title": title, "url": url, "date": None, "summary": ""})
             continue
         if not when and host != base_host:
             continue
         seen.add(norm_url(url))
         items.append({"title": title, "url": url, "date": when, "summary": ""})
+    # Undated lists whose addresses say nothing about news (EIPICO: NWSDetails.aspx?id=267, 266, …):
+    # three or more headlines whose links differ only by a number are the page's article list.
+    if len(items) < 3:
+        for group in undated.values():
+            fresh = [g for g in group if norm_url(g["url"]) not in seen]
+            if len({norm_url(g["url"]) for g in fresh}) >= 3:
+                for g in fresh:
+                    if norm_url(g["url"]) not in seen:
+                        seen.add(norm_url(g["url"]))
+                        items.append(g)
     return items, feeds, list_links[:2] + frames[:3]
+
+
+def _url_pattern(url: str) -> str:
+    """The address with its numbers blanked: links to articles of one list share it."""
+    u = urlparse(url)
+    return re.sub(r"\d+", "#", u.path.lower()) + "?" + re.sub(r"\d+", "#", u.query.lower())
 
 
 ONCLICK_URL = re.compile(r"""(?:location(?:\.href)?|window\.open)\s*(?:=|\()\s*['"]([^'"]+)['"]""")
@@ -1101,6 +1160,41 @@ async def _list_page(client, url: str, sem, use_sitemap: bool = True) -> tuple[l
     return listed or embedded, "page"
 
 
+def _with_current_pages(statuses: list[dict], companies: list[dict]) -> list[dict]:
+    """Last read's results shown against today's page list (a run that does not read the sites): pages
+    taken out of company_sources.json disappear, new ones show as waiting for the next read."""
+    by_name = {st["company"]: st for st in statuses}
+    out = []
+    for c in companies:
+        old = by_name.get(c["company"]) or {"company": c["company"], "pages": [], "listed": 0, "read": 0, "matched": 0}
+        current = [(u, "press") for u in c.get("press_pages") or [] if not NOT_ALLOWED_SOURCE.search(u)] + \
+                  [(u, "investor") for u in c.get("investor_pages") or [] if not NOT_ALLOWED_SOURCE.search(u)]
+        urls = {u for u, _ in current}
+        pages = [p for p in old.get("pages") or [] if p.get("alternative") or p.get("kind") == "newswire" or p["url"] in urls]
+        known = {p["url"] for p in pages}
+        pages += [{"url": u, "kind": k, "method": None, "found": 0, "status": "pending",
+                   "error": None, "note": "Added – read on the next run"} for u, k in current if u not in known]
+        st = {**old, "pages": pages, "note": c.get("note")}
+        own = [p for p in pages if not p.get("alternative") and p.get("kind") != "newswire"]
+        if not current and not any(p.get("kind") == "newswire" for p in pages):
+            st["status"] = "no news page"
+        elif st.get("status") != "ok" and own and all(p["status"] in ("ok", "pending") for p in own):
+            st["status"] = "pending" if any(p["status"] == "pending" for p in own) else "ok"
+        out.append(st)
+    return out
+
+
+def _credit_deck_pages(st: dict, decks: dict) -> None:
+    """An investor page that lists slide decks or reports (not news) was read: it is not an empty page."""
+    by_url = {p["url"]: p for p in decks.get("pages") or []}
+    for p in st["pages"]:
+        d = by_url.get(p["url"])
+        if p.get("kind") == "investor" and p.get("status") == "empty" and d and d.get("decks"):
+            p.update(status="ok", error=None, method="slide decks", found=d["decks"])
+    if st.get("status") == "no articles" and not any(p.get("status") == "empty" for p in st["pages"]):
+        st["status"] = "ok"
+
+
 async def _rendered_list(url: str) -> list[dict]:
     """Last resort for a page that answered normally but draws its list with JavaScript: open it in a
     headless browser (when the run has one) and read the list it shows."""
@@ -1219,6 +1313,15 @@ async def _company_run(client, company: dict, matchers: dict, checked: dict, ite
             checked[key] = {"d": date.today().isoformat(), "m": False}
             return
         body = main_body(art["text"])
+        translated = False
+        if translate.needs_translation(title) or translate.needs_translation(body[:800]):
+            title, body, paras, ok = await asyncio.to_thread(_to_english, title, body, art.get("paragraphs") or [])
+            if not ok:  # no translation model tonight: leave the release for a later night (up to 3 tries)
+                tries = (checked.get(key) or {}).get("n", 0) + 1
+                checked[key] = {"d": date.today().isoformat(), "e": "not translated yet", "n": tries}
+                return
+            art = {**art, "paragraphs": paras}
+            translated = True
         hit = match_article(name, title, body, matchers, loose_title=bool(headline_only))
         if headline_only:
             checked[key]["m"] = bool(hit)  # keeps "e": the full page is tried again (up to 3 nights)
@@ -1237,7 +1340,7 @@ async def _company_run(client, company: dict, matchers: dict, checked: dict, ite
             return  # awards, appointments, financials …: out of scope (see SCOPE RULE)
         items[item_id(c["url"])] = {
             "id": item_id(c["url"]), "company": name, "title": title, "url": c["url"], "date": when,
-            "source": c.get("page_kind", "press"), "summary": art.get("summary") or c.get("summary") or "",
+            "source": c.get("page_kind", "press"), "summary": "" if translated else (art.get("summary") or c.get("summary") or ""),
             "kinds": kinds,
             "trial_ids": sorted(hit["trials"]), "trial_how": hit["trials"],
             "related_trial_ids": sorted(hit["related_trials"]),
@@ -1254,6 +1357,7 @@ async def _company_run(client, company: dict, matchers: dict, checked: dict, ite
             "first_patient": status_rules.first_patient_sentence(f"{title}.\n{body}"),
             # The release page could not be read (e.g. "HTTP 403"): headline and link only, no summary yet.
             **({"headline_only": headline_only} if headline_only else {}),
+            **({"translated": True, "original_title": c["title"]} if translated else {}),
         }
         status["matched"] += 1
 
@@ -1288,6 +1392,9 @@ async def run_news_agent(trials: list[dict], drugs: list[dict], fetch: bool = Tr
         from . import page_renderer
         # Pages drawn with JavaScript are opened in a headless browser, as a last resort (real runs only).
         page_renderer.RENDERER = page_renderer.PageRenderer() if transport is None and os.environ.get("NEWS_RENDER", "1") != "0" else None
+        global NEWS_TRANSLATOR
+        if transport is None and NEWS_TRANSLATOR is None:
+            NEWS_TRANSLATOR = translate.Translator(cache_file=None)  # articles are read once: no cache file
         async with httpx.AsyncClient(headers=headers, timeout=TIMEOUT, follow_redirects=True, transport=transport) as client:
           try:
             try:
@@ -1312,12 +1419,13 @@ async def run_news_agent(trials: list[dict], drugs: list[dict], fetch: bool = Tr
             for st in statuses:
                 if deck_status.get(st["company"], {}).get("found") or deck_status.get(st["company"], {}).get("error"):
                     st["decks"] = deck_status[st["company"]]
+                _credit_deck_pages(st, deck_status.get(st["company"]) or {})
           finally:
             if page_renderer.RENDERER is not None:
                 await page_renderer.RENDERER.close()
                 page_renderer.RENDERER = None
     else:
-        statuses = previous.get("companies") or []
+        statuses = _with_current_pages(previous.get("companies") or [], companies)
     # Articles saved before a rules change whose page could not be read again tonight (site down or
     # time budget used up) are kept as they were, so news never disappears because of a bad night.
     for iid, it in carried.items():
