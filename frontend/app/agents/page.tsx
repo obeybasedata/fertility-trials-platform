@@ -235,7 +235,7 @@ const NEWS_STATUS: Record<string, [string, string]> = {
   ok: ['ok', 'Read'], 'no articles': ['warn', 'Opened, no articles found'], blocked: ['fail', 'Site blocks automated readers'],
   unreachable: ['fail', 'Site not reachable'], failed: ['fail', 'Could not open'], 'no news page': ['info', 'No news page in the sheet'],
 };
-const METHOD_TEXT: Record<string, string> = { page: 'article list', feed: 'news feed', 'linked page': 'linked news list', 'page code': 'links in page code', sitemap: 'site map' };
+const METHOD_TEXT: Record<string, string> = { page: 'article list', feed: 'news feed', 'linked page': 'linked news list', 'page code': 'links in page code', sitemap: 'site map', 'rendered page': 'page opened in a browser' };
 
 function NewsAgentPanel({ sync }: { sync: Sync }) {
   const news = useNews();
@@ -266,17 +266,18 @@ function NewsAgentPanel({ sync }: { sync: Sync }) {
     <div style={{ overflowX: 'auto' }}><table className="table runlog">
       <thead><tr><th>Company</th><th>Result</th><th>Pages</th><th className="num">Listed</th><th className="num">Read</th><th className="num">Matched</th><th className="num">Decks</th></tr></thead>
       <tbody>{rows.map(c => { const [cls, label] = c.status === 'ok' && c.via === 'alternative' ? ['ok', 'Read from another source'] : NEWS_STATUS[c.status] || ['info', c.status]; return <tr key={c.company} className="static">
-        <td>{c.company}{c.note && <div className="t-meta">Sheet note: {c.note}</div>}</td>
+        <td>{c.company}{c.note && <div className="t-meta">Note: {c.note}</div>}</td>
         <td><span className={`hbadge ${cls}`}><span className="hicon">{cls === 'ok' ? '✓' : cls === 'fail' ? '✕' : '!'}</span>{label}</span></td>
         <td>{c.pages.map((p, i) => <div key={i} className="t-meta"><a href={p.url} target="_blank" rel="noreferrer">{p.alternative ? (/prnewswire|globenewswire/.test(p.url) ? 'Newswire page' : 'Other company page') : p.kind === 'investor' ? 'Investor page' : 'Press page'}</a>{p.method && p.found ? ` · ${p.found} via ${METHOD_TEXT[p.method] || p.method}` : ''}{p.error && <span className="news-err"> · {p.error}</span>}</div>)}</td>
-        <td className="num">{num(c.listed)}</td><td className="num">{num(c.read)}{c.unread ? <div className="t-meta">+{c.unread} next run</div> : null}</td><td className="num">{num(c.matched)}</td>
+        <td className="num">{num(c.listed)}</td><td className="num">{num(c.read)}{c.unread ? <div className="t-meta">+{c.unread} next run</div> : c.listed && !c.read ? <div className="t-meta">all read before</div> : null}</td><td className="num">{num(c.matched)}</td>
         <td className="num">{c.decks ? <>{num(c.decks.found)}{c.decks.read ? <div className="t-meta">{c.decks.read} read · {c.decks.facts} lines</div> : null}{c.decks.error || c.decks.skipped?.length ? <div className="t-meta news-err">{c.decks.error || c.decks.skipped!.map(x => x.why).join('; ')}</div> : null}</> : '–'}</td>
       </tr>; })}</tbody>
     </table></div>
     {rows.length === 0 && <div className="note">Every company page was read on the last run.</div>}
     <ul className="agent-notes">
       <li>An article is kept only when it names one of our trials (NCT, EudraCT or CTIS number, or the trial’s acronym in the sponsor’s own news) or one of our drugs (name, brand or research code) in a fertility context. The company profile at the end of a press release is ignored, so a release is not tagged with every product the company sells.</li>
-      <li>For each page the agent tries, in order: the article list on the page, the site’s news feed, a “Press releases” or “News” link on the page, article links written into the page’s code, and the site map. “Opened, no articles found” means none of these worked; put the company’s news feed or a plain press-release list in the sheet.</li>
+      <li>For each page the agent tries, in order: the article list on the page, the site’s news feed, a “Press releases” or “News” link on the page, article links written into the page’s code, and the site map. When none of these works but the page opened normally, the list is drawn by JavaScript: the agent then opens the page in a headless browser, as a person’s browser would, and reads the list it shows (“rendered page”). Pages that refuse automated visits are never opened this way. “Opened, no articles found” means even that found nothing.</li>
+      <li>“Read 0 · all read before” is not an error: every article on the list was already read on an earlier night, so there was nothing new to open.</li>
       <li>Investor presentations: on each investor page (and the “Presentations” page it links to) the agent finds the PDF slide decks, reads the newest three it has not read yet (decks from the last two years, up to 40 MB), and keeps the lines that name one of our drugs or trials together with a phase, a milestone or a date. Each line shows its slide number and links to the deck. Slides that are only pictures have no text to read; their number is shown on the deck.</li>
       <li>When a company’s own site blocks automated visits (HTTP 403) or cannot be reached, the agent does not try to get around it. It reads the same press releases where the company also publishes them: pages named in <code>alt_sources</code> in <code>company_sources.json</code>, then the company’s PR Newswire and GlobeNewswire pages. Such companies show “Read from another source”.</li>
     </ul>

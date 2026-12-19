@@ -313,7 +313,15 @@ async def read_company_decks(client, company: dict, m: dict, checked: dict, sem,
             async with sem:
                 r = await h.get(client, url)
             found, more = deck_links(r.text, str(r.url), h.parse_date)
-            status["pages"].append({"url": url, "decks": len(found)})
+            how = None
+            if not found and url in sources:  # the page answered but draws its list with JavaScript
+                from . import page_renderer
+                html = await page_renderer.RENDERER.html(str(r.url)) if page_renderer.RENDERER else None
+                if html:
+                    found, more2 = deck_links(html, str(r.url), h.parse_date)
+                    more = more or more2
+                    how = "rendered page" if found else None
+            status["pages"].append({"url": url, "decks": len(found), **({"method": how} if how else {})})
             for d in found:
                 candidates.setdefault(d["url"].split("#")[0], d)
             queue.extend(u for u in more if u not in visited)

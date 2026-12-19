@@ -32,12 +32,12 @@
       ],
       "website": "https://www.abbvie.com/",
       "press_pages": [
-        "https://news.abbvie.com/"
+        "https://investors.abbvie.com/news-releases"
       ],
       "investor_pages": [
         "https://investors.abbvie.com/filings-reports"
       ],
-      "note": null,
+      "note": "news.abbvie.com refuses automated readers (HTTP 403); its releases are read from the investor site's news list.",
       "alt_sources": [
         "https://www.prnewswire.com/news/abbvie/"
       ]
@@ -53,7 +53,7 @@
       ],
       "website": "https://www.alphamabonc.com/",
       "press_pages": [
-        "https://www.alphamabonc.com/en/news/press_release.html"
+        "https://www.alphamabonc.com/en/news/index.html"
       ],
       "investor_pages": [
         "https://www.alphamabonc.com/en/investors/presentation.html"
@@ -74,11 +74,12 @@
       ],
       "website": "https://antev.co.uk/",
       "press_pages": [
-        "https://antev.co.uk/investors/",
-        "https://antev.co.uk/publications/"
+        "https://medicuspharma.com/investor-relations/press-releases/"
       ],
-      "investor_pages": [],
-      "note": null,
+      "investor_pages": [
+        "https://medicuspharma.com/investor-relations/presentations/"
+      ],
+      "note": "antev.co.uk refuses automated readers (HTTP 403). Antev is owned by Medicus Pharma, which publishes its releases and presentations: those pages are read instead of antev.co.uk.",
       "alt_sources": [
         "https://www.globenewswire.com/en/search/organization/Medicus%2520Pharma%2520Ltd?page=1"
       ]
@@ -472,11 +473,9 @@
         "NCT03386552"
       ],
       "website": "http://www.isifer.se/",
-      "press_pages": [
-        "http://www.isifer.se/"
-      ],
+      "press_pages": [],
       "investor_pages": [],
-      "note": null,
+      "note": "The website is a single page with no news or press section: there are no releases to read.",
       "alt_sources": []
     },
     {
@@ -621,12 +620,10 @@
       ],
       "website": "https://www.merckgroup.com/en",
       "press_pages": [
-        "https://www.merckgroup.com/en/news.html"
+        "https://www.emdserono.com/us-en/company/news/press-releases.html"
       ],
-      "investor_pages": [
-        "https://www.merckgroup.com/en/investors/events-and-presentations.html"
-      ],
-      "note": null,
+      "investor_pages": [],
+      "note": "merckgroup.com refuses automated readers (HTTP 403). Its pages are not read; releases come from EMD Serono's US press-release list and GlobeNewswire.",
       "alt_sources": [
         "https://www.emdgroup.com/en/news.html"
       ]
@@ -872,7 +869,7 @@
         "https://en.sclnow.com/"
       ],
       "investor_pages": [],
-      "note": null,
+      "note": "The website does not open (it also fails in a normal browser). It is tried again every night.",
       "alt_sources": []
     },
     {
@@ -901,12 +898,11 @@
       ],
       "website": "https://www.staidson.com/",
       "press_pages": [
-        "https://www.staidson.com/list/10.html"
+        "https://www.staidson.com/list/10.html",
+        "https://www.staidson.com/list/11.html"
       ],
-      "investor_pages": [
-        "https://www.staidson.com/list/5.html"
-      ],
-      "note": null,
+      "investor_pages": [],
+      "note": "The investor page only links out: announcements are filed on the Shenzhen Stock Exchange site. Company news (list 10) and news (list 11) are read.",
       "alt_sources": []
     },
     {
@@ -980,4 +976,4 @@
       "alt_sources": []
     }
   ]
-}
+}

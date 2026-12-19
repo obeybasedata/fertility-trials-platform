@@ -88,6 +88,15 @@ jobs:
         if: steps.mode.outputs.mode != 'skip'
         run: python -m pip install -r backend/requirements.txt
 
+      # Headless Chromium for company news pages that draw their list with JavaScript. Used only as a
+      # last resort for pages that open normally; if this step fails the agents run without it.
+      - name: Install headless browser for JavaScript news pages
+        if: steps.mode.outputs.mode == 'full'
+        continue-on-error: true
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+
       # Offline translation models (Chinese, Japanese, Persian … to English) for national registries.
       # Downloaded on the first run, then kept between nightly runs.
       - name: Cache translation models

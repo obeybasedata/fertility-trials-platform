@@ -21,6 +21,7 @@ milestones, so the trial and drug pages show what is coming even when a company 
 from __future__ import annotations
 
 import asyncio
+import os
 import hashlib
 import json
 import re
@@ -668,6 +669,11 @@ def parse_listing(html: str, base: str) -> tuple[list[dict], list[str], list[str
               if urlparse(urljoin(base, f["src"])).netloc.lower().removeprefix("www.") == base_host]
     for tag in soup(["script", "style", "noscript", "header", "footer", "nav", "form"]):
         tag.decompose()
+    # Lists whose items are clickable boxes, not links: <div onclick="location.href='view.php?id=2444'"> (Luye)
+    for tag in soup.find_all(attrs={"onclick": ONCLICK_URL}):
+        if tag.name != "a" and not tag.find("a", href=True):
+            m = ONCLICK_URL.search(tag["onclick"])
+            tag.name, tag["href"] = "a", m.group(1)
     items, seen = [], set()
     for a in soup.find_all("a", href=True):
         href = a["href"].strip()
@@ -676,6 +682,9 @@ def parse_listing(html: str, base: str) -> tuple[list[dict], list[str], list[str
         text = clean(a.get_text(" "))
         if not text:
             text = clean(a.get("title") or a.get("aria-label") or "")
+        dm = DAY_THEN_MONTH.match(text)  # "15 2026-11 Luye Pharma Announces …": the date first, then the headline
+        if dm:
+            text = text[dm.end():].strip()
         url = urljoin(base, href)
         if norm_url(url) == norm_url(base) or norm_url(url) in seen:
             continue
@@ -685,7 +694,7 @@ def parse_listing(html: str, base: str) -> tuple[list[dict], list[str], list[str
                 break
             if el is not a and len(el.find_all("a", href=True)) > 3:  # reached the list container: stop before borrowing a neighbour's date
                 break
-            when = parse_date(el.get_text(" ")) or next(
+            when = (f"{dm.group(2)}-{dm.group(3)}-{int(dm.group(1)):02d}" if dm and el is a else None) or parse_date(el.get_text(" ")) or next(
                 (_iso_from_meta(t.get("datetime")) for t in el.find_all("time") if t.get("datetime")), None)
             if when:
                 break
@@ -708,6 +717,10 @@ def parse_listing(html: str, base: str) -> tuple[list[dict], list[str], list[str
         seen.add(norm_url(url))
         items.append({"title": title, "url": url, "date": when, "summary": ""})
     return items, feeds, list_links[:2] + frames[:3]
+
+
+ONCLICK_URL = re.compile(r"""(?:location(?:\.href)?|window\.open)\s*(?:=|\()\s*['"]([^'"]+)['"]""")
+DAY_THEN_MONTH = re.compile(r"^(\d{1,2})\s+(20\d{2})-(\d{2})\s+")
 
 
 EMBEDDED_URL = re.compile(r"""(?:https?://[\w.\-]+)?/[\w\-/.%]+""")
@@ -1081,7 +1094,24 @@ async def _list_page(client, url: str, sem, use_sitemap: bool = True) -> tuple[l
         from_map = []
     if from_map:
         return from_map, "sitemap"
+    if not (listed or embedded):
+        got = await _rendered_list(str(r.url))
+        if got:
+            return got, "rendered page"
     return listed or embedded, "page"
+
+
+async def _rendered_list(url: str) -> list[dict]:
+    """Last resort for a page that answered normally but draws its list with JavaScript: open it in a
+    headless browser (when the run has one) and read the list it shows."""
+    from . import page_renderer
+    if page_renderer.RENDERER is None:
+        return []
+    html = await page_renderer.RENDERER.html(url)
+    if not html:
+        return []
+    got, _, _ = parse_listing(html, url)
+    return got if got else embedded_articles(html, url)
 
 
 async def _company_run(client, company: dict, matchers: dict, checked: dict, items: dict,
@@ -1255,7 +1285,11 @@ async def run_news_agent(trials: list[dict], drugs: list[dict], fetch: bool = Tr
         sem = asyncio.Semaphore(6)
         headers = {"User-Agent": UA, "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
                    "Accept-Language": "en-GB,en;q=0.9"}
+        from . import page_renderer
+        # Pages drawn with JavaScript are opened in a headless browser, as a last resort (real runs only).
+        page_renderer.RENDERER = page_renderer.PageRenderer() if transport is None and os.environ.get("NEWS_RENDER", "1") != "0" else None
         async with httpx.AsyncClient(headers=headers, timeout=TIMEOUT, follow_redirects=True, transport=transport) as client:
+          try:
             try:
                 wire, gnw_state = await globenewswire_candidates(client, companies, gnw_state, sem)
             except Exception as exc:  # the wire is extra: a bad night keeps last night's list
@@ -1278,6 +1312,10 @@ async def run_news_agent(trials: list[dict], drugs: list[dict], fetch: bool = Tr
             for st in statuses:
                 if deck_status.get(st["company"], {}).get("found") or deck_status.get(st["company"], {}).get("error"):
                     st["decks"] = deck_status[st["company"]]
+          finally:
+            if page_renderer.RENDERER is not None:
+                await page_renderer.RENDERER.close()
+                page_renderer.RENDERER = None
     else:
         statuses = previous.get("companies") or []
     # Articles saved before a rules change whose page could not be read again tonight (site down or
