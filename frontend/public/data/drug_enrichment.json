@@ -1458,6 +1458,36 @@
 "label": null,
 "query": "v2:autologous pfp intra ovarian"
 },
+"x-azathioprine": {
+"fetched_at": "2026-12-19T10:24:26.599102+00:00",
+"label": {
+"boxed_warning": "WARNING - MALIGNANCY Chronic immunosuppression with azathioprine, a purine antimetabolite increases risk of malignancy in humans. Reports of malignancy include post-transplant lymphoma and hepatosplenic T-cell lymphoma (HSTCL) in patients with inflammatory bowel disease. Physicians using this drug should be very familiar with this risk as well as with the mutagenic potential to both men and women and with possible hematologic toxicities. Physicians should inform patients of the risk of malignancy with azathioprine. See WARNINGS .",
+"brand_names": [
+"Azasan",
+"Imuran"
+],
+"exact_match": true,
+"generic_name": "AZATHIOPRINE",
+"indications": "INDICATIONS AND USAGE Azathioprine tablets, USP are indicated as an adjunct for the prevention of rejection in renal homotransplantation. It is also indicated for the management of active rheumatoid arthritis to reduce signs and symptoms. Renal Homotransplantation Azathioprine tablets, USP are indicated as an adjunct for the prevention of rejection in renal homotransplantation. Experience with over 16,000 transplants shows a 5-year patient survival of 35% to 55%, but this is dependent on donor, match for HLA antigens, anti-donor or anti-B-cell alloantigen antibody, and other variables. The effect of azathioprine tablets on these variables has not been tested in controlled trials. Rheumatoid Arthritis Azathioprine tablets, USP are indicated for the treatment of active rheumatoid arthritis (RA) to reduce signs and symptoms. Aspirin, non-steroidal anti-inflammatory drugs and/or low dose glucocorticoids may be continued during treatment with azathioprine tablets. The combined use of azathioprine tablets with disease modifying anti-rheumatic drugs (DMARDs) has not been studied for either added benefit or unexpected adverse effects. The use of azathioprine tablets with these agents…",
+"manufacturers": [
+"American Health Packaging"
+],
+"mechanism": "",
+"pharm_class_epc": [
+"Purine Antimetabolite"
+],
+"pharm_class_moa": [
+"Nucleic Acid Synthesis Inhibitors"
+],
+"route": [
+"Oral"
+],
+"rxcui": "197388",
+"set_id": "040d010a-b1b2-4db7-905d-8aa7f1bab0cd",
+"unii": "MRK240IY2L"
+},
+"query": "v2:azathioprine"
+},
 "x-azathioprine-pill": {
 "fetched_at": "2026-12-07T10:36:09.156083+00:00",
 "label": null,
@@ -4745,6 +4775,32 @@
 "label": null,
 "query": "v2:phytoestrogen"
 },
+"x-piperacillin": {
+"fetched_at": "2026-12-19T10:24:26.599102+00:00",
+"label": {
+"boxed_warning": "PHARMACY BULK PACKAGE-NOT FOR DIRECT INFUSION",
+"brand_names": [
+"Zosyn",
+"Zosyn in Galaxy Containers"
+],
+"exact_match": false,
+"generic_name": "PIPERACILLIN AND TAZOBACTAM",
+"indications": "Piperacillin and Tazobactam for Injection, for intravenous use is a combination of piperacillin, a penicillin-class antibacterial and tazobactam, a β-lactamase inhibitor indicated for the treatment of: • Intra-abdominal infections in adult and pediatric patients 2 months of age and older ( 1.1 ) • Nosocomial pneumonia in adult and pediatric patients 2 months of age and older ( 1.2 ) • Skin and skin structure infections in adults ( 1.3 ) • Female pelvic infections in adults ( 1.4 ) • Community-acquired pneumonia in adults ( 1.5 ) To reduce the development of drug-resistant bacteria and maintain the effectiveness of Piperacillin and Tazobactam for Injection, USP and other antibacterial drugs, Piperacillin and Tazobactam for Injection, USP should be used only to treat or prevent infections that are proven or strongly suspected to be caused by bacteria. ( 1.6 ) 1.1 Intra-abdominal Infections Piperacillin and Tazobactam for Injection is indicated in adults and pediatric patients (2 months of age and older) for the treatment of appendicitis (complicated by rupture or abscess) and peritonitis caused by beta-lactamase producing isolates of Escherichia coli or the following members of the…",
+"manufacturers": [
+"WG Critical Care, LLC"
+],
+"mechanism": "Piperacillin and tazobactam is an antibacterial drug [see Microbiology ( 12.4 )] .",
+"pharm_class_epc": [],
+"pharm_class_moa": [],
+"route": [
+"Intravenous"
+],
+"rxcui": "312447",
+"set_id": "17a400ae-cbaa-4d07-95f4-c6917dfc0585",
+"unii": "M98T69Q7HP"
+},
+"query": "v2:piperacillin"
+},
 "x-placabo": {
 "fetched_at": "2026-12-17T22:59:53.769808+00:00",
 "label": null,
@@ -5428,6 +5484,38 @@
 },
 "query": "v2:tacrolimus"
 },
+"x-tacrolimus-monohydrate": {
+"fetched_at": "2026-12-19T10:24:26.599102+00:00",
+"label": null,
+"query": "v2:tacrolimus monohydrate"
+},
+"x-tazobactam": {
+"fetched_at": "2026-12-19T10:24:26.599102+00:00",
+"label": {
+"boxed_warning": "PHARMACY BULK PACKAGE-NOT FOR DIRECT INFUSION",
+"brand_names": [
+"Zerbaxa",
+"Zosyn",
+"Zosyn in Galaxy Containers"
+],
+"exact_match": false,
+"generic_name": "PIPERACILLIN AND TAZOBACTAM",
+"indications": "Piperacillin and Tazobactam for Injection, for intravenous use is a combination of piperacillin, a penicillin-class antibacterial and tazobactam, a β-lactamase inhibitor indicated for the treatment of: • Intra-abdominal infections in adult and pediatric patients 2 months of age and older ( 1.1 ) • Nosocomial pneumonia in adult and pediatric patients 2 months of age and older ( 1.2 ) • Skin and skin structure infections in adults ( 1.3 ) • Female pelvic infections in adults ( 1.4 ) • Community-acquired pneumonia in adults ( 1.5 ) To reduce the development of drug-resistant bacteria and maintain the effectiveness of Piperacillin and Tazobactam for Injection, USP and other antibacterial drugs, Piperacillin and Tazobactam for Injection, USP should be used only to treat or prevent infections that are proven or strongly suspected to be caused by bacteria. ( 1.6 ) 1.1 Intra-abdominal Infections Piperacillin and Tazobactam for Injection is indicated in adults and pediatric patients (2 months of age and older) for the treatment of appendicitis (complicated by rupture or abscess) and peritonitis caused by beta-lactamase producing isolates of Escherichia coli or the following members of the…",
+"manufacturers": [
+"WG Critical Care, LLC"
+],
+"mechanism": "Piperacillin and tazobactam is an antibacterial drug [see Microbiology ( 12.4 )] .",
+"pharm_class_epc": [],
+"pharm_class_moa": [],
+"route": [
+"Intravenous"
+],
+"rxcui": "312447",
+"set_id": "17a400ae-cbaa-4d07-95f4-c6917dfc0585",
+"unii": "M98T69Q7HP"
+},
+"query": "v2:tazobactam"
+},
 "x-teverelix-dp": {
 "fetched_at": "2026-12-09T18:18:18.373124+00:00",
 "label": null,
@@ -5585,6 +5673,31 @@
 "fetched_at": "2026-12-09T18:18:18.373124+00:00",
 "label": null,
 "query": "v2:v endo"
+},
+"x-valganciclovir-hydrochloride": {
+"fetched_at": "2026-12-19T10:24:26.599102+00:00",
+"label": {
+"boxed_warning": "WARNING: HEMATOLOGIC TOXICITY, IMPAIRMENT OF FERTILITY, FETAL TOXICITY, MUTAGENESIS AND CARCINOGENESIS Hematologic Toxicity: Severe leukopenia, neutropenia, anemia, thrombocytopenia, pancytopenia, and bone marrow failure including aplastic anemia have been reported in patients treated with valganciclovir for oral solution [see Warnings and Precautions ( 5.1 )]. Impairment of Fertility: Based on animal data and limited human data, valganciclovir for oral solution may cause temporary or permanent inhibition of spermatogenesis in males and suppression of fertility in females [see Warnings and…",
+"brand_names": [
+"Valcyte"
+],
+"exact_match": true,
+"generic_name": "VALGANCICLOVIR HYDROCHLORIDE",
+"indications": "Valganciclovir for oral solution is a deoxynucleoside analogue cytomegalovirus (CMV) DNA polymerase inhibitor indicated for: Pediatric Patients ( 1.2 ) Prevention of CMV disease in kidney and heart transplant patients at high risk. 1.2 Pediatric Patients Prevention of CMV Disease: Valganciclovir is indicated for the prevention of CMV disease in kidney transplant patients (4 months to 16 years of age) and heart transplant patients (1 month to 16 years of age) at high risk [see Clinical Studies ( 14.2 )] .",
+"manufacturers": [
+"AvKARE"
+],
+"mechanism": "Valganciclovir is an antiviral drug with activity against CMV [see Microbiology ( 12.4 )] .",
+"pharm_class_epc": [],
+"pharm_class_moa": [],
+"route": [
+"Oral"
+],
+"rxcui": "863559",
+"set_id": "07eb5abf-2322-4fb9-e063-6394a90a2311",
+"unii": "4P3T9QF9NZ"
+},
+"query": "v2:valganciclovir hydrochloride"
 },
 "x-verapamil": {
 "fetched_at": "2026-12-07T11:44:53.133364+00:00",

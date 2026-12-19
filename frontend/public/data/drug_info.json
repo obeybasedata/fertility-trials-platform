@@ -3222,6 +3222,80 @@
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::autologous pfp intra ovarian"
 },
+"x-azathioprine": {
+"chembl": {
+"approved_indications": [
+"immune system disease",
+"rheumatoid arthritis"
+],
+"atc": [
+"L04AX01"
+],
+"black_box_warning": true,
+"chembl_id": "CHEMBL1542",
+"first_approval": 1968,
+"max_phase": 4.0,
+"mechanisms": [
+"Amidophosphoribosyltransferase inhibitor",
+"DNA inhibitor"
+],
+"modality": "Small molecule",
+"pref_name": "AZATHIOPRINE",
+"research_codes": [
+"BW-57-322",
+"NSC-39084"
+],
+"routes": [
+"Oral",
+"Parenteral"
+],
+"studied_indications": [
+"Autoimmune Hepatitis",
+"Churg-Strauss syndrome",
+"Crohn's disease",
+"Eczematoid dermatitis",
+"Granulomatosis with Polyangiitis",
+"IGA glomerulonephritis",
+"Myasthenia gravis",
+"Takayasu arteritis",
+"Thrombocytopenia",
+"acute lymphoblastic leukemia",
+"acute myeloid leukemia",
+"anti-neutrophil antibody associated vasculitis",
+"bullous pemphigoid",
+"cardiomyopathy",
+"chronic kidney disease",
+"dermatitis",
+"encephalomyelitis",
+"gout",
+"hepatocellular carcinoma",
+"idiopathic pulmonary fibrosis"
+],
+"trade_names": [
+"Azamune",
+"Azapress",
+"Azasan",
+"Azathioprine",
+"Berkaprine",
+"Immunoprin 50",
+"Imuran",
+"Jayempi",
+"Kentaprine",
+"Oprisine 50"
+],
+"usan_stem": null
+},
+"drugsfda": {
+"application": "NDA016324",
+"brands": [
+"Imuran"
+],
+"first_approval_date": "1968-03-20",
+"originator": "Legacy"
+},
+"fetched_at": "2026-12-19T10:24:34.344004+00:00",
+"query": "v2::azathioprine"
+},
 "x-azathioprine-pill": {
 "chembl": {},
 "drugsfda": {},
@@ -9082,6 +9156,62 @@
 "fetched_at": "2026-12-09T04:11:44.959834+00:00",
 "query": "v2::phytoestrogen"
 },
+"x-piperacillin": {
+"chembl": {
+"approved_indications": [
+"bacterial disease"
+],
+"atc": [
+"J01CA12"
+],
+"black_box_warning": false,
+"chembl_id": "CHEMBL702",
+"first_approval": 1981,
+"max_phase": 4.0,
+"mechanisms": [],
+"modality": "Small molecule",
+"pref_name": "PIPERACILLIN",
+"research_codes": [],
+"routes": [
+"Parenteral"
+],
+"studied_indications": [
+"COVID-19",
+"Cholecystitis, Acute",
+"Enterobacteriaceae Infections",
+"Otitis media",
+"Pseudomonas infection",
+"Sepsis",
+"abscess",
+"appendicitis",
+"bacterial pneumonia",
+"diabetic foot",
+"graft versus host disease",
+"hematopoietic and lymphoid cell neoplasm",
+"infection",
+"infectious disease",
+"influenza",
+"osteomyelitis",
+"pneumonia",
+"septic shock",
+"urinary tract infection",
+"ventilator-associated pneumonia"
+],
+"trade_names": [],
+"usan_stem": "penicillins"
+},
+"drugsfda": {
+"application": "NDA050750",
+"brands": [
+"Piperacillin And Tazobactam And Sodium Chloride In Duplex Container",
+"Zosyn In Plastic Container"
+],
+"first_approval_date": "1998-02-24",
+"originator": "Baxter Hlthcare Corp"
+},
+"fetched_at": "2026-12-19T10:24:34.344004+00:00",
+"query": "v2::piperacillin"
+},
 "x-placabo": {
 "chembl": {},
 "drugsfda": {},
@@ -10364,6 +10494,74 @@
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::tacrolimus"
 },
+"x-tacrolimus-monohydrate": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-19T10:24:34.344004+00:00",
+"query": "v2::tacrolimus monohydrate"
+},
+"x-tazobactam": {
+"chembl": {
+"approved_indications": [
+"bacterial disease"
+],
+"atc": [
+"J01CG02"
+],
+"black_box_warning": false,
+"chembl_id": "CHEMBL404",
+"first_approval": 1993,
+"max_phase": 4.0,
+"mechanisms": [],
+"modality": "Small molecule",
+"pref_name": "TAZOBACTAM",
+"research_codes": [
+"CL 298,741",
+"CL-298741",
+"NSC-759887",
+"YTR-830H"
+],
+"routes": [
+"Parenteral"
+],
+"studied_indications": [
+"COVID-19",
+"Cholecystitis, Acute",
+"Enterobacteriaceae Infections",
+"Otitis media",
+"Pseudomonas infection",
+"Sepsis",
+"abscess",
+"appendicitis",
+"bacterial pneumonia",
+"diabetic foot",
+"graft versus host disease",
+"hematopoietic and lymphoid cell neoplasm",
+"infection",
+"infectious disease",
+"influenza",
+"kidney disease",
+"lung disease",
+"osteomyelitis",
+"pneumonia",
+"pyelonephritis"
+],
+"trade_names": [],
+"usan_stem": "beta-lactamase inhibitors"
+},
+"drugsfda": {
+"application": "NDA050750",
+"brands": [
+"Piperacillin And Tazobactam And Sodium Chloride In Duplex Container",
+"Zerbaxa",
+"Zosyn In Plastic Container"
+],
+"first_approval_date": "1998-02-24",
+"originator": "Baxter Hlthcare Corp"
+},
+"fetched_at": "2026-12-19T10:24:34.344004+00:00",
+"query": "v2::tazobactam"
+},
 "x-teverelix-dp": {
 "chembl": {},
 "drugsfda": {},
@@ -10636,6 +10834,53 @@
 "drugsfda": {},
 "fetched_at": "2026-12-09T18:22:00.636368+00:00",
 "query": "v2::v endo"
+},
+"x-valganciclovir-hydrochloride": {
+"chembl": {
+"approved_indications": [
+"AIDS",
+"Cytomegalovirus Retinitis",
+"retinitis"
+],
+"atc": [],
+"black_box_warning": true,
+"chembl_id": "CHEMBL1200454",
+"first_approval": 2001,
+"max_phase": 4.0,
+"mechanisms": [
+"Human herpesvirus 1 DNA polymerase inhibitor"
+],
+"modality": "Small molecule",
+"pref_name": "VALGANCICLOVIR HYDROCHLORIDE",
+"research_codes": [
+"NSC-760349",
+"RO-107-9070/194",
+"RO107-9070/194",
+"RS-079070-194",
+"RS-79070-194"
+],
+"routes": [
+"Oral"
+],
+"studied_indications": [
+"anterior uveitis"
+],
+"trade_names": [
+"Valcyte",
+"Valganciclovir hydrochloride"
+],
+"usan_stem": "antivirals: antivirals (acyclovir type)"
+},
+"drugsfda": {
+"application": "NDA022257",
+"brands": [
+"Valcyte"
+],
+"first_approval_date": "2009-08-28",
+"originator": "Cheplapharm"
+},
+"fetched_at": "2026-12-19T10:24:34.344004+00:00",
+"query": "v2::valganciclovir hydrochloride"
 },
 "x-visipaque": {
 "chembl": {},
