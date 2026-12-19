@@ -61,7 +61,9 @@ export type UsApproval = { date: string; application: string; holder: string; br
 export type EuApproval = { name: string; holder: string; status: string; date: string | null; ended: string | null; url: string; substance: string; indication: string; generic: boolean; biosimilar: boolean; orphan: boolean };
 export type UsPatent = { patent: string; expires: string | null; trade_name: string; holder: string; application: string; covers: string[]; use_code: string; url: string };
 export type UsExclusivity = { code: string; meaning: string; expires: string | null; trade_name: string };
-export type Approvals = { us: UsApproval | null; eu: EuApproval[]; us_patents?: UsPatent[]; us_exclusivity?: UsExclusivity[] };
+/** A US product listed in the FDA Orange Book (openFDA Orange Book API). */
+export type UsProduct = { brand: string; holder: string; application: string; product_no?: string; ingredients: string; dosage_form: string; route: string; status: string; reference_listed_drug: boolean; te_codes: string[]; approved: string | null; url: string };
+export type Approvals = { us: UsApproval | null; eu: EuApproval[]; us_patents?: UsPatent[]; us_exclusivity?: UsExclusivity[]; us_products?: UsProduct[]; us_products_total?: number; us_generics?: number };
 export type SourceRef = { label: string; url: string };
 export type Milestone = { date: string; label: string; type: string; region: string; title: string; detail?: string; status?: string; source?: SourceRef | null };
 export type ResultRow = { kind: 'efficacy' | 'safety'; trial: string; phase?: string; population?: string; duration?: string; dose?: string; endpoint: string; result: string; comparator?: string; source?: SourceRef | null };

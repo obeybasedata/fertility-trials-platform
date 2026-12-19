@@ -195,7 +195,138 @@ def parse_orange_book(products: str, patents: str, exclusivity: str) -> dict[str
     return out
 
 
-def load_orange_book(cache_path: Path, fetch: bool = True) -> dict[str, dict]:
+# openFDA's Orange Book API (added by FDA in 2026): the same Orange Book as JSON, one record per product, with its
+# patents and exclusivities nested. Used first; the monthly data files above are the fallback.
+ORANGE_BOOK_API = "https://api.fda.gov/drug/orangebook.json"
+OB_TERMS_PER_QUERY = 15
+OB_STOP = {"antioxidants", "combined", "gnrh", "growth", "vitamin", "mesenchymal", "intralipid", "gonadotropins", "coenzyme",
+           "dhea", "kisspeptin", "platelet", "glp", "csf", "carnitine", "inositol", "acetylcysteine", "melatonin", "human",
+           "recombinant", "oral", "low", "high", "dose", "standard", "receptor", "unspecified", "other", "placebo"}
+
+
+def _api_date(v: str | None) -> str | None:
+    m = re.fullmatch(r"(\d{4})(\d{2})(\d{2})", (v or "").strip())
+    return f"{m.group(1)}-{m.group(2)}-{m.group(3)}" if m else _ob_date(v or "")
+
+
+def orange_book_terms(drugs: list[dict]) -> list[str]:
+    """One search word per profiled drug (its generic name's first word), e.g. "letrozole", "estradiol"."""
+    terms = set()
+    for d in drugs:
+        if d.get("uncatalogued"):
+            continue
+        words = re.findall(r"[a-z]{4,}", (d.get("name") or "").lower())
+        if words and words[0] not in OB_STOP:
+            terms.add(words[0])
+    return sorted(terms)
+
+
+# Ingredient names that contain a profiled drug's name but are another substance: ethinyl estradiol (in
+# contraceptive pills, rings and patches) is not estradiol.
+NOT_THE_SAME = {"estradiol": re.compile(r"\bethinyl\s*estradiol\b", re.I)}
+
+
+def _not_this_drug(ingredient: str, drug_id: str) -> bool:
+    rx = NOT_THE_SAME.get(drug_id)
+    return bool(rx and rx.search(ingredient) and not re.search(r"(?<!ethinyl )\bestradiol\b", rx.sub("", ingredient), re.I))
+
+
+def parse_orange_book_api(records: list[dict], generic_counts: dict[str, int] | None = None) -> dict[str, dict]:
+    """{drug_id: {"products", "patents", "exclusivity", "generics"}} from openFDA Orange Book records."""
+    from app.drugs import match_drugs
+    out: dict[str, dict] = {}
+    seen: set[tuple] = set()
+
+    def slot(did: str) -> dict:
+        return out.setdefault(did, {"products": [], "patents": [], "exclusivity": [], "generics": 0})
+
+    for r in records:
+        for p in r.get("products") or []:
+            ingredients = p.get("active_ingredients") or []
+            ids = sorted({e["id"] for i in ingredients for e in match_drugs(i.get("name") or "")
+                          if not e.get("uncatalogued") and not _not_this_drug(i.get("name") or "", e["id"])})
+            if not ids:
+                continue
+            appl = f"{'NDA' if p.get('application_type') == 'N' else 'ANDA'}{p.get('application_number', '')}"
+            trade = (p.get("brand_name") or "").title()
+            holder = p.get("application_full_name") or p.get("application_name") or ""
+            for did in ids:
+                slot(did)["products"].append({
+                    "brand": trade, "holder": holder, "application": appl, "product_no": r.get("product_number"),
+                    "ingredients": "; ".join(f"{(i.get('name') or '').title()} {i.get('strength') or ''}".strip() for i in ingredients),
+                    "dosage_form": (p.get("dosage_form") or "").title(), "route": (p.get("route") or "").title(),
+                    "status": (p.get("marketing_status") or "").replace("HUMAN ", "").title(),
+                    "reference_listed_drug": bool(p.get("reference_listed_drug")),
+                    "te_codes": p.get("therapeutic_equivalence_codes") or [],
+                    "approved": _api_date(r.get("approval_date")),
+                    "url": f"https://www.accessdata.fda.gov/scripts/cder/ob/results_product.cfm?Appl_Type={p.get('application_type', 'N')}&Appl_No={p.get('application_number', '')}"})
+                for pt in r.get("patents") or []:
+                    number = str(pt.get("patent_number") or "")
+                    if not number or (did, appl, number) in seen:
+                        continue
+                    seen.add((did, appl, number))
+                    covers = [x for x, f in (("substance", pt.get("drug_substance_flag")), ("product", pt.get("drug_product_flag"))) if f]
+                    slot(did)["patents"].append({
+                        "patent": number, "expires": _api_date(pt.get("expiration_date")), "trade_name": trade, "holder": holder,
+                        "application": appl, "covers": covers, "use_code": pt.get("patent_use_code") or "",
+                        "submitted": _api_date(pt.get("patent_submission_date")),
+                        "url": f"https://patents.google.com/patent/US{re.sub(r'[^0-9A-Z]', '', number.upper())}"})
+                for x in r.get("exclusivity") or []:
+                    code = x.get("exclusivity_code") or ""
+                    if not code or (did, appl, "x", code) in seen:
+                        continue
+                    seen.add((did, appl, "x", code))
+                    slot(did)["exclusivity"].append({
+                        "code": code, "meaning": EXCLUSIVITY_NAMES.get(code.split("-")[0], "Exclusivity"),
+                        "expires": _api_date(x.get("exclusivity_expiration_date")), "trade_name": trade, "application": appl})
+    for name, n in (generic_counts or {}).items():
+        for e in match_drugs(name):
+            if not e.get("uncatalogued") and not _not_this_drug(name, e["id"]):
+                slot(e["id"])["generics"] += n
+    for v in out.values():
+        # one row per product: marketed first, then by brand and strength
+        v["products"].sort(key=lambda x: (x["status"] == "Discontinued", not x["reference_listed_drug"], x["brand"], x["ingredients"]))
+        v["patents"].sort(key=lambda x: x["expires"] or "")
+        v["exclusivity"].sort(key=lambda x: x["expires"] or "")
+    return out
+
+
+def fetch_orange_book_api(terms: list[str], client: httpx.Client | None = None) -> tuple[list[dict], dict[str, int]]:
+    """Brand (NDA) products for the terms, and how many generic (ANDA) products each ingredient has."""
+    own = client is None
+    client = client or httpx.Client(headers=HEADERS, timeout=60, follow_redirects=True)
+    records: list[dict] = []
+    generics: dict[str, int] = {}
+    try:
+        for i in range(0, len(terms), OB_TERMS_PER_QUERY):
+            names = "+".join(terms[i:i + OB_TERMS_PER_QUERY])
+            skip = 0
+            while True:
+                url = (f"{ORANGE_BOOK_API}?search=products.application_type:N+AND+products.active_ingredients.name:({names})"
+                       f"&limit=1000&skip={skip}")
+                r = client.get(url)
+                if r.status_code == 404:  # openFDA: no matches
+                    break
+                r.raise_for_status()
+                data = r.json()
+                records.extend(data.get("results") or [])
+                total = ((data.get("meta") or {}).get("results") or {}).get("total", 0)
+                skip += 1000
+                if skip >= total or skip > 24000:
+                    break
+            r = client.get(f"{ORANGE_BOOK_API}?search=products.application_type:A+AND+products.active_ingredients.name:({names})"
+                           f"&count=products.active_ingredients.name.exact&limit=1000")
+            if r.status_code != 404:
+                r.raise_for_status()
+                for row in r.json().get("results") or []:
+                    generics[row["term"]] = generics.get(row["term"], 0) + int(row["count"])
+    finally:
+        if own:
+            client.close()
+    return records, generics
+
+
+def load_orange_book(cache_path: Path, fetch: bool = True, drugs: list[dict] | None = None) -> dict[str, dict]:
     import io
     import zipfile
     cached: dict = {}
@@ -205,6 +336,19 @@ def load_orange_book(cache_path: Path, fetch: bool = True) -> dict[str, dict]:
         except ValueError:
             cached = {}
     fresh = cached.get("fetched_at") and datetime.fromisoformat(cached["fetched_at"]) > datetime.now(timezone.utc) - timedelta(days=REFRESH_DAYS)
+    terms = orange_book_terms(drugs or [])
+    if fetch and terms and (not fresh or cached.get("source") != ORANGE_BOOK_API or cached.get("terms") != terms):
+        try:
+            records, generics = fetch_orange_book_api(terms)
+            found = parse_orange_book_api(records, generics)
+            cached = {"fetched_at": datetime.now(timezone.utc).isoformat(), "source": ORANGE_BOOK_API, "terms": terms,
+                      "records": len(records), "drugs": found}
+            cache_path.write_text(json.dumps(cached, ensure_ascii=False), encoding="utf-8")
+            print(f"Orange Book (openFDA API): {len(records)} brand products, details for {len(found)} profiled drugs")
+            return found
+        except (httpx.HTTPError, ValueError, KeyError) as exc:
+            print(f"Orange Book API could not be read ({type(exc).__name__}: {exc}); trying the data files")
+            fresh = False
     if fetch and not fresh:
         try:
             r = httpx.get(ORANGE_BOOK, headers=HEADERS, timeout=120, follow_redirects=True)
@@ -229,6 +373,11 @@ def attach_patents(drugs: list[dict], orange: dict[str, dict]) -> None:
         ap = d.setdefault("approvals", {"us": None, "eu": []})
         ap["us_patents"] = ob["patents"][:40]
         ap["us_exclusivity"] = ob["exclusivity"][:20]
+        if ob.get("products"):
+            ap["us_products"] = ob["products"][:40]
+            ap["us_products_total"] = len(ob["products"])
+        if ob.get("generics"):
+            ap["us_generics"] = ob["generics"]
         live = [p["expires"] for p in ob["patents"] if p.get("expires") and p["expires"] >= today]
         if live:
             d.setdefault("auto", {})["patent_expiry"] = {"value": max(live), "source": "FDA Orange Book (latest listed US patent)"}

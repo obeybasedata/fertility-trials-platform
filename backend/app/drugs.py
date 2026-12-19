@@ -316,7 +316,7 @@ def build_drug_data(trials: list[dict], cache_path: Path, fetch: bool = True) ->
         from app.approvals import attach_approvals, load_ema
         attach_approvals(out, infos, load_ema(cache_path.parent / "ema_medicines.json", fetch=fetch))
         from app.approvals import attach_patents, load_orange_book
-        attach_patents(out, load_orange_book(cache_path.parent / "orange_book.json", fetch=fetch))
+        attach_patents(out, load_orange_book(cache_path.parent / "orange_book.json", fetch=fetch, drugs=out))
     except Exception as exc:  # noqa: BLE001
         print(f"Approvals could not be added: {type(exc).__name__}: {exc}")
     return out

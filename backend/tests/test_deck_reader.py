@@ -138,3 +138,23 @@ def test_keep_decks_drops_facts_about_removed_trials_and_drugs():
     kept = dr.keep_decks([deck], [], {"NCT01234567"}, {"follitropin-delta"})
     assert len(kept) == 1 and len(kept[0]["facts"]) == 1 and kept[0]["trial_ids"] == ["NCT01234567"]
     assert dr.keep_decks([deck], [], set(), set()) == []
+
+
+def test_big_company_deck_lines_about_other_diseases_are_not_kept():
+    trials = [{"registry_id": "NCT09999999", "registry": "ClinicalTrials.gov", "sponsor": "Ferring Pharmaceuticals",
+               "drug_ids": ["follitropin-delta"], "raw": {}}]
+    drugs = [{"id": "denosumab", "name": "Denosumab", "names_seen": []}, {"id": "estradiol", "name": "Estradiol", "names_seen": []},
+             {"id": "follitropin-delta", "name": "Follitropin delta", "names_seen": []}]
+    m = na.build_matchers(trials, drugs, [{"company": "Ferring", "sponsor_names": ["Ferring Pharmaceuticals"], "trial_ids": []}])
+    pages = ["Women's health and fertility portfolio\nDenosumab · Musculoskeletal Osteoporosis, Oncology Marketed(Q4 2025)\n"
+             "Notes: ER (estrogen receptor), estradiol Phase 3\nEstradiol for luteal phase support · Phase 3 data 2027"]
+    facts = dr.deck_facts("Ferring", pages, m, "2026-11-01", na.FERTILITY_CONTEXT, na.upcoming_from_text)
+    texts = [f["text"] for f in facts]
+    assert not any("Denosumab" in t or t.startswith("Notes") for t in texts), texts
+    assert any(t.startswith("Estradiol for luteal phase support") for t in texts), texts
+
+
+def test_number_in_file_name_is_not_a_date():
+    html = '<a href="/app/uploads/1_13_63750920876af_en.pdf">Corporate presentation</a>'
+    decks, _ = dr.deck_links(html, "https://x.example/investors/", na.parse_date)
+    assert decks[0]["date"] is None

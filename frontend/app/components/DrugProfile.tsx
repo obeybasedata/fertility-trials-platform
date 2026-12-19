@@ -499,7 +499,7 @@ function ApprovalsSection({ approvals }: { approvals: Approvals }) {
   const authorised = eu.filter(m => m.status === 'Authorised');
   const rows = showAll ? eu : eu.slice(0, 6);
   return <section className="card pad" style={{ marginTop: 16 }} id="approvals">
-    <Section title="Approvals" aside={<span className="t-meta">Drugs@FDA · European Medicines Agency</span>}>
+    <Section title="Approvals" aside={<span className="t-meta">Drugs@FDA · FDA Orange Book · European Medicines Agency</span>}>
       <div className="approval-grid">
         <div className="approval-box">
           <div className="hero-label">United States</div>
@@ -529,6 +529,7 @@ function ApprovalsSection({ approvals }: { approvals: Approvals }) {
         </tr>)}</tbody>
       </table></div>}
       {eu.length > 6 && <button className="linklike" onClick={() => setShowAll(v => !v)}>{showAll ? 'Show fewer' : `Show all ${eu.length} EU medicines`}</button>}
+      {approvals.us_products?.length ? <UsProducts approvals={approvals} /> : null}
       {(approvals.us_patents?.length || approvals.us_exclusivity?.length) ? <div style={{ marginTop: 16 }}>
         <div className="hero-label">US patents and exclusivity (FDA Orange Book)</div>
         <div style={{ overflowX: 'auto' }}><table className="mini">
@@ -549,4 +550,29 @@ function ApprovalsSection({ approvals }: { approvals: Approvals }) {
       </div> : null}
     </Section>
   </section>;
+}
+
+/** Brand (NDA) products in the FDA Orange Book: marketed ones first; discontinued ones on request. */
+function UsProducts({ approvals }: { approvals: Approvals }) {
+  const [all, setAll] = useState(false);
+  const list = approvals.us_products || [];
+  const marketed = list.filter(p => p.status !== 'Discontinued');
+  const rows = all ? list : marketed;
+  return <div style={{ marginTop: 16 }}>
+    <div className="hero-label">US products (FDA Orange Book)</div>
+    {rows.length > 0 ? <div style={{ overflowX: 'auto' }}><table className="mini">
+      <thead><tr><th>Product</th><th>Strength and form</th><th>Holder</th><th>Status</th><th>Approved</th></tr></thead>
+      <tbody>{rows.map(p => <tr key={p.application + (p.product_no || '') + p.ingredients}>
+        <td><a href={p.url} target="_blank" rel="noreferrer">{p.brand}</a>{p.reference_listed_drug && <span className="tag plain" title="Reference listed drug: the product generics are compared with">Reference</span>}<div className="t-meta mono">{p.application}</div></td>
+        <td>{p.ingredients}<div className="t-meta">{[p.dosage_form, p.route].filter(Boolean).join(' · ')}</div></td>
+        <td>{p.holder || '—'}</td>
+        <td>{p.status}{p.te_codes.length > 0 && <div className="t-meta" title="Therapeutic equivalence code">TE {p.te_codes.join(', ')}</div>}</td>
+        <td className="nowrap">{fmtDate(p.approved)}</td>
+      </tr>)}</tbody></table></div> : <p className="t-meta">No brand product is marketed in the US now.</p>}
+    <p className="t-meta">
+      {marketed.length} marketed and {list.length - marketed.length} discontinued brand products{approvals.us_products_total && approvals.us_products_total > list.length ? ` (first ${list.length} of ${approvals.us_products_total} shown)` : ''}
+      {approvals.us_generics ? ` · ${approvals.us_generics} generic products approved` : ''}.{' '}
+      {list.length > marketed.length && <button className="linklike" onClick={() => setAll(v => !v)}>{all ? 'Hide discontinued' : 'Show discontinued'}</button>}
+    </p>
+  </div>;
 }

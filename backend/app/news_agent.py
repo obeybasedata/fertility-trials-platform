@@ -1308,7 +1308,10 @@ async def run_news_agent(trials: list[dict], drugs: list[dict], fetch: bool = Tr
                 u["past"] = u["by"] < today
             kept.append(it)
     kept.sort(key=lambda i: i.get("date") or "0000", reverse=True)
-    decks = deck_reader.keep_decks(previous.get("decks") or [], new_decks, valid_trials, valid_drugs)
+    # decks read again tonight (new rules) replace their earlier lines, or are dropped when nothing is kept now
+    reread = {deck_reader.deck_id(u) for u, v in deck_checked.items() if v.get("d") == date.today().isoformat()}
+    old_decks = [] if previous.get("deck_rules_version") != deck_reader.DECK_RULES_VERSION and fetch else (previous.get("decks") or [])
+    decks = deck_reader.keep_decks(old_decks, new_decks, valid_trials, valid_drugs, reread)
     if len(deck_checked) > 2000:
         deck_checked = dict(sorted(deck_checked.items(), key=lambda kv: kv[1].get("d", ""))[-2000:])
     trials_by_id = {t["registry_id"]: t for t in trials}

@@ -24,7 +24,7 @@ from urllib.parse import urljoin, urlparse
 import httpx
 from bs4 import BeautifulSoup
 
-DECK_RULES_VERSION = 1           # raise when the extraction rules change: decks are then read again
+DECK_RULES_VERSION = 2           # raise when the extraction rules change: decks are then read again
 MAX_DECKS_PER_COMPANY = 3        # new decks read per company per night (newest first)
 KEEP_DECKS_PER_COMPANY = 6       # decks kept on the site per company (newest)
 MAX_PDF_BYTES = 40 * 1024 * 1024  # bigger files are skipped (and the skip is reported)
@@ -50,6 +50,14 @@ PRESENTATIONS_PAGE = re.compile(
     r"^presentations?\s*(?:and|&)\s*(?:events?|webcasts?|reports?)$|^corporate presentations?$|^webcasts?\s*(?:and|&)\s*presentations?$", re.I)
 PDF_HREF = re.compile(r"\.pdf(?:\?|#|$)|/static-files/|/download/|/files/.*\d{4}", re.I)
 
+# Fertility words that must be on the same slide line for a drug that is not a research code: big-company decks
+# name estradiol, heparin, semaglutide … for other diseases ("women's health" alone is not enough).
+STRICT_FERTILITY = re.compile(
+    r"\b(infertil\w*|fertility|subfertil\w*|ivf|icsi|in vitro fertili[sz]ation|assisted reproduct\w*|embryo\w*|oocyte\w*|"
+    r"ovarian stimulation|controlled ovarian|ovulation induction|luteal phase|live birth\w*|implantation|frozen embryo|"
+    r"poor responders?|ovarian reserve|pcos|polycystic|anovulat\w*|intrauterine insemination|\biui\b|endometrio\w*|"
+    r"recurrent (?:pregnancy loss|miscarriage)|miscarriage|ohss|azoospermi\w*|oligozoospermi\w*|sperm\w*|"
+    r"male infertility|reproductive medicine|preterm|pre-?eclampsia|uterine fibroids?|adenomyosis)\b", re.I)
 PHASE_RE = re.compile(r"\b(?:phase|ph\.?)\s*(1/2|2/3|1b/2a|2a/b|1b|2a|2b|3b|[123]|i{1,3}(?:/i{1,3})?|iv)\b", re.I)
 STAGE_RE = re.compile(r"\b(pre-?clinical|discovery|ind[- ]enabling|registration(?:al)?|pivotal|approved|marketed|launch\w*|"
                       r"nda|bla|maa|filing|filed|submission|pdufa|topline|top-line|readout|read-out|data|results|"
@@ -117,10 +125,13 @@ def deck_links(html: str, base: str, parse_date) -> tuple[list[dict], list[str]]
             continue
         seen.add(url)
         if not when:
-            m = re.search(r"(20\d{2})[-_]?([01]\d)?", urlparse(url).path)
-            if m:
-                when = f"{m.group(1)}-{m.group(2) or '01'}-01" if m.group(2) and 1 <= int(m.group(2)) <= 12 else f"{m.group(1)}-01-01"
+            m = re.search(r"(?<!\d)(20\d{2})(?:[-_/]?([01]\d))?(?!\d)", urlparse(url).path)
+            if m and int(m.group(1)) <= date.today().year + 1:
+                mo = m.group(2) if m.group(2) and 1 <= int(m.group(2)) <= 12 else None
+                when = f"{m.group(1)}-{mo}-01" if mo else f"{m.group(1)}"  # a year alone: the PDF's own date is preferred
         title = re.sub(r"\s+", " ", context).strip(" -–|:")
+        if title[:1].islower():  # a sentence fragment from the page, not a name: the PDF's own title is used later
+            title = ""
         decks.append({"url": url, "title": title or "Investor presentation", "date": when})
     return decks, pages[:2]
 
@@ -185,24 +196,32 @@ def deck_facts(company: str, pages: list[str], m: dict, deck_date: str | None, f
             if did in m.get("own_only", ()) and did not in info["drugs"]:
                 continue
             for rx, name, is_code in pats:
-                # A pipeline slide names the drug and little else: accept it in a fertility company's deck,
-                # for a research code, or when it is one of this company's own trial drugs.
-                if rx.search(page) and (is_code or fertile or did in info["drugs"]):
-                    hits.append((rx, "drug", did))
-                    break
+                # A research code identifies the drug anywhere; a drug name only with a fertility word on the
+                # same line (checked below), and on a slide of a fertility company's deck or one of its own trial drugs.
+                if rx.search(page) and (is_code or (fertile and STRICT_FERTILITY.search(page)) or did in info["drugs"]):
+                    # the company's own trial drug in its own fertility deck needs no fertility word on the line
+                    own = did in info["drugs"] and fertile
+                    hits.append((rx, "drug" if is_code or own else "drug-name", did))
+                    # every name and code is checked (no early stop): which one comes first must not decide the result
         for rx, kind, ident in hits:
+            strict = kind == "drug-name"
+            kind = "drug" if strict else kind
             for i, line in enumerate(lines):
                 if not rx.search(line):
                     continue
+                if re.match(r"\s*(?:notes?|source|footnote|\*|\d\))\b", line, re.I):
+                    continue  # footnotes and sources
                 # Pipeline tables put the phase or the next milestone in the next cell: read up to two more lines.
                 window = line
                 for extra in lines[i + 1:i + 3]:
                     # only cells of the same row (a phase, a milestone, a date), not the next product's name
-                    if len(window) + len(extra) > FACT_MAX_CHARS or rx.search(extra) or not (
+                    if len(window) + len(extra) > FACT_MAX_CHARS or rx.search(extra) or re.match(r"\s*(?:notes?|source)\b", extra, re.I) or not (
                             PHASE_RE.search(extra) or STAGE_RE.search(extra) or TIMING_RE.search(extra)):
                         break
                     window += " · " + extra
                 if not (PHASE_RE.search(window) or STAGE_RE.search(window) or TIMING_RE.search(window)):
+                    continue
+                if strict and not STRICT_FERTILITY.search(line):
                     continue
                 if len(window) > FACT_MAX_CHARS:
                     window = window[:FACT_MAX_CHARS - 1].rsplit(" ", 1)[0] + "…"
@@ -307,7 +326,11 @@ async def read_company_decks(client, company: dict, m: dict, checked: dict, sem,
             checked[url] = {"d": date.today().isoformat(), "e": str(exc)[:80] or type(exc).__name__, "n": tries}
             status["skipped"].append({"url": url, "why": str(exc)[:80] or type(exc).__name__})
             continue
-        when = d.get("date") or meta.get("date")
+        when = d.get("date") if d.get("date") and len(d["date"]) == 10 else (meta.get("date") or d.get("date"))
+        if when and len(when) == 4:
+            when = f"{when}-01-01"
+        if when and when > (date.today().replace(year=date.today().year + 1)).isoformat():
+            when = meta.get("date")  # a number in the file name, not a date
         if when and when[:4] < str(OLDEST_DECK_YEAR):
             checked[url] = {"d": date.today().isoformat(), "f": 0, "old": True}
             continue
@@ -330,9 +353,10 @@ async def read_company_decks(client, company: dict, m: dict, checked: dict, sem,
     return records, status
 
 
-def keep_decks(previous: list[dict], new: list[dict], valid_trials: set, valid_drugs: set) -> list[dict]:
-    """Tonight's decks plus earlier ones, re-checked against today's dataset, newest few per company."""
-    by_id = {d["id"]: d for d in previous}
+def keep_decks(previous: list[dict], new: list[dict], valid_trials: set, valid_drugs: set, reread: set | None = None) -> list[dict]:
+    """Tonight's decks plus earlier ones, re-checked against today's dataset, newest few per company.
+    `reread`: deck ids read again tonight; their earlier lines are replaced (or dropped when none are kept now)."""
+    by_id = {d["id"]: d for d in previous if d["id"] not in (reread or set())}
     by_id.update({d["id"]: d for d in new})
     kept: dict[str, list[dict]] = {}
     for d in by_id.values():
