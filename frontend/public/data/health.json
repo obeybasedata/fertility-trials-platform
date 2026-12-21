@@ -1,11 +1,11 @@
 {
- "generated_at": "2026-12-21T08:03:47.138076+00:00",
- "overall": "fail",
+ "generated_at": "2026-12-21T16:20:13.144260+00:00",
+ "overall": "warn",
  "summary": {
-  "fail": 2,
+  "fail": 0,
   "warn": 1,
-  "ok": 22,
-  "info": 11
+  "ok": 17,
+  "info": 7
  },
  "counts": {
   "trials": 1853,
@@ -22,10 +22,10 @@
   "drug_info.json": 0.2,
   "drugs.json": 0.94,
   "ema_medicines.json": 2.68,
-  "health.json": 0.12,
+  "health.json": 0.1,
   "history.json": 1.05,
   "metadata.json": 0.0,
-  "news.json": 0.68,
+  "news.json": 0.67,
   "orange_book.json": 0.48,
   "publications.json": 0.18,
   "sites.json": 0.42,
@@ -36,120 +36,21 @@
  },
  "checks": [
   {
-   "id": "last_run_jRCT",
-   "group": "Sync",
-   "label": "Last jRCT sync finished without errors",
-   "status": "info",
-   "value": "No access",
-   "detail": "Offline: Japan's ministry shut jRCT down on 4 Dec 2026 after unauthorised access. Checked again every night.",
-   "examples": []
-  },
-  {
-   "id": "last_run_CTRI",
-   "group": "Sync",
-   "label": "Last CTRI sync finished without errors",
-   "status": "info",
-   "value": "No access",
-   "detail": "Blocked: every CTRI search needs a captcha, and trial pages open only from a search. Collection starts once ICMR/CTRI grants data access.",
-   "examples": []
-  },
-  {
-   "id": "last_run_ChiCTR",
-   "group": "Sync",
-   "label": "Last ChiCTR sync finished without errors",
-   "status": "info",
-   "value": "No access",
-   "detail": "Blocked: ChiCTR's firewall (Alibaba Cloud WAF) rejects automated requests. Collection starts once ChiCTR grants data access.",
-   "examples": []
-  },
-  {
-   "id": "last_run_ANZCTR",
-   "group": "Sync",
-   "label": "Last ANZCTR sync finished without errors",
-   "status": "info",
-   "value": "No access",
-   "detail": "Blocked: ANZCTR refuses automated requests (HTTP 403 at the download step, from its own error page). The same search works in a browser, so the registry is turning away automated visitors. Checked again every night; ANZCTR (info@anzctr.org.au) can supply data on request.",
-   "examples": []
-  },
-  {
-   "id": "last_run_IRCT",
-   "group": "Sync",
-   "label": "Last IRCT sync finished without errors",
-   "status": "ok",
-   "value": "OK",
-   "detail": "Fetched 613 qualifying trials.",
-   "examples": []
-  },
-  {
-   "id": "count_change_IRCT",
-   "group": "Sync",
-   "label": "IRCT trial count stable since previous sync",
-   "status": "ok",
-   "value": "+0.0%",
-   "detail": "613 → 613 trials. A sudden drop usually means the registry changed its website/API or failed part-way.",
-   "examples": []
-  },
-  {
-   "id": "last_run_ISRCTN",
-   "group": "Sync",
-   "label": "Last ISRCTN sync finished without errors",
-   "status": "ok",
-   "value": "OK",
-   "detail": "Fetched 9 qualifying trials.",
-   "examples": []
-  },
-  {
-   "id": "count_change_ISRCTN",
-   "group": "Sync",
-   "label": "ISRCTN trial count stable since previous sync",
-   "status": "ok",
-   "value": "+0.0%",
-   "detail": "9 → 9 trials. A sudden drop usually means the registry changed its website/API or failed part-way.",
-   "examples": []
-  },
-  {
    "id": "last_run_EudraCT",
    "group": "Sync",
    "label": "Last EudraCT sync finished without errors",
-   "status": "fail",
-   "value": "Error",
-   "detail": "ConnectTimeout: ",
-   "examples": []
-  },
-  {
-   "id": "last_run_CTIS",
-   "group": "Sync",
-   "label": "Last CTIS sync finished without errors",
    "status": "ok",
    "value": "OK",
-   "detail": "Fetched 61 qualifying trials.",
+   "detail": "Fetched 114 qualifying trials.",
    "examples": []
   },
   {
-   "id": "count_change_CTIS",
+   "id": "count_change_EudraCT",
    "group": "Sync",
-   "label": "CTIS trial count stable since previous sync",
+   "label": "EudraCT trial count stable since previous sync",
    "status": "ok",
    "value": "+0.0%",
-   "detail": "61 → 61 trials. A sudden drop usually means the registry changed its website/API or failed part-way.",
-   "examples": []
-  },
-  {
-   "id": "last_run_ClinicalTrials.gov",
-   "group": "Sync",
-   "label": "Last ClinicalTrials.gov sync finished without errors",
-   "status": "ok",
-   "value": "OK",
-   "detail": "Fetched 1056 qualifying trials.",
-   "examples": []
-  },
-  {
-   "id": "count_change_ClinicalTrials.gov",
-   "group": "Sync",
-   "label": "ClinicalTrials.gov trial count stable since previous sync",
-   "status": "ok",
-   "value": "+0.0%",
-   "detail": "1056 → 1056 trials. A sudden drop usually means the registry changed its website/API or failed part-way.",
+   "detail": "114 → 114 trials. A sudden drop usually means the registry changed its website/API or failed part-way.",
    "examples": []
   },
   {
@@ -497,9 +398,9 @@
    "id": "agent_eudract",
    "group": "Agents",
    "label": "EudraCT agent working properly",
-   "status": "fail",
-   "value": "Not working",
-   "detail": "Live probe: Registry could not be reached (Reach EU Clinical Trials Register: ConnectTimeout: ). Last run failed: ConnectTimeout: ",
+   "status": "ok",
+   "value": "Working",
+   "detail": "Probe, last run and data quality all passed.",
    "examples": []
   },
   {
@@ -822,47 +723,119 @@
    "name": "EudraCT",
    "registry": "EudraCT",
    "source": "EU legacy register · public web pages",
-   "status": "fail",
-   "headline": "Not working",
-   "notes": [
-    "Live probe: Registry could not be reached (Reach EU Clinical Trials Register: ConnectTimeout: ).",
-    "Last run failed: ConnectTimeout: "
-   ],
+   "status": "ok",
+   "headline": "Working",
+   "notes": [],
    "records": 114,
    "probe": {
     "agent": "eudract",
     "registry": "EudraCT",
-    "status": "fail",
-    "summary": "Registry could not be reached",
-    "checked_at": "2026-12-20T21:54:10.898344+00:00",
-    "duration_ms": 30022,
+    "status": "ok",
+    "summary": "Reachable and parsing correctly",
+    "checked_at": "2026-12-21T16:04:37.977114+00:00",
+    "duration_ms": 8193,
     "steps": [
      {
       "name": "Reach EU Clinical Trials Register",
       "kind": "reach",
-      "ok": false,
-      "detail": "ConnectTimeout: ",
-      "ms": 30022
+      "ok": true,
+      "detail": "HTTP 200",
+      "ms": 6237
+     },
+     {
+      "name": "Search page format",
+      "kind": "parse",
+      "ok": true,
+      "detail": "Search page OK (20 trials on page 1)",
+      "ms": 15
+     },
+     {
+      "name": "Open a protocol page",
+      "kind": "parse",
+      "ok": true,
+      "detail": "Protocol page retrieved (2015-000655-24/DK)",
+      "ms": 1921
+     },
+     {
+      "name": "Parse a sample trial",
+      "kind": "parse",
+      "ok": true,
+      "detail": "Parsed 'Denosumab and male infertility: a prospective inte' — rigshospitalet, PHASE1, PHASE2",
+      "ms": 20
      }
     ]
    },
    "last_run": {
     "registry": "EudraCT",
-    "trigger_type": "schedule",
-    "started_at": "2026-12-20T21:55:50.762607+00:00",
-    "completed_at": "2026-12-20T21:58:22.888560+00:00",
-    "found": 0,
-    "saved": 0,
+    "trigger_type": "workflow_dispatch",
+    "started_at": "2026-12-21T16:04:37.978366+00:00",
+    "completed_at": "2026-12-21T16:20:03.022757+00:00",
+    "found": 114,
+    "saved": 114,
     "new": 0,
     "updated": 0,
-    "duration_s": 152.1,
-    "error": "ConnectTimeout: ",
+    "duration_s": 925.0,
+    "error": null,
     "warnings": [],
-    "batch": "2026-12-20T21:53:40.843775+00:00",
+    "batch": "2026-12-21T16:04:29.760816+00:00",
+    "search_s": 924.9,
+    "unchanged": 114,
     "screening": {
-     "examined": 0,
-     "kept": 0,
-     "rejected": {}
+     "examined": 870,
+     "kept": 114,
+     "rejected": {
+      "not_fertility": 754,
+      "no_real_drug": 1,
+      "excluded": 1
+     },
+     "examples": {
+      "no_real_drug": [
+       [
+        "2016-004114-99",
+        "USE OF P.N680S POLYMORPHISM TO CHOOSE THE EXOGEN FSH DOSE IN CONTROLLED OVARIAN HYPERSTIMULATION: A PROSPECTIVE TRIAL",
+        "FERTYPHARM TEST"
+       ]
+      ],
+      "not_fertility": [
+       [
+        "2020-004682-39",
+        "Pilot, open-label, monocentric study evaluating safety and clinical effect of application of NORMOSANG® in patients with COVID-19 disease",
+        "about covid, not fertility treatment"
+       ],
+       [
+        "2019-000199-41",
+        "A phase IV, multicenter, open and randomized study to evaluate the impact of the change of antiretroviral treatment from dual therapy to tri",
+        "about hiv, not fertility treatment"
+       ],
+       [
+        "2019-004871-38",
+        "Phase IV, single-center, open study to assess the benefits of the start of immediate treatment without immunovirological data (“Same Day Tre",
+        "about hiv, not fertility treatment"
+       ],
+       [
+        "2015-004455-52",
+        "An open label, prospective, randomized, parallel group, multicenter 4-week study to evaluate the efficacy and safety of salmeterol/ fluticas",
+        "no fertility treatment in the record"
+       ],
+       [
+        "2019-001160-29",
+        "A single blind, placebo controlled, three period, chronic dosing (6 weeks), multicentre, exploratory study to evaluate the effects of Nacyst",
+        "no fertility treatment in the record"
+       ],
+       [
+        "2016-002498-36",
+        "Clinical Evaluation of Daily Application of Nestorone® (NES) and Testosterone (T) Combination Gel for Male Contraception",
+        "about contracepti, not fertility treatment"
+       ]
+      ],
+      "excluded": [
+       [
+        "2016-000808-28",
+        "Risk of infertility related to adjuvant chemotherapy in young breast cancer patients: Oocyte/embryo cryopreservation",
+        "CHACRY-1501 (EudraCT registration of 2024-513078-23-00 / NCT02871167): fertility-preservation procedure study."
+       ]
+      ]
+     }
     },
     "removed": 0
    },
@@ -1387,6 +1360,80 @@
   }
  ],
  "runs": [
+  {
+   "registry": "EudraCT",
+   "trigger_type": "workflow_dispatch",
+   "started_at": "2026-12-21T16:04:37.978366+00:00",
+   "completed_at": "2026-12-21T16:20:03.022757+00:00",
+   "found": 114,
+   "saved": 114,
+   "new": 0,
+   "updated": 0,
+   "duration_s": 925.0,
+   "error": null,
+   "warnings": [],
+   "batch": "2026-12-21T16:04:29.760816+00:00",
+   "search_s": 924.9,
+   "unchanged": 114,
+   "screening": {
+    "examined": 870,
+    "kept": 114,
+    "rejected": {
+     "not_fertility": 754,
+     "no_real_drug": 1,
+     "excluded": 1
+    },
+    "examples": {
+     "no_real_drug": [
+      [
+       "2016-004114-99",
+       "USE OF P.N680S POLYMORPHISM TO CHOOSE THE EXOGEN FSH DOSE IN CONTROLLED OVARIAN HYPERSTIMULATION: A PROSPECTIVE TRIAL",
+       "FERTYPHARM TEST"
+      ]
+     ],
+     "not_fertility": [
+      [
+       "2020-004682-39",
+       "Pilot, open-label, monocentric study evaluating safety and clinical effect of application of NORMOSANG® in patients with COVID-19 disease",
+       "about covid, not fertility treatment"
+      ],
+      [
+       "2019-000199-41",
+       "A phase IV, multicenter, open and randomized study to evaluate the impact of the change of antiretroviral treatment from dual therapy to tri",
+       "about hiv, not fertility treatment"
+      ],
+      [
+       "2019-004871-38",
+       "Phase IV, single-center, open study to assess the benefits of the start of immediate treatment without immunovirological data (“Same Day Tre",
+       "about hiv, not fertility treatment"
+      ],
+      [
+       "2015-004455-52",
+       "An open label, prospective, randomized, parallel group, multicenter 4-week study to evaluate the efficacy and safety of salmeterol/ fluticas",
+       "no fertility treatment in the record"
+      ],
+      [
+       "2019-001160-29",
+       "A single blind, placebo controlled, three period, chronic dosing (6 weeks), multicentre, exploratory study to evaluate the effects of Nacyst",
+       "no fertility treatment in the record"
+      ],
+      [
+       "2016-002498-36",
+       "Clinical Evaluation of Daily Application of Nestorone® (NES) and Testosterone (T) Combination Gel for Male Contraception",
+       "about contracepti, not fertility treatment"
+      ]
+     ],
+     "excluded": [
+      [
+       "2016-000808-28",
+       "Risk of infertility related to adjuvant chemotherapy in young breast cancer patients: Oocyte/embryo cryopreservation",
+       "CHACRY-1501 (EudraCT registration of 2024-513078-23-00 / NCT02871167): fertility-preservation procedure study."
+      ]
+     ]
+    }
+   },
+   "removed": 0
+  },
   {
    "registry": "jRCT",
    "trigger_type": "schedule",
