@@ -88,12 +88,38 @@ export function useDataset() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   useEffect(() => {
-    Promise.all([loadJson<Trial[]>('trials'), loadJson<Drug[]>('drugs').catch(() => []), loadJson<Metadata>('metadata')])
+    // trials_lite.json holds every trial without most of its registry record (about a sixth of the size);
+    // trials.json is the fallback until the first export that writes it.
+    Promise.all([loadJson<Trial[]>('trials_lite').catch(() => loadJson<Trial[]>('trials')), loadJson<Drug[]>('drugs').catch(() => []), loadJson<Metadata>('metadata')])
       .then(([t, d, m]) => { setTrials(t); setDrugs(d as Drug[]); setMetadata(m); })
       .catch(e => setError(e instanceof Error ? e.message : 'Could not load data.'))
       .finally(() => setLoading(false));
   }, []);
   return { trials, drugs, metadata, loading, error };
+}
+
+/** Which trial_raw/NN.json file holds a trial's full registry record (FNV-1a, as backend/app/site_files.py). */
+export function rawShardOf(registryId: string): string {
+  let h = 0x811c9dc5;
+  for (const byte of new TextEncoder().encode(registryId)) { h ^= byte; h = Math.imul(h, 0x01000193) >>> 0; }
+  return String(h % 64).padStart(2, '0');
+}
+
+/** The trial with its full registry record, for the trial page (the list pages load a shortened one). */
+export function useFullTrial(trial: Trial | null): { full: Trial | null; loading: boolean } {
+  const [raw, setRaw] = useState<{ id: string; raw: Obj | null } | null>(null);
+  const id = trial?.registry_id || '';
+  useEffect(() => {
+    if (!id) return;
+    let live = true;
+    loadJson<Record<string, Obj>>(`trial_raw/${rawShardOf(id)}`)
+      .then(shard => { if (live) setRaw({ id, raw: shard[id] || null }); })
+      .catch(() => { if (live) setRaw({ id, raw: null }); });  // not published yet: the shortened record is shown
+    return () => { live = false; };
+  }, [id]);
+  if (!trial) return { full: null, loading: false };
+  if (!raw || raw.id !== id) return { full: trial, loading: true };
+  return { full: raw.raw ? { ...trial, raw: raw.raw } : trial, loading: false };
 }
 
 /** Update history is large, so it loads only when a view needs it. */
@@ -328,8 +354,9 @@ export type DeckFact = { page: number; text: string; drug_ids: string[]; trial_i
 export type Deck = { id: string; company: string; title: string; kind?: 'presentation' | 'report'; url: string; date: string | null; pages: number; image_pages: number; drug_ids: string[]; trial_ids: string[]; facts: DeckFact[]; read_at: string };
 export type NewsData = { generated_at: string; run: NewsRun; runs: NewsRun[]; companies: NewsCompany[]; items: NewsItem[]; registry_upcoming: RegistryMilestone[]; decks?: Deck[] };
 
-export function useNews() {
-  const [news, setNews] = useState<NewsData | null>(null);
+/** The news file: undefined while it loads, null when it has not been published. */
+export function useNews(): NewsData | null | undefined {
+  const [news, setNews] = useState<NewsData | null | undefined>(undefined);
   useEffect(() => { loadJson<NewsData>('news').then(setNews).catch(() => setNews(null)); }, []);
   return news;
 }
@@ -341,7 +368,7 @@ export type UpcomingRow = { key: string; when: string; sort: string; text: strin
 /** One deck with only the lines that concern the trial or drug being viewed. */
 export type DeckView = { deck: Deck; facts: DeckFact[] };
 
-function deckViews(news: NewsData | null, keep: (f: DeckFact) => boolean): DeckView[] {
+function deckViews(news: NewsData | null | undefined, keep: (f: DeckFact) => boolean): DeckView[] {
   return (news?.decks || []).map(deck => ({ deck, facts: deck.facts.filter(keep) })).filter(v => v.facts.length);
 }
 
@@ -350,16 +377,16 @@ function deckAhead(views: DeckView[]): UpcomingRow[] {
     key: `${v.deck.id}-${f.page}-${n}`, when: u.when, sort: u.by, text: f.text, source: 'company' as const, deck: { company: v.deck.company, url: v.deck.url, page: f.page } }))));
 }
 
-export function decksForTrial(news: NewsData | null, trial: Trial): DeckView[] {
+export function decksForTrial(news: NewsData | null | undefined, trial: Trial): DeckView[] {
   const ids = new Set([trial.registry_id, ...(trial.registrations || []).map(r => r.id)]);
   return deckViews(news, f => f.trial_ids.some(t => ids.has(t)) || f.related_trial_ids.some(t => ids.has(t)));
 }
 
-export function decksForDrug(news: NewsData | null, drugId: string): DeckView[] {
+export function decksForDrug(news: NewsData | null | undefined, drugId: string): DeckView[] {
   return deckViews(news, f => f.drug_ids.includes(drugId));
 }
 
-export function newsForTrial(news: NewsData | null, trial: Trial) {
+export function newsForTrial(news: NewsData | null | undefined, trial: Trial) {
   if (!news) return { direct: [] as NewsItem[], related: [] as NewsItem[], upcoming: [] as UpcomingRow[] };
   const ids = new Set([trial.registry_id, ...(trial.registrations || []).map(r => r.id)]);
   const group = trial.group_id || trial.registry_id;
@@ -373,7 +400,7 @@ export function newsForTrial(news: NewsData | null, trial: Trial) {
   return { direct, related, upcoming };
 }
 
-export function newsForDrug(news: NewsData | null, drugId: string) {
+export function newsForDrug(news: NewsData | null | undefined, drugId: string) {
   if (!news) return { items: [] as NewsItem[], upcoming: [] as UpcomingRow[] };
   const items = news.items.filter(i => i.drug_ids.includes(drugId));
   const upcoming: UpcomingRow[] = [

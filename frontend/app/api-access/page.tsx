@@ -21,7 +21,7 @@ const FILES: Array<[string, string]> = [
 export default function ApiPage() {
   const { metadata, loading, error } = useDataset();
   return <>
-    <TopBar active="health" lastSync={metadata?.last_sync?.completed_at} loading={loading} error={error} />
+    <TopBar active="api" lastSync={metadata?.last_sync?.completed_at} loading={loading} error={error} />
     <main className="wrap">
       <div className="page-head">
         <h2>API &amp; MCP access</h2>

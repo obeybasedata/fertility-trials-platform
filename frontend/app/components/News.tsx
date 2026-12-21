@@ -17,6 +17,49 @@ function host(url: string): string {
   try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; }
 }
 
+const KEEP_UPPER = new Set(['EU', 'US', 'U.S.', 'UK', 'FDA', 'EMA', 'CHMP', 'IVF', 'ICSI', 'IUI', 'PCOS', 'FSH', 'LH', 'HCG', 'AMH', 'ART', 'ASRM', 'ESHRE',
+  'II', 'III', 'IV', 'IND', 'NDA', 'BLA', 'MAA', 'CEO', 'R&D', 'GNRH', 'HMG', 'NORDIC', 'GRACE']);
+const SMALL = new Set(['a', 'an', 'and', 'as', 'at', 'by', 'for', 'from', 'in', 'into', 'of', 'on', 'or', 'the', 'to', 'with', 'vs']);
+/** Headlines in capitals (or all lower case, as taken from a web address) shown in normal title case. */
+export function displayTitle(title: string): string {
+  const letters = title.replace(/[^A-Za-z]/g, '');
+  const upper = letters.replace(/[^A-Z]/g, '').length / Math.max(1, letters.length);
+  const words = title.split(/\s+/);
+  const lowerish = words.length >= 6 && words.slice(1).filter(w => /^[A-Z]/.test(w)).length <= 1;
+  if (!(upper > 0.75 && letters.length > 20) && !lowerish) return title;
+  return words.map((w, i) => {
+    const bare = w.replace(/[^\w&.-]/g, '');
+    if (KEEP_UPPER.has(bare.toUpperCase()) && (upper > 0.75 || bare.length > 1)) return bare.toUpperCase() === 'GNRH' ? w.replace(/gnrh/i, 'GnRH') : w.toUpperCase();
+    if (/[a-z]+-?\d/i.test(bare) && /^[a-z]/i.test(bare)) return w.toUpperCase();  // RPN-001, E2, FB301
+    const lw = w.toLowerCase();
+    if (i > 0 && SMALL.has(lw)) return lw;
+    return /^[a-z]/.test(lw) ? lw.charAt(0).toUpperCase() + lw.slice(1) : lw.replace(/^([“"'(‘]+)([a-z])/, (_, p, c) => p + c.toUpperCase());
+  }).join(' ');
+}
+
+const IMPACT_TOPIC = /^(Results|Approval|Regulatory|Launch|Funding or investor|Deal or partnership|Conference data|Trial progress)\b/i;
+/** "Why it matters" in one plain line: what kind of news, about which trial or drug. */
+function whyLine(item: NewsItem, drugsById: Map<string, Drug>): string {
+  const how = item.trial_how || {};
+  const topic = (item.impact_reason || '').match(IMPACT_TOPIC)?.[1]?.replace(/^Funding or investor$/i, 'Investor news').replace(/^Deal or partnership$/i, 'Deal') || '';
+  const phase = (item.impact_reason || '').match(/Phase (\d\/?\d?[ab]?)/i)?.[1];
+  let about = '';
+  if (item.trial_ids.length) {
+    const t = item.trial_ids[0];
+    const acr = how[t]?.startsWith('trial name ') ? how[t].slice(11) : '';
+    const drug = how[t]?.startsWith('trial drug ') ? how[t].slice(11) : '';
+    about = drug ? `the trial of ${drug}` : acr ? `the ${phase ? `Phase ${phase} ` : ''}${acr} trial` : `${phase ? `Phase ${phase} ` : ''}trial ${t}`;
+    if (item.trial_ids.length > 1) about += ` and ${item.trial_ids.length - 1} more`;
+  } else if (item.drug_ids.length) {
+    const names = item.drug_ids.map(d => drugsById.get(d)?.name || d);
+    about = names.slice(0, 2).join(' and ') + (names.length > 2 ? ` and ${names.length - 2} more` : '');
+  }
+  if (!about) return item.impact_reason || '';
+  const LEAD: Record<string, string> = { results: 'Results for', approval: 'Regulatory news on', regulatory: 'Regulatory news on', launch: 'Launch of',
+    'investor news': 'Investor news mentioning', deal: 'Deal involving', 'conference data': 'Conference data on', 'trial progress': 'Progress in' };
+  return `${LEAD[topic.toLowerCase()] || 'About'} ${about}`;
+}
+
 /** Why the article is shown here, in plain words. */
 function reason(item: NewsItem, context: { trialIds?: Set<string>; drugId?: string }, drugsById: Map<string, Drug>): string {
   const how = item.trial_how || {};
@@ -49,7 +92,7 @@ export function NewsList({ items, drugsById, trialIds, drugId, limit = 6, onHide
         {item.headline_only && <span className="tag plain" title={`The release page could not be read (${item.headline_only}); it is tried again on the next runs`}>Headline only</span>}
         {item.source === 'newswire' && <span className="tag plain">{/globenewswire\.com/.test(item.url) ? 'via GlobeNewswire' : 'Newswire'}</span>}
       </div>
-      <a className="news-title" href={item.url} target="_blank" rel="noreferrer">{item.title} <ExternalIcon /></a>
+      <a className="news-title" href={item.url} target="_blank" rel="noreferrer">{displayTitle(item.title)} <ExternalIcon /></a>
       {item.brief?.what ? <div className="news-brief">
         <p className="news-what">{item.brief.what}</p>
         {item.brief.points.length > 0 && <ul>{item.brief.points.map((p, i) => <li key={i}>{p}</li>)}</ul>}
@@ -65,7 +108,7 @@ export function NewsList({ items, drugsById, trialIds, drugId, limit = 6, onHide
         <button className="linklike news-more" onClick={() => setReading(null)}>Hide full article</button>
       </div>}
       <div className="news-why">
-        <span>{item.impact_reason ? <><strong>Why it matters:</strong> {item.impact_reason}. </> : null}{reason(item, { trialIds, drugId }, drugsById)}</span>
+        <span><strong>Why it matters:</strong> {trialIds || drugId ? reason(item, { trialIds, drugId }, drugsById) : whyLine(item, drugsById)}</span>
         {!drugId && item.drug_ids.filter(d => drugsById.has(d)).map(d => <Link key={d} href={drugHref(d)} className="drug-chip">{drugsById.get(d)!.name}</Link>)}
         {!trialIds && item.trial_ids.map(t => <Link key={t} href={trialHref(t)} className="mono news-trial">{t}</Link>)}
         <span className="news-host">{host(item.url)}</span>

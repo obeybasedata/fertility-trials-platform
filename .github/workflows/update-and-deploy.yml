@@ -152,6 +152,12 @@ jobs:
         working-directory: frontend
         run: npm ci
 
+      # Small files for the website (trials without full registry records, and those records split into 64
+      # files), made from trials.json before every build. Not kept in git: rebuilt each time.
+      - name: Write the website's small trial files
+        working-directory: backend
+        run: python -m app.site_files
+
       - name: Build static website
         working-directory: frontend
         env:

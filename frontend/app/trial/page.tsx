@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useMemo } from 'react';
 import { TrialDetail } from '../components/TrialDetail';
 import { BackIcon, TopBar } from '../components/ui';
-import { useDataset } from '../lib/data';
+import { useDataset, useFullTrial } from '../lib/data';
 
 export default function TrialPage() {
   return <Suspense fallback={null}><TrialInner /></Suspense>;
@@ -16,6 +16,7 @@ function TrialInner() {
   const router = useRouter();
   const id = useSearchParams().get('id') || '';
   const trial = useMemo(() => trials.find(t => t.registry_id === id) || null, [trials, id]);
+  const { full, loading: rawLoading } = useFullTrial(trial);
   const drugsById = useMemo(() => new Map(drugs.map(d => [d.id, d])), [drugs]);
   const titles = useMemo(() => new Map(trials.map(t => [t.registry_id, t.title])), [trials]);
 
@@ -33,7 +34,8 @@ function TrialInner() {
       {loading && <div className="card empty">Loading trial…</div>}
       {error && <div className="card note">{error}</div>}
       {!loading && !error && !trial && <div className="card empty"><strong>Trial not found</strong>{id ? `${id} is not in the tracked dataset.` : 'No trial selected.'} <Link href="/">Browse all trials</Link></div>}
-      {trial && <TrialDetail key={trial.registry_id} trial={trial} drugsById={drugsById} titles={titles} />}
+      {trial && rawLoading && <div className="card empty">Loading trial…</div>}
+      {full && !rawLoading && <TrialDetail key={full.registry_id} trial={full} drugsById={drugsById} titles={titles} />}
       <footer className="footer">Data from public clinical trial registries: ClinicalTrials.gov, CTIS, ISRCTN, ANZCTR, IRCT and the EU Clinical Trials Register.</footer>
     </main>
   </>;

@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { DrugChips, trialHref } from './components/TrialDetail';
-import { DownloadIcon, Metric, Pager, RegistryIds, SearchIcon, StatusPill, TopBar } from './components/ui';
+import { DownloadIcon, FilterIcon, Metric, Pager, RegistryIds, SearchIcon, SkeletonRows, StatusPill, TopBar } from './components/ui';
 import { ACTIVE_STATUSES, PAGE_SIZE, TRIAL_EXPORT_HEADERS, trialExportRows, downloadCsv, fmtDate, humanize, phaseLabel, sponsorGroup, sponsorTypeLabel, registrationsOf, str, uniqueTrials, useDataset, usePersistentState } from './lib/data';
 
 export default function TrialsPage() {
@@ -21,6 +21,9 @@ export default function TrialsPage() {
   const [sponsor, setSponsor] = usePersistentState('trials.sponsor', '');
   const [drug, setDrug] = usePersistentState('trials.drug', '');
   const [page, setPage] = usePersistentState('trials.page', 0);
+  const hiddenOn = [registry, sponsorType, sponsor].filter(Boolean).length;
+  const [moreOpen, setMoreOpen] = useState(false);
+  useEffect(() => { if (hiddenOn) setMoreOpen(true); }, [hiddenOn]);
   const router = useRouter();
 
   const drugsById = useMemo(() => new Map(drugs.map(d => [d.id, d])), [drugs]);
@@ -81,8 +84,12 @@ export default function TrialsPage() {
     <TopBar active="trials" lastSync={metadata?.last_sync?.completed_at} loading={loading} error={error} />
 
     <main className="wrap">
+      <div className="page-head home-head">
+        <h2>Infertility drug trials, worldwide</h2>
+        <p>Every registered drug and biologic trial in infertility since 2015, combined across six registries, linked to the drugs and companies behind them, and updated every night.</p>
+      </div>
       <section className="metrics">
-        <Metric label="Unique trials" value={num(uniqueCount)} sub={`${trials.length} registry records · ${multiRegistry} in several registries`} />
+        <Metric label="Unique trials" value={num(uniqueCount)} sub={`${trials.length.toLocaleString('en-IN')} registry records · ${multiRegistry} in several registries`} />
         <Metric label="Industry-sponsored" value={num(industryCount)} sub={uniqueCount ? `${Math.round((industryCount / uniqueCount) * 100)}% of unique trials` : ''} />
         <Metric label="Active trials" value={num(activeCount)} sub="Recruiting, upcoming or ongoing" />
         <Metric label="Drugs profiled" value={num(drugs.length)} sub={<Link href="/changes/">See what changed in the registries →</Link>} />
@@ -94,26 +101,29 @@ export default function TrialsPage() {
 
         <div className="toolbar">
           <label className="search"><SearchIcon /><input className="field" placeholder="Search by title, trial ID, sponsor, drug or condition" value={query} onChange={e => { setQuery(e.target.value); setPage(0); }} /></label>
-          <>
+          <select className="field" value={drug} onChange={e => { setDrug(e.target.value); setPage(0); }} aria-label="Drug" style={{ maxWidth: 200 }}>
+            <option value="">All drugs</option>{drugOptions.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+          </select>
+          <select className="field" value={status} onChange={e => { setStatus(e.target.value); setPage(0); }} aria-label="Status">
+            <option value="">Any status</option>{statuses.map(s => <option key={s} value={s}>{humanize(s)}</option>)}
+          </select>
+          <select className="field" value={phase} onChange={e => { setPhase(e.target.value); setPage(0); }} aria-label="Phase">
+            <option value="">Any phase</option>{phases.map(p => <option key={p} value={p}>{phaseLabel([p])}</option>)}
+          </select>
+          <button type="button" className={`btn ghost more-filters ${moreOpen ? 'on' : ''}`} aria-expanded={moreOpen} onClick={() => setMoreOpen(o => !o)}>
+            <FilterIcon /> More filters{hiddenOn ? <span className="count-badge">{hiddenOn}</span> : null}
+          </button>
+          {moreOpen && <div className="toolbar-more">
             <select className="field" value={registry} onChange={e => { setRegistry(e.target.value); setPage(0); }} aria-label="Registry">
               <option value="">All registries</option>{registries.map(r => <option key={r} value={r}>{r}</option>)}
-            </select>
-            <select className="field" value={drug} onChange={e => { setDrug(e.target.value); setPage(0); }} aria-label="Drug" style={{ maxWidth: 200 }}>
-              <option value="">All drugs</option>{drugOptions.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
             </select>
             <select className="field" value={sponsorType} onChange={e => { setSponsorType(e.target.value); setPage(0); }} aria-label="Sponsor type">
               <option value="">All sponsor types</option><option value="industry">Industry</option><option value="academic">Academic / other</option><option value="government">Government</option>
             </select>
-            <select className="field" value={status} onChange={e => { setStatus(e.target.value); setPage(0); }} aria-label="Status">
-              <option value="">Any status</option>{statuses.map(s => <option key={s} value={s}>{humanize(s)}</option>)}
-            </select>
-            <select className="field" value={phase} onChange={e => { setPhase(e.target.value); setPage(0); }} aria-label="Phase">
-              <option value="">Any phase</option>{phases.map(p => <option key={p} value={p}>{phaseLabel([p])}</option>)}
-            </select>
-            <select className="field" value={sponsor} onChange={e => { setSponsor(e.target.value); setPage(0); }} aria-label="Sponsor" style={{ maxWidth: 200 }}>
+            <select className="field" value={sponsor} onChange={e => { setSponsor(e.target.value); setPage(0); }} aria-label="Sponsor" style={{ maxWidth: 240 }}>
               <option value="">All sponsors</option>{sponsors.map(s => <option key={s} value={s}>{s}</option>)}
             </select>
-          </>
+          </div>}
         </div>
 
         <>
@@ -130,9 +140,10 @@ export default function TrialsPage() {
             <table className="table">
               <thead><tr><th>Trial</th><th className="hide-md">Drugs</th><th className="hide-sm">Sponsor</th><th className="hide-md">Phase</th><th>Status</th><th className="hide-md">First posted</th></tr></thead>
               <tbody>
+                {loading && <SkeletonRows cols={6} />}
                 {pageRows.map(t => <tr key={t.registry_id} onClick={() => openTrial(t.registry_id)}>
                   <td style={{ minWidth: 260 }}><Link href={trialHref(t.registry_id)} className="t-title rowlink" onClick={e => e.stopPropagation()}>{t.title || 'Untitled study'}</Link><div className="t-meta">{showRecords ? <>{t.registry !== 'ClinicalTrials.gov' && <span className="tag plain" style={{ marginRight: 6 }}>{t.registry}</span>}<span className="mono">{t.registry_id}</span></> : <RegistryIds trial={t} compact />}{t.conditions.length > 0 && <> · {t.conditions.slice(0, 2).join(', ')}{t.conditions.length > 2 ? ` +${t.conditions.length - 2}` : ''}</>}</div></td>
-                  <td className="hide-md" style={{ minWidth: 150, maxWidth: 230 }}>{drugsOf(t).length ? <DrugChips ids={drugsOf(t)} drugsById={drugsById} stop /> : <span className="t-meta">—</span>}</td>
+                  <td className="hide-md" style={{ minWidth: 150, maxWidth: 230 }}>{drugsOf(t).length ? <DrugChips ids={drugsOf(t)} drugsById={drugsById} stop max={3} /> : <span className="t-meta">—</span>}</td>
                   <td className="hide-sm" style={{ minWidth: 160 }}><div>{t.sponsor || '—'}</div><div className="t-meta">{sponsorGroup(t.sponsor_type) === 'industry' ? <span className="tag">Industry</span> : sponsorTypeLabel(t.sponsor_type)}</div></td>
                   <td className="hide-md nowrap">{phaseLabel(t.phase)}</td>
                   <td><StatusPill status={t.status} /></td>

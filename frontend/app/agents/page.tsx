@@ -241,7 +241,7 @@ function NewsAgentPanel({ sync }: { sync: Sync }) {
   const news = useNews();
   const [show, setShow] = usePersistentState<'problems' | 'all'>('agents.news.show', 'problems');
   if (!news) return <section className="card agent-panel info"><div className="ap-head"><div><h3>News agent</h3>
-    <p className="t-meta">Reads the press-release and investor pages of the companies in the industry sheet and keeps the articles about our trials and drugs. Results appear after its first run.</p></div></div></section>;
+    <p className="t-meta">Reads the press-release and investor pages of the companies in the industry sheet and keeps the articles about our trials and drugs. {news === undefined ? 'Loading its last run…' : 'Results appear after its first run.'}</p></div></div></section>;
   const r = news.run;
   const withPages = news.companies.filter(c => c.status !== 'no news page');
   const level = r.failed > withPages.length / 2 ? 'fail' : r.failed || withPages.some(c => c.status === 'no articles') ? 'warn' : 'ok';

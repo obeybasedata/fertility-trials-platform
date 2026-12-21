@@ -21,10 +21,12 @@ export function trialHistoryHref(id: string): string {
   return `/trial/history/?id=${encodeURIComponent(id)}`;
 }
 
-export function DrugChips({ ids, drugsById, stop = false }: { ids: string[]; drugsById: Map<string, Drug>; stop?: boolean }) {
-  const shown = ids.filter(id => drugsById.has(id));
-  if (!shown.length) return null;
-  return <span className="drug-chips">{shown.map(id => <Link key={id} href={drugHref(id)} className="drug-chip" onClick={e => stop && e.stopPropagation()} title={`Open the ${drugsById.get(id)!.name} drug profile`}>{drugsById.get(id)!.name}</Link>)}</span>;
+export function DrugChips({ ids, drugsById, stop = false, max }: { ids: string[]; drugsById: Map<string, Drug>; stop?: boolean; max?: number }) {
+  const all = ids.filter(id => drugsById.has(id));
+  if (!all.length) return null;
+  const shown = max && all.length > max ? all.slice(0, max - 1) : all;
+  const rest = all.length - shown.length;
+  return <span className="drug-chips">{shown.map(id => <Link key={id} href={drugHref(id)} className="drug-chip" onClick={e => stop && e.stopPropagation()} title={`Open the ${drugsById.get(id)!.name} drug profile`}>{drugsById.get(id)!.name}</Link>)}{rest > 0 && <span className="drug-chip more" title={all.slice(shown.length).map(id => drugsById.get(id)!.name).join(', ')}>+{rest} more</span>}</span>;
 }
 
 function Block({ id, title, count, children }: { id: string; title: string; count?: number; children: ReactNode }) {

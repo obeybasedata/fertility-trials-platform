@@ -125,10 +125,79 @@ def summarize_article(title: str, text: str, terms: list[str] | None = None) -> 
             continue
         seen.add(key)
         picked.append((i, s))
-    return {"what": what, "points": [s for _, s in sorted(picked)]}
+    return clean_brief(title, {"what": what, "points": [s for _, s in sorted(picked)]})
 
 
 def _overlap(a: str, b: str) -> float:
     wa = set(re.findall(r"[a-z]{4,}", a.lower()))
     wb = set(re.findall(r"[a-z]{4,}", b.lower()))
     return len(wa & wb) / max(1, min(len(wa), len(wb)))
+
+
+# ---------- Clean-up of finished summaries (also applied to articles saved earlier) ----------
+# Website furniture picked up with the text of some pages.
+CHROME = re.compile(
+    r"^(?:\s*(?:skip to (?:main )?content|delay time \d+ minutes|country|back|menu|home|share|print|"
+    r"newsroom|press releases?|news|previous|next|\d+ shares|›|»|\||[-–—•·]))+\s*", re.I)
+NAV_RUN = re.compile(r"\bPrevious Previous\b.*?\bNext Next\b\s*\S.*?(?=$)|\bPrevious Previous\b|\bNext Next\b", re.I)
+BYLINE = re.compile(
+    r"^(?:(?:[A-Z][a-z]{2,8}\.?\s+\d{1,2}|\d{1,2}\s+[A-Z][a-z]{2,8}(?:\s+20\d{2})?)\s+)?(?:Written\s+)?by\s+"
+    r"[A-Z][\w.’'-]*(?:\s+[A-Z][a-z][\w.’'-]*)?(?:\s+\d{1,2}\s+[A-Z][a-z]+\s+20\d{2})?(?:\s+\d+\s+Shares)?\s*", re.I)
+SHORT_DATELINE = re.compile(
+    r"^[A-Z][A-Za-z.\- ]{1,30}(?:,\s*[A-Z][A-Za-z.]{1,12})?,\s*(?:[A-Z][a-z]{2,8}\.?\s*\d{1,2}(?:,?\s*20\d{2})?|"
+    r"\d{1,2}\s+[A-Z][a-z]{2,8}(?:\s+20\d{2})?)\s*(?:[-–—:]+\s*|…$|$)")
+PURE_DATE = re.compile(r"^(?:[A-Z][a-z]{2,8}\.?\s*\d{1,2},?\s*20\d{2}|\d{1,2}\s+[A-Z][a-z]+\s+20\d{2})\s*[-–—:]+\s*")
+NOT_A_FACT = re.compile(
+    r"use of trademarks|registered trademarks? of|important safety information|^\W*warning\b|this document is (?:prepared|for)|"
+    r"no reliance should|forward[- ]looking|skip to (?:main )?content|written by|previous previous|next next|all rights reserved", re.I)
+PERSON_LINE = re.compile(
+    r"^[A-Z][\w’'-]+(?:\s+[A-Z][\w’'.-]+){0,3},?\s+(?:M\.?D\.?|Ph\.?D\.?|HCLD|MBA|EVP|SVP|CEO|CFO|COO|Chief\b|President\b|"
+    r"Representative Director|Director\b|Head of\b)")
+
+
+def _strip_lead(text: str, title: str) -> str:
+    s = (text or "").strip()
+    for _ in range(4):
+        before = s
+        s = CHROME.sub("", s)
+        s = NAV_RUN.sub("", s).strip()
+        t = re.sub(r"\s+", " ", title or "").strip()
+        if t and len(t) > 15:
+            i = re.sub(r"\s+", " ", s).lower().find(t.lower())
+            if 0 <= i <= 300:  # the headline repeated at the top (after menus or a date)
+                flat = re.sub(r"\s+", " ", s)
+                s = flat[i + len(t):].lstrip(" ™®:-–—")
+        s = BYLINE.sub("", s).strip()
+        s = SHORT_DATELINE.sub("", s).strip()
+        s = PURE_DATE.sub("", s).strip()
+        s = re.sub(r"^[-–—:,.\s]+", "", s)
+        if s == before:
+            break
+    return s
+
+
+def _usable(s: str) -> bool:
+    words = s.split()
+    if len(words) < 6 or NOT_A_FACT.search(s):
+        return False
+    if s[0].islower():  # a line cut out of the middle of a sentence (slides, transcripts)
+        return False
+    if not re.search(r"[.!?…)\]”\"'’]\s*$", s):  # a slide line that stops mid-sentence
+        return False
+    if PERSON_LINE.match(s) and len(words) < 25:  # a name with titles, not a fact
+        return False
+    return True
+
+
+def clean_brief(title: str, brief: dict | None) -> dict:
+    """The summary without page menus, the repeated headline, bylines, datelines, name lines and legal text."""
+    brief = brief or {}
+    lines = [_strip_lead(x, title) for x in [brief.get("what") or ""] + list(brief.get("points") or [])]
+    lines = [x for x in lines if x and _usable(x)]
+    out: list[str] = []
+    for x in lines:
+        if not any(_overlap(x, y) > 0.7 for y in out):
+            out.append(x)
+    if not out:
+        return {"what": "", "points": []}
+    return {"what": out[0], "points": out[1:1 + MAX_POINTS]}

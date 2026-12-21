@@ -93,3 +93,15 @@ def test_deck_pages_count_as_read():
     st = {"status": "no articles", "pages": [{"url": "u1", "kind": "investor", "status": "empty", "error": "x", "found": 0}]}
     na._credit_deck_pages(st, {"pages": [{"url": "u1", "decks": 12}]})
     assert st["status"] == "ok" and st["pages"][0]["method"] == "slide decks" and st["pages"][0]["error"] is None
+
+
+def test_summary_clean_up():
+    from app.news_summary import clean_brief
+    title = "Granata Bio Announces Strategic Investment and Collaboration with Gedeon Richter"
+    b = clean_brief(title, {"what": f"Skip to content Back {title} May 15 Written by Sarah Faranda BOSTON, May 13, 2025 -- Granata Bio today announced a strategic partnership with Gedeon Richter.",
+                            "points": ["Frattarelli, M.D., HCLD, Medical, Practice and Laboratory Director at the Fertility Institute.",
+                                       "Use of Trademarks Prolia ® and Xgeva ® are registered trademarks of Amgen, Inc.",
+                                       "denosumab, comprising two biosimilar products referencing Prolia® and Xgeva®, in the United",
+                                       "The agreement includes an equity stake and a seat on the board of directors."]})
+    assert b["what"] == "Granata Bio today announced a strategic partnership with Gedeon Richter."
+    assert b["points"] == ["The agreement includes an equity stake and a seat on the board of directors."]

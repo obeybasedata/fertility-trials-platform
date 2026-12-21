@@ -128,7 +128,7 @@ def score_news(item: dict, trials_by_id: dict[str, dict]) -> dict:
     return {"impact": "low", "impact_reason": "Company news" + (f" mentioning {drug_txt}" if drugs else "")}
 
 
-from app.news_summary import summarize_article  # noqa: E402
+from app.news_summary import clean_brief, summarize_article  # noqa: E402
 from app import deck_reader  # noqa: E402
 from app import status_rules  # noqa: E402
 from app import translate  # noqa: E402
@@ -1444,6 +1444,8 @@ async def run_news_agent(trials: list[dict], drugs: list[dict], fetch: bool = Tr
         if not is_product_news(it.get("title", ""), classify(it.get("title", ""), ""),  # headline decides, as for new articles
                                list((it.get("drug_terms") or {}).values()), it.get("trial_how") or {}, kept_text):
             continue
+        if it.get("brief"):  # summaries saved under older clean-up rules are tidied too (news_summary.clean_brief)
+            it["brief"] = clean_brief(it.get("title", ""), it["brief"])
         it["trial_ids"] = [t for t in it.get("trial_ids", []) if t in valid_trials]
         it["related_trial_ids"] = [t for t in it.get("related_trial_ids", []) if t in valid_trials]
         it["drug_ids"] = [d for d in it.get("drug_ids", []) if d in valid_drugs]

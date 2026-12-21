@@ -78,6 +78,9 @@ def _all_history() -> list[dict]:
 
 def _write_json(path: Path, payload: object) -> None:
     path.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    if path.name == "trials.json" and isinstance(payload, list):
+        from app.site_files import write_trial_views  # the website's small trial files (site_files.py)
+        write_trial_views(payload, path.parent)
 
 
 def restore_static_state() -> None:

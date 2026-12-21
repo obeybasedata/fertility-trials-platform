@@ -40,7 +40,8 @@ export default function NewsPage() {
         <h2>News &amp; upcoming</h2>
         <p>Press releases and investor news from the companies behind the trials, kept only when they are about a trial or drug in this database, plus the dates still to come.</p>
       </div>
-      {!news && <div className="card empty">News appears after the news agent’s first run.</div>}
+      {news === undefined && <div className="card empty loading-card"><span className="spinner" />Loading news…</div>}
+      {news === null && <div className="card empty">News appears after the news agent’s first run.</div>}
       {news && <>
         <section className="metrics">
           <Metric label="Articles" value={String(news.items.length)} sub={`From ${companies.length} ${companies.length === 1 ? 'company' : 'companies'}`} />

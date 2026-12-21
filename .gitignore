@@ -14,3 +14,6 @@ frontend/.env.local
 __pycache__/
 *.py[cod]
 backend/digest_preview/
+# Made from trials.json before each website build (backend/app/site_files.py)
+frontend/public/data/trials_lite.json
+frontend/public/data/trial_raw/
