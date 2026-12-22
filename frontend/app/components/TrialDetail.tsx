@@ -51,6 +51,11 @@ export function TrialDetail({ trial, drugsById, titles }: { trial: Trial; drugsB
   const outcomes = obj(p.outcomesModule);
   const contacts = obj(p.contactsLocationsModule);
   const armsM = obj(p.armsInterventionsModule);
+  // The Drugs section lists the medicines only; how and to whom they are given is under Arms & design.
+  const DRUG_TYPES = new Set(['DRUG', 'BIOLOGICAL', 'COMBINATION_PRODUCT', 'DIETARY_SUPPLEMENT', 'GENETIC']);
+  const drugItems = arr(armsM.interventions).map((raw, i) => ({ it: obj(raw), ids: (trial.intervention_drug_ids || [])[i] || [] }))
+    .filter(({ it, ids }) => ids.length > 0 || DRUG_TYPES.has(str(it.type).toUpperCase()))
+    .filter(({ it }, k, all) => all.findIndex(x => str(x.it.name).toLowerCase() === str(it.name).toLowerCase()) === k);
   const refs = obj(p.referencesModule);
   const oversight = obj(p.oversightModule);
   const locations = arr(contacts.locations).map(obj);
@@ -76,20 +81,20 @@ export function TrialDetail({ trial, drugsById, titles }: { trial: Trial; drugsB
   const national = isNational(trial.registry);
   const nat = nationalParts(trial);
   const nav: Array<[string, string, boolean]> = national ? [
-    ['interventions', 'Medicines', true],
+    ['interventions', 'Drugs', true],
     ['sites', 'Sites', nat.sites.length > 0],
     ['results', 'Results & papers', nat.results.length > 0],
     ['record', 'Registry record', true],
     ['papers', 'Papers', Boolean(papers && papers.papers.length)],
     ['news', 'News & upcoming', hasNews],
   ] : eu ? [
-    ['interventions', 'Medicines', true],
+    ['interventions', 'Drugs', true],
     ['endpoints', 'Endpoints', Boolean(str(obj(trial.raw.overview).primaryEndPoint))],
     ['record', 'Registry record', true],
     ['papers', 'Papers', Boolean(papers && papers.papers.length)],
     ['news', 'News & upcoming', hasNews],
   ] : [
-    ['interventions', 'Drugs & interventions', true],
+    ['interventions', 'Drugs', true],
     ['design', 'Arms & design', true],
     ['eligibility', 'Eligibility', true],
     ['outcomes', 'Outcomes', true],
@@ -191,6 +196,8 @@ export function TrialDetail({ trial, drugsById, titles }: { trial: Trial; drugsB
         <span><em>Study type</em>{humanize(trial.study_type) || '—'}</span>
         {trial.country_names.length > 0 && <span><em>Countries</em>{trial.country_names.length > 3 ? `${trial.country_names.slice(0, 3).join(', ')} +${trial.country_names.length - 3}` : trial.country_names.join(', ')}</span>}
       </div>
+      {trial.conditions.length > 0 && <div className="hero-indication"><span className="hero-label">Indication</span>
+        <div className="chips">{trial.conditions.map(c => <span key={c} className="chip cond">{c.length > 120 ? c.slice(0, 120) + '…' : c}</span>)}</div></div>}
       {drugIds.length > 0 && <div className="hero-drugs"><span className="hero-label">Drugs</span><DrugChips ids={drugIds} drugsById={drugsById} /></div>}
       {summaryText && <div className="hero-summary">
         <p className={showFullSummary ? '' : 'clamp3'}>{summaryText}</p>
@@ -213,14 +220,13 @@ export function TrialDetail({ trial, drugsById, titles }: { trial: Trial; drugsB
     <div className="trial-body">
       <div className="trial-content">
         {national ? <NationalBlocks trial={trial} drugsById={drugsById} /> : eu ? <EuBlocks trial={trial} drugsById={drugsById} /> : <>
-        <Block id="interventions" title="Drugs & interventions" count={arr(armsM.interventions).length}>
-          {arr(armsM.interventions).map((raw, i) => { const it = obj(raw); const ids = (trial.intervention_drug_ids || [])[i] || []; return <div className="box" key={i}>
+        <Block id="interventions" title="Drugs" count={drugItems.length}>
+          {drugItems.length === 0 && <p className="t-meta" style={{ margin: 0 }}>No drug is named among this trial’s interventions; see Arms &amp; design.</p>}
+          <div className="drug-grid">{drugItems.map(({ it, ids }, i) => <div className="drug-card" key={i}>
             <div className="box-title">{str(it.name)} <span className="tag plain">{humanize(str(it.type))}</span></div>
             {arr(it.otherNames).length > 0 && <div className="t-meta">Also known as: {arr(it.otherNames).map(str).join(', ')}</div>}
-            {str(it.description) && <p>{cleanText(str(it.description))}</p>}
-            {arr(it.armGroupLabels).length > 0 && <div className="t-meta" style={{ marginTop: 6 }}>Given in: {arr(it.armGroupLabels).map(str).join(', ')}</div>}
-            {ids.length > 0 && <div style={{ marginTop: 8 }}><span className="t-meta" style={{ marginRight: 6 }}>Drug profile:</span><DrugChips ids={ids} drugsById={drugsById} /></div>}
-          </div>; })}
+            {ids.length > 0 && <div className="drug-card-link"><DrugChips ids={ids} drugsById={drugsById} /></div>}
+          </div>)}</div>
         </Block>
 
         <Block id="design" title="Arms & design">
@@ -327,10 +333,6 @@ export function TrialDetail({ trial, drugsById, titles }: { trial: Trial; drugsB
           <h3>Trial details</h3>
           <dl className="dl">{details.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         </section>
-        {trial.conditions.length > 0 && <section className="card aside-card">
-          <h3>Conditions</h3>
-          <div className="chips">{trial.conditions.map(c => <span key={c} className="chip">{c.length > 120 ? c.slice(0, 120) + '…' : c}</span>)}</div>
-        </section>}
         {keywords.length > 0 && <section className="card aside-card">
           <h3>Keywords</h3>
           <div className="chips">{keywords.map(k => <span key={k} className="chip">{k}</span>)}</div>
@@ -409,7 +411,7 @@ function EuBlocks({ trial, drugsById }: { trial: Trial; drugsById: Map<string, D
   });
   const isCtis = trial.registry === 'CTIS';
   return <>
-    <Block id="interventions" title="Medicines" count={trial.interventions.length}>
+    <Block id="interventions" title="Drugs" count={trial.interventions.length}>
       {trial.interventions.map((it, i) => { const ids = (trial.intervention_drug_ids || [])[i] || []; return <div className="box" key={i}>
         <div className="box-title">{str(it.name)} <span className="tag plain">Medicinal product</span></div>
         {arr(it.other_names).length > 0 && <div className="t-meta">Listed as: {arr(it.other_names).map(str).join(' · ')}</div>}
@@ -461,7 +463,7 @@ function NationalBlocks({ trial, drugsById }: { trial: Trial; drugsById: Map<str
   const sections = arr(trial.raw.sections).map(x => obj(x)).map(sec => ({ title: str(sec.title), rows: arr(sec.rows).map(r => arr(r)).filter(r => str(r[1]).trim()) })).filter(sec => sec.rows.length);
   const original = obj(trial.raw.original);
   return <>
-    <Block id="interventions" title="Medicines" count={trial.interventions.length}>
+    <Block id="interventions" title="Drugs" count={trial.interventions.length}>
       {trial.interventions.map((it, i) => { const ids = (trial.intervention_drug_ids || [])[i] || []; return <div className="box" key={i}>
         <div className="box-title">{str(it.name)} <span className="tag plain">{humanize(str(it.type))}</span></div>
         {str(it.description) && str(it.description) !== str(it.name) && <p>{str(it.description)}</p>}
