@@ -276,9 +276,8 @@ export function TrialDetail({ trial, drugsById, titles }: { trial: Trial; drugsB
         <Block id="outcomes" title="Outcomes" count={outcomeCount}>
           {(['primaryOutcomes', 'secondaryOutcomes', 'otherOutcomes'] as const).map(key => arr(outcomes[key]).length > 0 && <Sub key={key} title={key === 'primaryOutcomes' ? 'Primary outcomes' : key === 'secondaryOutcomes' ? 'Secondary outcomes' : 'Other outcomes'}>
             {arr(outcomes[key]).map((raw, i) => { const o = obj(raw); return <div className="outcome" key={i}>
-              <div className="m">{cleanText(str(o.measure))}</div>
-              {str(o.description) && <p style={{ color: '#4b5563', margin: '4px 0 0', fontSize: 13.5 }}>{cleanText(str(o.description))}</p>}
-              {str(o.timeFrame) && <div className="tf">Time frame: {str(o.timeFrame)}</div>}
+              <div className="m">{str(o.timeFrame) ? cleanText(str(o.measure)).replace(/[.;:,\s]+$/, '') : cleanText(str(o.measure))}{str(o.timeFrame) && <span className="tf-inline"> – {str(o.timeFrame)}</span>}</div>
+              {str(o.description) && <ul className="outcome-sub"><li>{cleanText(str(o.description))}</li></ul>}
             </div>; })}
           </Sub>)}
           {!outcomeCount && <div className="note">No outcome measures listed.</div>}
