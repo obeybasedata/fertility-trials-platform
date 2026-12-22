@@ -6,7 +6,9 @@
  *   objective   → Outcomes ("Study objective")
  *   design      → Arms & design ("From the study description": design, run-in, treatment, dosing, monitoring)
  *   population  → Eligibility ("Who is enrolled")
- *   drugFacts   → Drugs (mechanism, approval status and known risks of a trial drug)
+ *
+ * General statements about a trial drug (how it works, what it is approved for, its known risks) are not
+ * about this trial: they are recognised so that they are dropped, not shown (drugFacts stays empty).
  */
 export type DescFacts = { objective: string[]; design: string[]; population: string[]; drugFacts: Array<{ drug: string; text: string }> };
 
@@ -80,7 +82,7 @@ export function describeTrial(summary: string, detail: string, drugNames: string
     const hit = follow ? { name: follow } : names.find(n => n.rx.test(s));
     if (!hit || !DRUG_FACT.test(s) || ELSEWHERE.test(s) || /^(?:all |the )?(?:participants|patients|women|men|subjects|couples)\b/i.test(s) || /\b(?:in|of) \d+ (?:women|men|patients)\b/i.test(s)) return false;
     const k = s.toLowerCase().slice(0, 80);
-    if (!seen.has(k)) { seen.add(k); facts.drugFacts.push({ drug: hit.name, text: s }); }
+    seen.add(k);  // recognised and dropped: background about the drug, not about this trial
     lastDrug = hit.name;
     return true;
   };

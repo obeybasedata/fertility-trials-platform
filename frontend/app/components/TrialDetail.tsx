@@ -160,8 +160,7 @@ export function TrialDetail({ trial, drugsById, titles }: { trial: Trial; drugsB
   const descFacts = describeTrial(summaryText, detailText,
     [...drugIds.map(id => drugsById.get(id)?.name || ''), ...arr(armsM.interventions).flatMap(x => [str(obj(x).name), ...arr(obj(x).otherNames).map(str)])],
     JSON.stringify([armsM.armGroups, outcomes]));
-  const factsFor = (names: string[]) => { const set = new Set(names.map(n => n.toLowerCase())); return descFacts.drugFacts.filter(f => set.has(f.drug.toLowerCase())); };
-  const placedFacts = new Set<string>();
+
   const kpis: Array<[string, string]> = [
     ['Enrolment', national ? nat.enrolment : eu ? (str(path(trial.raw, 'overview.totalNumberEnrolled')) || '—') : enrollment.count ? `${enrollment.count}${str(enrollment.type) === 'ESTIMATED' ? ' (est.)' : ''}` : '—'],
     ['Start', eu ? fmtDate(trial.start_date) : dateWithType(statusM.startDateStruct)],
@@ -240,10 +239,7 @@ export function TrialDetail({ trial, drugsById, titles }: { trial: Trial; drugsB
             <div className="box-title">{str(it.name)} <span className="tag plain">{humanize(str(it.type))}</span></div>
             {arr(it.otherNames).length > 0 && <div className="t-meta">Also known as: {arr(it.otherNames).map(str).join(', ')}</div>}
             {ids.length > 0 && <div className="drug-card-link"><DrugChips ids={ids} drugsById={drugsById} /></div>}
-            {(() => { const fs = factsFor([str(it.name), ...arr(it.otherNames).map(str), ...ids.map(id => drugsById.get(id)?.name || '')]); fs.forEach(f => placedFacts.add(f.text));
-              return fs.length > 0 && <ul className="drug-facts">{fs.slice(0, 4).map(f => <li key={f.text}>{f.text}</li>)}</ul>; })()}
           </div>)}</div>
-          {(() => { const rest = descFacts.drugFacts.filter(f => !placedFacts.has(f.text)); return rest.length > 0 && <ul className="drug-facts loose">{rest.map(f => <li key={f.text}><strong>{f.drug}:</strong> {f.text}</li>)}</ul>; })()}
         </Block>
 
         <Block id="design" title="Arms & design">
