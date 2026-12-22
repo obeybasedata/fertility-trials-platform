@@ -10,6 +10,7 @@ import { FollowButton } from './Editing';
 import { DeckList, NewsList, UpcomingList } from './News';
 import { Criteria, ExternalIcon, Facts, StatusPill } from './ui';
 import { TrialSitesBlock } from './SitesMap';
+import { describeTrial } from '../lib/descfacts';
 
 export function trialHref(id: string, section?: string): string {
   if (section === 'history') return trialHistoryHref(id);
@@ -71,7 +72,7 @@ export function TrialDetail({ trial, drugsById, titles }: { trial: Trial; drugsB
   const trialIdSet = new Set([trial.registry_id, ...(trial.registrations || []).map(r => r.id)]);
   const [active, setActive] = useState('interventions');
   const papers = useTrialPapers(trial.group_id || trial.registry_id);
-  const [showFullSummary, setShowFullSummary] = useState(false);
+  const [showAllDesign, setShowAllDesign] = useState(false);
   const [showWhere, setShowWhere] = useState(false);
   const extraInd = trial.inclusion_indications || [];
   const [copied, setCopied] = useState(false);
@@ -155,6 +156,12 @@ export function TrialDetail({ trial, drugsById, titles }: { trial: Trial; drugsB
   const keywords = eu ? [] : arr(obj(p.conditionsModule).keywords).map(str);
   const summaryText = eu ? '' : cleanText(str(desc.briefSummary));
   const detailText = eu ? '' : cleanText(str(desc.detailedDescription));
+  // The summary and description are not shown as such: their trial facts go to the section they belong to.
+  const descFacts = describeTrial(summaryText, detailText,
+    [...drugIds.map(id => drugsById.get(id)?.name || ''), ...arr(armsM.interventions).flatMap(x => [str(obj(x).name), ...arr(obj(x).otherNames).map(str)])],
+    JSON.stringify([armsM.armGroups, outcomes]));
+  const factsFor = (names: string[]) => { const set = new Set(names.map(n => n.toLowerCase())); return descFacts.drugFacts.filter(f => set.has(f.drug.toLowerCase())); };
+  const placedFacts = new Set<string>();
   const kpis: Array<[string, string]> = [
     ['Enrolment', national ? nat.enrolment : eu ? (str(path(trial.raw, 'overview.totalNumberEnrolled')) || '—') : enrollment.count ? `${enrollment.count}${str(enrollment.type) === 'ESTIMATED' ? ' (est.)' : ''}` : '—'],
     ['Start', eu ? fmtDate(trial.start_date) : dateWithType(statusM.startDateStruct)],
@@ -211,11 +218,6 @@ export function TrialDetail({ trial, drugsById, titles }: { trial: Trial; drugsB
           <strong>{extraInd.filter(x => x.quote === q).map(x => x.term).join(', ')}:</strong> “{q}”</li>)}</ul>}
       </div>}
       {drugIds.length > 0 && <div className="hero-drugs"><span className="hero-label">Drugs</span><DrugChips ids={drugIds} drugsById={drugsById} /></div>}
-      {summaryText && <div className="hero-summary">
-        <p className={showFullSummary ? '' : 'clamp3'}>{summaryText}</p>
-        {showFullSummary && detailText && <><div className="hero-label" style={{ marginTop: 14 }}>Detailed description</div><p>{detailText}</p></>}
-        {(summaryText.length > 320 || detailText) && <button className="linklike" onClick={() => setShowFullSummary(v => !v)}>{showFullSummary ? 'Show less' : detailText ? 'Read full description' : 'Read more'}</button>}
-      </div>}
       {arr(trial.raw.translated).length > 0 && <div className="note" style={{ marginTop: 12 }}>
         Translated automatically into English from the registry’s own language ({arr(trial.raw.translated).map(str).map(f => f.replace('interventions.', 'intervention ')).join(', ')}).
         The original wording is in the registry record linked above.
@@ -238,7 +240,10 @@ export function TrialDetail({ trial, drugsById, titles }: { trial: Trial; drugsB
             <div className="box-title">{str(it.name)} <span className="tag plain">{humanize(str(it.type))}</span></div>
             {arr(it.otherNames).length > 0 && <div className="t-meta">Also known as: {arr(it.otherNames).map(str).join(', ')}</div>}
             {ids.length > 0 && <div className="drug-card-link"><DrugChips ids={ids} drugsById={drugsById} /></div>}
+            {(() => { const fs = factsFor([str(it.name), ...arr(it.otherNames).map(str), ...ids.map(id => drugsById.get(id)?.name || '')]); fs.forEach(f => placedFacts.add(f.text));
+              return fs.length > 0 && <ul className="drug-facts">{fs.slice(0, 4).map(f => <li key={f.text}>{f.text}</li>)}</ul>; })()}
           </div>)}</div>
+          {(() => { const rest = descFacts.drugFacts.filter(f => !placedFacts.has(f.text)); return rest.length > 0 && <ul className="drug-facts loose">{rest.map(f => <li key={f.text}><strong>{f.drug}:</strong> {f.text}</li>)}</ul>; })()}
         </Block>
 
         <Block id="design" title="Arms & design">
@@ -251,7 +256,7 @@ export function TrialDetail({ trial, drugsById, titles }: { trial: Trial; drugsB
           </Sub>}
           <Sub title="Study design">
             <Facts items={[
-              ['Allocation', humanize(str(path(design, 'designInfo.allocation'))) || '—'],
+              ['Allocation', str(path(design, 'designInfo.allocation')).toUpperCase() === 'NA' ? 'Not applicable (single group)' : humanize(str(path(design, 'designInfo.allocation'))) || '—'],
               ['Intervention model', humanize(str(path(design, 'designInfo.interventionModel'))) || '—'],
               ['Primary purpose', humanize(str(path(design, 'designInfo.primaryPurpose'))) || '—'],
               ['Masking', humanize(str(path(design, 'designInfo.maskingInfo.masking'))) || '—'],
@@ -260,9 +265,14 @@ export function TrialDetail({ trial, drugsById, titles }: { trial: Trial; drugsB
               ['Masking description', str(path(design, 'designInfo.maskingInfo.maskingDescription')) || '—'],
             ]} />
           </Sub>
+          {descFacts.design.length > 0 && <Sub title="From the study description">
+            <ul className="desc-facts">{(showAllDesign ? descFacts.design : descFacts.design.slice(0, 5)).map(x => <li key={x}>{x}</li>)}</ul>
+            {descFacts.design.length > 5 && <button type="button" className="linklike" onClick={() => setShowAllDesign(v => !v)}>{showAllDesign ? 'Show less' : `Show all ${descFacts.design.length}`}</button>}
+          </Sub>}
         </Block>
 
         <Block id="eligibility" title="Eligibility">
+          {descFacts.population.length > 0 && <Sub title="Who is enrolled"><ul className="desc-facts">{descFacts.population.map(x => <li key={x}>{x}</li>)}</ul></Sub>}
           <Sub title="Who can take part">
             <Facts items={[
               ['Sex', humanize(str(elig.sex)) || '—'], ['Age', [str(elig.minimumAge), str(elig.maximumAge)].filter(Boolean).join(' – ') || '—'],
@@ -274,6 +284,7 @@ export function TrialDetail({ trial, drugsById, titles }: { trial: Trial; drugsB
         </Block>
 
         <Block id="outcomes" title="Outcomes" count={outcomeCount}>
+          {descFacts.objective.length > 0 && <Sub title="Study objective">{descFacts.objective.map(x => <p key={x} className="objective">{x}</p>)}</Sub>}
           {(['primaryOutcomes', 'secondaryOutcomes', 'otherOutcomes'] as const).map(key => arr(outcomes[key]).length > 0 && <Sub key={key} title={key === 'primaryOutcomes' ? 'Primary outcomes' : key === 'secondaryOutcomes' ? 'Secondary outcomes' : 'Other outcomes'}>
             {arr(outcomes[key]).map((raw, i) => { const o = obj(raw); return <div className="outcome" key={i}>
               <div className="m">{str(o.timeFrame) ? cleanText(str(o.measure)).replace(/[.;:,\s]+$/, '') : cleanText(str(o.measure))}{str(o.timeFrame) && <span className="tf-inline"> – {str(o.timeFrame)}</span>}</div>

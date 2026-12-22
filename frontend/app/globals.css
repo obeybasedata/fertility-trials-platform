@@ -777,3 +777,11 @@ pre.code { background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 14
 .toolbar .field { min-width: 0; }
 @media (max-width: 560px) { .toolbar select.field, .toolbar-more select.field { flex: 1 1 100%; width: 100%; max-width: none !important; } .more-filters { margin-left: auto; } }
 @media (max-width: 560px) { .ind-row { flex-direction: column; gap: 6px; } .ind-row .hero-label { padding-top: 0; } .ind-row .chips { width: 100%; } }
+/* ---------- Facts taken from the study description ---------- */
+.drug-facts { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: #4b5563; display: grid; gap: 4px; }
+.drug-facts.loose { margin-top: 12px; padding: 10px 12px 10px 28px; background: #f8fafb; border: 1px solid var(--line-soft); border-radius: 8px; }
+.drug-facts strong { color: var(--text); font-weight: 600; }
+.desc-facts { margin: 0; padding-left: 20px; color: #374151; font-size: 14px; display: grid; gap: 6px; }
+.objective { margin: 0 0 6px; color: #374151; line-height: 1.55; }
+.drug-grid:has(.drug-facts) { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.drug-grid:has(> .drug-card:only-child) { grid-template-columns: 1fr; }
