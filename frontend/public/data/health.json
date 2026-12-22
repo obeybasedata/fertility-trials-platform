@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-22T15:34:54.075948+00:00",
+ "generated_at": "2026-12-22T15:51:17.800316+00:00",
  "overall": "warn",
  "summary": {
   "fail": 0,
@@ -22,7 +22,7 @@
   "drug_info.json": 0.2,
   "drugs.json": 0.94,
   "ema_medicines.json": 2.68,
-  "health.json": 0.13,
+  "health.json": 0.1,
   "history.json": 1.05,
   "metadata.json": 0.0,
   "news.json": 0.68,
@@ -31,8 +31,8 @@
   "sites.json": 0.42,
   "translation_cache.json": 0.02,
   "trial_papers.json": 0.25,
-  "trials.json": 24.3,
-  "trials_lite.json": 3.79
+  "trials.json": 24.44,
+  "trials_lite.json": 3.94
  },
  "checks": [
   {
@@ -480,7 +480,7 @@
    "group": "Storage",
    "label": "Data files within GitHub's 100 MB file limit",
    "status": "ok",
-   "value": "24.3 MB",
+   "value": "24.44 MB",
    "detail": "Largest file: trials.json. Split files by registry before any file reaches 100 MB.",
    "examples": []
   },
