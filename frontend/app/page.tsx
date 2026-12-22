@@ -63,7 +63,7 @@ export default function TrialsPage() {
       if (sponsor && t.sponsor !== sponsor) return false;
       if (drug && !drugsOf(t).includes(drug)) return false;
       if (!q) return true;
-      return [...regs.map(r => r.id), t.title, t.sponsor, ...t.conditions, ...t.interventions.map(i => str(i.name)), ...drugsOf(t).map(id => drugNames.get(id) || '')].join(' ').toLowerCase().includes(q);
+      return [...regs.map(r => r.id), t.title, t.sponsor, ...t.conditions, ...(t.inclusion_indications || []).map(x => x.term), ...t.interventions.map(i => str(i.name)), ...drugsOf(t).map(id => drugNames.get(id) || '')].join(' ').toLowerCase().includes(q);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trials, query, registry, sponsorType, status, phase, sponsor, drug, drugNames, showRecords, groupDrugs]);

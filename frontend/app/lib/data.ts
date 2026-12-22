@@ -11,6 +11,8 @@ export type Obj = Record<string, unknown>;
 export type Trial = {
   registry: string; registry_id: string; title: string; status: string;
   sponsor: string; sponsor_type: string; conditions: string[]; company_id?: string;
+  /** Indications named in the inclusion criteria beyond the registry's conditions, with the criterion that names each. */
+  inclusion_indications?: Array<{ term: string; quote: string }>;
   interventions: Array<Obj>; phase: string[]; study_type: string;
   start_date?: string | null; completion_date?: string | null;
   first_posted?: string | null; last_updated?: string | null;
@@ -458,7 +460,7 @@ export function matchesSearch(t: Trial, s: SearchSpec, drugNames: Map<string, st
   if (s.drug && !(t.drug_ids || []).includes(s.drug)) return false;
   if (s.query) {
     const q = s.query.trim().toLowerCase();
-    const text = [...regs.map(r => r.id), t.title, t.sponsor, ...t.conditions, ...t.interventions.map(i => str(i.name)), ...(t.drug_ids || []).map(id => drugNames.get(id) || '')].join(' ').toLowerCase();
+    const text = [...regs.map(r => r.id), t.title, t.sponsor, ...t.conditions, ...(t.inclusion_indications || []).map(x => x.term), ...t.interventions.map(i => str(i.name)), ...(t.drug_ids || []).map(id => drugNames.get(id) || '')].join(' ').toLowerCase();
     if (!text.includes(q)) return false;
   }
   return true;

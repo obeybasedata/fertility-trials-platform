@@ -237,6 +237,9 @@ def export_static_data(fetch_drug_info: bool = True, run: dict | list[dict] | No
         print(f"Sites could not be built: {type(exc).__name__}: {exc}")
     _write_json(PUBLIC_DATA / "abstracts.json", build_abstracts(drugs, trials, fetch=fetch_drug_info))
     _apply_news_status(trials)
+    from app.indications import inclusion_indications
+    for trial in trials:  # indications named in the inclusion criteria, beyond the registry's conditions
+        trial["inclusion_indications"] = inclusion_indications(trial)
     _write_json(PUBLIC_DATA / "trials.json", trials)
     # Drop before/after snapshots (keeps the file small) and nightly "updates" in which nothing a reader
     # cares about changed: only real modifications are published.

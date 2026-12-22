@@ -72,6 +72,8 @@ export function TrialDetail({ trial, drugsById, titles }: { trial: Trial; drugsB
   const [active, setActive] = useState('interventions');
   const papers = useTrialPapers(trial.group_id || trial.registry_id);
   const [showFullSummary, setShowFullSummary] = useState(false);
+  const [showWhere, setShowWhere] = useState(false);
+  const extraInd = trial.inclusion_indications || [];
   const [copied, setCopied] = useState(false);
 
   const dateWithType = (s: unknown) => { const o = obj(s); const d = fmtDate(str(o.date)); return d === '—' ? '—' : `${d}${str(o.type) === 'ESTIMATED' ? ' (est.)' : ''}`; };
@@ -196,8 +198,18 @@ export function TrialDetail({ trial, drugsById, titles }: { trial: Trial; drugsB
         <span><em>Study type</em>{humanize(trial.study_type) || '—'}</span>
         {trial.country_names.length > 0 && <span><em>Countries</em>{trial.country_names.length > 3 ? `${trial.country_names.slice(0, 3).join(', ')} +${trial.country_names.length - 3}` : trial.country_names.join(', ')}</span>}
       </div>
-      {trial.conditions.length > 0 && <div className="hero-indication"><span className="hero-label">Indication</span>
-        <div className="chips">{trial.conditions.map(c => <span key={c} className="chip cond">{c.length > 120 ? c.slice(0, 120) + '…' : c}</span>)}</div></div>}
+      {(trial.conditions.length > 0 || extraInd.length > 0) && <div className="hero-indication">
+        <div className="ind-row"><span className="hero-label">Indication</span>
+          <div className="chips">{trial.conditions.map(c => <span key={c} className="chip cond">{c.length > 120 ? c.slice(0, 120) + '…' : c}</span>)}
+            {trial.conditions.length === 0 && <span className="t-meta">Not given by the registry</span>}</div></div>
+        {extraInd.length > 0 && <div className="ind-row">
+          <span className="hero-label" title="Named in the trial's inclusion criteria, not in the registry's condition field">From inclusion criteria</span>
+          <div className="chips">{extraInd.map(x => <span key={x.term} className="chip cond-inc" title={`Inclusion criterion: “${x.quote}”`}>{x.term}</span>)}
+            <button type="button" className="linklike ind-toggle" onClick={() => setShowWhere(v => !v)}>{showWhere ? 'Hide' : 'Show where'}</button></div>
+        </div>}
+        {showWhere && extraInd.length > 0 && <ul className="ind-quotes">{[...new Set(extraInd.map(x => x.quote))].map(q => <li key={q}>
+          <strong>{extraInd.filter(x => x.quote === q).map(x => x.term).join(', ')}:</strong> “{q}”</li>)}</ul>}
+      </div>}
       {drugIds.length > 0 && <div className="hero-drugs"><span className="hero-label">Drugs</span><DrugChips ids={drugIds} drugsById={drugsById} /></div>}
       {summaryText && <div className="hero-summary">
         <p className={showFullSummary ? '' : 'clamp3'}>{summaryText}</p>

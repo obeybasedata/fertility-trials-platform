@@ -463,9 +463,14 @@ a.reg-chip:hover { border-color: var(--accent); color: var(--accent); text-decor
 .hero-meta em { display: block; font-style: normal; font-size: 11px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 2px; }
 .hero-label { font-size: 11px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-right: 10px; }
 .hero-drugs { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
-.hero-indication { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 6px 10px; margin-top: 16px; padding: 12px 14px; background: #f6f8fb; border: 1px solid var(--line); border-radius: 10px; }
-.hero-indication .hero-label { padding-top: 4px; }
-.hero-indication .chips { flex: 1; }
+.hero-indication { margin-top: 16px; padding: 12px 14px; background: #f6f8fb; border: 1px solid var(--line); border-radius: 10px; display: grid; gap: 8px; }
+.ind-row { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 6px 10px; }
+.ind-row .hero-label { padding-top: 4px; min-width: 92px; }
+.chip.cond-inc { background: #fff; border: 1px dashed #9fc7c1; color: #0f5f58; font-weight: 550; cursor: help; }
+.ind-toggle { font-size: 12.5px; margin-left: 4px; }
+.ind-quotes { margin: 2px 0 0; padding: 10px 12px 10px 28px; background: #fff; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
+.ind-quotes strong { color: var(--text); font-weight: 600; }
+.ind-row .chips { flex: 1; align-items: center; }
 .chip.cond { background: #fff; border-color: #d7dde5; color: var(--text); font-weight: 550; }
 .drug-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
 .drug-card { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--surface); }
@@ -768,3 +773,4 @@ pre.code { background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 14
 .drug-chip.more:hover { background: var(--bg); border-color: var(--line); color: var(--muted); }
 .toolbar .field { min-width: 0; }
 @media (max-width: 560px) { .toolbar select.field, .toolbar-more select.field { flex: 1 1 100%; width: 100%; max-width: none !important; } .more-filters { margin-left: auto; } }
+@media (max-width: 560px) { .ind-row { flex-direction: column; gap: 6px; } .ind-row .hero-label { padding-top: 0; } .ind-row .chips { width: 100%; } }
