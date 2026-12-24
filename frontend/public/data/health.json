@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-23T00:03:56.503448+00:00",
+ "generated_at": "2026-12-23T23:58:48.690500+00:00",
  "overall": "warn",
  "summary": {
   "fail": 0,
@@ -10,9 +10,9 @@
  "counts": {
   "trials": 1853,
   "unique_trials": 1768,
-  "history": 1871,
+  "history": 1872,
   "drugs": 187,
-  "updates": 18
+  "updates": 19
  },
  "file_sizes_mb": {
   "abstract_book_extracts.json": 0.0,
@@ -22,16 +22,16 @@
   "drug_info.json": 0.2,
   "drugs.json": 0.94,
   "ema_medicines.json": 2.68,
-  "health.json": 0.1,
-  "history.json": 1.06,
+  "health.json": 0.13,
+  "history.json": 1.07,
   "metadata.json": 0.0,
-  "news.json": 0.68,
+  "news.json": 0.7,
   "orange_book.json": 0.48,
   "publications.json": 0.18,
   "sites.json": 0.42,
   "translation_cache.json": 0.02,
   "trial_papers.json": 0.25,
-  "trials.json": 24.44,
+  "trials.json": 24.45,
   "trials_lite.json": 3.94
  },
  "checks": [
@@ -480,7 +480,7 @@
    "group": "Storage",
    "label": "Data files within GitHub's 100 MB file limit",
    "status": "ok",
-   "value": "24.44 MB",
+   "value": "24.45 MB",
    "detail": "Largest file: trials.json. Split files by registry before any file reaches 100 MB.",
    "examples": []
   },
@@ -581,15 +581,15 @@
     "registry": "ClinicalTrials.gov",
     "status": "ok",
     "summary": "Reachable and parsing correctly",
-    "checked_at": "2026-12-22T23:28:13.386950+00:00",
-    "duration_ms": 147,
+    "checked_at": "2026-12-23T23:25:01.450313+00:00",
+    "duration_ms": 120,
     "steps": [
      {
       "name": "Reach ClinicalTrials.gov API",
       "kind": "reach",
       "ok": true,
       "detail": "HTTP 200, 11402 matching studies",
-      "ms": 147
+      "ms": 120
      },
      {
       "name": "Response format",
@@ -610,18 +610,18 @@
    "last_run": {
     "registry": "ClinicalTrials.gov",
     "trigger_type": "schedule",
-    "started_at": "2026-12-22T23:28:18.669704+00:00",
-    "completed_at": "2026-12-22T23:29:48.917722+00:00",
+    "started_at": "2026-12-23T23:25:06.386735+00:00",
+    "completed_at": "2026-12-23T23:27:07.200908+00:00",
     "found": 1056,
     "saved": 1056,
     "new": 0,
-    "updated": 1,
-    "duration_s": 90.2,
+    "updated": 0,
+    "duration_s": 120.8,
     "error": null,
     "warnings": [],
-    "batch": "2026-12-22T23:28:13.224461+00:00",
-    "search_s": 87.9,
-    "unchanged": 1055,
+    "batch": "2026-12-23T23:25:01.304050+00:00",
+    "search_s": 119.3,
+    "unchanged": 1056,
     "screening": {
      "examined": 17366,
      "kept": 1056,
@@ -838,15 +838,15 @@
     "registry": "CTIS",
     "status": "ok",
     "summary": "Reachable and parsing correctly",
-    "checked_at": "2026-12-22T23:28:15.336024+00:00",
-    "duration_ms": 2084,
+    "checked_at": "2026-12-23T23:25:02.586065+00:00",
+    "duration_ms": 1236,
     "steps": [
      {
       "name": "Reach CTIS search API",
       "kind": "reach",
       "ok": true,
       "detail": "HTTP 200, 52 matching trials",
-      "ms": 1742
+      "ms": 992
      },
      {
       "name": "Search response format",
@@ -860,32 +860,32 @@
       "kind": "parse",
       "ok": true,
       "detail": "Trial record retrieved (76 KB)",
-      "ms": 329
+      "ms": 236
      },
      {
       "name": "Parse a sample trial",
       "kind": "parse",
       "ok": true,
       "detail": "Parsed 'Shortened Uterine TRAnsplantation from Deceased Do' — Tacrolimus Monohydrate, Authorised",
-      "ms": 13
+      "ms": 8
      }
     ]
    },
    "last_run": {
     "registry": "CTIS",
     "trigger_type": "schedule",
-    "started_at": "2026-12-22T23:29:48.917744+00:00",
-    "completed_at": "2026-12-22T23:30:19.499046+00:00",
+    "started_at": "2026-12-23T23:27:07.200938+00:00",
+    "completed_at": "2026-12-23T23:27:30.026462+00:00",
     "found": 61,
     "saved": 61,
     "new": 0,
-    "updated": 0,
-    "duration_s": 30.6,
+    "updated": 1,
+    "duration_s": 22.8,
     "error": null,
     "warnings": [],
-    "batch": "2026-12-22T23:28:13.224461+00:00",
-    "search_s": 30.4,
-    "unchanged": 61,
+    "batch": "2026-12-23T23:25:01.304050+00:00",
+    "search_s": 22.6,
+    "unchanged": 60,
     "screening": {
      "examined": 94,
      "kept": 61,
@@ -1011,53 +1011,53 @@
     "registry": "EudraCT",
     "status": "ok",
     "summary": "Reachable and parsing correctly",
-    "checked_at": "2026-12-22T23:28:18.669434+00:00",
-    "duration_ms": 5417,
+    "checked_at": "2026-12-23T23:25:06.385710+00:00",
+    "duration_ms": 5035,
     "steps": [
      {
       "name": "Reach EU Clinical Trials Register",
       "kind": "reach",
       "ok": true,
       "detail": "HTTP 200",
-      "ms": 3886
+      "ms": 3785
      },
      {
       "name": "Search page format",
       "kind": "parse",
       "ok": true,
       "detail": "Search page OK (20 trials on page 1)",
-      "ms": 9
+      "ms": 17
      },
      {
       "name": "Open a protocol page",
       "kind": "parse",
       "ok": true,
       "detail": "Protocol page retrieved (2015-000655-24/DK)",
-      "ms": 1514
+      "ms": 1217
      },
      {
       "name": "Parse a sample trial",
       "kind": "parse",
       "ok": true,
       "detail": "Parsed 'Denosumab and male infertility: a prospective inte' — rigshospitalet, PHASE1, PHASE2",
-      "ms": 8
+      "ms": 16
      }
     ]
    },
    "last_run": {
     "registry": "EudraCT",
     "trigger_type": "schedule",
-    "started_at": "2026-12-22T23:30:19.499065+00:00",
-    "completed_at": "2026-12-22T23:47:21.237644+00:00",
+    "started_at": "2026-12-23T23:27:30.026480+00:00",
+    "completed_at": "2026-12-23T23:43:07.639131+00:00",
     "found": 114,
     "saved": 114,
     "new": 0,
     "updated": 0,
-    "duration_s": 1021.7,
+    "duration_s": 937.6,
     "error": null,
     "warnings": [],
-    "batch": "2026-12-22T23:28:13.224461+00:00",
-    "search_s": 1021.6,
+    "batch": "2026-12-23T23:25:01.304050+00:00",
+    "search_s": 937.4,
     "unchanged": 114,
     "screening": {
      "examined": 870,
@@ -1192,39 +1192,39 @@
     "registry": "ISRCTN",
     "status": "ok",
     "summary": "Reachable and parsing correctly",
-    "checked_at": "2026-12-22T23:28:13.755759+00:00",
-    "duration_ms": 503,
+    "checked_at": "2026-12-23T23:25:01.687917+00:00",
+    "duration_ms": 337,
     "steps": [
      {
       "name": "Reach ISRCTN API",
       "kind": "reach",
       "ok": true,
       "detail": "HTTP 200, 166 matching trials",
-      "ms": 501
+      "ms": 333
      },
      {
       "name": "Parse a sample trial",
       "kind": "parse",
       "ok": true,
       "detail": "Parsed ISRCTN11934398",
-      "ms": 2
+      "ms": 4
      }
     ]
    },
    "last_run": {
     "registry": "ISRCTN",
     "trigger_type": "schedule",
-    "started_at": "2026-12-22T23:47:21.237782+00:00",
-    "completed_at": "2026-12-22T23:47:41.578733+00:00",
+    "started_at": "2026-12-23T23:43:07.639368+00:00",
+    "completed_at": "2026-12-23T23:43:26.077837+00:00",
     "found": 9,
     "saved": 9,
     "new": 0,
     "updated": 0,
-    "duration_s": 20.3,
+    "duration_s": 18.4,
     "error": null,
     "warnings": [],
-    "batch": "2026-12-22T23:28:13.224461+00:00",
-    "search_s": 20.3,
+    "batch": "2026-12-23T23:25:01.304050+00:00",
+    "search_s": 18.4,
     "unchanged": 9,
     "screening": {
      "examined": 132,
@@ -1376,39 +1376,39 @@
     "registry": "IRCT",
     "status": "ok",
     "summary": "Reachable and parsing correctly",
-    "checked_at": "2026-12-22T23:28:16.719298+00:00",
-    "duration_ms": 3466,
+    "checked_at": "2026-12-23T23:25:04.358338+00:00",
+    "duration_ms": 3006,
     "steps": [
      {
       "name": "Reach IRCT search",
       "kind": "reach",
       "ok": true,
       "detail": "HTTP 200, results listed",
-      "ms": 3088
+      "ms": 2675
      },
      {
       "name": "Parse a sample trial",
       "kind": "parse",
       "ok": true,
       "detail": "Parsed IRCT2013063011653N2",
-      "ms": 378
+      "ms": 331
      }
     ]
    },
    "last_run": {
     "registry": "IRCT",
     "trigger_type": "schedule",
-    "started_at": "2026-12-22T23:47:41.578835+00:00",
-    "completed_at": "2026-12-23T00:03:47.302224+00:00",
+    "started_at": "2026-12-23T23:43:26.078023+00:00",
+    "completed_at": "2026-12-23T23:58:33.444872+00:00",
     "found": 613,
     "saved": 613,
     "new": 0,
     "updated": 0,
-    "duration_s": 965.7,
+    "duration_s": 907.4,
     "error": null,
     "warnings": [],
-    "batch": "2026-12-22T23:28:13.224461+00:00",
-    "search_s": 965.5,
+    "batch": "2026-12-23T23:25:01.304050+00:00",
+    "search_s": 906.9,
     "unchanged": 613,
     "screening": {
      "examined": 2460,
@@ -1595,33 +1595,33 @@
     "registry": "ANZCTR",
     "status": "ok",
     "summary": "Reachable and parsing correctly",
-    "checked_at": "2026-12-22T23:28:13.590643+00:00",
-    "duration_ms": 338,
+    "checked_at": "2026-12-23T23:25:01.749462+00:00",
+    "duration_ms": 397,
     "steps": [
      {
       "name": "Reach ANZCTR search form",
       "kind": "reach",
       "ok": true,
       "detail": "HTTP 200, search form available",
-      "ms": 338
+      "ms": 397
      }
     ]
    },
    "last_run": {
     "registry": "ANZCTR",
     "trigger_type": "schedule",
-    "started_at": "2026-12-23T00:03:47.302372+00:00",
-    "completed_at": "2026-12-23T00:03:48.098361+00:00",
+    "started_at": "2026-12-23T23:58:33.445099+00:00",
+    "completed_at": "2026-12-23T23:58:34.878606+00:00",
     "found": 0,
     "saved": 0,
     "new": 0,
     "updated": 0,
-    "duration_s": 0.8,
+    "duration_s": 1.4,
     "error": null,
     "warnings": [
      "Blocked: ANZCTR refuses automated requests (HTTP 403 at the download step, from its own error page). The same search works in a browser, so the registry is turning away automated visitors. Checked again every night; ANZCTR (info@anzctr.org.au) can supply data on request."
     ],
-    "batch": "2026-12-22T23:28:13.224461+00:00",
+    "batch": "2026-12-23T23:25:01.304050+00:00",
     "unavailable": "Blocked: ANZCTR refuses automated requests (HTTP 403 at the download step, from its own error page). The same search works in a browser, so the registry is turning away automated visitors. Checked again every night; ANZCTR (info@anzctr.org.au) can supply data on request.",
     "screening": {
      "examined": 0,
@@ -1650,23 +1650,23 @@
     "registry": "ChiCTR",
     "status": "blocked",
     "summary": "Not collected automatically (see the reason on the Agents page)",
-    "checked_at": "2026-12-22T23:28:15.091930+00:00",
-    "duration_ms": 1839,
+    "checked_at": "2026-12-23T23:25:03.680135+00:00",
+    "duration_ms": 2328,
     "steps": [
      {
       "name": "Check ChiCTR",
       "kind": "reach",
       "ok": true,
       "detail": "HTTP 405",
-      "ms": 1839
+      "ms": 2328
      }
     ]
    },
    "last_run": {
     "registry": "ChiCTR",
     "trigger_type": "schedule",
-    "started_at": "2026-12-23T00:03:48.098484+00:00",
-    "completed_at": "2026-12-23T00:03:48.116445+00:00",
+    "started_at": "2026-12-23T23:58:34.878791+00:00",
+    "completed_at": "2026-12-23T23:58:34.900446+00:00",
     "found": 0,
     "saved": 0,
     "new": 0,
@@ -1676,7 +1676,7 @@
     "warnings": [
      "Blocked: ChiCTR's firewall (Alibaba Cloud WAF) rejects automated requests. Collection starts once ChiCTR grants data access."
     ],
-    "batch": "2026-12-22T23:28:13.224461+00:00",
+    "batch": "2026-12-23T23:25:01.304050+00:00",
     "search_s": 0.0,
     "unchanged": 0,
     "unavailable": "Blocked: ChiCTR's firewall (Alibaba Cloud WAF) rejects automated requests. Collection starts once ChiCTR grants data access.",
@@ -1707,23 +1707,23 @@
     "registry": "CTRI",
     "status": "blocked",
     "summary": "Not collected automatically (see the reason on the Agents page)",
-    "checked_at": "2026-12-22T23:28:14.677526+00:00",
-    "duration_ms": 1425,
+    "checked_at": "2026-12-23T23:25:02.703250+00:00",
+    "duration_ms": 1351,
     "steps": [
      {
       "name": "Check CTRI",
       "kind": "reach",
       "ok": true,
       "detail": "HTTP 200",
-      "ms": 1425
+      "ms": 1351
      }
     ]
    },
    "last_run": {
     "registry": "CTRI",
     "trigger_type": "schedule",
-    "started_at": "2026-12-23T00:03:48.116538+00:00",
-    "completed_at": "2026-12-23T00:03:48.117204+00:00",
+    "started_at": "2026-12-23T23:58:34.900610+00:00",
+    "completed_at": "2026-12-23T23:58:34.901705+00:00",
     "found": 0,
     "saved": 0,
     "new": 0,
@@ -1733,7 +1733,7 @@
     "warnings": [
      "Blocked: every CTRI search needs a captcha, and trial pages open only from a search. Collection starts once ICMR/CTRI grants data access."
     ],
-    "batch": "2026-12-22T23:28:13.224461+00:00",
+    "batch": "2026-12-23T23:25:01.304050+00:00",
     "search_s": 0.0,
     "unchanged": 0,
     "unavailable": "Blocked: every CTRI search needs a captcha, and trial pages open only from a search. Collection starts once ICMR/CTRI grants data access.",
@@ -1764,23 +1764,23 @@
     "registry": "jRCT",
     "status": "blocked",
     "summary": "Not collected automatically (see the reason on the Agents page)",
-    "checked_at": "2026-12-22T23:28:13.481134+00:00",
-    "duration_ms": 228,
+    "checked_at": "2026-12-23T23:25:01.570939+00:00",
+    "duration_ms": 218,
     "steps": [
      {
       "name": "Check jRCT",
       "kind": "reach",
       "ok": true,
       "detail": "HTTP 503",
-      "ms": 228
+      "ms": 218
      }
     ]
    },
    "last_run": {
     "registry": "jRCT",
     "trigger_type": "schedule",
-    "started_at": "2026-12-23T00:03:48.117301+00:00",
-    "completed_at": "2026-12-23T00:03:48.118045+00:00",
+    "started_at": "2026-12-23T23:58:34.901825+00:00",
+    "completed_at": "2026-12-23T23:58:34.902785+00:00",
     "found": 0,
     "saved": 0,
     "new": 0,
@@ -1790,7 +1790,7 @@
     "warnings": [
      "Offline: Japan's ministry shut jRCT down on 4 Dec 2026 after unauthorised access. Checked again every night."
     ],
-    "batch": "2026-12-22T23:28:13.224461+00:00",
+    "batch": "2026-12-23T23:25:01.304050+00:00",
     "search_s": 0.0,
     "unchanged": 0,
     "unavailable": "Offline: Japan's ministry shut jRCT down on 4 Dec 2026 after unauthorised access. Checked again every night.",
@@ -1810,8 +1810,8 @@
   {
    "registry": "jRCT",
    "trigger_type": "schedule",
-   "started_at": "2026-12-23T00:03:48.117301+00:00",
-   "completed_at": "2026-12-23T00:03:48.118045+00:00",
+   "started_at": "2026-12-23T23:58:34.901825+00:00",
+   "completed_at": "2026-12-23T23:58:34.902785+00:00",
    "found": 0,
    "saved": 0,
    "new": 0,
@@ -1821,7 +1821,7 @@
    "warnings": [
     "Offline: Japan's ministry shut jRCT down on 4 Dec 2026 after unauthorised access. Checked again every night."
    ],
-   "batch": "2026-12-22T23:28:13.224461+00:00",
+   "batch": "2026-12-23T23:25:01.304050+00:00",
    "search_s": 0.0,
    "unchanged": 0,
    "unavailable": "Offline: Japan's ministry shut jRCT down on 4 Dec 2026 after unauthorised access. Checked again every night.",
@@ -1836,8 +1836,8 @@
   {
    "registry": "CTRI",
    "trigger_type": "schedule",
-   "started_at": "2026-12-23T00:03:48.116538+00:00",
-   "completed_at": "2026-12-23T00:03:48.117204+00:00",
+   "started_at": "2026-12-23T23:58:34.900610+00:00",
+   "completed_at": "2026-12-23T23:58:34.901705+00:00",
    "found": 0,
    "saved": 0,
    "new": 0,
@@ -1847,7 +1847,7 @@
    "warnings": [
     "Blocked: every CTRI search needs a captcha, and trial pages open only from a search. Collection starts once ICMR/CTRI grants data access."
    ],
-   "batch": "2026-12-22T23:28:13.224461+00:00",
+   "batch": "2026-12-23T23:25:01.304050+00:00",
    "search_s": 0.0,
    "unchanged": 0,
    "unavailable": "Blocked: every CTRI search needs a captcha, and trial pages open only from a search. Collection starts once ICMR/CTRI grants data access.",
@@ -1862,8 +1862,8 @@
   {
    "registry": "ChiCTR",
    "trigger_type": "schedule",
-   "started_at": "2026-12-23T00:03:48.098484+00:00",
-   "completed_at": "2026-12-23T00:03:48.116445+00:00",
+   "started_at": "2026-12-23T23:58:34.878791+00:00",
+   "completed_at": "2026-12-23T23:58:34.900446+00:00",
    "found": 0,
    "saved": 0,
    "new": 0,
@@ -1873,7 +1873,7 @@
    "warnings": [
     "Blocked: ChiCTR's firewall (Alibaba Cloud WAF) rejects automated requests. Collection starts once ChiCTR grants data access."
    ],
-   "batch": "2026-12-22T23:28:13.224461+00:00",
+   "batch": "2026-12-23T23:25:01.304050+00:00",
    "search_s": 0.0,
    "unchanged": 0,
    "unavailable": "Blocked: ChiCTR's firewall (Alibaba Cloud WAF) rejects automated requests. Collection starts once ChiCTR grants data access.",
@@ -1888,18 +1888,18 @@
   {
    "registry": "ANZCTR",
    "trigger_type": "schedule",
-   "started_at": "2026-12-23T00:03:47.302372+00:00",
-   "completed_at": "2026-12-23T00:03:48.098361+00:00",
+   "started_at": "2026-12-23T23:58:33.445099+00:00",
+   "completed_at": "2026-12-23T23:58:34.878606+00:00",
    "found": 0,
    "saved": 0,
    "new": 0,
    "updated": 0,
-   "duration_s": 0.8,
+   "duration_s": 1.4,
    "error": null,
    "warnings": [
     "Blocked: ANZCTR refuses automated requests (HTTP 403 at the download step, from its own error page). The same search works in a browser, so the registry is turning away automated visitors. Checked again every night; ANZCTR (info@anzctr.org.au) can supply data on request."
    ],
-   "batch": "2026-12-22T23:28:13.224461+00:00",
+   "batch": "2026-12-23T23:25:01.304050+00:00",
    "unavailable": "Blocked: ANZCTR refuses automated requests (HTTP 403 at the download step, from its own error page). The same search works in a browser, so the registry is turning away automated visitors. Checked again every night; ANZCTR (info@anzctr.org.au) can supply data on request.",
    "screening": {
     "examined": 0,
@@ -1912,17 +1912,17 @@
   {
    "registry": "IRCT",
    "trigger_type": "schedule",
-   "started_at": "2026-12-22T23:47:41.578835+00:00",
-   "completed_at": "2026-12-23T00:03:47.302224+00:00",
+   "started_at": "2026-12-23T23:43:26.078023+00:00",
+   "completed_at": "2026-12-23T23:58:33.444872+00:00",
    "found": 613,
    "saved": 613,
    "new": 0,
    "updated": 0,
-   "duration_s": 965.7,
+   "duration_s": 907.4,
    "error": null,
    "warnings": [],
-   "batch": "2026-12-22T23:28:13.224461+00:00",
-   "search_s": 965.5,
+   "batch": "2026-12-23T23:25:01.304050+00:00",
+   "search_s": 906.9,
    "unchanged": 613,
    "screening": {
     "examined": 2460,
@@ -2036,17 +2036,17 @@
   {
    "registry": "ISRCTN",
    "trigger_type": "schedule",
-   "started_at": "2026-12-22T23:47:21.237782+00:00",
-   "completed_at": "2026-12-22T23:47:41.578733+00:00",
+   "started_at": "2026-12-23T23:43:07.639368+00:00",
+   "completed_at": "2026-12-23T23:43:26.077837+00:00",
    "found": 9,
    "saved": 9,
    "new": 0,
    "updated": 0,
-   "duration_s": 20.3,
+   "duration_s": 18.4,
    "error": null,
    "warnings": [],
-   "batch": "2026-12-22T23:28:13.224461+00:00",
-   "search_s": 20.3,
+   "batch": "2026-12-23T23:25:01.304050+00:00",
+   "search_s": 18.4,
    "unchanged": 9,
    "screening": {
     "examined": 132,
@@ -2127,17 +2127,17 @@
   {
    "registry": "EudraCT",
    "trigger_type": "schedule",
-   "started_at": "2026-12-22T23:30:19.499065+00:00",
-   "completed_at": "2026-12-22T23:47:21.237644+00:00",
+   "started_at": "2026-12-23T23:27:30.026480+00:00",
+   "completed_at": "2026-12-23T23:43:07.639131+00:00",
    "found": 114,
    "saved": 114,
    "new": 0,
    "updated": 0,
-   "duration_s": 1021.7,
+   "duration_s": 937.6,
    "error": null,
    "warnings": [],
-   "batch": "2026-12-22T23:28:13.224461+00:00",
-   "search_s": 1021.6,
+   "batch": "2026-12-23T23:25:01.304050+00:00",
+   "search_s": 937.4,
    "unchanged": 114,
    "screening": {
     "examined": 870,
@@ -2201,18 +2201,18 @@
   {
    "registry": "CTIS",
    "trigger_type": "schedule",
-   "started_at": "2026-12-22T23:29:48.917744+00:00",
-   "completed_at": "2026-12-22T23:30:19.499046+00:00",
+   "started_at": "2026-12-23T23:27:07.200938+00:00",
+   "completed_at": "2026-12-23T23:27:30.026462+00:00",
    "found": 61,
    "saved": 61,
    "new": 0,
-   "updated": 0,
-   "duration_s": 30.6,
+   "updated": 1,
+   "duration_s": 22.8,
    "error": null,
    "warnings": [],
-   "batch": "2026-12-22T23:28:13.224461+00:00",
-   "search_s": 30.4,
-   "unchanged": 61,
+   "batch": "2026-12-23T23:25:01.304050+00:00",
+   "search_s": 22.6,
+   "unchanged": 60,
    "screening": {
     "examined": 94,
     "kept": 61,
@@ -2267,18 +2267,18 @@
   {
    "registry": "ClinicalTrials.gov",
    "trigger_type": "schedule",
-   "started_at": "2026-12-22T23:28:18.669704+00:00",
-   "completed_at": "2026-12-22T23:29:48.917722+00:00",
+   "started_at": "2026-12-23T23:25:06.386735+00:00",
+   "completed_at": "2026-12-23T23:27:07.200908+00:00",
    "found": 1056,
    "saved": 1056,
    "new": 0,
-   "updated": 1,
-   "duration_s": 90.2,
+   "updated": 0,
+   "duration_s": 120.8,
    "error": null,
    "warnings": [],
-   "batch": "2026-12-22T23:28:13.224461+00:00",
-   "search_s": 87.9,
-   "unchanged": 1055,
+   "batch": "2026-12-23T23:25:01.304050+00:00",
+   "search_s": 119.3,
+   "unchanged": 1056,
    "screening": {
     "examined": 17366,
     "kept": 1056,
@@ -2417,6 +2417,233 @@
        "Lab study: hyaluronic acid concentration in the embryo transfer medium; no drug given to patients."
       ]
      ]
+    }
+   },
+   "removed": 0
+  },
+  {
+   "registry": "jRCT",
+   "trigger_type": "schedule",
+   "started_at": "2026-12-23T00:03:48.117301+00:00",
+   "completed_at": "2026-12-23T00:03:48.118045+00:00",
+   "found": 0,
+   "saved": 0,
+   "new": 0,
+   "updated": 0,
+   "duration_s": 0.0,
+   "error": null,
+   "warnings": [
+    "Offline: Japan's ministry shut jRCT down on 4 Dec 2026 after unauthorised access. Checked again every night."
+   ],
+   "batch": "2026-12-22T23:28:13.224461+00:00",
+   "search_s": 0.0,
+   "unchanged": 0,
+   "unavailable": "Offline: Japan's ministry shut jRCT down on 4 Dec 2026 after unauthorised access. Checked again every night.",
+   "screening": {
+    "examined": 0,
+    "kept": 0,
+    "rejected": {}
+   },
+   "removed": 0
+  },
+  {
+   "registry": "CTRI",
+   "trigger_type": "schedule",
+   "started_at": "2026-12-23T00:03:48.116538+00:00",
+   "completed_at": "2026-12-23T00:03:48.117204+00:00",
+   "found": 0,
+   "saved": 0,
+   "new": 0,
+   "updated": 0,
+   "duration_s": 0.0,
+   "error": null,
+   "warnings": [
+    "Blocked: every CTRI search needs a captcha, and trial pages open only from a search. Collection starts once ICMR/CTRI grants data access."
+   ],
+   "batch": "2026-12-22T23:28:13.224461+00:00",
+   "search_s": 0.0,
+   "unchanged": 0,
+   "unavailable": "Blocked: every CTRI search needs a captcha, and trial pages open only from a search. Collection starts once ICMR/CTRI grants data access.",
+   "screening": {
+    "examined": 0,
+    "kept": 0,
+    "rejected": {}
+   },
+   "removed": 0
+  },
+  {
+   "registry": "ChiCTR",
+   "trigger_type": "schedule",
+   "started_at": "2026-12-23T00:03:48.098484+00:00",
+   "completed_at": "2026-12-23T00:03:48.116445+00:00",
+   "found": 0,
+   "saved": 0,
+   "new": 0,
+   "updated": 0,
+   "duration_s": 0.0,
+   "error": null,
+   "warnings": [
+    "Blocked: ChiCTR's firewall (Alibaba Cloud WAF) rejects automated requests. Collection starts once ChiCTR grants data access."
+   ],
+   "batch": "2026-12-22T23:28:13.224461+00:00",
+   "search_s": 0.0,
+   "unchanged": 0,
+   "unavailable": "Blocked: ChiCTR's firewall (Alibaba Cloud WAF) rejects automated requests. Collection starts once ChiCTR grants data access.",
+   "screening": {
+    "examined": 0,
+    "kept": 0,
+    "rejected": {}
+   },
+   "removed": 0
+  },
+  {
+   "registry": "ANZCTR",
+   "trigger_type": "schedule",
+   "started_at": "2026-12-23T00:03:47.302372+00:00",
+   "completed_at": "2026-12-23T00:03:48.098361+00:00",
+   "found": 0,
+   "saved": 0,
+   "new": 0,
+   "updated": 0,
+   "duration_s": 0.8,
+   "error": null,
+   "warnings": [
+    "Blocked: ANZCTR refuses automated requests (HTTP 403 at the download step, from its own error page). The same search works in a browser, so the registry is turning away automated visitors. Checked again every night; ANZCTR (info@anzctr.org.au) can supply data on request."
+   ],
+   "batch": "2026-12-22T23:28:13.224461+00:00",
+   "unavailable": "Blocked: ANZCTR refuses automated requests (HTTP 403 at the download step, from its own error page). The same search works in a browser, so the registry is turning away automated visitors. Checked again every night; ANZCTR (info@anzctr.org.au) can supply data on request.",
+   "screening": {
+    "examined": 0,
+    "kept": 0,
+    "rejected": {}
+   },
+   "removed": 0
+  },
+  {
+   "registry": "IRCT",
+   "trigger_type": "schedule",
+   "started_at": "2026-12-22T23:47:41.578835+00:00",
+   "completed_at": "2026-12-23T00:03:47.302224+00:00",
+   "found": 613,
+   "saved": 613,
+   "new": 0,
+   "updated": 0,
+   "duration_s": 965.7,
+   "error": null,
+   "warnings": [],
+   "batch": "2026-12-22T23:28:13.224461+00:00",
+   "search_s": 965.5,
+   "unchanged": 613,
+   "screening": {
+    "examined": 2460,
+    "kept": 613,
+    "rejected": {
+     "not_fertility": 1441,
+     "no_drug_type": 395,
+     "no_real_drug": 11
+    }
+   },
+   "removed": 0
+  },
+  {
+   "registry": "ISRCTN",
+   "trigger_type": "schedule",
+   "started_at": "2026-12-22T23:47:21.237782+00:00",
+   "completed_at": "2026-12-22T23:47:41.578733+00:00",
+   "found": 9,
+   "saved": 9,
+   "new": 0,
+   "updated": 0,
+   "duration_s": 20.3,
+   "error": null,
+   "warnings": [],
+   "batch": "2026-12-22T23:28:13.224461+00:00",
+   "search_s": 20.3,
+   "unchanged": 9,
+   "screening": {
+    "examined": 132,
+    "kept": 9,
+    "rejected": {
+     "not_fertility": 63,
+     "no_drug_type": 60
+    }
+   },
+   "removed": 0
+  },
+  {
+   "registry": "EudraCT",
+   "trigger_type": "schedule",
+   "started_at": "2026-12-22T23:30:19.499065+00:00",
+   "completed_at": "2026-12-22T23:47:21.237644+00:00",
+   "found": 114,
+   "saved": 114,
+   "new": 0,
+   "updated": 0,
+   "duration_s": 1021.7,
+   "error": null,
+   "warnings": [],
+   "batch": "2026-12-22T23:28:13.224461+00:00",
+   "search_s": 1021.6,
+   "unchanged": 114,
+   "screening": {
+    "examined": 870,
+    "kept": 114,
+    "rejected": {
+     "not_fertility": 754,
+     "no_real_drug": 1,
+     "excluded": 1
+    }
+   },
+   "removed": 0
+  },
+  {
+   "registry": "CTIS",
+   "trigger_type": "schedule",
+   "started_at": "2026-12-22T23:29:48.917744+00:00",
+   "completed_at": "2026-12-22T23:30:19.499046+00:00",
+   "found": 61,
+   "saved": 61,
+   "new": 0,
+   "updated": 0,
+   "duration_s": 30.6,
+   "error": null,
+   "warnings": [],
+   "batch": "2026-12-22T23:28:13.224461+00:00",
+   "search_s": 30.4,
+   "unchanged": 61,
+   "screening": {
+    "examined": 94,
+    "kept": 61,
+    "rejected": {
+     "not_fertility": 32,
+     "excluded": 1
+    }
+   },
+   "removed": 0
+  },
+  {
+   "registry": "ClinicalTrials.gov",
+   "trigger_type": "schedule",
+   "started_at": "2026-12-22T23:28:18.669704+00:00",
+   "completed_at": "2026-12-22T23:29:48.917722+00:00",
+   "found": 1056,
+   "saved": 1056,
+   "new": 0,
+   "updated": 1,
+   "duration_s": 90.2,
+   "error": null,
+   "warnings": [],
+   "batch": "2026-12-22T23:28:13.224461+00:00",
+   "search_s": 87.9,
+   "unchanged": 1055,
+   "screening": {
+    "examined": 17366,
+    "kept": 1056,
+    "rejected": {
+     "not_fertility": 13984,
+     "no_drug_type": 2257,
+     "no_real_drug": 60,
+     "excluded": 9
     }
    },
    "removed": 0
@@ -4910,132 +5137,6 @@
    "error": null,
    "warnings": [],
    "batch": "2026-12-09T18:00:39.591436+00:00"
-  },
-  {
-   "registry": "ClinicalTrials.gov",
-   "trigger_type": "push",
-   "started_at": "2026-12-09T18:00:44.784862+00:00",
-   "completed_at": "2026-12-09T18:01:57.935615+00:00",
-   "found": 1054,
-   "saved": 1054,
-   "new": 327,
-   "updated": 0,
-   "duration_s": 73.2,
-   "error": null,
-   "warnings": [],
-   "batch": "2026-12-09T18:00:39.591436+00:00"
-  },
-  {
-   "registry": "EudraCT",
-   "trigger_type": "push",
-   "started_at": "2026-12-09T17:18:44.530193+00:00",
-   "completed_at": "2026-12-09T17:27:03.710287+00:00",
-   "found": 84,
-   "saved": 84,
-   "new": 0,
-   "updated": 0,
-   "duration_s": 499.2,
-   "error": null,
-   "warnings": [],
-   "batch": "2026-12-09T17:18:06.180106+00:00"
-  },
-  {
-   "registry": "CTIS",
-   "trigger_type": "push",
-   "started_at": "2026-12-09T17:18:33.703664+00:00",
-   "completed_at": "2026-12-09T17:18:44.530173+00:00",
-   "found": 52,
-   "saved": 52,
-   "new": 0,
-   "updated": 0,
-   "duration_s": 10.8,
-   "error": null,
-   "warnings": [],
-   "batch": "2026-12-09T17:18:06.180106+00:00"
-  },
-  {
-   "registry": "ClinicalTrials.gov",
-   "trigger_type": "push",
-   "started_at": "2026-12-09T17:18:11.372680+00:00",
-   "completed_at": "2026-12-09T17:18:33.703639+00:00",
-   "found": 727,
-   "saved": 727,
-   "new": 0,
-   "updated": 0,
-   "duration_s": 22.3,
-   "error": null,
-   "warnings": [],
-   "batch": "2026-12-09T17:18:06.180106+00:00"
-  },
-  {
-   "registry": "EudraCT",
-   "trigger_type": "push",
-   "started_at": "2026-12-09T15:22:36.013105+00:00",
-   "completed_at": "2026-12-09T15:30:56.566673+00:00",
-   "found": 83,
-   "saved": 83,
-   "new": 0,
-   "updated": 0,
-   "duration_s": 500.6,
-   "error": null,
-   "warnings": [],
-   "batch": "2026-12-09T15:21:55.950597+00:00"
-  },
-  {
-   "registry": "CTIS",
-   "trigger_type": "push",
-   "started_at": "2026-12-09T15:22:25.766712+00:00",
-   "completed_at": "2026-12-09T15:22:36.013085+00:00",
-   "found": 52,
-   "saved": 52,
-   "new": 0,
-   "updated": 0,
-   "duration_s": 10.2,
-   "error": null,
-   "warnings": [],
-   "batch": "2026-12-09T15:21:55.950597+00:00"
-  },
-  {
-   "registry": "ClinicalTrials.gov",
-   "trigger_type": "push",
-   "started_at": "2026-12-09T15:22:01.306300+00:00",
-   "completed_at": "2026-12-09T15:22:25.766690+00:00",
-   "found": 727,
-   "saved": 727,
-   "new": 0,
-   "updated": 0,
-   "duration_s": 24.5,
-   "error": null,
-   "warnings": [],
-   "batch": "2026-12-09T15:21:55.950597+00:00"
-  },
-  {
-   "registry": "EudraCT",
-   "trigger_type": "push",
-   "started_at": "2026-12-09T14:31:18.028783+00:00",
-   "completed_at": "2026-12-09T14:40:11.049256+00:00",
-   "found": 84,
-   "saved": 84,
-   "new": 0,
-   "updated": 0,
-   "duration_s": 533.0,
-   "error": null,
-   "warnings": [],
-   "batch": "2026-12-09T14:30:35.410977+00:00"
-  },
-  {
-   "registry": "CTIS",
-   "trigger_type": "push",
-   "started_at": "2026-12-09T14:31:05.305794+00:00",
-   "completed_at": "2026-12-09T14:31:18.028736+00:00",
-   "found": 52,
-   "saved": 52,
-   "new": 0,
-   "updated": 0,
-   "duration_s": 12.7,
-   "error": null,
-   "warnings": [],
-   "batch": "2026-12-09T14:30:35.410977+00:00"
   }
  ]
 }
