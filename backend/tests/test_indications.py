@@ -34,3 +34,21 @@ def test_listed_indications_for_ivf():
     t = ctgov("Inclusion Criteria:\n* Indication for IVF (tubal factor, male factor, low ovarian reserve, endometriosis, unexplained infertility)")
     assert set(terms(t)) == {"Tubal factor infertility", "Male factor infertility", "Diminished ovarian reserve", "Endometriosis",
                              "Unexplained infertility"}
+
+
+def test_safety_check_of_another_disease_is_not_fertility():
+    from app.relevance import fertility_relevance
+    filgotinib = {"title": "Study to Evaluate the Effect of Filgotinib on Semen Parameters in Adult Males With Active Inflammatory Diseases",
+                  "conditions": ["Rheumatoid Arthritis", "Psoriatic Arthritis"], "raw": {}}
+    ok, why = fertility_relevance(filgotinib)
+    assert not ok and "safety check" in why
+    protect = {"title": "Evaluation of Metformin Effect on the Fertility of Women Treated With 131I for Thyroid Cancer",
+               "conditions": ["Thyroid Cancer"], "raw": {}}
+    assert fertility_relevance(protect)[0]
+    ivf_step = {"title": "Controlled Ovarian Stimulation in Newly Diagnosed Breast Cancer Patients", "conditions": ["Breast Neoplasm Malignant Female"], "raw": {}}
+    assert fertility_relevance(ivf_step)[0]
+
+
+def test_ivm_meaning_ivermectin_is_not_fertility():
+    from app.relevance import fertility_relevance
+    assert not fertility_relevance({"title": "IVM Alone vs ALB + IVM Against Onchocerciasis", "conditions": ["Onchocerciasis"], "raw": {}})[0]

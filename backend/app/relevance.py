@@ -53,6 +53,9 @@ OFF_TOPIC = [
     "virus", "viral", "vaccine", "covid", "sars-cov", "hiv", "hepatitis", "fertility-sparing", "fertility sparing",
     "carcinoma", "neoadjuvant", "cervical cancer", "endometrial cancer", "atypical hyperplasia", "sarcoma", "melanoma", "lymphoma", "leukemia", "leukaemia", "stem cell transplant",
     "hematopoietic", "macular",
+    # other diseases that turned up only through a fertility word ("IVM" is also ivermectin)
+    "traumatic brain injury", "onchocerciasis", "ivermectin", "functional dyspepsia", "dyspepsia", "functional constipation",
+    "cell-free fetal dna", "cell free fetal dna", "prenatal screening",
 ] + list(ACRONYM_CLASHES)
 
 SHORT = {"ivf", "icsi", "iui", "ivm", "fet", "cos", "coh", "hiv"}
@@ -148,6 +151,43 @@ def _terms(regex: re.Pattern, text: str) -> set[str]:
     return {m.group(0).lower() for m in regex.finditer(text)}
 
 
+# A trial of another disease that measures sperm, semen or ovarian reserve only to check a drug's safety
+# (filgotinib in arthritis, atrasentan in kidney disease, thalidomide in Crohn's disease) is not a fertility
+# trial. It is recognised by conditions with no reproductive word in them and no aim to treat, protect or
+# preserve fertility in its title or summary.
+REPRODUCTIVE_CONDITION = re.compile(
+    r"fertil|sterility|pcos|pco\b|polycystic|ovar|sperm|semen|zoosperm|embryo|oocyte|\begg|implantation|endometri|ovulat|"
+    r"hypogonad|luteal|\bivf\b|\bicsi\b|\biui\b|\bfet\b|\bart\b|pregnan|varicocele|uter|adenomyosis|asherman|gonad|\bpoi\b|"
+    r"\bpof\b|follic|reproduct|miscarriage|\brif\b|\brpl\b|assisted|ohss|hyperstimulation|testic|androgen|testosterone|"
+    r"oligo|astheno|terato|hcg|gonadotrop|menstru|amenorrh|prolactin|azoo|blastocyst|cryopreserv|oocyte don|egg don|"
+    r"klinefelter|turner|hysteroscop|hysterosalping|vasectomy|genital|genitourinary|thin endometrium|poor respon", re.I)
+FERTILITY_AIM = re.compile(
+    r"\b(?:preserv\w*|protect\w*|restor\w*|improv\w*|enhanc\w*|increas\w*|boost\w*|optimi[sz]\w*|rescue|treat(?:ment|ing)?|"
+    r"therap\w*|promot\w*|prevent\w*|reduc\w*|support\w*|stimulat\w*|induc\w*|trigger\w*|achiev\w*)\b[^.]{0,60}"
+    r"\b(?:fertility|infertil\w*|subfertil\w*|pregnan\w*|ovarian (?:reserve|function|response)|sperm\w*|semen|spermatogenesis|"
+    r"ovulation|live birth|conception|oocyte\w*|embryo\w*|gonad\w*)", re.I)
+
+
+FERTILITY_STEP = re.compile(r"embryo|\bFET\b|\bIVF\b|\bICSI\b|oocyte|egg retrieval|ovum pick|ovarian stimulation|controlled ovarian|"
+                            r"blastocyst|euploid|h[iy]s?t\w{0,4}roscop|hysterosalping|insemination|\bIUI\b|luteal", re.I)
+CANCER_PROTECTION = re.compile(r"\b(?:treated with|undergoing|receiving|after|before|during)\s+(?:\w+\s+){0,2}"
+                               r"(?:131I|I-131|radio-?iodine|radioactive iodine|chemotherap\w*|radiotherap\w*|gonadotoxic)", re.I)
+
+
+def _safety_check_only(trial: dict) -> bool:
+    conditions = " | ".join(str(c) for c in trial.get("conditions") or [])
+    if not conditions.strip() or REPRODUCTIVE_CONDITION.search(conditions):
+        return False
+    title = str(trial.get("title") or "")
+    if FERTILITY_STEP.search(title) or CANCER_PROTECTION.search(title):
+        return False  # an IVF step, or a drug given to protect fertility during cancer treatment
+    if re.search(r"obes|overweight", conditions, re.I) and re.search(r"fertil|pregnan|concei", title, re.I):
+        return False  # weight-related treatment aimed at conceiving
+    desc = ((trial.get("raw") or {}).get("protocolSection") or {}).get("descriptionModule") or {}
+    text = f"{trial.get('title') or ''}. {desc.get('briefSummary') or ''}"
+    return not FERTILITY_AIM.search(text)
+
+
 def fertility_relevance(trial: dict) -> tuple[bool, str]:
     primary, rest = _sections(trial)
     rest_body, _, inclusion = rest.partition("[INCLUSION]")
@@ -164,6 +204,8 @@ def fertility_relevance(trial: dict) -> tuple[bool, str]:
     if off:
         return False, f"about {off[0]}, not fertility treatment"
     if p_ctx:
+        if _safety_check_only(trial):
+            return False, f"{sorted(p_ctx)[0]} is measured only as a safety check in another disease"
         return True, f"title/conditions are about {sorted(p_ctx)[0]}"
     r_ctx = _terms(TEXT_RE, rest_body)
     i_kw = _terms(KEYWORD_RE, inclusion)
