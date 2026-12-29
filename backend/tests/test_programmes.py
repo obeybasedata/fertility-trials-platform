@@ -71,3 +71,20 @@ def test_drug_only_news_needs_fertility_wording():
     assert not _fertility_near_drug("Q3 2026 results slides", "Dexamethasone sales grew 4% in the quarter.", ["dexamethasone"])
     assert _fertility_near_drug("Agreement for Ganirelix", "The company, focused on infertility, will promote Ganirelix to fertility clinics.", ["Ganirelix"])
     assert _fertility_near_drug("J.P. Morgan presentation", "Pipeline update.", ["SHR7280"])
+
+
+def test_guideline_and_literature_articles_are_not_programmes():
+    blog = ("Subclinical hypothyroidism and fertility before pregnancy. The study detected no statistically significant difference in live births. "
+            "Randomized trials have yet to establish whether starting LT4 before conception improves live birth rates in women with persistent mild SCH. "
+            "ASRM Practice Committee. Fertil Steril. 2024;121(5):765-782. Walter et al. Hum Fertil 2026. https://doi.org/10.1177/1050725626")
+    assert mentions_from_text("Lo.Li. Pharma", blog, {"url": "u", "title": "Subclinical hypothyroidism and fertility", "date": "2026-12-12"}, matchers()) == []
+    # saved mentions from such an article are dropped at the next publish
+    saved = [{"id": "p-x", "company": "Lo.Li. Pharma", "name": "Undisclosed class – Lo.Li. Pharma", "undisclosed": True, "mentions": [
+        {"text": "The study detected no statistically significant difference in live births.", "url": "u", "drug_ids": [], "trial_ids": [], "results": True},
+        {"text": "Randomized trials have yet to establish whether starting LT4 before conception improves live birth rates.", "url": "u", "drug_ids": [], "trial_ids": []}]}]
+    assert build(saved, [], trials=[], drugs=[]) == []
+
+
+def test_unnamed_programme_needs_the_company():
+    text = "A Phase 2 trial in women undergoing IVF showed a higher clinical pregnancy rate."
+    assert mentions_from_text("Acme", text, {"url": "u", "title": "t", "date": None}, matchers()) == []

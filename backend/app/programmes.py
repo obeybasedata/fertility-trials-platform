@@ -34,7 +34,7 @@ FERTILITY = re.compile(
 DEVELOPMENT = re.compile(
     r"\b(phase\s*(?:1/2|2/3|1b/2a|2a/b|1b|2a|2b|3b|[123]|i{1,3}|iv)\b|first[- ]in[- ]human|proof[- ]of[- ]concept|pivotal|"
     r"first (?:patient|participant|subject)s?|enrol\w*|enroll\w*|randomi[sz]ed|dosed|topline|top-line|readout|"
-    r"clinical (?:trial|study|program\w*|development)|\bIND\b|\bCTA\b|investigational new drug|trial (?:initiat\w*|start\w*)|"
+    r"clinical (?:trial|study|program\w*)|(?:advanc\w*|progress\w*|enter\w*|mov\w* into) (?:the |its |our )?clinical development|\bIND\b|\bCTA\b|investigational new drug|trial (?:initiat\w*|start\w*)|"
     r"(?:study|trial) (?:met|showed|demonstrated|achieved|completed)|interim analysis|(?:the|this|our|its) (?:\w+ )?(?:study|trial)\b|"
     r"\bscreening (?:finished|complete\w*))", re.I)
 NOT_FERTILITY = re.compile(r"\b(contracepti\w*|menopaus(?!al gonadotrop)\w*|hot flash\w*|osteoporosis|oncology|tumou?r|cancer|carcinoma|"
@@ -48,8 +48,25 @@ RESULTS = re.compile(
 FUTURE = re.compile(r"\b(will|expected|expects|plans?|planned|anticipat\w*|intends?|aims? to|to (?:start|begin|initiate)|"
                     r"designed to|to evaluate|to assess|is evaluating|are evaluating)\b", re.I)
 # Not facts about the programme: quotes, boilerplate, meeting logistics.
-NOISE = re.compile(r"[“\"].{25,}[”\"]|\b(said|says|commented|added)\b|^about (?:the |our )?[A-Z]|\bbooth\b|\bwebinar\b|"
+# quotations: a quoted passage, or a piece of one (an opening or closing mark left over); not ("ReproNovo")
+NOISE = re.compile(r"[“\"][^”\"]{20,}[”\"]|^[^“\"]*[”]|[“][^”]*$|^[^\"]*\"[^\"]*$|\b(?:said|says|shares|shared|explains|explained|notes|noted|adds)\s+(?:Dr|Prof|Mr|Ms|Mrs)\b|\b(said|says|commented|added)\b|^about (?:the |our )?[A-Z]|\bbooth\b|\bwebinar\b|"
                    r"\bforward[- ]looking\b|\bregistered trademark|\bsymposium\b|\bjoin us\b", re.I)
+# A literature or guideline article (a company blog reviewing others' studies): its citations give it away.
+CITATION = re.compile(r"\bet al\b|doi\.org/|\b(?:19|20)\d{2};\s*\d+\s*(?:\(\d+\))?\s*:\s*\d+|practice committee|\bguidelines?\b|"
+                      r"\bmeta-analys[ie]s\b|systematic review|\bcohort study\b|\bretrospective (?:study|analysis)\b", re.I)
+REVIEW_ARTICLE_CITES = 2
+# Sentences about other people's research, not the company's programme.
+OTHERS_RESEARCH = re.compile(r"\b(?:the|this|that|a|one) (?:\w+ )?(?:study|studies|trial|trials|analysis|review|cohort) (?:detected|found|reported|"
+                             r"observed|showed|suggest\w*)|\b(?:randomi[sz]ed )?(?:trials|studies) (?:have|has) (?:yet|not|shown|suggested|found)|"
+                             r"\bevidence (?:suggests|shows|is)|\bit (?:is|remains) (?:unclear|unknown)|\bguidelines?\b|\bet al\b|doi\.org", re.I)
+
+
+def _own_work(s: str, company: str) -> bool:
+    """The sentence says the work is the company's: its name, "we/our", "the company", "its"."""
+    first = re.escape(re.split(r"[\s.,(]", company.strip())[0])
+    return bool(re.search(rf"\b(?:{first}|we|our|the company|the company[’']s|its)\b", s, re.I))
+
+
 # A named product: "for Fertilo, the company's lead program", "Fertilo™", "GB-hMG".
 PRODUCT = re.compile(r"\b(?:for|of|with|called|named)\s+([A-Z][\w-]{2,20})(?:™|®)?,?\s+(?:the|a|an|its|our)\s+(?:company[’']s\s+)?"
                      r"(?:lead\s+|investigational\s+|novel\s+|first\s+)?(?:program\w*|product|candidate|therap\w*|drug|asset|compound)|"
@@ -150,6 +167,8 @@ def mentions_from_text(company: str, text: str, source: dict, m: dict) -> list[d
     """The development sentences of one article or deck; `source`: {url, title, date, kind, page?}.
     `m` is the news agent's matchers (drug name patterns, trial index, trial names)."""
     from app.news_summary import _strip_lead  # datelines and bylines at the start of a sentence
+    if source.get("kind") not in ("presentation", "report") and len(CITATION.findall(text or "")) >= REVIEW_ARTICLE_CITES:
+        return []  # a review of guidelines and published studies, not news of the company's own programmes
     found: list[dict] = []
     seen: set[str] = set()
     sentences = [_strip_lead(x, "") for x in _sentences(text or "")]  # datelines and bylines only (the headline stays)
@@ -198,7 +217,8 @@ def mentions_from_text(company: str, text: str, source: dict, m: dict) -> list[d
     for i, s in enumerate(sentences):
         # A development sentence right after a kept one continues it ("The company plans a Phase 3 trial in 2027.")
         follows = i == last_kept + 1 and not slides
-        if not s or len(s) > 900 or not (FERTILITY.search(s) or follows) or not DEVELOPMENT.search(s) or NOT_FERTILITY.search(s) or NOISE.search(s):
+        if not s or len(s) > 900 or not (FERTILITY.search(s) or follows) or not DEVELOPMENT.search(s) or NOT_FERTILITY.search(s) or NOISE.search(s) \
+                or OTHERS_RESEARCH.search(s):
             continue
         last_kept = i
         key = s.lower()[:100]
@@ -242,6 +262,8 @@ def mentions_from_text(company: str, text: str, source: dict, m: dict) -> list[d
         if name == lead_here and not drug_ids:
             drug_ids = sorted(set(lead_drugs))
         own = code_drug.get(_norm(name)) or (sorted(set(lead_drugs))[0] if name == lead_here and len(set(lead_drugs)) == 1 else None)
+        if name.startswith("Undisclosed") and not (_own_work(s, company) or follows or slides):  # a deck is the company's own
+            continue  # an unnamed programme counts only when the sentence says it is the company's own work
         if not name.startswith("Undisclosed") and name not in named:
             named.append(name)
         if own:  # the programme's own drug, and only the trials that test it
@@ -320,10 +342,29 @@ def build(previous: list[dict], mentions: list[dict], trials: list[dict], drugs:
                             big["mentions"].append(x)
                     del progs[small["id"]]
                     break
+    # An "Undisclosed" mention that names one of the company's named programmes belongs to it.
+    for p in list(progs.values()):
+        if not p["name"].startswith("Undisclosed"):
+            continue
+        named_progs = [q for q in progs.values() if q["company"] == p["company"] and not q["name"].startswith("Undisclosed")]
+        keep = []
+        for x in p["mentions"]:
+            home = next((q for q in named_progs if re.search(r"(?<![\w-])" + re.escape(q["name"]) + r"(?![\w-])", x.get("text") or "", re.I)), None)
+            if not home and len(named_progs) == 1 and x.get("phase"):  # the company's only named programme, in the same phase
+                if any(y.get("phase") == x["phase"] for y in named_progs[0]["mentions"]):
+                    home = named_progs[0]
+            (home["mentions"] if home else keep).append(x)
+        p["mentions"] = keep
     out = []
     for p in progs.values():
         ms = []
         for x in p["mentions"]:
+            if OTHERS_RESEARCH.search(x.get("text") or "") or CITATION.search(x.get("text") or "") or NOISE.search(x.get("text") or "") \
+                    or not DEVELOPMENT.search(x.get("text") or ""):
+                continue  # saved under older rules: someone else's study or a guideline, not the company's programme
+            if p["name"].startswith("Undisclosed") and x.get("kind") not in ("presentation", "report") \
+                    and not _own_work(x.get("text") or "", p["company"]):
+                continue
             x = {**x, "drug_ids": [d for d in x.get("drug_ids", []) if d in valid_drugs],
                  "trial_ids": sorted({alias.get(t, t) for t in x.get("trial_ids", []) if alias.get(t, t) in valid_trials})}
             ms.append(x)
