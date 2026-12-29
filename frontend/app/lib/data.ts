@@ -354,7 +354,23 @@ export type NewsRun = { started_at: string; completed_at: string; duration_s: nu
 /** A line from an investor presentation that names a tracked drug or trial (slide number + the deck's link). */
 export type DeckFact = { page: number; text: string; drug_ids: string[]; trial_ids: string[]; related_trial_ids: string[]; phase?: string; upcoming?: NewsUpcoming[] };
 export type Deck = { id: string; company: string; title: string; kind?: 'presentation' | 'report'; url: string; date: string | null; pages: number; image_pages: number; drug_ids: string[]; trial_ids: string[]; facts: DeckFact[]; read_at: string };
-export type NewsData = { generated_at: string; run: NewsRun; runs: NewsRun[]; companies: NewsCompany[]; items: NewsItem[]; registry_upcoming: RegistryMilestone[]; decks?: Deck[] };
+export type NewsData = { generated_at: string; run: NewsRun; runs: NewsRun[]; companies: NewsCompany[]; items: NewsItem[]; registry_upcoming: RegistryMilestone[]; decks?: Deck[]; programmes?: Programme[] };
+
+/** One sentence from a company press release or investor deck about a fertility development programme. */
+export type ProgrammeMention = { text: string; url: string; title: string; date: string | null; kind: string; page?: number;
+  phase: string | null; milestone: string | null; results: boolean; drug_ids: string[]; trial_ids: string[]; codes: string[]; indications: string[] };
+/** A fertility development programme as companies report it (backend/app/programmes.py), registered or not. */
+export type Programme = { id: string; company: string; name: string; undisclosed: boolean; drug_ids: string[]; drug_names: string[];
+  registered_trial_ids: string[]; phase: string | null; indications: string[];
+  latest: { date: string | null; milestone: string | null; text: string; url: string; title: string; kind: string };
+  milestone: { date: string | null; milestone: string; url: string; title: string } | null; unregistered_results: number; mentions: ProgrammeMention[] };
+
+/** A drug's clinical results that companies reported without naming a registered trial. */
+export function unregisteredResultsFor(news: NewsData | null | undefined, drugId: string) {
+  return (news?.programmes || []).flatMap(p => p.mentions.filter(m => m.results && !m.trial_ids.length && m.drug_ids.includes(drugId))
+    .map(m => ({ ...m, company: p.company, programme: p.name, programmeId: p.id })))
+    .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+}
 
 /** The news file: undefined while it loads, null when it has not been published. */
 export function useNews(): NewsData | null | undefined {

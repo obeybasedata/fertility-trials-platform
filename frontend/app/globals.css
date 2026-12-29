@@ -781,3 +781,21 @@ pre.code { background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 14
 .desc-facts { margin: 0; padding-left: 20px; color: #374151; font-size: 14px; display: grid; gap: 6px; }
 .objective { margin: 0 0 6px; color: #374151; line-height: 1.55; }
 .drug-grid:has(> .drug-card:only-child) { grid-template-columns: 1fr; }
+/* ---------- Company-reported programmes ---------- */
+.tag.warn-soft { background: #fff4e5; color: #9a5b00; }
+.unreg-list { display: grid; gap: 12px; }
+.unreg-row { border: 1px solid var(--line); border-left: 3px solid #f0b357; border-radius: 10px; padding: 12px 14px; background: var(--surface); }
+.unreg-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.unreg-row p { margin: 6px 0; color: #374151; font-size: 14px; line-height: 1.5; }
+.prog-table td { vertical-align: top; }
+.prog-table .tag { margin-left: 6px; }
+.reg-yes { display: inline-flex; flex-direction: column; gap: 2px; }
+.prog-detail { background: #f8fafb; }
+.prog-detail ul { margin: 4px 0; padding-left: 18px; display: grid; gap: 10px; }
+.prog-line { color: #374151; font-size: 13.5px; line-height: 1.5; }
+.prog-line .tag { margin: 0 6px 0 0; }
+.view-switch { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; padding: 3px; background: var(--surface); gap: 2px; }
+.view-switch button { border: 0; background: none; padding: 6px 12px; border-radius: 8px; font-weight: 550; color: var(--muted); cursor: pointer; }
+.view-switch button.on { background: var(--accent-soft); color: var(--accent); }
+.prog-intro { margin: 0 0 12px; color: var(--muted); font-size: 13.5px; }
+.prog-table th { text-align: left; }

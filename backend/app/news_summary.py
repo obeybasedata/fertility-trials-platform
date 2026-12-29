@@ -175,7 +175,7 @@ SHORT_DATELINE = re.compile(
     r"^[A-Z][A-Za-z.\- ]{1,30}(?:,\s*[A-Z][A-Za-z.]{1,12})?,\s*(?:[A-Z][a-z]{2,8}\.?\s*\d{1,2}(?:,?\s*20\d{2})?|"
     r"\d{1,2}\s+[A-Z][a-z]{2,8}(?:\s+20\d{2})?)\s*(?:[-–—:]+\s*|…$|$)")
 # "PARSIPPANY, N.J., Dec. 15, 2026 (GLOBE NEWSWIRE) --", "Saint-Prex, Switzerland – 10 March 2026 –"
-LONG_DATELINE = re.compile(r"^[A-Z][^!?]{0,60}?,[^!?]{0,40}?\b(?:19|20)\d{2}\b\s*(?:\([^)]{2,40}\))?\s*(?:[-–—]{1,2}|/)\s*")
+LONG_DATELINE = re.compile(r"^[A-Z][^!?]{0,60}?,[^!?]{0,40}?\b(?:19|20)\d{2}\b\s*(?:\([^)]{2,40}\))?\s*(?:[-–—]{1,2}|/|:)\s*")
 PURE_DATE = re.compile(r"^(?:[A-Z][a-z]{2,8}\.?\s*\d{1,2},?\s*20\d{2}|\d{1,2}\s+[A-Z][a-z]+\s+20\d{2})\s*[-–—:]+\s*")
 NOT_A_FACT = re.compile(
     r"use of trademarks|registered trademarks? of|important safety information|^\W*warning\b|this document is (?:prepared|for)|"

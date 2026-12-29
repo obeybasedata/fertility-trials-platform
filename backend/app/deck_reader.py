@@ -24,7 +24,7 @@ from urllib.parse import urljoin, urlparse
 import httpx
 from bs4 import BeautifulSoup
 
-DECK_RULES_VERSION = 3           # raise when the extraction rules change: decks are then read again
+DECK_RULES_VERSION = 4           # 4: decks are also read for company-reported programmes (programmes.py); raise when the extraction rules change: decks are then read again
 MAX_DECKS_PER_COMPANY = 3        # new decks read per company per night (newest first)
 KEEP_DECKS_PER_COMPANY = 6       # decks kept on the site per company (newest)
 MAX_PDF_BYTES = 40 * 1024 * 1024  # bigger files are skipped (and the skip is reported)
@@ -357,6 +357,10 @@ async def read_company_decks(client, company: dict, m: dict, checked: dict, sem,
             checked[url] = {"d": date.today().isoformat(), "f": 0, "old": True}
             continue
         facts = deck_facts(name, pages, m, when, h.fertility_re, h.upcoming_from_text)
+        from app import programmes  # company-reported programmes: every slide is read, matched or not
+        for n_page, page_text in enumerate(pages, start=1):
+            programmes.collect(name, page_text, {"url": url, "title": d.get("title") or meta.get("title") or "", "date": when,
+                                                 "kind": "report" if report else "presentation", "page": n_page}, m)
         status["read"] += 1
         status["facts"] += len(facts)
         checked[url] = {"d": date.today().isoformat(), "f": len(facts)}

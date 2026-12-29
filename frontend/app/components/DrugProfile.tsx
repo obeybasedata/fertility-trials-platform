@@ -5,7 +5,9 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Approvals, Drug, NewsItem, SourceRef, Trial, UpcomingRow } from '../lib/data';
-import { PAGE_SIZE, TRIAL_EXPORT_HEADERS, trialExportRows, drugHref, fmtDate, humanize, newsForDrug, decksForDrug, phaseLabel, primaryOf, sponsorGroup, sponsorTypeLabel, str, useNews, usePersistentState } from '../lib/data';
+import { PAGE_SIZE, TRIAL_EXPORT_HEADERS, trialExportRows, drugHref, fmtDate, humanize, newsForDrug, decksForDrug, phaseLabel, primaryOf, sponsorGroup, sponsorTypeLabel, str, unregisteredResultsFor, useNews, usePersistentState } from '../lib/data';
+import { MentionSource } from './Programmes';
+import { displayTitle } from './News';
 import { DeckList, NewsList, UpcomingList } from './News';
 import { Publications } from './Publications';
 import { Abstracts } from './Abstracts';
@@ -277,6 +279,17 @@ export function DrugProfile({ drug, trialsById, drugsById }: { drug: Drug; trial
         </Section>
       </section>)}
     </div>
+
+    {/* ---------- Results companies reported without a registered trial ---------- */}
+    {(() => { const rows = unregisteredResultsFor(news, drug.id); return rows.length > 0 && <section className="card pad" style={{ marginTop: 16 }} id="non-registered">
+      <Section title={`Non-registered clinical trials (${rows.length})`} aside={<span className="t-meta">Results the company reported in a press release or investor deck without naming a registered trial</span>}>
+        <div className="unreg-list">{rows.map((r, i) => <div className="unreg-row" key={i}>
+          <div className="unreg-head"><strong>{r.programme}</strong> <span className="t-meta">{r.company}</span>{r.phase && <span className="tag plain">{r.phase}</span>}<span className="tag warn-soft">Not in any registry</span></div>
+          <p>{displayTitle(r.text)}</p>
+          <MentionSource m={r} />
+        </div>)}</div>
+      </Section>
+    </section>; })()}
 
     <TrialsSection drug={drug} trials={trials} drugsById={drugsById} canEdit={canEdit} onHide={hideTrial} onAdd={() => setAdding('trial')} verify={verify('section:trials', 'Trial list')} />
 

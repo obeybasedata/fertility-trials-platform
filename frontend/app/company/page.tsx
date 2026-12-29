@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { Suspense, useMemo, useState } from 'react';
 import { FollowButton } from '../components/Editing';
 import { NewsList, UpcomingList } from '../components/News';
+import { ProgrammeTable } from '../components/Programmes';
 import { trialHref } from '../components/TrialDetail';
 import { BackIcon, DownloadIcon, ExternalIcon, Metric, Section, StatusPill, TopBar } from '../components/ui';
 import type { Trial, UpcomingRow } from '../lib/data';
@@ -95,6 +96,12 @@ function CompanyInner() {
             <Section title="Coming up"><UpcomingList rows={upcoming} showTrial limit={6} /></Section>
           </section>
         </div>
+
+        {(() => { const progs = (news?.programmes || []).filter(p => { if (!c) return false; const n = (x: string) => x.toLowerCase().replace(/[^a-z0-9]/g, ''); const a = n(p.company), b2 = n(c.name); return a.length > 3 && b2.length > 3 && (a.startsWith(b2) || b2.startsWith(a)); }); return progs.length > 0 && <section className="card pad" style={{ marginTop: 16 }}>
+          <Section title={`Company-reported programmes (${progs.length})`} aside={<span className="t-meta">From its press releases and investor decks, registered or not</span>}>
+            <ProgrammeTable programmes={progs} showCompany={false} />
+          </Section>
+        </section>; })()}
 
         <section className="card" style={{ marginTop: 16 }}>
           <div className="toolbar">

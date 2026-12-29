@@ -7,10 +7,14 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { DrugChips, trialHref } from './components/TrialDetail';
 import { DownloadIcon, FilterIcon, Metric, Pager, RegistryIds, SearchIcon, SkeletonRows, StatusPill, TopBar } from './components/ui';
-import { ACTIVE_STATUSES, PAGE_SIZE, TRIAL_EXPORT_HEADERS, trialExportRows, downloadCsv, fmtDate, humanize, phaseLabel, sponsorGroup, sponsorTypeLabel, registrationsOf, str, uniqueTrials, useDataset, usePersistentState } from './lib/data';
+import { ProgrammeTable } from './components/Programmes';
+import { ACTIVE_STATUSES, PAGE_SIZE, TRIAL_EXPORT_HEADERS, trialExportRows, downloadCsv, fmtDate, humanize, phaseLabel, sponsorGroup, sponsorTypeLabel, registrationsOf, str, uniqueTrials, useDataset, useNews, usePersistentState } from './lib/data';
 
 export default function TrialsPage() {
   const { trials, drugs, metadata, loading, error } = useDataset();
+  const news = useNews();
+  const programmes = news?.programmes || [];
+  const [view, setView] = usePersistentState<'trials' | 'programmes'>('trials.view', 'trials');
 
   const [query, setQuery] = usePersistentState('trials.query', '');
   const [registry, setRegistry] = usePersistentState('trials.registry', '');
@@ -97,7 +101,17 @@ export default function TrialsPage() {
 
       {error && <div className="card note" style={{ marginBottom: 16 }}>{error}</div>}
 
-      <section className="card">
+      <div className="view-switch" role="tablist" aria-label="What to list" style={{ marginBottom: 12 }}>
+        <button type="button" role="tab" aria-selected={view === 'trials'} className={view === 'trials' ? 'on' : ''} onClick={() => setView('trials')}>Registry trials{uniqueCount ? ` (${uniqueCount.toLocaleString('en-IN')})` : ''}</button>
+        <button type="button" role="tab" aria-selected={view === 'programmes'} className={view === 'programmes' ? 'on' : ''} onClick={() => setView('programmes')}>Company-reported programmes{programmes.length ? ` (${programmes.length})` : ''}</button>
+      </div>
+
+      {view === 'programmes' && <section className="card pad">
+        <p className="prog-intro">Development programmes as companies describe them in press releases and investor decks, including work that is in no trial registry. Where the company does not name the drug, the programme is shown as “Undisclosed class – company”. Click a programme to see the sentences it comes from.</p>
+        {news === undefined ? <div className="loading-card"><span className="spinner" />Loading…</div> : <ProgrammeTable programmes={programmes} />}
+      </section>}
+
+      {view === 'trials' && <section className="card">
 
         <div className="toolbar">
           <label className="search"><SearchIcon /><input className="field" placeholder="Search by title, trial ID, sponsor, drug or condition" value={query} onChange={e => { setQuery(e.target.value); setPage(0); }} /></label>
@@ -155,7 +169,7 @@ export default function TrialsPage() {
           </div>
           <Pager page={page} total={filtered.length} onChange={setPage} />
         </>
-      </section>
+      </section>}
 
       <footer className="footer">Data from ClinicalTrials.gov, CTIS, the legacy EU Clinical Trials Register (EudraCT), ISRCTN (UK), ANZCTR (Australia/NZ) and IRCT (Iran); text not in English is translated automatically. Drug details from FDA labels via openFDA. Each trial links to its source record.</footer>
     </main>

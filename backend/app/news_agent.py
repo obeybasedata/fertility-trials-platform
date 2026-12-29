@@ -42,7 +42,7 @@ NEWS_FILE = PUBLIC_DATA / "news.json"
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
       "Chrome/124.0 Safari/537.36 FertilityTrialsNewsAgent/1.0")
-RULES_VERSION = 7  # 7: companies' own uncatalogued trial drugs and trial names from titles; GlobeNewswire headline when its page is refused; PDF releases read; 6: only product news (no awards, appointments, financials: SCOPE RULE), summary fixes; 5: companies' own press releases keep their full text; 4: articles get a short summary (news_summary.py); raise when matching rules change: saved articles are then read again under the new rules
+RULES_VERSION = 8  # 8: every article is also read for company-reported programmes (programmes.py); a drug-only match needs fertility wording near the drug; 7: 7: companies' own uncatalogued trial drugs and trial names from titles; GlobeNewswire headline when its page is refused; PDF releases read; 6: only product news (no awards, appointments, financials: SCOPE RULE), summary fixes; 5: companies' own press releases keep their full text; 4: articles get a short summary (news_summary.py); raise when matching rules change: saved articles are then read again under the new rules
 TIMEOUT = httpx.Timeout(25.0, connect=15.0)
 MAX_NEW_ARTICLES_PER_COMPANY = 30   # articles read per company per night (first run reads the newest)
 OLDEST_YEAR = 2015                   # stage-1 scope
@@ -132,6 +132,7 @@ from app.news_summary import clean_brief, summarize_article  # noqa: E402
 from app import deck_reader  # noqa: E402
 from app import status_rules  # noqa: E402
 from app import translate  # noqa: E402
+from app import programmes  # noqa: E402
 
 # Releases in Chinese, Japanese, … are translated to English before they are matched (the registry
 # agents' offline models). Set for the length of a run; None means foreign-language releases wait.
@@ -507,8 +508,17 @@ def build_matchers(trials: list[dict], drugs: list[dict], companies: list[dict])
                 for term in own_drug_terms(str(n or "")):
                     if not any(rx.search(term) for rx in known):
                         terms.setdefault(term, set()).add(t["registry_id"])
+    # For company-reported programmes (programmes.py): each trial's drugs, and the code/name it gives them.
+    trial_drugs = {t["registry_id"]: list(t.get("drug_ids") or []) for t in trials}
+    trial_programme: dict[str, list[str]] = {}
+    for t in trials:
+        names = [str(iv.get("name") or "") for iv in (t.get("interventions") or []) if isinstance(iv, dict)]
+        names += [str(n) for iv in (t.get("interventions") or []) if isinstance(iv, dict) for n in (iv.get("other_names") or iv.get("otherNames") or [])]
+        coded = [n for n in names if re.search(r"[A-Za-z]-?[A-Za-z]*\d|[A-Z]{1,4}-[a-z]?[A-Z]", n) and len(n) <= 20 and "placebo" not in n.lower()]
+        trial_programme[t["registry_id"]] = coded[:1] or [n for n in names if n and "placebo" not in n.lower()][:1]
     return {"trial_index": trial_index, "acronyms": acronyms, "drug_terms": drug_terms, "by_company": by_company,
-            "own_only": own_only}
+            "own_only": own_only, "trial_drugs": trial_drugs, "trial_programme": trial_programme,
+            "drug_names": {d["id"]: d["name"] for d in drugs}}
 
 
 NOT_A_DRUG = re.compile(r"placebo|sham|control|saline|buffer|vehicle|not established|no inn|not assigned|test[- ]reference|"
@@ -1195,6 +1205,20 @@ def _credit_deck_pages(st: dict, decks: dict) -> None:
         st["status"] = "ok"
 
 
+def _fertility_near_drug(title: str, body: str, terms: list[str]) -> bool:
+    """A drug named without a trial counts only with fertility wording in the headline or in a sentence that
+    names the drug."""
+    if deck_reader.STRICT_FERTILITY.search(title or ""):
+        return True
+    if any(re.fullmatch(r"[A-Za-z]{1,6}[\s-]?\d{2,6}[A-Za-z]?", t or "") for t in terms):
+        return True  # a research code (SHR7280) names one drug: no fertility word needed
+    rxs = [re.compile(r"(?<![\w-])" + re.escape(t) + r"(?![\w-])", re.I) for t in terms if t]
+    for sent in re.split(r"(?<=[.!?])\s+|\n+", body or ""):
+        if any(rx.search(sent) for rx in rxs) and deck_reader.STRICT_FERTILITY.search(sent):
+            return True
+    return False
+
+
 async def _rendered_list(url: str) -> list[dict]:
     """Last resort for a page that answered normally but draws its list with JavaScript: open it in a
     headless browser (when the run has one) and read the list it shows."""
@@ -1322,7 +1346,13 @@ async def _company_run(client, company: dict, matchers: dict, checked: dict, ite
                 return
             art = {**art, "paragraphs": paras}
             translated = True
+        # Company-reported programmes (programmes.py): read from every article, matched or not.
+        if not headline_only:
+            programmes.collect(name, f"{title}.\n{body}", {"url": c["url"], "title": title, "date": when,
+                                                            "kind": c.get("page_kind", "press")}, matchers)
         hit = match_article(name, title, body, matchers, loose_title=bool(headline_only))
+        if hit and not hit["trials"] and not _fertility_near_drug(title, body, list(hit["drugs"].values())):
+            hit = None  # a common drug named in other news (dexamethasone in results slides, denosumab launches)
         if headline_only:
             checked[key]["m"] = bool(hit)  # keeps "e": the full page is tried again (up to 3 nights)
         else:
@@ -1376,6 +1406,7 @@ async def run_news_agent(trials: list[dict], drugs: list[dict], fetch: bool = Tr
     if fetch and previous.get("rules_version") != RULES_VERSION:
         carried, checked, items = items, {}, {}  # re-read everything under the new rules
     matchers = build_matchers(trials, drugs, companies)
+    programmes.COLLECTED.clear()
     gnw_state: dict = dict(previous.get("globenewswire") or {})
     # Investor decks (deck_reader.py): decks already read are not downloaded again.
     deck_checked: dict = dict(previous.get("deck_checked") or {})
@@ -1498,6 +1529,10 @@ async def run_news_agent(trials: list[dict], drugs: list[dict], fetch: bool = Tr
         "globenewswire": gnw_state,
         # Investor presentations: short lines about tracked drugs and trials, with the slide number and the deck's link.
         "decks": decks,
+        # Company-reported programmes, registered or not (programmes.py), and when the rules were last raised.
+        "programmes": programmes.build([] if fetch and previous.get("programme_rules_version") != programmes.RULES_VERSION
+                                       else previous.get("programmes") or [], programmes.COLLECTED, trials, drugs),
+        "programme_rules_version": programmes.RULES_VERSION if fetch else previous.get("programme_rules_version"),
         "deck_checked": deck_checked,
         "deck_rules_version": deck_reader.DECK_RULES_VERSION if fetch else previous.get("deck_rules_version"),
     }
