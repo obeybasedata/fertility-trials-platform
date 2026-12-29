@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-29T15:38:17.892426+00:00",
+ "generated_at": "2026-12-29T15:59:33.998744+00:00",
  "overall": "fail",
  "summary": {
   "fail": 1,
@@ -8,10 +8,10 @@
   "info": 11
  },
  "counts": {
-  "trials": 1855,
-  "unique_trials": 1770,
-  "history": 1882,
-  "drugs": 187,
+  "trials": 1843,
+  "unique_trials": 1759,
+  "history": 1870,
+  "drugs": 181,
   "updates": 27
  },
  "file_sizes_mb": {
@@ -20,19 +20,19 @@
   "companies.json": 0.42,
   "drug_enrichment.json": 0.29,
   "drug_info.json": 0.2,
-  "drugs.json": 0.94,
+  "drugs.json": 0.93,
   "ema_medicines.json": 2.68,
-  "health.json": 0.14,
-  "history.json": 1.09,
+  "health.json": 0.11,
+  "history.json": 1.08,
   "metadata.json": 0.0,
   "news.json": 0.77,
   "orange_book.json": 0.48,
   "publications.json": 0.18,
-  "sites.json": 0.43,
+  "sites.json": 0.42,
   "translation_cache.json": 0.02,
   "trial_papers.json": 0.25,
-  "trials.json": 24.48,
-  "trials_lite.json": 3.94
+  "trials.json": 24.28,
+  "trials_lite.json": 3.92
  },
  "checks": [
   {
@@ -157,7 +157,7 @@
    "group": "Sync",
    "label": "Trials per registry",
    "status": "info",
-   "value": "CTIS 61 · ClinicalTrials.gov 1057 · EudraCT 114 · IRCT 614 · ISRCTN 9",
+   "value": "CTIS 61 · ClinicalTrials.gov 1049 · EudraCT 112 · IRCT 612 · ISRCTN 9",
    "detail": "Records stored from each source registry.",
    "examples": []
   },
@@ -202,8 +202,8 @@
    "group": "Integrity",
    "label": "Same trial in several registries combined",
    "status": "info",
-   "value": "1855 records → 1770 unique trials",
-   "detail": "78 trials are registered in more than one registry and are shown once, with all their IDs. Links: 90 by registry numbers listed in a record, 2 by CTIS resubmission number, 3 by identical title only (worth a manual look).",
+   "value": "1843 records → 1759 unique trials",
+   "detail": "77 trials are registered in more than one registry and are shown once, with all their IDs. Links: 89 by registry numbers listed in a record, 2 by CTIS resubmission number, 3 by identical title only (worth a manual look).",
    "examples": [
     "NCT07738068 = 2026-525747-33-00",
     "NCT07691073 = 2025-524761-25-00",
@@ -272,7 +272,7 @@
    "group": "Scope",
    "label": "Trials that also have a device, procedure or behavioural arm",
    "status": "info",
-   "value": 91,
+   "value": 90,
    "detail": "Kept because they include a drug. Review if these should be excluded.",
    "examples": [
     "NCT07982390",
@@ -325,7 +325,7 @@
    "group": "Scope",
    "label": "Industry-sponsored trials",
    "status": "info",
-   "value": "172 (9%)",
+   "value": "169 (9%)",
    "detail": "Stage 1 focuses on industry trials; academic trials are kept and can be filtered out.",
    "examples": []
   },
@@ -334,10 +334,9 @@
    "group": "Quality",
    "label": "Trials linked to a drug profile",
    "status": "ok",
-   "value": "1558 of 1855",
-   "detail": "297 trials list a drug the catalog does not recognise yet. Add their names to drug_catalog.py.",
+   "value": "1551 of 1843",
+   "detail": "292 trials list a drug the catalog does not recognise yet. Add their names to drug_catalog.py.",
    "examples": [
-    "NCT07971561",
     "IRCT20201121049457N4",
     "NCT07947680",
     "IRCT20261024071540N1",
@@ -361,7 +360,8 @@
     "NCT07477340",
     "NCT07453069",
     "IRCT20240802062615N1",
-    "NCT07376824"
+    "NCT07376824",
+    "NCT07347340"
    ]
   },
   {
@@ -369,7 +369,7 @@
    "group": "Quality",
    "label": "Trials with unknown status",
    "status": "info",
-   "value": 308,
+   "value": 307,
    "detail": "ClinicalTrials.gov marks a trial 'Unknown' when the sponsor has not confirmed its status for 2+ years.",
    "examples": [
     "NCT07016867",
@@ -436,7 +436,7 @@
    "group": "Quality",
    "label": "Named drugs with a US FDA label",
    "status": "info",
-   "value": "133 of 181",
+   "value": "129 of 175",
    "detail": "Drugs without a label may be approved only outside the US, supplements or investigational.",
    "examples": [
     "Platelet-rich plasma (PRP)",
@@ -471,7 +471,7 @@
    "group": "Storage",
    "label": "Data files within GitHub's 100 MB file limit",
    "status": "ok",
-   "value": "24.48 MB",
+   "value": "24.28 MB",
    "detail": "Largest file: trials.json. Split files by registry before any file reaches 100 MB.",
    "examples": []
   },
@@ -566,7 +566,7 @@
    "status": "ok",
    "headline": "Working",
    "notes": [],
-   "records": 1057,
+   "records": 1049,
    "probe": {
     "agent": "clinicaltrials.gov",
     "registry": "ClinicalTrials.gov",
@@ -825,7 +825,7 @@
    "status": "ok",
    "headline": "Working",
    "notes": [],
-   "records": 114,
+   "records": 112,
    "probe": {
     "agent": "eudract",
     "registry": "EudraCT",
@@ -1067,7 +1067,7 @@
    "status": "ok",
    "headline": "Working",
    "notes": [],
-   "records": 614,
+   "records": 612,
    "probe": {
     "agent": "irct",
     "registry": "IRCT",
