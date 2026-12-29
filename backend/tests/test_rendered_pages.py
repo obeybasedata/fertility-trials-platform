@@ -105,3 +105,25 @@ def test_summary_clean_up():
                                        "The agreement includes an equity stake and a seat on the board of directors."]})
     assert b["what"] == "Granata Bio today announced a strategic partnership with Gedeon Richter."
     assert b["points"] == ["The agreement includes an equity stake and a seat on the board of directors."]
+
+
+def test_summary_keeps_the_news_of_the_headline():
+    from app.news_summary import summarize_article
+    title = "Granata Bio Celebrates First Live Birth in Pivotal Phase III GRACE Study of GB-hMG"
+    text = ("BOSTON, Dec.18, 2026 — Granata Bio is celebrating the first live birth in its pivotal Phase III GRACE study of "
+            "investigational Granata Bio Human Menopausal Gonadotropin (GB-hMG) in women undergoing in vitro fertilization (IVF). "
+            "The milestone comes after screening finished in October, when the study moved into treatment, embryo transfer, and pregnancy follow-up.\n"
+            "GRACE was designed to measure cumulative live birth. Each participant is followed through every available embryo transfer "
+            "from a single stimulation cycle, which makes this first birth a meaningful moment for the study and for the family at its center.\n"
+            "“Every IVF journey begins with the hope of bringing a baby home,” said John L. Frattarelli, M.D., a GRACE Study Investigator.")
+    b = summarize_article(title, text, ["GB-hMG"])
+    assert b["what"].startswith("Granata Bio is celebrating the first live birth in its pivotal Phase III GRACE study")
+    assert b["points"][0].startswith("The milestone comes after screening finished in October")
+    assert not any("said" in p for p in b["points"])
+
+
+def test_long_datelines_are_removed():
+    from app.news_summary import clean_brief
+    for line in ["PARSIPPANY, N.J., Dec. 15, 2026 (GLOBE NEWSWIRE) -- Teva today announced the launch of two biosimilar products in the U.S.",
+                 "Saint-Prex, Switzerland – 10 March 2026 – Ferring today published its 2025 Annual Report and Sustainability Report."]:
+        assert clean_brief("x", {"what": line, "points": []})["what"].split()[0] in ("Teva", "Ferring")

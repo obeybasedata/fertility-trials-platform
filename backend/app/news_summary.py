@@ -114,8 +114,22 @@ def summarize_article(title: str, text: str, terms: list[str] | None = None) -> 
     ranked = sorted(range(len(sentences)), key=lambda i: -score(i, sentences[i]))
     # "What happened": the lead sentence when it is informative, otherwise the best one.
     lead = 0 if score(0, sentences[0]) >= score(ranked[0], sentences[ranked[0]]) - 3 else ranked[0]
+    # Meaning check: the main line must say what the headline says ("first live birth … GRACE"). If it
+    # shares too little with the headline, the opening sentence that shares most is used instead.
+    key = _headline_words(title)
+    if key and _shares(sentences[lead], key) < min(2, len(key)):
+        best = max(range(min(4, len(sentences))), key=lambda i: (_shares(sentences[i], key), -i))
+        if _shares(sentences[best], key) > _shares(sentences[lead], key):
+            lead = best
     what = _shorten(sentences[lead])
     picked, seen = [], {what.lower()[:80]}
+    # The sentence right after the lead belongs to the same news (what led to it, what comes next).
+    nxt = lead + 1
+    if nxt < len(sentences) and not QUOTE.search(sentences[nxt]) and len(FLUFF.findall(sentences[nxt])) <= 1 \
+            and not BOILERPLATE_START.search(sentences[nxt]) and _overlap(sentences[nxt], what) <= 0.6:
+        s0 = _shorten(sentences[nxt])
+        seen.add(s0.lower()[:80])
+        picked.append((nxt, s0))
     for i in ranked:
         if i == lead or len(picked) >= MAX_POINTS or score(i, sentences[i]) < 3:
             continue
@@ -126,6 +140,20 @@ def summarize_article(title: str, text: str, terms: list[str] | None = None) -> 
         seen.add(key)
         picked.append((i, s))
     return clean_brief(title, {"what": what, "points": [s for _, s in sorted(picked)]})
+
+
+HEADLINE_STOP = {"announces", "announced", "celebrates", "reports", "provides", "update", "updates", "today", "with", "from",
+                 "into", "that", "this", "their", "after", "first", "pivotal", "study", "trial", "phase", "inc", "corp", "ltd"}
+
+
+def _headline_words(title: str) -> set[str]:
+    """The headline's meaningful words: names, codes and the event ("live", "birth", "grace", "gb-hmg")."""
+    words = {w.lower() for w in re.findall(r"[A-Za-z][\w-]{2,}", title or "")}
+    return {w for w in words if w not in HEADLINE_STOP and len(w) >= 4}
+
+
+def _shares(sentence: str, key: set[str]) -> int:
+    return len(key & {w.lower() for w in re.findall(r"[A-Za-z][\w-]{2,}", sentence)})
 
 
 def _overlap(a: str, b: str) -> float:
@@ -146,6 +174,8 @@ BYLINE = re.compile(
 SHORT_DATELINE = re.compile(
     r"^[A-Z][A-Za-z.\- ]{1,30}(?:,\s*[A-Z][A-Za-z.]{1,12})?,\s*(?:[A-Z][a-z]{2,8}\.?\s*\d{1,2}(?:,?\s*20\d{2})?|"
     r"\d{1,2}\s+[A-Z][a-z]{2,8}(?:\s+20\d{2})?)\s*(?:[-–—:]+\s*|…$|$)")
+# "PARSIPPANY, N.J., Dec. 15, 2026 (GLOBE NEWSWIRE) --", "Saint-Prex, Switzerland – 10 March 2026 –"
+LONG_DATELINE = re.compile(r"^[A-Z][^!?]{0,60}?,[^!?]{0,40}?\b(?:19|20)\d{2}\b\s*(?:\([^)]{2,40}\))?\s*(?:[-–—]{1,2}|/)\s*")
 PURE_DATE = re.compile(r"^(?:[A-Z][a-z]{2,8}\.?\s*\d{1,2},?\s*20\d{2}|\d{1,2}\s+[A-Z][a-z]+\s+20\d{2})\s*[-–—:]+\s*")
 NOT_A_FACT = re.compile(
     r"use of trademarks|registered trademarks? of|important safety information|^\W*warning\b|this document is (?:prepared|for)|"
@@ -170,6 +200,7 @@ def _strip_lead(text: str, title: str) -> str:
         s = BYLINE.sub("", s).strip()
         s = SHORT_DATELINE.sub("", s).strip()
         s = PURE_DATE.sub("", s).strip()
+        s = LONG_DATELINE.sub("", s).strip()
         s = re.sub(r"^[-–—:,.\s]+", "", s)
         if s == before:
             break
@@ -179,6 +210,8 @@ def _strip_lead(text: str, title: str) -> str:
 def _usable(s: str) -> bool:
     words = s.split()
     if len(words) < 6 or NOT_A_FACT.search(s):
+        return False
+    if re.match(r"^About (?:the |our )?[A-Z0-9]", s):  # the "About the company / product" boilerplate
         return False
     if s[0].islower():  # a line cut out of the middle of a sentence (slides, transcripts)
         return False
