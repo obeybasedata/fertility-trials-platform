@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-29T02:36:09.704762+00:00",
+ "generated_at": "2026-12-29T15:38:17.892426+00:00",
  "overall": "fail",
  "summary": {
   "fail": 1,
@@ -25,7 +25,7 @@
   "health.json": 0.14,
   "history.json": 1.09,
   "metadata.json": 0.0,
-  "news.json": 0.76,
+  "news.json": 0.77,
   "orange_book.json": 0.48,
   "publications.json": 0.18,
   "sites.json": 0.43,
@@ -621,136 +621,6 @@
       "no_drug_type": 2261,
       "no_real_drug": 60,
       "excluded": 9
-     },
-     "examples": {
-      "not_fertility": [
-       [
-        "NCT07965425",
-        "Comparison of Lavage Cytology and Transbronchial Biopsy for Small Peripheral Pulmonary Nodules",
-        "no fertility treatment in the record"
-       ],
-       [
-        "NCT06071468",
-        "Registry of the Patient Experience for Carpal Tunnel Release",
-        "no fertility treatment in the record"
-       ],
-       [
-        "NCT07354750",
-        "Effect of Parasternal Plane Block on Intraoperative Nociception",
-        "about nociception, not fertility treatment"
-       ],
-       [
-        "NCT04876950",
-        "Post Discharge After Surgery Virtual Care with Remote Automated Monitoring Technology-2 (PVC-RAM-2) Trial",
-        "no fertility treatment in the record"
-       ],
-       [
-        "NCT07853950",
-        "Fibrin Clot Augmentation in Arthroscopic Rotator Cuff Repair",
-        "no fertility treatment in the record"
-       ],
-       [
-        "NCT04327310",
-        "Clinical Study of Meplazumab to Treat With Malaria",
-        "no fertility treatment in the record"
-       ]
-      ],
-      "no_drug_type": [
-       [
-        "NCT07252518",
-        "Effect of Pentoxifylline + CoQ10 vs CoQ10 Alone on Sperm Motility in Subfertile Men With Asthenozoospermia",
-        "Combination_Product, Dietary_Supplement"
-       ],
-       [
-        "NCT03522350",
-        "Randomized Trial Comparing EmbryoScope With EmbryoScope+.",
-        "Device"
-       ],
-       [
-        "NCT04058262",
-        "Impact of Meditation and Reiki on Assisted Reproduction Techniques Outcomes",
-        "Other"
-       ],
-       [
-        "NCT07257250",
-        "Levothyroxine Treatment and IVF Outcomes in Women With Subclinical Hypothyroidism: A Target Trial Emulation",
-        "no interventions listed"
-       ],
-       [
-        "NCT05743218",
-        "Clinical Efficacy of Acupuncture on the Liver Meridian in Women With Diminished Ovarian Reserve",
-        "Other"
-       ],
-       [
-        "NCT02420886",
-        "Adding Cytokines to In Vitro Human Culture Media to Improve Embryogenesis and Implantation",
-        "Other"
-       ]
-      ],
-      "no_real_drug": [
-       [
-        "NCT03332680",
-        "EmbryoGlue as an Embryo Transfer Medium",
-        "EmbryoGlue® (laboratory culture medium); Standard control medium"
-       ],
-       [
-        "NCT07471373",
-        "Pesticides and Infertility: Oxidative Stress Via Circulating Cell-free DNA and Gut/Genital Microbiome Signatures in Women With Endometriosis",
-        "Circulating DNA analysis; Vaginal microbiota analysis; Endometrial microbiota analysis; Intestinal microbiota analysis; "
-       ],
-       [
-        "NCT04188444",
-        "Prothrombotic Biomarkers and Ovarian Stimulation",
-        "Blood test"
-       ],
-       [
-        "NCT02329704",
-        "Evaluation Study Between Density Gradient and Swimming Down for Semen Processing",
-        "Diff-Quik staining for morphology evaluation; Motility Evaluation for grade A and B; Concentration (mil/ml); 24 H half l"
-       ],
-       [
-        "NCT02803658",
-        "Impact of Male Smoking on the Couple's Infertility",
-        "smoking behavior; Sperm collection"
-       ],
-       [
-        "NCT06639152",
-        "Oil-based Vs. Water-based Contrast Medium in Hysterosalpingography for Infertile Women in Improving Fertility Outcome",
-        "oil-based contrast medium; water-based contrast medium"
-       ]
-      ],
-      "excluded": [
-       [
-        "NCT03604549",
-        "Sonographic Hysterosalpingography: Oil vs Water Based Media (SHOW Trial)",
-        "Procedure study: oil- vs water-based contrast for sonographic HSG."
-       ],
-       [
-        "NCT03370575",
-        "RCT of Ethiodized Poppyseed Oil VS the Second-generation Non-ionic Monomer Contrast in Hysterosalpingography of Infertile Patients.",
-        "Procedure study: contrast agents for HSG."
-       ],
-       [
-        "NCT02516020",
-        "Effectiveness of Single Step Culture Media and Sequential Culture Media on Blastulation Rate",
-        "Lab study: comparison of embryo culture media."
-       ],
-       [
-        "NCT06492785",
-        "Hyaluronic Acid-enriched Transfer Medium in Single Blastocyst Transfer",
-        "Lab study: hyaluronic acid concentration in the embryo transfer medium; no drug given to patients."
-       ],
-       [
-        "NCT05608590",
-        "What is the Best Moment for Performing an HSG in Women With a Unfulfilled Childwish",
-        "Procedure study: timing of hysterosalpingography (HSG); contrast agent is a diagnostic, not a fertility drug."
-       ],
-       [
-        "NCT02977234",
-        "Hysteroscopic Tubal Occlusion Using Iso-Amyl 2-Cyano Acrylate (Amcrylate) in Patients With Hydrosalpinx",
-        "Procedure study: hysteroscopic tubal occlusion with tissue glue."
-       ]
-      ]
      }
     },
     "removed": 0
@@ -883,47 +753,6 @@
      "rejected": {
       "not_fertility": 32,
       "excluded": 1
-     },
-     "examples": {
-      "not_fertility": [
-       [
-        "2025-522812-18-00",
-        "CARESS Study: Cabergoline for the Reduction of Endometriosis Symptoms and Lesion Size",
-        "no fertility treatment in the record"
-       ],
-       [
-        "2024-518159-52-02",
-        "Pharmacodynamics and safety of human recombinant luteinising hormone in hypogonadotropic hypogonadal men",
-        "no fertility treatment in the record"
-       ],
-       [
-        "2024-518022-33-00",
-        "HD21 for advanced stages - Treatment optimization trial in the first-line treatment of advanced stage Hodgkin lymphoma; comparison of 4-6 cy",
-        "about lymphoma, not fertility treatment"
-       ],
-       [
-        "2024-513724-42-00",
-        "An International Prospective Study in Children Older than 3 to 5 Years with Clinically Standard-Risk Medulloblastoma with Low-Risk Biologica",
-        "no fertility treatment in the record"
-       ],
-       [
-        "2025-525136-34-00",
-        "Impact of Opioid-Sparing Anesthesia on Early Postoperative Recovery after Minimally Invasive Endometriosis Surgery: The REVEnROSE Study",
-        "about anesthe, not fertility treatment"
-       ],
-       [
-        "2025-523076-23-00",
-        "Randomized, Double-blind, Placebo-controlled, Proof-of-concept Phase II Trial Investigating the Effect of Valproic Acid in Women with Adenom",
-        "no fertility treatment in the record"
-       ]
-      ],
-      "excluded": [
-       [
-        "2024-513078-23-00",
-        "CHACRY-1501 : RISK OF INFERTILITY RELATED TO ADJUVANT CHEMOTHERAPY IN YOUNG BREAST CANCER PATIENTS: OOCYTE/EMBRYO CRYOPRESERVATION",
-        "CHACRY-1501: fertility-preservation procedure study (oocyte/embryo freezing before chemotherapy); follitropins are only "
-       ]
-      ]
      }
     },
     "removed": 0
@@ -1057,54 +886,6 @@
       "not_fertility": 754,
       "no_real_drug": 1,
       "excluded": 1
-     },
-     "examples": {
-      "no_real_drug": [
-       [
-        "2016-004114-99",
-        "USE OF P.N680S POLYMORPHISM TO CHOOSE THE EXOGEN FSH DOSE IN CONTROLLED OVARIAN HYPERSTIMULATION: A PROSPECTIVE TRIAL",
-        "FERTYPHARM TEST"
-       ]
-      ],
-      "not_fertility": [
-       [
-        "2020-004682-39",
-        "Pilot, open-label, monocentric study evaluating safety and clinical effect of application of NORMOSANG® in patients with COVID-19 disease",
-        "about covid, not fertility treatment"
-       ],
-       [
-        "2019-000199-41",
-        "A phase IV, multicenter, open and randomized study to evaluate the impact of the change of antiretroviral treatment from dual therapy to tri",
-        "about hiv, not fertility treatment"
-       ],
-       [
-        "2019-004871-38",
-        "Phase IV, single-center, open study to assess the benefits of the start of immediate treatment without immunovirological data (“Same Day Tre",
-        "about hiv, not fertility treatment"
-       ],
-       [
-        "2015-004455-52",
-        "An open label, prospective, randomized, parallel group, multicenter 4-week study to evaluate the efficacy and safety of salmeterol/ fluticas",
-        "no fertility treatment in the record"
-       ],
-       [
-        "2019-001160-29",
-        "A single blind, placebo controlled, three period, chronic dosing (6 weeks), multicentre, exploratory study to evaluate the effects of Nacyst",
-        "no fertility treatment in the record"
-       ],
-       [
-        "2016-002498-36",
-        "Clinical Evaluation of Daily Application of Nestorone® (NES) and Testosterone (T) Combination Gel for Male Contraception",
-        "about contracepti, not fertility treatment"
-       ]
-      ],
-      "excluded": [
-       [
-        "2016-000808-28",
-        "Risk of infertility related to adjuvant chemotherapy in young breast cancer patients: Oocyte/embryo cryopreservation",
-        "CHACRY-1501 (EudraCT registration of 2024-513078-23-00 / NCT02871167): fertility-preservation procedure study."
-       ]
-      ]
      }
     },
     "removed": 0
@@ -1214,8 +995,7 @@
     "screening": {
      "examined": 0,
      "kept": 0,
-     "rejected": {},
-     "examples": {}
+     "rejected": {}
     },
     "removed": 0
    },
@@ -1334,104 +1114,6 @@
       "not_fertility": 1438,
       "no_drug_type": 397,
       "no_real_drug": 11
-     },
-     "examples": {
-      "no_drug_type": [
-       [
-        "IRCT20241204063940N2",
-        "Effect of a Multimedia Psychological Self-Care Program on Stress, Perceived Infertility Stigma, and Infertility-Related Quality of Life in I",
-        "Behavioral"
-       ],
-       [
-        "IRCT20210526051410N1",
-        "The impact of a multi media mental health self-care program based on cyber Space on the mental health of infertile women",
-        "Other"
-       ],
-       [
-        "IRCT20180811040762N1",
-        "Effect of infertility coach program on the level of percieved stress and treatment outcome of women under the treatment of assisted reproduc",
-        "Other"
-       ],
-       [
-        "IRCT2017021132321N2",
-        "The effect of mindfulness on psychological well-being and quality of life of infertile women",
-        "Behavioral"
-       ],
-       [
-        "IRCT20250202064609N1",
-        "The effectiveness of sexual counseling utilizing the 'Good-Enough Sex Model' (GES) on the sexual self-care and sexual function of infertile ",
-        "Behavioral, Other"
-       ],
-       [
-        "IRCT20260824070771N1",
-        "Psychological interventions for infertile women",
-        "Other"
-       ]
-      ],
-      "not_fertility": [
-       [
-        "IRCT2016070428781N1",
-        "The effect of education on quality of life and stress in patients with intestinal stoma",
-        "no fertility treatment in the record"
-       ],
-       [
-        "IRCT20260514069398N1",
-        "psychotherapy for patients with rheumatoid arthritis",
-        "no fertility treatment in the record"
-       ],
-       [
-        "IRCT20260904070912N1",
-        "The effectiveness of mindfulness-based cognitive behavioral therapy",
-        "no fertility treatment in the record"
-       ],
-       [
-        "IRCT20251220068391N1",
-        "The effectiveness of cognitive therapy on athletes' mental problems after injury",
-        "no fertility treatment in the record"
-       ],
-       [
-        "IRCT20190126042494N1",
-        "hookah smoking quitting program among women in Bandar Abbas",
-        "no fertility treatment in the record"
-       ],
-       [
-        "IRCT20240814062764N1",
-        "The effect of mindfulness on occupational stress among nurses",
-        "no fertility treatment in the record"
-       ]
-      ],
-      "no_real_drug": [
-       [
-        "IRCT20140707018381N4",
-        "Effects of calcium ionophore on human oocyte in vitro maturation outcome",
-        "Intervention group: Treatment group with calcium ionophore: Each oocyte is placed in a 30-ml droplet of ionophore calciu"
-       ],
-       [
-        "IRCT20220921056008N2",
-        "Investigating the effect of GCSF and HCG on fertility outcome in infertile patients with at least one failure of ICSI treatment at Reyhane i",
-        "Intervention group: Infertile women undergoing frozen embryo transfer cycle; Control group: Infertile women undergoing f"
-       ],
-       [
-        "IRCT2016011022795N2",
-        "evaluation of hysteroscopic effect on endometrial receptivity of the patients in the IVF cycle",
-        "Performing hysteroscopy in the 5-7 days of the IVF cycle treatment and uterine irrigation with normal saline in the pati"
-       ],
-       [
-        "IRCT2015052522409N1",
-        "Consulting enrich relations between spouses and marital satisfaction and intimacy of infertile couples",
-        "Intervention 1: In counseling group, the intervention was done through discussion and consultation, during seven 90-m se"
-       ],
-       [
-        "IRCT20110301005942N7",
-        "Effects of platelet rich plasma on frozen embryo transfer process",
-        "Control group:; Control group:"
-       ],
-       [
-        "IRCT20250223064826N1",
-        "Studying the effect of hydroalcoholic extract of fennel plant on anti-mullerian hormone (AMH) in infertile women",
-        "Eligible infertile women with AMH levels below 1 ng/ml undergo initial testing. Within two weeks of the first test, they"
-       ]
-      ]
      }
     },
     "removed": 0
@@ -1543,8 +1225,7 @@
     "screening": {
      "examined": 0,
      "kept": 0,
-     "rejected": {},
-     "examples": {}
+     "rejected": {}
     },
     "removed": 0
    },
@@ -1600,8 +1281,7 @@
     "screening": {
      "examined": 0,
      "kept": 0,
-     "rejected": {},
-     "examples": {}
+     "rejected": {}
     },
     "removed": 0
    },
@@ -1657,8 +1337,7 @@
     "screening": {
      "examined": 0,
      "kept": 0,
-     "rejected": {},
-     "examples": {}
+     "rejected": {}
     },
     "removed": 0
    },
@@ -1714,8 +1393,7 @@
     "screening": {
      "examined": 0,
      "kept": 0,
-     "rejected": {},
-     "examples": {}
+     "rejected": {}
     },
     "removed": 0
    },
@@ -1745,8 +1423,7 @@
    "screening": {
     "examined": 0,
     "kept": 0,
-    "rejected": {},
-    "examples": {}
+    "rejected": {}
    },
    "removed": 0
   },
@@ -1771,8 +1448,7 @@
    "screening": {
     "examined": 0,
     "kept": 0,
-    "rejected": {},
-    "examples": {}
+    "rejected": {}
    },
    "removed": 0
   },
@@ -1797,8 +1473,7 @@
    "screening": {
     "examined": 0,
     "kept": 0,
-    "rejected": {},
-    "examples": {}
+    "rejected": {}
    },
    "removed": 0
   },
@@ -1821,8 +1496,7 @@
    "screening": {
     "examined": 0,
     "kept": 0,
-    "rejected": {},
-    "examples": {}
+    "rejected": {}
    },
    "removed": 0
   },
@@ -1848,104 +1522,6 @@
      "not_fertility": 1438,
      "no_drug_type": 397,
      "no_real_drug": 11
-    },
-    "examples": {
-     "no_drug_type": [
-      [
-       "IRCT20241204063940N2",
-       "Effect of a Multimedia Psychological Self-Care Program on Stress, Perceived Infertility Stigma, and Infertility-Related Quality of Life in I",
-       "Behavioral"
-      ],
-      [
-       "IRCT20210526051410N1",
-       "The impact of a multi media mental health self-care program based on cyber Space on the mental health of infertile women",
-       "Other"
-      ],
-      [
-       "IRCT20180811040762N1",
-       "Effect of infertility coach program on the level of percieved stress and treatment outcome of women under the treatment of assisted reproduc",
-       "Other"
-      ],
-      [
-       "IRCT2017021132321N2",
-       "The effect of mindfulness on psychological well-being and quality of life of infertile women",
-       "Behavioral"
-      ],
-      [
-       "IRCT20250202064609N1",
-       "The effectiveness of sexual counseling utilizing the 'Good-Enough Sex Model' (GES) on the sexual self-care and sexual function of infertile ",
-       "Behavioral, Other"
-      ],
-      [
-       "IRCT20260824070771N1",
-       "Psychological interventions for infertile women",
-       "Other"
-      ]
-     ],
-     "not_fertility": [
-      [
-       "IRCT2016070428781N1",
-       "The effect of education on quality of life and stress in patients with intestinal stoma",
-       "no fertility treatment in the record"
-      ],
-      [
-       "IRCT20260514069398N1",
-       "psychotherapy for patients with rheumatoid arthritis",
-       "no fertility treatment in the record"
-      ],
-      [
-       "IRCT20260904070912N1",
-       "The effectiveness of mindfulness-based cognitive behavioral therapy",
-       "no fertility treatment in the record"
-      ],
-      [
-       "IRCT20251220068391N1",
-       "The effectiveness of cognitive therapy on athletes' mental problems after injury",
-       "no fertility treatment in the record"
-      ],
-      [
-       "IRCT20190126042494N1",
-       "hookah smoking quitting program among women in Bandar Abbas",
-       "no fertility treatment in the record"
-      ],
-      [
-       "IRCT20240814062764N1",
-       "The effect of mindfulness on occupational stress among nurses",
-       "no fertility treatment in the record"
-      ]
-     ],
-     "no_real_drug": [
-      [
-       "IRCT20140707018381N4",
-       "Effects of calcium ionophore on human oocyte in vitro maturation outcome",
-       "Intervention group: Treatment group with calcium ionophore: Each oocyte is placed in a 30-ml droplet of ionophore calciu"
-      ],
-      [
-       "IRCT20220921056008N2",
-       "Investigating the effect of GCSF and HCG on fertility outcome in infertile patients with at least one failure of ICSI treatment at Reyhane i",
-       "Intervention group: Infertile women undergoing frozen embryo transfer cycle; Control group: Infertile women undergoing f"
-      ],
-      [
-       "IRCT2016011022795N2",
-       "evaluation of hysteroscopic effect on endometrial receptivity of the patients in the IVF cycle",
-       "Performing hysteroscopy in the 5-7 days of the IVF cycle treatment and uterine irrigation with normal saline in the pati"
-      ],
-      [
-       "IRCT2015052522409N1",
-       "Consulting enrich relations between spouses and marital satisfaction and intimacy of infertile couples",
-       "Intervention 1: In counseling group, the intervention was done through discussion and consultation, during seven 90-m se"
-      ],
-      [
-       "IRCT20110301005942N7",
-       "Effects of platelet rich plasma on frozen embryo transfer process",
-       "Control group:; Control group:"
-      ],
-      [
-       "IRCT20250223064826N1",
-       "Studying the effect of hydroalcoholic extract of fennel plant on anti-mullerian hormone (AMH) in infertile women",
-       "Eligible infertile women with AMH levels below 1 ng/ml undergo initial testing. Within two weeks of the first test, they"
-      ]
-     ]
     }
    },
    "removed": 0
@@ -1966,8 +1542,7 @@
    "screening": {
     "examined": 0,
     "kept": 0,
-    "rejected": {},
-    "examples": {}
+    "rejected": {}
    },
    "removed": 0
   },
@@ -1993,54 +1568,6 @@
      "not_fertility": 754,
      "no_real_drug": 1,
      "excluded": 1
-    },
-    "examples": {
-     "no_real_drug": [
-      [
-       "2016-004114-99",
-       "USE OF P.N680S POLYMORPHISM TO CHOOSE THE EXOGEN FSH DOSE IN CONTROLLED OVARIAN HYPERSTIMULATION: A PROSPECTIVE TRIAL",
-       "FERTYPHARM TEST"
-      ]
-     ],
-     "not_fertility": [
-      [
-       "2020-004682-39",
-       "Pilot, open-label, monocentric study evaluating safety and clinical effect of application of NORMOSANG® in patients with COVID-19 disease",
-       "about covid, not fertility treatment"
-      ],
-      [
-       "2019-000199-41",
-       "A phase IV, multicenter, open and randomized study to evaluate the impact of the change of antiretroviral treatment from dual therapy to tri",
-       "about hiv, not fertility treatment"
-      ],
-      [
-       "2019-004871-38",
-       "Phase IV, single-center, open study to assess the benefits of the start of immediate treatment without immunovirological data (“Same Day Tre",
-       "about hiv, not fertility treatment"
-      ],
-      [
-       "2015-004455-52",
-       "An open label, prospective, randomized, parallel group, multicenter 4-week study to evaluate the efficacy and safety of salmeterol/ fluticas",
-       "no fertility treatment in the record"
-      ],
-      [
-       "2019-001160-29",
-       "A single blind, placebo controlled, three period, chronic dosing (6 weeks), multicentre, exploratory study to evaluate the effects of Nacyst",
-       "no fertility treatment in the record"
-      ],
-      [
-       "2016-002498-36",
-       "Clinical Evaluation of Daily Application of Nestorone® (NES) and Testosterone (T) Combination Gel for Male Contraception",
-       "about contracepti, not fertility treatment"
-      ]
-     ],
-     "excluded": [
-      [
-       "2016-000808-28",
-       "Risk of infertility related to adjuvant chemotherapy in young breast cancer patients: Oocyte/embryo cryopreservation",
-       "CHACRY-1501 (EudraCT registration of 2024-513078-23-00 / NCT02871167): fertility-preservation procedure study."
-      ]
-     ]
     }
    },
    "removed": 0
@@ -2066,47 +1593,6 @@
     "rejected": {
      "not_fertility": 32,
      "excluded": 1
-    },
-    "examples": {
-     "not_fertility": [
-      [
-       "2025-522812-18-00",
-       "CARESS Study: Cabergoline for the Reduction of Endometriosis Symptoms and Lesion Size",
-       "no fertility treatment in the record"
-      ],
-      [
-       "2024-518159-52-02",
-       "Pharmacodynamics and safety of human recombinant luteinising hormone in hypogonadotropic hypogonadal men",
-       "no fertility treatment in the record"
-      ],
-      [
-       "2024-518022-33-00",
-       "HD21 for advanced stages - Treatment optimization trial in the first-line treatment of advanced stage Hodgkin lymphoma; comparison of 4-6 cy",
-       "about lymphoma, not fertility treatment"
-      ],
-      [
-       "2024-513724-42-00",
-       "An International Prospective Study in Children Older than 3 to 5 Years with Clinically Standard-Risk Medulloblastoma with Low-Risk Biologica",
-       "no fertility treatment in the record"
-      ],
-      [
-       "2025-525136-34-00",
-       "Impact of Opioid-Sparing Anesthesia on Early Postoperative Recovery after Minimally Invasive Endometriosis Surgery: The REVEnROSE Study",
-       "about anesthe, not fertility treatment"
-      ],
-      [
-       "2025-523076-23-00",
-       "Randomized, Double-blind, Placebo-controlled, Proof-of-concept Phase II Trial Investigating the Effect of Valproic Acid in Women with Adenom",
-       "no fertility treatment in the record"
-      ]
-     ],
-     "excluded": [
-      [
-       "2024-513078-23-00",
-       "CHACRY-1501 : RISK OF INFERTILITY RELATED TO ADJUVANT CHEMOTHERAPY IN YOUNG BREAST CANCER PATIENTS: OOCYTE/EMBRYO CRYOPRESERVATION",
-       "CHACRY-1501: fertility-preservation procedure study (oocyte/embryo freezing before chemotherapy); follitropins are only "
-      ]
-     ]
     }
    },
    "removed": 0
@@ -2134,136 +1620,6 @@
      "no_drug_type": 2261,
      "no_real_drug": 60,
      "excluded": 9
-    },
-    "examples": {
-     "not_fertility": [
-      [
-       "NCT07965425",
-       "Comparison of Lavage Cytology and Transbronchial Biopsy for Small Peripheral Pulmonary Nodules",
-       "no fertility treatment in the record"
-      ],
-      [
-       "NCT06071468",
-       "Registry of the Patient Experience for Carpal Tunnel Release",
-       "no fertility treatment in the record"
-      ],
-      [
-       "NCT07354750",
-       "Effect of Parasternal Plane Block on Intraoperative Nociception",
-       "about nociception, not fertility treatment"
-      ],
-      [
-       "NCT04876950",
-       "Post Discharge After Surgery Virtual Care with Remote Automated Monitoring Technology-2 (PVC-RAM-2) Trial",
-       "no fertility treatment in the record"
-      ],
-      [
-       "NCT07853950",
-       "Fibrin Clot Augmentation in Arthroscopic Rotator Cuff Repair",
-       "no fertility treatment in the record"
-      ],
-      [
-       "NCT04327310",
-       "Clinical Study of Meplazumab to Treat With Malaria",
-       "no fertility treatment in the record"
-      ]
-     ],
-     "no_drug_type": [
-      [
-       "NCT07252518",
-       "Effect of Pentoxifylline + CoQ10 vs CoQ10 Alone on Sperm Motility in Subfertile Men With Asthenozoospermia",
-       "Combination_Product, Dietary_Supplement"
-      ],
-      [
-       "NCT03522350",
-       "Randomized Trial Comparing EmbryoScope With EmbryoScope+.",
-       "Device"
-      ],
-      [
-       "NCT04058262",
-       "Impact of Meditation and Reiki on Assisted Reproduction Techniques Outcomes",
-       "Other"
-      ],
-      [
-       "NCT07257250",
-       "Levothyroxine Treatment and IVF Outcomes in Women With Subclinical Hypothyroidism: A Target Trial Emulation",
-       "no interventions listed"
-      ],
-      [
-       "NCT05743218",
-       "Clinical Efficacy of Acupuncture on the Liver Meridian in Women With Diminished Ovarian Reserve",
-       "Other"
-      ],
-      [
-       "NCT02420886",
-       "Adding Cytokines to In Vitro Human Culture Media to Improve Embryogenesis and Implantation",
-       "Other"
-      ]
-     ],
-     "no_real_drug": [
-      [
-       "NCT03332680",
-       "EmbryoGlue as an Embryo Transfer Medium",
-       "EmbryoGlue® (laboratory culture medium); Standard control medium"
-      ],
-      [
-       "NCT07471373",
-       "Pesticides and Infertility: Oxidative Stress Via Circulating Cell-free DNA and Gut/Genital Microbiome Signatures in Women With Endometriosis",
-       "Circulating DNA analysis; Vaginal microbiota analysis; Endometrial microbiota analysis; Intestinal microbiota analysis; "
-      ],
-      [
-       "NCT04188444",
-       "Prothrombotic Biomarkers and Ovarian Stimulation",
-       "Blood test"
-      ],
-      [
-       "NCT02329704",
-       "Evaluation Study Between Density Gradient and Swimming Down for Semen Processing",
-       "Diff-Quik staining for morphology evaluation; Motility Evaluation for grade A and B; Concentration (mil/ml); 24 H half l"
-      ],
-      [
-       "NCT02803658",
-       "Impact of Male Smoking on the Couple's Infertility",
-       "smoking behavior; Sperm collection"
-      ],
-      [
-       "NCT06639152",
-       "Oil-based Vs. Water-based Contrast Medium in Hysterosalpingography for Infertile Women in Improving Fertility Outcome",
-       "oil-based contrast medium; water-based contrast medium"
-      ]
-     ],
-     "excluded": [
-      [
-       "NCT03604549",
-       "Sonographic Hysterosalpingography: Oil vs Water Based Media (SHOW Trial)",
-       "Procedure study: oil- vs water-based contrast for sonographic HSG."
-      ],
-      [
-       "NCT03370575",
-       "RCT of Ethiodized Poppyseed Oil VS the Second-generation Non-ionic Monomer Contrast in Hysterosalpingography of Infertile Patients.",
-       "Procedure study: contrast agents for HSG."
-      ],
-      [
-       "NCT02516020",
-       "Effectiveness of Single Step Culture Media and Sequential Culture Media on Blastulation Rate",
-       "Lab study: comparison of embryo culture media."
-      ],
-      [
-       "NCT06492785",
-       "Hyaluronic Acid-enriched Transfer Medium in Single Blastocyst Transfer",
-       "Lab study: hyaluronic acid concentration in the embryo transfer medium; no drug given to patients."
-      ],
-      [
-       "NCT05608590",
-       "What is the Best Moment for Performing an HSG in Women With a Unfulfilled Childwish",
-       "Procedure study: timing of hysterosalpingography (HSG); contrast agent is a diagnostic, not a fertility drug."
-      ],
-      [
-       "NCT02977234",
-       "Hysteroscopic Tubal Occlusion Using Iso-Amyl 2-Cyano Acrylate (Amcrylate) in Patients With Hydrosalpinx",
-       "Procedure study: hysteroscopic tubal occlusion with tissue glue."
-      ]
-     ]
     }
    },
    "removed": 0
