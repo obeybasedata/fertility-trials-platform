@@ -787,15 +787,44 @@ pre.code { background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 14
 .unreg-row { border: 1px solid var(--line); border-left: 3px solid #f0b357; border-radius: 10px; padding: 12px 14px; background: var(--surface); }
 .unreg-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .unreg-row p { margin: 6px 0; color: #374151; font-size: 14px; line-height: 1.5; }
-.prog-table td { vertical-align: top; }
-.prog-table .tag { margin-left: 6px; }
-.reg-yes { display: inline-flex; flex-direction: column; gap: 2px; }
-.prog-detail { background: #f8fafb; }
-.prog-detail ul { margin: 4px 0; padding-left: 18px; display: grid; gap: 10px; }
-.prog-line { color: #374151; font-size: 13.5px; line-height: 1.5; }
-.prog-line .tag { margin: 0 6px 0 0; }
 .view-switch { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; padding: 3px; background: var(--surface); gap: 2px; }
 .view-switch button { border: 0; background: none; padding: 6px 12px; border-radius: 8px; font-weight: 550; color: var(--muted); cursor: pointer; }
 .view-switch button.on { background: var(--accent-soft); color: var(--accent); }
 .prog-intro { margin: 0 0 12px; color: var(--muted); font-size: 13.5px; }
-.prog-table th { text-align: left; }
+/* programmes table */
+.prog-table { table-layout: fixed; min-width: 900px; }
+.prog-table col.c-prog { width: 17%; } .prog-table col.c-company { width: 14%; } .prog-table col.c-ind { width: 22%; }
+.prog-table col.c-phase { width: 10%; } .prog-table col.c-mile { width: 15%; } .prog-table col.c-reg { width: 18%; } .prog-table col.c-open { width: 40px; }
+.prog-table td { padding: 14px 16px; }
+.prog-name { font-weight: 650; color: var(--text); margin-bottom: 2px; }
+.prog-company { color: #374151; }
+.prog-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip.small { font-size: 12px; padding: 2px 8px; }
+.prog-date { margin-top: 4px; }
+.prog-ids { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.id-chip { font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace); font-size: 12px; padding: 2px 8px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.id-chip:hover { text-decoration: none; filter: brightness(.96); }
+.prog-chev { color: var(--muted); text-align: right; }
+.prog-table tr.open td { background: #f9fafb; border-bottom-color: transparent; }
+.prog-detail-row td { background: #f9fafb; padding: 4px 16px 18px; }
+.prog-detail-title { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 2px 0 10px; }
+.prog-mentions { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.prog-mentions li { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+.prog-mention-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.prog-mention-tags:empty { display: none; }
+.prog-mentions p { margin: 6px 0; color: #374151; font-size: 13.5px; line-height: 1.5; }
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+/* phones: each programme as a card */
+@media (max-width: 640px) {
+  .prog-table { min-width: 0; table-layout: auto; }
+  .prog-table colgroup, .prog-table thead { display: none; }
+  .prog-table, .prog-table tbody, .prog-table tr, .prog-table td { display: block; width: 100%; }
+  .prog-table tbody tr:not(.prog-detail-row) { position: relative; border: 1px solid var(--line); border-radius: 12px; margin: 0 0 10px; padding: 12px 14px; background: var(--surface); }
+  .prog-table tbody tr.open { border-bottom-left-radius: 0; border-bottom-right-radius: 0; margin-bottom: 0; }
+  .prog-table td { border: 0; padding: 4px 0; background: none !important; }
+  .prog-table td[data-label]:not([data-label="Programme"])::before { content: attr(data-label); display: block; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .prog-table td[data-label="Phase"], .prog-table td[data-label="Latest milestone"] { display: inline-block; width: 50%; vertical-align: top; }
+  .prog-chev { position: absolute; top: 12px; right: 12px; width: auto !important; padding: 0 !important; }
+  .prog-detail-row { margin-bottom: 10px; }
+  .prog-detail-row td { border: 1px solid var(--line); border-top: 0; border-radius: 0 0 12px 12px; padding: 10px 12px 12px; background: #f9fafb !important; }
+}
