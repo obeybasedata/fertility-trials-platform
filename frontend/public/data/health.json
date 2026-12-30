@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-30T16:34:45.751835+00:00",
+ "generated_at": "2026-12-30T16:41:58.015208+00:00",
  "overall": "fail",
  "summary": {
   "fail": 1,
@@ -11,7 +11,7 @@
   "trials": 1843,
   "unique_trials": 1759,
   "history": 1873,
-  "drugs": 181,
+  "drugs": 195,
   "updates": 30
  },
  "file_sizes_mb": {
@@ -22,7 +22,7 @@
   "drug_info.json": 0.2,
   "drugs.json": 0.93,
   "ema_medicines.json": 2.68,
-  "health.json": 0.14,
+  "health.json": 0.11,
   "history.json": 1.09,
   "metadata.json": 0.0,
   "news.json": 0.62,
@@ -334,14 +334,13 @@
    "group": "Quality",
    "label": "Trials linked to a drug profile",
    "status": "ok",
-   "value": "1551 of 1843",
-   "detail": "292 trials list a drug the catalog does not recognise yet. Add their names to drug_catalog.py.",
+   "value": "1560 of 1843",
+   "detail": "283 trials list a drug the catalog does not recognise yet. Add their names to drug_catalog.py.",
    "examples": [
     "IRCT20201121049457N4",
     "NCT07947680",
     "IRCT20261024071540N1",
     "NCT07914062",
-    "NCT07904208",
     "IRCT20261023071526N1",
     "NCT07737847",
     "NCT07675980",
@@ -358,10 +357,11 @@
     "NCT07509411",
     "NCT07485842",
     "NCT07477340",
-    "NCT07453069",
     "IRCT20240802062615N1",
     "NCT07376824",
-    "NCT07347340"
+    "NCT07347340",
+    "NCT07335536",
+    "IRCT20251222068407N1"
    ]
   },
   {
@@ -436,7 +436,7 @@
    "group": "Quality",
    "label": "Named drugs with a US FDA label",
    "status": "info",
-   "value": "129 of 175",
+   "value": "128 of 189",
    "detail": "Drugs without a label may be approved only outside the US, supplements or investigational.",
    "examples": [
     "Platelet-rich plasma (PRP)",
@@ -672,7 +672,7 @@
     {
      "key": "drug_profile",
      "label": "Linked drug profile",
-     "pct": 88,
+     "pct": 89,
      "expected": 50,
      "ok": true
     },
