@@ -69,12 +69,12 @@ export function TrialDetail({ trial, drugsById, titles }: { trial: Trial; drugsB
   const news = useNews();
   const trialNews = newsForTrial(news, trial);
   const trialDecks = decksForTrial(news, trial);
+  const trialIdSet = new Set([trial.registry_id, ...(trial.registrations || []).map(r => r.id)]);
   // What companies said about this trial in their releases and decks (company-reported programmes)
   const statements = (news?.programmes || []).flatMap(p => p.mentions.filter(m => m.trial_ids.some(t => trialIdSet.has(t))).map(m => ({ ...m, programme: p.name })))
     .filter((m, k, all) => all.findIndex(x => tidyMention(x.text) === tidyMention(m.text)) === k)
     .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   const hasNews = statements.length > 0 || trialNews.direct.length + trialNews.related.length + trialNews.upcoming.length + trialDecks.length > 0;
-  const trialIdSet = new Set([trial.registry_id, ...(trial.registrations || []).map(r => r.id)]);
   const [active, setActive] = useState('interventions');
   const papers = useTrialPapers(trial.group_id || trial.registry_id);
   const [showAllDesign, setShowAllDesign] = useState(false);
