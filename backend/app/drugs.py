@@ -66,6 +66,26 @@ def _fallback_name(raw: str) -> str | None:
     return t
 
 
+RESEARCH_CODE = re.compile(r"^\s*([A-Za-z]{1,6})[\s-]?(\d{2,6})([A-Za-z]?)\b(.*)$")
+CODE_NOT_DRUG = re.compile(r"^(?:covid|sars|hiv|hpv|il|cd|cyp|day|week|visit|arm|group|cohort|phase|dose|level|step|part|stage|v|n|p|t|"
+                           r"one|two|three|four|five|six|seven|eight|nine|ten|twice|once)$", re.I)
+
+
+def _research_code(part: str):
+    """(display name, id key) when an intervention name is a research code, with at most form words after it."""
+    m = RESEARCH_CODE.match(part.strip())
+    if not m or CODE_NOT_DRUG.match(m.group(1)):
+        return None
+    rest = [w for w in normalize(m.group(4)).split() if w not in FORM_WORDS and not re.fullmatch(r"\d+(\.\d+)?|mg|mcg|ug|g|iu|ml", w)]
+    if len(rest) > 2:
+        return None  # "AB 12 weeks of treatment …": not a code
+    if not (m.group(1).isupper() or len(m.group(2)) >= 4):
+        return None  # "Omifin 50" is a brand and a dose; codes are written in capitals (FB-301) or have long numbers
+    letters, digits, suffix = m.group(1).upper(), m.group(2), m.group(3).upper()
+    sep = "-" if re.search(r"[A-Za-z][\s-]\d", m.group(0)) else ""
+    return f"{letters}{sep}{digits}{suffix}", f"{letters}{digits}{suffix}".lower()
+
+
 def match_drugs(name: str) -> list[dict]:
     """Return [{id, name, cls, ...}] for every drug mentioned in an intervention name."""
     norm = normalize(name)
@@ -88,6 +108,11 @@ def match_drugs(name: str) -> list[dict]:
         return []
     results = []
     for part in re.split(r"\s\+\s|\+|;|\bplus\b|\bversus\b|\bvs\b", name, flags=re.I):
+        code = _research_code(part)
+        if code:  # "FB-301", "FB 301 capsule", "RPN-002", "LY01005": one drug per code, however it is written
+            results.append({"id": "x-" + code[1], "name": code[0], "cls": "", "family": "other", "aliases": [code[0], code[1]],
+                            "fda": code[0], "about": "", "uncatalogued": True, "research_code": True})
+            continue
         cleaned = _fallback_name(part)
         if cleaned:
             results.append({"id": "x-" + slugify(cleaned), "name": cleaned.title() if cleaned.islower() else cleaned,
@@ -260,6 +285,7 @@ def build_drug_data(trials: list[dict], cache_path: Path, fetch: bool = True) ->
                         "id": entry["id"], "name": entry["name"], "cls": entry.get("cls", ""),
                         "about": entry.get("about", ""), "generic": bool(entry.get("generic")),
                         "uncatalogued": bool(entry.get("uncatalogued")), "fda": entry.get("fda"), "chembl": entry.get("chembl"),
+                        "research_code": bool(entry.get("research_code")),
                         "aliases": [a for a in entry.get("aliases", []) if a.lower() != entry["name"].lower()],
                         "names_seen": {}, "trial_ids": [],
                     })
@@ -294,8 +320,9 @@ def build_drug_data(trials: list[dict], cache_path: Path, fetch: bool = True) ->
     out = []
     for drug_id, d in drugs.items():
         label = labels.get(drug_id)
-        # Uncatalogued names only become profiles when openFDA recognises them or they recur.
-        if d["uncatalogued"] and not label and len(d["trial_ids"]) < 2:
+        # Uncatalogued names only become profiles when openFDA recognises them or they recur. A research code
+        # (FB-301, RPN-002) names one investigational drug, so a single trial is enough.
+        if d["uncatalogued"] and not label and len(d["trial_ids"]) < 2 and not d.get("research_code"):
             for trial in trials:
                 if drug_id in trial.get("drug_ids", []):
                     trial["drug_ids"].remove(drug_id)

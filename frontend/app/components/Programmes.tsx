@@ -19,6 +19,8 @@ const MILESTONE_PILL: Record<string, string> = { Results: 'green', Approval: 'gr
   'Enrolment complete': 'blue', Started: 'blue', 'IND / CTA': 'violet', Planned: 'amber' };
 
 /** A mention as shown: no leading date, no capitalised headline stuck to the front. */
+export function tidyMention(text: string): string { return tidy(text); }
+
 function tidy(text: string): string {
   let t = text.replace(/^(?:[A-Z][a-z]+\.? \d{1,2},? \d{4}|\d{1,2} [A-Z][a-z]+ \d{4})\s*[-–—:]?\s*/, '');
   // "REPRONOVO ANNOUNCES … IMPLANTATION RPN-002 is an orally …": drop the headline, keep the sentence's subject

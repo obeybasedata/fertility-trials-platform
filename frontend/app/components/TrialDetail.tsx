@@ -8,6 +8,7 @@ import { NATIONAL_REGISTRIES, arr, loadJson, cleanText, companyHref, diffOf, dru
 import { ChangeDetails, changeSummary } from './ChangeLog';
 import { FollowButton } from './Editing';
 import { DeckList, NewsList, UpcomingList } from './News';
+import { MentionSource, tidyMention } from './Programmes';
 import { Criteria, ExternalIcon, Facts, StatusPill } from './ui';
 import { TrialSitesBlock } from './SitesMap';
 import { describeTrial } from '../lib/descfacts';
@@ -68,7 +69,11 @@ export function TrialDetail({ trial, drugsById, titles }: { trial: Trial; drugsB
   const news = useNews();
   const trialNews = newsForTrial(news, trial);
   const trialDecks = decksForTrial(news, trial);
-  const hasNews = trialNews.direct.length + trialNews.related.length + trialNews.upcoming.length + trialDecks.length > 0;
+  // What companies said about this trial in their releases and decks (company-reported programmes)
+  const statements = (news?.programmes || []).flatMap(p => p.mentions.filter(m => m.trial_ids.some(t => trialIdSet.has(t))).map(m => ({ ...m, programme: p.name })))
+    .filter((m, k, all) => all.findIndex(x => tidyMention(x.text) === tidyMention(m.text)) === k)
+    .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const hasNews = statements.length > 0 || trialNews.direct.length + trialNews.related.length + trialNews.upcoming.length + trialDecks.length > 0;
   const trialIdSet = new Set([trial.registry_id, ...(trial.registrations || []).map(r => r.id)]);
   const [active, setActive] = useState('interventions');
   const papers = useTrialPapers(trial.group_id || trial.registry_id);
@@ -338,10 +343,15 @@ export function TrialDetail({ trial, drugsById, titles }: { trial: Trial; drugsB
           {trialNews.related.length > 0 && <Sub title={`Sponsor news about the drug${trialNews.related.some(i => i.drug_ids.length > 1) ? 's' : ''} in this trial`}>
             <NewsList items={trialNews.related} drugsById={drugsById} trialIds={trialIdSet} limit={4} />
           </Sub>}
+          {statements.length > 0 && <Sub title="Company statements about this trial">
+            <ul className="prog-mentions">{statements.slice(0, 8).map((m, k) => <li key={k}>
+              <div className="prog-mention-tags">{m.milestone && <span className="pill">{m.milestone}</span>}</div>
+              <p>{tidyMention(m.text)}</p><MentionSource m={m} /></li>)}</ul>
+          </Sub>}
           {trialDecks.length > 0 && <Sub title="From the sponsor’s investor presentations and reports">
             <DeckList views={trialDecks} drugsById={drugsById} limit={3} />
           </Sub>}
-          {trialNews.direct.length + trialNews.related.length + trialDecks.length === 0 && <p className="t-meta">No company press release about this trial has been found yet. The news agent reads the sponsors’ press and investor pages every night.</p>}
+          {trialNews.direct.length + trialNews.related.length + trialDecks.length + statements.length === 0 && <p className="t-meta">No company press release about this trial has been found yet. The news agent reads the sponsors’ press and investor pages every night.</p>}
         </Block>}
 
       </div>

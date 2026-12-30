@@ -1205,6 +1205,28 @@ def _credit_deck_pages(st: dict, decks: dict) -> None:
         st["status"] = "ok"
 
 
+def _one_copy_per_release(items: list[dict]) -> list[dict]:
+    """The same release found on the company's site and on a newswire is kept once: the copy with the full
+    text (or the company's own page), with the trial and drug links of both."""
+    def key(it):
+        return (it.get("company"), it.get("date"), re.sub(r"[^a-z0-9]", "", (it.get("title") or "").lower())[:70])
+    best: dict[tuple, dict] = {}
+    order: list[tuple] = []
+    for it in items:
+        k = key(it)
+        if k not in best:
+            best[k] = it
+            order.append(k)
+            continue
+        a, b = best[k], it
+        rank = lambda x: (bool(x.get("full")), not x.get("headline_only"), x.get("source") != "newswire")
+        keep, other = (a, b) if rank(a) >= rank(b) else (b, a)
+        for f in ("trial_ids", "related_trial_ids", "drug_ids"):
+            keep[f] = keep.get(f, []) + [x for x in other.get(f, []) if x not in keep.get(f, [])]
+        best[k] = keep
+    return [best[k] for k in order]
+
+
 def _fertility_near_drug(title: str, body: str, terms: list[str]) -> bool:
     """A drug named without a trial counts only with fertility wording in the headline or in a sentence that
     names the drug."""
@@ -1466,6 +1488,7 @@ async def run_news_agent(trials: list[dict], drugs: list[dict], fetch: bool = Tr
     # Re-check every kept article against today's dataset (a trial or drug may have left it).
     valid_trials = {t["registry_id"] for t in trials}
     valid_drugs = {d["id"] for d in drugs}
+    trial_drug_ids = {t["registry_id"]: list(t.get("drug_ids") or []) for t in trials}
     today = date.today().isoformat()
     kept = []
     for it in items.values():
@@ -1483,6 +1506,8 @@ async def run_news_agent(trials: list[dict], drugs: list[dict], fetch: bool = Tr
         it["trial_ids"] = [t for t in it.get("trial_ids", []) if t in valid_trials]
         it["related_trial_ids"] = [t for t in it.get("related_trial_ids", []) if t in valid_trials]
         it["drug_ids"] = [d for d in it.get("drug_ids", []) if d in valid_drugs]
+        for t in it["trial_ids"]:  # the named trial's own drugs (e.g. a research code that has a profile now)
+            it["drug_ids"] += [d for d in trial_drug_ids.get(t, []) if d in valid_drugs and d not in it["drug_ids"]]
         if "first_patient" not in it:  # saved before the status rule
             it["first_patient"] = status_rules.first_patient_sentence(f"{it.get('title', '')}.\n{kept_text}")
         if it["trial_ids"] or it["drug_ids"]:
@@ -1490,6 +1515,7 @@ async def run_news_agent(trials: list[dict], drugs: list[dict], fetch: bool = Tr
                 u["past"] = u["by"] < today
             kept.append(it)
     kept.sort(key=lambda i: i.get("date") or "0000", reverse=True)
+    kept = _one_copy_per_release(kept)
     # decks read again tonight (new rules) replace their earlier lines, or are dropped when nothing is kept now
     reread = {deck_reader.deck_id(u) for u, v in deck_checked.items() if v.get("d") == date.today().isoformat()}
     old_decks = [] if previous.get("deck_rules_version") != deck_reader.DECK_RULES_VERSION and fetch else (previous.get("decks") or [])
