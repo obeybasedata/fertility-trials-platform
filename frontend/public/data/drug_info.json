@@ -2996,8 +2996,8 @@
 "x-amd3100": {
 "chembl": {},
 "drugsfda": {},
-"fetched_at": "2026-12-08T20:17:02.359017+00:00",
-"query": "v2::amd3100"
+"fetched_at": "2026-12-31T00:30:42.562174+00:00",
+"query": "v2::AMD3100"
 },
 "x-amlodipine": {
 "chembl": {
@@ -3401,6 +3401,12 @@
 "drugsfda": {},
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::beta carotene"
+},
+"x-bg2109": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-31T00:30:42.562174+00:00",
+"query": "v2::BG2109"
 },
 "x-biological-vaccine": {
 "chembl": {},
@@ -5176,8 +5182,8 @@
 "x-dlbs5055": {
 "chembl": {},
 "drugsfda": {},
-"fetched_at": "2026-12-08T18:22:06.014780+00:00",
-"query": "v2::dlbs5055"
+"fetched_at": "2026-12-31T00:30:42.562174+00:00",
+"query": "v2::DLBS5055"
 },
 "x-doxycycline": {
 "chembl": {
@@ -5548,11 +5554,46 @@
 "fetched_at": "2026-12-09T04:11:44.959834+00:00",
 "query": "v2::ethiodized poppyseed oil"
 },
+"x-ex527": {
+"chembl": {
+"approved_indications": [],
+"atc": [],
+"black_box_warning": false,
+"chembl_id": "CHEMBL382277",
+"first_approval": null,
+"max_phase": 2.0,
+"mechanisms": [
+"NAD-dependent deacetylase sirtuin 1 inhibitor"
+],
+"modality": "Small molecule",
+"pref_name": "EX-527",
+"research_codes": [],
+"routes": [],
+"studied_indications": [],
+"trade_names": [],
+"usan_stem": null
+},
+"drugsfda": {},
+"fetched_at": "2026-12-31T00:30:42.562174+00:00",
+"query": "v2::EX-527"
+},
 "x-experimental-magnesium-oxide": {
 "chembl": {},
 "drugsfda": {},
 "fetched_at": "2026-12-10T08:06:44.311456+00:00",
 "query": "v2::experimental magnesium oxide"
+},
+"x-fb301": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-31T00:30:42.562174+00:00",
+"query": "v2::FB-301"
+},
+"x-fe999302": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-31T00:30:42.562174+00:00",
+"query": "v2::FE-999302"
 },
 "x-fennel-for-two-months": {
 "chembl": {},
@@ -5791,6 +5832,12 @@
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::fpt"
 },
+"x-fpt20": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-31T00:30:42.562174+00:00",
+"query": "v2::FPT-20"
+},
 "x-fuke-qianjin": {
 "chembl": {},
 "drugsfda": {},
@@ -5963,11 +6010,23 @@
 "fetched_at": "2026-12-09T18:22:00.636368+00:00",
 "query": "v2::gas medical ozone"
 },
+"x-gd007": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-31T00:30:42.562174+00:00",
+"query": "v2::GD007"
+},
 "x-gdc": {
 "chembl": {},
 "drugsfda": {},
 "fetched_at": "2026-12-09T18:22:00.636368+00:00",
 "query": "v2::gdc"
+},
+"x-gdc0077": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-31T00:30:42.562174+00:00",
+"query": "v2::GDC-0077"
 },
 "x-gensci094": {
 "chembl": {},
@@ -6205,6 +6264,12 @@
 "drugsfda": {},
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::hrt"
+},
+"x-hs10518": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-31T00:30:42.562174+00:00",
+"query": "v2::HS-10518"
 },
 "x-huc-mscs-transplantation": {
 "chembl": {},
@@ -7196,6 +7261,12 @@
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::ketorolac"
 },
+"x-kn015": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-31T00:30:42.562174+00:00",
+"query": "v2::KN015"
+},
 "x-ky-jelly": {
 "chembl": {},
 "drugsfda": {},
@@ -7751,6 +7822,12 @@
 "drugsfda": {},
 "fetched_at": "2026-12-08T18:22:06.014780+00:00",
 "query": "v2::lutrepulse"
+},
+"x-ly01021": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-31T00:30:42.562174+00:00",
+"query": "v2::LY01021"
 },
 "x-magnesium-oxide": {
 "chembl": {
@@ -9002,6 +9079,12 @@
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::oxo"
 },
+"x-oxo001": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-31T00:30:42.562174+00:00",
+"query": "v2::OXO-001"
+},
 "x-paracetamol": {
 "chembl": {},
 "drugsfda": {},
@@ -9504,6 +9587,12 @@
 "drugsfda": {},
 "fetched_at": "2026-12-15T19:20:41.498303+00:00",
 "query": "v2::q10 coenzyme for weeks"
+},
+"x-ql1012": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-31T00:30:42.562174+00:00",
+"query": "v2::QL1012"
 },
 "x-recombinant-follicular-stimulating-hormone": {
 "chembl": {},
@@ -10014,8 +10103,8 @@
 "x-shr7280": {
 "chembl": {},
 "drugsfda": {},
-"fetched_at": "2026-12-08T20:17:02.359017+00:00",
-"query": "v2::shr7280"
+"fetched_at": "2026-12-31T00:30:42.562174+00:00",
+"query": "v2::SHR7280"
 },
 "x-simeprevir": {
 "chembl": {
@@ -10365,6 +10454,12 @@
 "drugsfda": {},
 "fetched_at": "2026-12-09T18:22:00.636368+00:00",
 "query": "v2::stsp"
+},
+"x-stsp0902": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-31T00:30:42.562174+00:00",
+"query": "v2::STSP-0902"
 },
 "x-sufentanil": {
 "chembl": {
@@ -10810,6 +10905,12 @@
 "drugsfda": {},
 "fetched_at": "2026-12-08T20:17:02.359017+00:00",
 "query": "v2::twp"
+},
+"x-twp201": {
+"chembl": {},
+"drugsfda": {},
+"fetched_at": "2026-12-31T00:30:42.562174+00:00",
+"query": "v2::TWP-201"
 },
 "x-uc-mscs": {
 "chembl": {},
